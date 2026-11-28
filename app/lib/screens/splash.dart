@@ -49,20 +49,26 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       }
       if (!mounted) return;
     }
+    final direct = kIsWeb && (deepId != null || missing != null);
     Navigator.of(context).pushReplacement(PageRouteBuilder(
-      transitionDuration: const Duration(milliseconds: 450),
+      transitionDuration: direct ? Duration.zero : const Duration(milliseconds: 450),
       pageBuilder: (_, __, ___) => Onboarding.needed ? const OnboardingScreen() : const HomeScreen(),
       transitionsBuilder: (_, a, __, child) => FadeTransition(opacity: a, child: child),
     ));
     Push.openInitial();
-    if (deepId != null) {
-      Future.delayed(const Duration(milliseconds: 500), () {
-        if (mounted || navKey.currentState != null) navKey.currentState?.push(MaterialPageRoute(builder: (_) => ProviderScreen(id: deepId!)));
-      });
-    } else if (missing != null) {
-      Future.delayed(const Duration(milliseconds: 500), () {
-        navKey.currentState?.push(MaterialPageRoute(builder: (_) => UserNotFoundScreen(name: missing!)));
-      });
+    if (deepId != null || missing != null) {
+      // الموقع: يُفتح الملف مباشرة فوق الرئيسية في نفس اللحظة دون أن تظهر الرئيسية أولًا
+      void open() {
+        final route = deepId != null
+            ? PageRouteBuilder(transitionDuration: Duration.zero, pageBuilder: (_, __, ___) => ProviderScreen(id: deepId!))
+            : PageRouteBuilder(transitionDuration: Duration.zero, pageBuilder: (_, __, ___) => UserNotFoundScreen(name: missing!));
+        navKey.currentState?.push(route);
+      }
+      if (kIsWeb) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => open());
+      } else {
+        Future.delayed(const Duration(milliseconds: 500), open);
+      }
     }
   }
 
