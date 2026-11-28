@@ -587,6 +587,7 @@
     },
     adminSendNotification: async function (code) { this.admin(code); return true; },
     adminStalled: async function (code) { this.admin(code); return []; },
+    adminServiceCounter: async function (code) { this.admin(code); return []; },
     adminNudgeStalled: async function (code) { this.admin(code); return true; },
     adminInactive: async function (code) { this.admin(code); return []; },
     adminInactiveRemind: async function (code) { this.admin(code); return { ok: true, emailed: false }; },
@@ -705,6 +706,7 @@
     adminDecideCustom: function (code, id, o) { o = o || {}; return SB.rpc('admin_decide_custom', { p_code: code, p_id: id, p_action: o.action, p_name: o.name || null, p_icon: o.icon || null, p_cat: o.cat || null, p_existing: o.existing || null, p_note: o.note || null, p_suggest: o.suggest || null }); },
     adminAudit: function (code, n) { return SB.rpc('admin_audit', { p_code: code, p_limit: n || 100 }); },
     adminStalled: function (code) { return SB.rpc('admin_stalled', { p_code: code }); },
+    adminServiceCounter: function (code) { return SB.rpc('admin_service_counter', { p_code: code }); },
     adminNudgeStalled: function (code, id) { return SB.rpc('admin_nudge_stalled', { p_code: code, p_request: id }); },
     adminInactive: function (code, days) { return SB.rpc('admin_inactive', { p_code: code, p_min_days: days || 150 }); },
     adminInactiveRemind: async function (code, id) {

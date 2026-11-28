@@ -10,7 +10,7 @@
   try { code = sessionStorage.getItem('sq_admin') || ''; } catch (e) {}
   document.body.classList.add('admin');
 
-  var TABS = [['overview', 'نظرة عامة'], ['providers', 'الصنايعية'], ['reviews', 'التقييمات'], ['names', 'الأسماء المحجوزة'], ['requests', 'الطلبات'], ['stalled', 'معلّقة'], ['inactive', 'غير النشطة'], ['confirmed', 'المؤكدة'], ['payments', 'الدفعيات'], ['services', 'الخدمات'], ['custom', 'خدمات مقترحة'], ['bans', 'الحظر'], ['reports', 'البلاغات'], ['settings', 'الإعدادات']];
+  var TABS = [['overview', 'نظرة عامة'], ['providers', 'الصنايعية'], ['reviews', 'التقييمات'], ['names', 'الأسماء المحجوزة'], ['requests', 'الطلبات'], ['stalled', 'معلّقة'], ['counter', 'عداد الخدمات'], ['inactive', 'غير النشطة'], ['confirmed', 'المؤكدة'], ['payments', 'الدفعيات'], ['services', 'الخدمات'], ['custom', 'خدمات مقترحة'], ['bans', 'الحظر'], ['reports', 'البلاغات'], ['settings', 'الإعدادات']];
   /* الخدمات: كل خدمة جديدة تُضاف هنا بقسمها وتبويباتها المستقلة (ثم دوال العرض في render) */
   var SERVICES = [
     { id: 'sabil', name: 'سبيل', sub: 'المنصة والحسابات', home: 's_overview', tabs: [['s_overview', 'نظرة عامة'], ['s_accounts', 'الحسابات']] },
@@ -128,7 +128,7 @@
     try { ov = await db.adminOverview(code); } catch (e) { if (guard(e)) return; ov = null; }
     try { if (ov) ov.totals = await db.adminTotals(code); } catch (e) {}
     try { cn = await db.adminCounts(code); } catch (e) { cn = { badges: 0, custom: 0 }; }
-    ({ overview: viewOverview, custom: viewCustom, providers: viewProviders, requests: viewRequests, confirmed: viewConfirmed, payments: viewPayments, services: viewServices, reports: viewReports, settings: viewSettings, bans: viewBans, reviews: viewReviews, names: viewNames, stalled: viewStalled, inactive: viewInactive })[tab]();
+    ({ overview: viewOverview, custom: viewCustom, providers: viewProviders, requests: viewRequests, confirmed: viewConfirmed, payments: viewPayments, services: viewServices, reports: viewReports, settings: viewSettings, bans: viewBans, reviews: viewReviews, names: viewNames, stalled: viewStalled, counter: viewCounter, inactive: viewInactive })[tab]();
   }
 
 
@@ -229,6 +229,37 @@
       return '<div class="card prow"><div class="pr-main"><div class="pr-name">' + esc(r.provider || '') + '</div><div class="pr-sub">' + esc(r.service || '') + ' · <span class="ltr">' + esc(r.phone || '') + '</span></div></div>' +
         pill('منذ ' + r.days + ' أيام', r.days >= 6 ? 'bad' : 'warn') + '<div class="btnrow"><button class="btn ghost" data-st="' + r.id + '">تذكير الطرفين</button></div></div>';
     }).join('') : '<div class="empty"><div class="big">✅</div>لا توجد طلبات معلّقة</div>';
+  }
+
+  /* ---------- عداد الخدمات: جارية / مكتملة / مرفوضة بعد البدء لكل صنايعي ---------- */
+  var cs = { key: 'rejected', dir: -1, q: '' }, cdata = [];
+  async function viewCounter() {
+    shell('<div class="card"><b>عداد الخدمات</b><p class="note">يحسب الطلبات التي <b>قُبلت وبدأت</b> فقط. «مرفوضة» = أفاد الصنايعي بعد القبول أنها «لم تتم». الرفض المبدئي قبل القبول لا يُحسب لأنه لا يكشف رقم التواصل. رتّب بالضغط على عنوان العمود لمعرفة الأكثر رفضًا أو الأكثر تنفيذًا.</p>' +
+      '<div class="toolbar" style="display:flex;flex-direction:column;gap:8px"><input id="ct_q" placeholder="بحث بالاسم أو الرقم أو اسم المستخدم" value="' + esc(cs.q) + '"><select id="ct_s"><option value="rejected">الأكثر رفضًا</option><option value="rate">أعلى نسبة رفض</option><option value="done">الأكثر تنفيذًا</option><option value="running">الأكثر جريانًا</option><option value="total">الأكثر طلبات</option></select></div></div>' +
+      '<div id="ct_box"><div class="spin">جاري التحميل...</div></div>');
+    document.getElementById('ct_s').value = cs.key;
+    document.getElementById('ct_q').addEventListener('input', function (e) { cs.q = e.target.value; drawCounter(); });
+    document.getElementById('ct_s').addEventListener('change', function (e) { cs.key = e.target.value; cs.dir = -1; drawCounter(); });
+    try { cdata = await db.adminServiceCounter(code); } catch (e) { return fail(e); }
+    cdata.forEach(function (r) { r.total = r.running + r.done + r.rejected; r.rate = r.total ? r.rejected / r.total : 0; });
+    drawCounter();
+  }
+  function drawCounter() {
+    var box = document.getElementById('ct_box'); if (!box) return;
+    var q = cs.q.trim().toLowerCase();
+    var rows = cdata.filter(function (r) { return !q || (r.name || '').toLowerCase().indexOf(q) >= 0 || (r.phone || '').indexOf(q) >= 0 || (r.username || '').toLowerCase().indexOf(q) >= 0; })
+      .sort(function (a, b) { return cs.dir * ((a[cs.key] - b[cs.key]) || (a.rejected - b.rejected)); });
+    var sum = cdata.reduce(function (m, r) { m.running += r.running; m.done += r.done; m.rejected += r.rejected; return m; }, { running: 0, done: 0, rejected: 0 });
+    var th = function (k, t) { return '<th class="srt' + (cs.key === k ? ' on' : '') + '" data-k="' + k + '">' + t + (cs.key === k ? (cs.dir < 0 ? ' ▼' : ' ▲') : '') + '</th>'; };
+    box.innerHTML = '<div class="stats"><div class="stat"><b>' + sum.running + '</b><span>جارية</span></div><div class="stat"><b>' + sum.done + '</b><span>مكتملة</span></div><div class="stat"><b>' + sum.rejected + '</b><span>مرفوضة بعد البدء</span></div></div>' +
+      (rows.length ? '<div class="card"><div class="tbl-wrap"><table class="tbl ctbl"><thead><tr><th>الصنايعي</th>' + th('running', 'جارية') + th('done', 'مكتملة') + th('rejected', 'مرفوضة') + th('rate', 'نسبة الرفض') + th('total', 'الإجمالي') + '</tr></thead><tbody>' +
+        rows.map(function (r) {
+          var pc = Math.round(r.rate * 100), tone = r.total >= 3 && pc >= 50 ? 'bad' : (r.rejected >= 2 && pc >= 30 ? 'warn' : 'ok');
+          return '<tr><td><b>' + esc(r.name || '') + '</b><div class="pr-sub"><span class="ltr">' + esc(r.phone || '') + '</span>' + (r.username ? ' · @' + esc(r.username) : '') + '</div></td>' +
+            '<td>' + r.running + '</td><td>' + r.done + '</td><td><b>' + r.rejected + '</b></td>' +
+            '<td>' + pill(pc + '%', tone) + '<div class="bar"><i class="' + tone + '" style="width:' + pc + '%"></i></div></td><td>' + r.total + '</td></tr>';
+        }).join('') + '</tbody></table></div></div>' : '<div class="empty"><div class="big">📊</div>لا توجد نتائج</div>');
+    U.each('#ct_box th.srt', function (h) { h.addEventListener('click', function () { var k = h.getAttribute('data-k'); if (cs.key === k) cs.dir = -cs.dir; else { cs.key = k; cs.dir = -1; } var sel = document.getElementById('ct_s'); if (sel && [].some.call(sel.options, function (o) { return o.value === k; })) sel.value = k; drawCounter(); }); });
   }
   async function viewInactive() {
     shell('<div class="card"><b>حسابات لم تدخل منذ 5 أشهر فأكثر</b><p class="note">تُحذف الحسابات بعد 6 أشهر (180 يوما) من آخر ظهور. أرسل تذكيرا بالبريد وبإشعار داخل التطبيق قبل الموعد بـ 10 أيام (عند بقاء 10 أيام أو أقل). الحذف يدوي منك.</p></div><div id="in_list" class="plist"><div class="spin">جاري التحميل...</div></div>');
