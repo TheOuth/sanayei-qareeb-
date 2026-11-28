@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import '../urlsync_stub.dart' if (dart.library.html) '../urlsync_web.dart';
 import 'package:share_plus/share_plus.dart';
 import 'app_drawer.dart';
 import '../core.dart';
@@ -31,9 +33,16 @@ class _ProviderScreenState extends State<ProviderScreen> {
       final l = Store.loc;
       final r = await Api.rpc('get_provider', {'p_id': widget.id, 'p_lat': l?['lat'], 'p_lng': l?['lng']});
       if (mounted) setState(() => _p = (r is Map) ? r : {});
+      if (kIsWeb && r is Map && r['username'] != null && mounted) setBrowserPath('/sanayei/${r['username']}');
     } catch (e) {
       if (mounted) setState(() => _err = e);
     }
+  }
+
+  @override
+  void dispose() {
+    if (kIsWeb) setBrowserPath('/sanayei/');
+    super.dispose();
   }
 
   bool _sending = false;

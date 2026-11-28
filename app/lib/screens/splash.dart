@@ -25,7 +25,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   @override
   void initState() {
     super.initState();
-    _t = Timer(const Duration(milliseconds: 2600), _go);
+    _t = Timer(Duration(milliseconds: kIsWeb ? 500 : 2600), _go);
   }
 
   Future<void> _go() async {
