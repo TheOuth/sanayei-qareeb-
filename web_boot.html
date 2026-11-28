@@ -23,7 +23,7 @@
   window.addEventListener('error', function (e) { errs.push(String(e.message || e)); });
   window.addEventListener('unhandledrejection', function (e) { errs.push(String(e.reason)); });
   function hide() { var b = document.getElementById('sq-boot'); if (b) b.remove(); }
-  var iv = setInterval(function () { if (document.querySelector('flt-glass-pane')) { setTimeout(hide, 1200); clearInterval(iv); } }, 300);
+  var iv = setInterval(function () { if (document.querySelector('flt-glass-pane')) { setTimeout(hide, 450); clearInterval(iv); } }, 100);
   setTimeout(function () {
     if (document.querySelector('flt-glass-pane') && !document.getElementById('sq-boot')) return;
     var b = document.getElementById('sq-boot'); if (!b) return;

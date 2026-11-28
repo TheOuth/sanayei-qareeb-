@@ -25,7 +25,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   @override
   void initState() {
     super.initState();
-    _t = Timer(Duration(milliseconds: kIsWeb ? 500 : 2600), _go);
+    _t = Timer(Duration(milliseconds: kIsWeb ? 0 : 2600), _go);
   }
 
   Future<void> _go() async {
@@ -75,6 +75,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
+    // الموقع: لا شاشة ترحيب ولا شاشة بداية (هي للتطبيق فقط)
+    if (kIsWeb) return const Scaffold(backgroundColor: Colors.white);
     final logo = _iv(0, .35, Curves.easeOutBack);
     final name = _iv(.25, .55);
     final tag1 = _iv(.5, .75);
