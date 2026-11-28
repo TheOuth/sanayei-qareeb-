@@ -2,7 +2,7 @@ name: build-flutter
 on:
   workflow_dispatch:
   push:
-    paths: ['app/**', '.github/workflows/build-flutter.yml', 'admin.*', 'styles.css', 'theme.css', 'common.js', 'data.js', 'db.js', 'icons.js', 'sw.js', '.htaccess', 'sanayei.htaccess', 'portal/**', 'web_boot.html']
+    paths: ['app/**', '.github/workflows/build-flutter.yml', 'admin.*', 'styles.css', 'theme.css', 'common.js', 'data.js', 'db.js', 'icons.js', 'sw.js', '.htaccess', 'sanayei.htaccess', 'portal/**', 'web_boot.html', 'privacy-policy.html']
 permissions:
   contents: write
 jobs:
