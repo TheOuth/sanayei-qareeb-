@@ -156,9 +156,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       itemBuilder: (_, i) => _serviceTile(found[i]),
                     ),
             ),
-          ] else
+          ] else ...[
             ..._featuredSection(),
             for (final c in Meta.cats) ..._catSection(c),
+          ],
           const SliverToBoxAdapter(child: ParentPlatformBar()),
           const SliverToBoxAdapter(child: SizedBox(height: 30)),
         ]),

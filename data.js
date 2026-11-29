@@ -51,6 +51,7 @@
   SQ.CATEGORIES = [
     { id: 'home', name: 'البيت والصيانة', icon: '🏠', color: '#2B8CF0' },
     { id: 'energy', name: 'الطاقة والمياه', icon: '⚡', color: '#F08C2B' },
+    { id: 'cars', name: 'السيارات والمركبات', icon: '🚗', color: '#E04F4F' },
     { id: 'devices', name: 'الأجهزة والإلكترونيات', icon: '📱', color: '#6D5BEF' },
     { id: 'personal', name: 'خدمات منزلية وشخصية', icon: '🧹', color: '#E0508F' },
     { id: 'education', name: 'تعليم ودروس', icon: '🎓', color: '#1BA67A' },
