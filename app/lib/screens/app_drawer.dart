@@ -10,6 +10,7 @@ import 'account.dart';
 import 'dashboard.dart';
 import 'my_profile.dart';
 import 'about.dart';
+import 'report_issue.dart';
 import 'location.dart';
 import 'notifications.dart';
 
@@ -165,6 +166,7 @@ class AppDrawer extends StatelessWidget {
             _item(context, 'register', Icons.app_registration_rounded, Store.aid != null ? 'التسجيل كصنايعي' : 'إنشاء حساب صنايعي', subtitle: 'اعرض خدمتك حسب المهارات العندك', build: () => const RegisterScreen()),
           const Divider(),
           _item(context, 'about', Icons.info_outline_rounded, 'عن التطبيق والدعم', build: () => const AboutScreen()),
+          _item(context, 'report', Icons.flag_outlined, 'الإبلاغ عن مشكلة', build: () => const ReportIssueScreen()),
           const Divider(),
           const _Socials(),
           const SizedBox(height: 8),

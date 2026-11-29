@@ -35,6 +35,7 @@ class _AccountRegisterScreenState extends State<AccountRegisterScreen> {
       Store.refreshReqBadge();
       if (!mounted) return;
       Navigator.of(context).popUntil((r) => r.isFirst);
+        Store.runAfterAuth();
       final c = navKey.currentContext;
       if (c != null) toast(c, 'تم إنشاء حسابك. طلباتك صارت محفوظة وتظهر في أي جهاز');
     } catch (e) {

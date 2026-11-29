@@ -10,7 +10,7 @@
   try { code = sessionStorage.getItem('sq_admin') || ''; } catch (e) {}
   document.body.classList.add('admin');
 
-  var TABS = [['overview', 'نظرة عامة'], ['providers', 'الصنايعية'], ['reviews', 'التقييمات'], ['names', 'الأسماء المحجوزة'], ['requests', 'الطلبات'], ['stalled', 'معلّقة'], ['counter', 'عداد الخدمات'], ['inactive', 'غير النشطة'], ['confirmed', 'المؤكدة'], ['payments', 'الدفعيات'], ['services', 'الخدمات'], ['custom', 'خدمات مقترحة'], ['bans', 'الحظر'], ['reports', 'البلاغات'], ['settings', 'الإعدادات']];
+  var TABS = [['overview', 'نظرة عامة'], ['providers', 'الصنايعية'], ['reviews', 'التقييمات'], ['names', 'الأسماء المحجوزة'], ['requests', 'الطلبات'], ['stalled', 'معلّقة'], ['counter', 'عداد الخدمات'], ['inactive', 'غير النشطة'], ['confirmed', 'المؤكدة'], ['payments', 'الدفعيات'], ['services', 'الخدمات'], ['custom', 'خدمات مقترحة'], ['bans', 'الحظر'], ['reports', 'البلاغات'], ['issues', 'مشاكل التطبيق'], ['settings', 'الإعدادات']];
   /* الخدمات: كل خدمة جديدة تُضاف هنا بقسمها وتبويباتها المستقلة (ثم دوال العرض في render) */
   var SERVICES = [
     { id: 'sabil', name: 'سبيل', sub: 'المنصة والحسابات', home: 's_overview', tabs: [['s_overview', 'نظرة عامة'], ['s_accounts', 'الحسابات']] },
@@ -128,7 +128,7 @@
     try { ov = await db.adminOverview(code); } catch (e) { if (guard(e)) return; ov = null; }
     try { if (ov) ov.totals = await db.adminTotals(code); } catch (e) {}
     try { cn = await db.adminCounts(code); } catch (e) { cn = { badges: 0, custom: 0 }; }
-    ({ overview: viewOverview, custom: viewCustom, providers: viewProviders, requests: viewRequests, confirmed: viewConfirmed, payments: viewPayments, services: viewServices, reports: viewReports, settings: viewSettings, bans: viewBans, reviews: viewReviews, names: viewNames, stalled: viewStalled, counter: viewCounter, inactive: viewInactive })[tab]();
+    ({ overview: viewOverview, custom: viewCustom, providers: viewProviders, requests: viewRequests, confirmed: viewConfirmed, payments: viewPayments, services: viewServices, reports: viewReports, issues: viewIssues, settings: viewSettings, bans: viewBans, reviews: viewReviews, names: viewNames, stalled: viewStalled, counter: viewCounter, inactive: viewInactive })[tab]();
   }
 
 
@@ -799,6 +799,30 @@
   }
 
   /* ---------- البلاغات ---------- */
+  var ISS = { new: ['جديد', 'warn'], review: ['قيد المراجعة', 'warn'], resolved: ['تم الحل', ''], rejected: ['مغلق', 'bad'] };
+  async function viewIssues() {
+    shell('<div id="islist" class="agrid"><div class="spin">جاري التحميل...</div></div>');
+    var rows;
+    try { rows = await db.adminIssues(code); } catch (e) { return fail(e); }
+    var el = document.getElementById('islist'); if (!el) return;
+    el.innerHTML = rows.length ? rows.map(function (r) {
+      var u = /^https?:\/\//i.test(r.url) ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.url) + '</a>' : esc(r.url);
+      return '<div class="card"><div class="pname">' + esc(r.kind) + ' ' + pill(ISS[r.status][0], ISS[r.status][1]) + '</div>' +
+        '<div class="psvc">من: <b>' + esc(r.reporter || '—') + '</b> (' + (r.reporter_kind === 'provider' ? 'صنايعي' : 'حساب') + ') · ' + esc(r.email) + ' · ' + U.timeAgo(r.ts) + '</div>' +
+        '<div class="psvc">المكان: ' + u + '</div><p style="white-space:pre-wrap;margin:8px 0">' + esc(r.descr) + '</p>' +
+        '<select data-st="' + r.id + '">' + Object.keys(ISS).map(function (k) { return '<option value="' + k + '"' + (k === r.status ? ' selected' : '') + '>' + ISS[k][0] + '</option>'; }).join('') + '</select> ' +
+        '<input data-nt="' + r.id + '" maxlength="500" placeholder="ملاحظة تصل لصاحب البلاغ بالبريد (اختياري)" value="' + esc(r.note || '') + '" style="width:100%;margin:6px 0;padding:8px;border:1px solid #cfd8e6;border-radius:10px">' +
+        '<div class="btnrow"><button class="btn primary" data-sv="' + r.id + '">حفظ وإبلاغ صاحب البلاغ بالبريد</button></div></div>';
+    }).join('') : '<div class="empty"><div class="big">✔</div>لا توجد بلاغات</div>';
+    el.onclick = async function (e) {
+      var b = e.target.closest('[data-sv]'); if (!b) return; var id = b.getAttribute('data-sv'); b.disabled = true;
+      try {
+        await db.adminIssueSet(code, id, el.querySelector('[data-st="' + id + '"]').value, el.querySelector('[data-nt="' + id + '"]').value, true);
+        toast('تم الحفظ وأُرسل البريد'); viewIssues();
+      } catch (x) { b.disabled = false; fail(x); }
+    };
+  }
+
   async function viewReports() {
     shell('<div id="rplist" class="agrid"><div class="spin">جاري التحميل...</div></div>');
     var reps;

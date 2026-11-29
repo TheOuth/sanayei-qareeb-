@@ -44,6 +44,7 @@ class _LoginScreenState extends State<LoginScreen> {
         Store.refreshMe();
         if (!mounted) return;
         Navigator.of(context).popUntil((r) => r.isFirst);
+        Store.runAfterAuth();
         var banned = false;
         if (Store.loggedIn) try {
           final me = await Api.rpc('provider_self', {'p_id': Store.pid, 'p_token': Store.token});

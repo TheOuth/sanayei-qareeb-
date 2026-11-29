@@ -139,15 +139,16 @@ class _ProviderScreenState extends State<ProviderScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('إبلاغ عن مشكلة'),
-        content: TextField(controller: c, maxLines: 3, decoration: const InputDecoration(hintText: 'اكتب المشكلة باختصار')),
+        title: const Text('إبلاغ عن هذا المستخدم'),
+        content: TextField(controller: c, maxLines: 4, maxLength: 300, decoration: const InputDecoration(hintText: 'اكتب ملاحظاتك عن المشكلة')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
           FilledButton(
             onPressed: () async {
               Navigator.pop(context);
               try {
-                await Api.rpc('report_provider', {'p_id': widget.id, 'p_anon': Store.anon, 'p_reason': c.text.trim()});
+                if (c.text.trim().length < 3) { if (mounted) toast(context, 'اكتب سبب البلاغ'); return; }
+                await Api.rpc('report_provider', {'p_id': widget.id, 'p_anon': Store.anon, 'p_reason': c.text.trim(), 'p_acc': Store.aid, 'p_acc_token': Store.atoken, 'p_pid': Store.pid, 'p_ptoken': Store.token});
                 if (mounted) toast(context, 'وصلنا بلاغك، شكرًا');
               } catch (e) {
                 if (mounted) toast(context, errMsg(e));

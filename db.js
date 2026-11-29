@@ -330,6 +330,8 @@
       return this.d.reports.filter(function (r) { return r.status === 'open'; }).sort(function (a, b) { return b.ts - a.ts; })
         .map(function (r) { var p = self.find(r.provider_id); return { id: r.id, provider_id: r.provider_id, provider_name: p ? p.name : '—', provider_status: p ? p.status : '', reason: r.reason, ts: r.ts }; });
     },
+    adminIssues: async function (code) { this.admin(code); return []; },
+    adminIssueSet: async function (code) { this.admin(code); return true; },
     adminResolveReport: async function (code, id) {
       this.admin(code);
       this.d.reports.forEach(function (r) { if (r.id === id) r.status = 'resolved'; });
@@ -723,6 +725,16 @@
       var j = await r.json().catch(function () { return {}; });
       if (!r.ok) throw new Error(j.error || 'failed');
       return j;
+    },
+    adminIssues: function (code) { return SB.rpc('admin_issues', { p_code: code }); },
+    adminIssueSet: async function (code, id, status, note, mail) {
+      await SB.rpc('admin_issue_set', { p_code: code, p_id: id, p_status: status, p_note: note || '' });
+      if (!mail) return true;
+      var h = { 'Content-Type': 'application/json', apikey: C.supabaseKey };
+      if (/^eyJ/.test(C.supabaseKey)) h.Authorization = 'Bearer ' + C.supabaseKey;
+      var r = await fetch(C.supabaseUrl.replace(/\/$/, '') + '/functions/v1/send-issue-mail', { method: 'POST', headers: h, body: JSON.stringify({ mode: 'status', code: code, issue: id }) });
+      if (!r.ok) throw new Error('mail_failed');
+      return true;
     },
     adminSabilOverview: function (code) { return SB.rpc('admin_sabil_overview', { p_code: code }); },
     adminAccounts: function (code, o) { o = o || {}; return SB.rpc('admin_accounts', { p_code: code, p_q: o.q || '', p_limit: o.limit || 30, p_offset: o.offset || 0 }); },

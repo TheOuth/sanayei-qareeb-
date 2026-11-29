@@ -231,6 +231,10 @@ class Store {
     return a;
   }
 
+  /// يُنفَّذ مرة واحدة بعد نجاح تسجيل الدخول/إنشاء الحساب (للعودة للصفحة التي طلبته)
+  static void Function()? afterAuth;
+  static void runAfterAuth() { final f = afterAuth; afterAuth = null; if (f != null) f(); }
+
   static String? get pid => p.getString('pid');
   static String? get token => p.getString('token');
   static bool get loggedIn => pid != null && token != null;
