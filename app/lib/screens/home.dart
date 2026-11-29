@@ -138,7 +138,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       key: _key,
       drawer: AppDrawer(current: 'home', onLocation: _pickLoc, onRefresh: () async { await _load(); await Meta.refresh(); if (mounted) setState(() {}); }),
       onDrawerChanged: (open) { if (open) setState(() {}); },
-      body: RefreshIndicator(
+      body: Stack(children: [RefreshIndicator(
         onRefresh: () async { await _load(); await Meta.refresh(); setState(() {}); },
         child: CustomScrollView(slivers: [
           SliverToBoxAdapter(child: _hero()),
@@ -164,6 +164,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           const SliverToBoxAdapter(child: SizedBox(height: 30)),
         ]),
       ),
+      // شريط حالة ثابت حتى لا يمر المحتوى أثناء التمرير تحت الساعة والإشارة
+      Positioned(top: 0, left: 0, right: 0, height: MediaQueryData.fromView(View.of(context)).padding.top, child: const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [C.navy, C.blue], begin: Alignment.centerRight, end: Alignment.centerLeft)))),
+      ]),
     ));
   }
 

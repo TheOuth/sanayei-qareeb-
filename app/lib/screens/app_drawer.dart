@@ -105,17 +105,69 @@ class AppDrawer extends StatelessWidget {
 
   Widget _item(BuildContext context, String key, IconData icon, String title, {Widget Function()? build, VoidCallback? onTap, String? subtitle}) {
     final on = key == current;
-    return Container(
-      decoration: BoxDecoration(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      child: Material(
         color: on ? const Color(0xFFE3F0FD) : Colors.transparent,
-        border: BorderDirectional(end: BorderSide(color: on ? C.blue : Colors.transparent, width: 5)),
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap ?? () => _go(context, key, build ?? () => const SizedBox()),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+            child: Row(children: [
+              Container(
+                width: 36, height: 36,
+                decoration: BoxDecoration(color: on ? C.blue : const Color(0xFFEAF1FB), borderRadius: BorderRadius.circular(11)),
+                child: Icon(icon, size: 20, color: on ? Colors.white : C.blue),
+              ),
+              const SizedBox(width: 12),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text(title, style: TextStyle(fontSize: 14.5, fontWeight: on ? FontWeight.w800 : FontWeight.w600, color: on ? C.blue : C.ink)),
+                if (subtitle != null) Text(subtitle, style: const TextStyle(fontSize: 11, color: C.mute)),
+              ])),
+            ]),
+          ),
+        ),
       ),
-      child: ListTile(
-        leading: Icon(icon, color: on ? C.blue : C.mute),
-        title: Text(title, style: TextStyle(fontWeight: on ? FontWeight.w700 : FontWeight.w500, color: on ? C.blue : C.ink)),
-        subtitle: subtitle == null ? null : Text(subtitle, style: const TextStyle(fontSize: 11)),
-        onTap: onTap ?? () => _go(context, key, build ?? () => const SizedBox()),
-      ),
+    );
+  }
+
+  Widget _cap(String t) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+        child: Text(t, style: const TextStyle(fontSize: 11.5, color: C.mute, fontWeight: FontWeight.w700, letterSpacing: .3)),
+      );
+
+  Widget _header(BuildContext context) {
+    final top = MediaQueryData.fromView(View.of(context)).padding.top;
+    final name = Store.aName.isNotEmpty ? Store.aName : (Store.meName.isNotEmpty ? Store.meName : '');
+    return Container(
+      padding: EdgeInsets.fromLTRB(16, top + 14, 10, 16),
+      decoration: const BoxDecoration(gradient: LinearGradient(colors: [C.navy, C.blue], begin: Alignment.topRight, end: Alignment.bottomLeft)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(padding: const EdgeInsets.all(3), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)), child: ClipRRect(borderRadius: BorderRadius.circular(11), child: Image.asset('assets/icon.png', width: 40, height: 40))),
+          const SizedBox(width: 10),
+          const Expanded(child: Text('صنايعي قريب', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white))),
+          IconButton(icon: const Icon(Icons.close_rounded, color: Colors.white), tooltip: 'إغلاق', onPressed: () => Navigator.pop(context)),
+        ]),
+        const SizedBox(height: 12),
+        if (Store.hasAccount)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(color: Colors.white.withOpacity(.16), borderRadius: BorderRadius.circular(14)),
+            child: Row(children: [
+              CircleAvatar(radius: 18, backgroundColor: Colors.white, child: Text(name.isEmpty ? '👤' : name.characters.first, style: const TextStyle(color: C.blue, fontWeight: FontWeight.w800, fontSize: 16))),
+              const SizedBox(width: 10),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(name.isEmpty ? 'حسابي' : name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                Text(Store.loggedIn ? 'صنايعي' : 'زبون', style: const TextStyle(color: Colors.white70, fontSize: 11.5)),
+              ])),
+            ]),
+          )
+        else
+          const Text('اطلب الخدمة من أقرب صنايعي ليك', style: TextStyle(color: Colors.white70, fontSize: 12.5)),
+      ]),
     );
   }
 
@@ -123,18 +175,11 @@ class AppDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Drawer(
       child: SafeArea(
+        top: false,
         child: Column(children: [
-          Expanded(child: ListView(padding: EdgeInsets.zero, children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(children: [
-              ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.asset('assets/icon.png', width: 44, height: 44)),
-              const SizedBox(width: 10),
-              const Expanded(child: Text('صنايعي قريب', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
-              IconButton(icon: const Icon(Icons.close_rounded), tooltip: 'إغلاق', onPressed: () => Navigator.pop(context)),
-            ]),
-          ),
-          const Divider(height: 1),
+          _header(context),
+          Expanded(child: ListView(padding: const EdgeInsets.only(bottom: 8), children: [
+          _cap('التصفح'),
           _item(context, 'home', Icons.home_rounded, 'الرئيسية'),
           _item(context, 'requests', Icons.history_rounded, 'طلباتي', build: () => const RequestsScreen()),
           _item(context, 'location', Icons.place_rounded, 'تغيير موقعي', onTap: () async {
@@ -145,18 +190,12 @@ class AppDrawer extends StatelessWidget {
               await Navigator.push(context, MaterialPageRoute(builder: (_) => const LocationScreen()));
             }
           }),
-          const Divider(),
           if (!Store.hasAccount) ...[
+            _cap('حسابي'),
             _item(context, 'login', Icons.login_rounded, 'تسجيل الدخول', build: () => const LoginScreen()),
             _item(context, 'signup', Icons.person_add_alt_1_rounded, 'إنشاء حساب', subtitle: 'احفظ طلباتك وتابعها من أي جهاز', build: () => const AccountRegisterScreen()),
-            const Divider(),
-          ] else if (Store.aName.isNotEmpty || Store.aid != null)
-            Padding(padding: const EdgeInsets.fromLTRB(16, 6, 16, 6), child: Row(children: [
-              const Icon(Icons.account_circle_rounded, color: C.blue),
-              const SizedBox(width: 8),
-              Expanded(child: Text(Store.aName.isNotEmpty ? Store.aName : 'حسابي', style: const TextStyle(fontWeight: FontWeight.w700))),
-            ])),
-          const Padding(padding: EdgeInsets.fromLTRB(16, 4, 16, 4), child: Text('أنا صنايعي', style: TextStyle(color: C.mute, fontWeight: FontWeight.w600))),
+          ],
+          _cap('أنا صنايعي'),
           if (Store.loggedIn)
             ...[
               _item(context, 'dash', Icons.dashboard_rounded, 'لوحة الخدمات', build: () => const DashboardScreen()),
@@ -164,12 +203,11 @@ class AppDrawer extends StatelessWidget {
             ]
           else
             _item(context, 'register', Icons.app_registration_rounded, Store.aid != null ? 'التسجيل كصنايعي' : 'إنشاء حساب صنايعي', subtitle: 'اعرض خدمتك حسب المهارات العندك', build: () => const RegisterScreen()),
-          const Divider(),
+          _cap('المساعدة'),
           _item(context, 'about', Icons.info_outline_rounded, 'عن التطبيق والدعم', build: () => const AboutScreen()),
           _item(context, 'report', Icons.flag_outlined, 'الإبلاغ عن مشكلة', build: () => const ReportIssueScreen()),
-          const Divider(),
+          const SizedBox(height: 10),
           const _Socials(),
-          const SizedBox(height: 8),
         ])),
           if (Store.hasAccount) ...[
             const Divider(height: 1),
@@ -216,8 +254,8 @@ class _Socials extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Container(
-              width: 46,
-              height: 46,
+              width: 38,
+              height: 38,
               decoration: BoxDecoration(color: color, gradient: gradient, shape: BoxShape.circle, boxShadow: [BoxShadow(color: (color ?? const Color(0xFFE4405F)).withOpacity(.30), blurRadius: 8, offset: const Offset(0, 3))]),
               child: Center(child: icon),
             ),
@@ -232,8 +270,8 @@ class _Socials extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
       child: Column(children: [
-        const Text('تابعنا على مواقع التواصل الاجتماعي', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
-        const SizedBox(height: 10),
+        const Text('تابعنا على مواقع التواصل', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: C.mute)),
+        const SizedBox(height: 8),
         Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
           _btn('فيسبوك', const Text('f', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900, height: 1.05)), 'https://www.facebook.com/$user', app: 'fb://facewebmodal/f?href=https://www.facebook.com/$user', color: const Color(0xFF1877F2)),
           _btn('إنستغرام', const CustomPaint(size: Size(24, 24), painter: _GlyphPainter('ig')), 'https://www.instagram.com/$user', app: 'instagram://user?username=$user',
