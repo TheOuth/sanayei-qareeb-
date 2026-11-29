@@ -829,7 +829,7 @@
     try { reps = await db.adminReports(code); } catch (e) { return fail(e); }
     var el = document.getElementById('rplist'); if (!el) return;
     el.innerHTML = reps.length ? reps.map(function (r) {
-      return '<div class="card"><div class="pname">' + esc(r.provider_name) + ' ' + pill((STATUS[r.provider_status] || ['—'])[0], r.provider_status === 'approved' ? '' : 'bad') + '</div><div class="psvc">السبب: ' + esc(r.reason) + ' · ' + U.timeAgo(r.ts) + '</div><div class="btnrow">' +
+      return '<div class="card"><div class="pname">' + esc(r.provider_name) + ' ' + pill((STATUS[r.provider_status] || ['—'])[0], r.provider_status === 'approved' ? '' : 'bad') + '</div><div class="psvc">السبب: ' + esc(r.reason) + (r.reporter ? ' · المبلّغ: ' + esc(r.reporter) : ' · المبلّغ: زائر بلا حساب') + ' · ' + U.timeAgo(r.ts) + '</div><div class="btnrow">' +
         (r.provider_status === 'approved' ? '<button class="btn danger" data-act="suspend" data-id="' + r.provider_id + '">⛔ إيقاف الصنايعي</button>' : '') + '<button class="btn ghost" data-act="resolve" data-id="' + r.id + '">✔ تم الحل</button></div></div>';
     }).join('') : '<div class="empty"><div class="big">✔</div>لا توجد بلاغات</div>';
     el.onclick = async function (e) {
