@@ -15,17 +15,17 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
       - name: Generate Android scaffolding
-        env:
-          SQ_KEYSTORE_B64: ${{ secrets.SQ_KEYSTORE_B64 }}
-          SQ_STORE_PASS: ${{ secrets.SQ_STORE_PASS }}
-          SQ_KEY_ALIAS: ${{ secrets.SQ_KEY_ALIAS }}
-          SQ_KEY_PASS: ${{ secrets.SQ_KEY_PASS }}
         run: |
           flutter --version
           flutter create --platforms=android --org sd.sanayei --project-name qareeb /tmp/gen
           rm -rf app/android && cp -r /tmp/gen/android app/android
       - name: Patch manifest, signing
         working-directory: app
+        env:
+          SQ_KEYSTORE_B64: ${{ secrets.SQ_KEYSTORE_B64 }}
+          SQ_STORE_PASS: ${{ secrets.SQ_STORE_PASS }}
+          SQ_KEY_ALIAS: ${{ secrets.SQ_KEY_ALIAS }}
+          SQ_KEY_PASS: ${{ secrets.SQ_KEY_PASS }}
         run: |
           python3 - <<'PY'
           import re,glob
