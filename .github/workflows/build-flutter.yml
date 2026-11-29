@@ -157,10 +157,14 @@ jobs:
             saqapp-site.zip
       - name: Verify APK is signed with the release key (not debug)
         run: |
-          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          SIGNER=$(find "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}" -name apksigner -type f 2>/dev/null | sort -V | tail -1)
+          echo "apksigner: $SIGNER"
+          [ -n "$SIGNER" ] || { echo "::error::لم أجد apksigner"; exit 1; }
           for f in app/build/app/outputs/flutter-apk/app-*-release.apk; do
-            $BT/apksigner verify --print-certs "$f" | grep -i 'Signer #1 certificate DN' || { echo "::error::لا يوجد توقيع في $f"; exit 1; }
-            if $BT/apksigner verify --print-certs "$f" | grep -qi 'Android Debug'; then echo '::error::APK موقّع بمفتاح Debug'; exit 1; fi
+            OUT=$("$SIGNER" verify --verbose --print-certs "$f" 2>&1) || { echo "$OUT"; echo "::error::فشل التحقق من توقيع $f"; exit 1; }
+            echo "$OUT" | grep -iE "Verifies|Signer #1 certificate (DN|SHA-256)"
+            echo "$OUT" | grep -q "Signer #1 certificate DN" || { echo "::error::لا يوجد توقيع في $f"; exit 1; }
+            if echo "$OUT" | grep -qi "Android Debug"; then echo "::error::APK موقّع بمفتاح Debug"; exit 1; fi
           done
       - name: Publish release (main only)
         if: github.ref == 'refs/heads/main'
