@@ -15,6 +15,11 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
       - name: Generate Android scaffolding
+        env:
+          SQ_KEYSTORE_B64: ${{ secrets.SQ_KEYSTORE_B64 }}
+          SQ_STORE_PASS: ${{ secrets.SQ_STORE_PASS }}
+          SQ_KEY_ALIAS: ${{ secrets.SQ_KEY_ALIAS }}
+          SQ_KEY_PASS: ${{ secrets.SQ_KEY_PASS }}
         run: |
           flutter --version
           flutter create --platforms=android --org sd.sanayei --project-name qareeb /tmp/gen
@@ -58,7 +63,9 @@ jobs:
           mkdir -p android/app/src/main/res/raw
           cp native/raw/*.ogg android/app/src/main/res/raw/
           cp native/MainActivity.kt android/app/src/main/kotlin/sd/sanayei/qareeb/MainActivity.kt
-          cp ../android/test.keystore android/app/test.keystore
+          # مفتاح التوقيع الرسمي يُفك من GitHub Secrets (لا يُحفظ في المستودع أبدًا)
+          if [ -z "$SQ_KEYSTORE_B64" ] || [ -z "$SQ_STORE_PASS" ] || [ -z "$SQ_KEY_ALIAS" ] || [ -z "$SQ_KEY_PASS" ]; then echo '::error::أسرار التوقيع ناقصة (SQ_KEYSTORE_B64, SQ_STORE_PASS, SQ_KEY_ALIAS, SQ_KEY_PASS). لن يُبنى APK بمفتاح غير رسمي.'; exit 1; fi
+          echo "$SQ_KEYSTORE_B64" | base64 -d > android/app/release.keystore
           cp google-services.json android/app/google-services.json
           python3 - <<'PY2'
           import re
@@ -76,10 +83,10 @@ jobs:
           android {
               signingConfigs {
                   create("sq") {
-                      storeFile = file("test.keystore")
-                      storePassword = "sanayei-test"
-                      keyAlias = "sanayei"
-                      keyPassword = "sanayei-test"
+                      storeFile = file("release.keystore")
+                      storePassword = System.getenv("SQ_STORE_PASS")
+                      keyAlias = System.getenv("SQ_KEY_ALIAS")
+                      keyPassword = System.getenv("SQ_KEY_PASS")
                   }
               }
               buildTypes {
@@ -95,6 +102,10 @@ jobs:
           flutter analyze --no-fatal-infos --no-fatal-warnings
       - name: Build APK
         working-directory: app
+        env:
+          SQ_STORE_PASS: ${{ secrets.SQ_STORE_PASS }}
+          SQ_KEY_ALIAS: ${{ secrets.SQ_KEY_ALIAS }}
+          SQ_KEY_PASS: ${{ secrets.SQ_KEY_PASS }}
         run: flutter build apk --release --split-per-abi --build-number=${{ github.run_number }}
       - name: Build web (same app as website)
         working-directory: app
@@ -139,8 +150,20 @@ jobs:
           (cd site && zip -qr ../saqapp-site.zip .)
           ls -la saqapp-site.zip
       - uses: actions/upload-artifact@v4
-        with: { name: sanayei-native-apk, path: app/build/app/outputs/flutter-apk/*.apk }
-      - name: Publish release
+        with:
+          name: sanayei-native-apk
+          path: |
+            app/build/app/outputs/flutter-apk/*.apk
+            saqapp-site.zip
+      - name: Verify APK is signed with the release key (not debug)
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          for f in app/build/app/outputs/flutter-apk/app-*-release.apk; do
+            $BT/apksigner verify --print-certs "$f" | grep -i 'Signer #1 certificate DN' || { echo "::error::لا يوجد توقيع في $f"; exit 1; }
+            if $BT/apksigner verify --print-certs "$f" | grep -qi 'Android Debug'; then echo '::error::APK موقّع بمفتاح Debug'; exit 1; fi
+          done
+      - name: Publish release (main only)
+        if: github.ref == 'refs/heads/main'
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           cp app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk sanayei-qareeb-native.apk

@@ -1,0 +1,5 @@
+# مفاتيح التوقيع لا تُحفظ في المستودع أبدًا
+*.keystore
+*.jks
+key.properties
+signing-secrets.txt
