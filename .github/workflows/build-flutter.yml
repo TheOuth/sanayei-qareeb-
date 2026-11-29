@@ -162,8 +162,10 @@ jobs:
           [ -n "$SIGNER" ] || { echo "::error::لم أجد apksigner"; exit 1; }
           for f in app/build/app/outputs/flutter-apk/app-*-release.apk; do
             OUT=$("$SIGNER" verify --verbose --print-certs "$f" 2>&1) || { echo "$OUT"; echo "::error::فشل التحقق من توقيع $f"; exit 1; }
-            echo "$OUT" | grep -iE "Verifies|Signer #1 certificate (DN|SHA-256)"
-            echo "$OUT" | grep -q "Signer #1 certificate DN" || { echo "::error::لا يوجد توقيع في $f"; exit 1; }
+            echo "$OUT" | grep -iE "Verifies|certificate (DN|SHA-256 digest)"
+            echo "$OUT" | grep -qi "certificate DN" || { echo "::error::لا يوجد توقيع في $f"; exit 1; }
+            # بصمة مفتاح الإصدار الرسمي (ليست سرًا)
+            echo "$OUT" | grep -qi "certificate SHA-256 digest: 48d462c90bd1eb1fc6a8e412095ab3e54c7f754c5e8711053566f90582a18515" || { echo "::error::توقيع $f ليس مفتاح الإصدار الرسمي"; exit 1; }
             if echo "$OUT" | grep -qi "Android Debug"; then echo "::error::APK موقّع بمفتاح Debug"; exit 1; fi
           done
       - name: Publish release (main only)
