@@ -2,7 +2,7 @@ name: build-flutter
 on:
   workflow_dispatch:
   push:
-    paths: ['app/**', '.github/workflows/build-flutter.yml', 'admin.*', 'styles.css', 'theme.css', 'common.js', 'data.js', 'db.js', 'icons.js', 'sw.js', '.htaccess', 'sanayei.htaccess', 'portal/**', 'web_boot.html', 'privacy-policy.html']
+    paths: ['app/**', '.github/workflows/build-flutter.yml', 'admin.*', 'styles.css', 'theme.css', 'common.js', 'data.js', 'db.js', 'icons.js', 'sw.js', '.htaccess', 'sanayei.htaccess', 'portal/**', 'web_boot.html']
 permissions:
   contents: write
 jobs:
@@ -135,7 +135,7 @@ jobs:
           grep -c "v=$V" site/sanayei/flutter_bootstrap.js site/sanayei/index.html
           cp -r portal/. site/
           cp sanayei.htaccess site/sanayei/.htaccess
-          cp admin.html admin.js admin.css styles.css theme.css common.js data.js db.js icons.js privacy-policy.html sw.js icon.svg .htaccess site/
+          cp admin.html admin.js admin.css styles.css theme.css common.js data.js db.js icons.js sw.js icon.svg .htaccess site/
           (cd site && zip -qr ../saqapp-site.zip .)
           ls -la saqapp-site.zip
       - uses: actions/upload-artifact@v4
