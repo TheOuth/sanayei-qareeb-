@@ -26,7 +26,11 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
   }
 
   bool get _okMail => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(_mail.text.trim());
-  bool get _valid => _kind != null && _url.text.trim().length >= 3 && _desc.text.trim().length >= 10 && _okMail;
+  bool get _isUser => _kind == 'الإبلاغ عن مستخدم';
+  static final _linkRe = RegExp(r'^(https?://)?[A-Za-z0-9.-]+\.[A-Za-z]{2,}/\S+', caseSensitive: false);
+  bool get _okWhere => _url.text.trim().length >= 3 && (!_isUser || _linkRe.hasMatch(_url.text.trim()));
+  static const places = ['الصفحة الرئيسية', 'لوحة الخدمات', 'ملفي', 'طلباتي', 'الإشعارات', 'تسجيل الدخول', 'إنشاء حساب', 'صفحة صنايعي'];
+  bool get _valid => _kind != null && _okWhere && _desc.text.trim().length >= 10 && _okMail;
 
   Future<void> _send() async {
     setState(() => _tried = true);
@@ -98,7 +102,26 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
           onChanged: (v) => setState(() => _kind = v),
         ),
         const SizedBox(height: 14),
-        TextField(controller: _url, textDirection: TextDirection.ltr, keyboardType: TextInputType.url, onChanged: (_) => setState(() {}), decoration: _dec('الرابط الخاص بمكان المشكلة', hint: 'الصق رابط الصفحة', bad: _tried && _url.text.trim().length < 3)),
+        TextField(
+          controller: _url,
+          textDirection: _isUser ? TextDirection.ltr : null,
+          keyboardType: _isUser ? TextInputType.url : TextInputType.text,
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(
+            labelText: 'مكان المشكلة',
+            hintText: _isUser ? 'الصق رابط صفحة المستخدم' : 'مثال: الصفحة الرئيسية، لوحة الخدمات...',
+            helperText: _isUser ? 'افتح صفحة المستخدم وانسخ رابطها (مثل saqapp.net/sanayei/اسم_المستخدم)' : 'اكتب أين ظهرت المشكلة أو اختر من الاقتراحات',
+            helperMaxLines: 2,
+            errorText: _tried && !_okWhere ? (_isUser ? 'ضع رابط صفحة المستخدم' : 'هذا الحقل مطلوب') : null,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        if (!_isUser) ...[
+          const SizedBox(height: 8),
+          Wrap(spacing: 6, runSpacing: 4, children: [
+            for (final t in places) ActionChip(label: Text(t, style: const TextStyle(fontSize: 12)), onPressed: () => setState(() => _url.text = t)),
+          ]),
+        ],
         const SizedBox(height: 14),
         TextField(controller: _desc, maxLines: 6, maxLength: 2000, onChanged: (_) => setState(() {}), decoration: _dec('وصف المشكلة', hint: 'اشرح ما حدث بالتفصيل (10 أحرف على الأقل)', bad: _tried && _desc.text.trim().length < 10)),
         const SizedBox(height: 6),
