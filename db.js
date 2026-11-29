@@ -726,7 +726,7 @@
       if (!r.ok) throw new Error(j.error || 'failed');
       return j;
     },
-    adminIssues: function (code) { return SB.rpc('admin_issues', { p_code: code }); },
+    adminIssues: function (code, closed) { return SB.rpc('admin_issues', { p_code: code, p_closed: !!closed }); },
     adminIssueSet: async function (code, id, status, note, mail) {
       await SB.rpc('admin_issue_set', { p_code: code, p_id: id, p_status: status, p_note: note || '' });
       if (!mail) return true;

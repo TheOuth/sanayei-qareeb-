@@ -99,7 +99,7 @@
   function shell(inner) {
     var sw = '<div class="svcsw">' + SERVICES.map(function (x) { return '<button class="' + (svc === x.id ? 'on' : '') + '" data-svc="' + x.id + '"><b>' + esc(x.name) + '</b><small>' + esc(x.sub) + '</small></button>'; }).join('') + '</div>';
     var nav = sw + curSvc().tabs.map(function (t) {
-      var n = t[0] === 'providers' && ov && ov.pending ? ov.pending : t[0] === 'reports' && ov && ov.reports_open ? ov.reports_open : t[0] === 'badges' ? (cn.badges || 0) : t[0] === 'custom' ? (cn.custom || 0) : t[0] === 'payments' ? (cn.unpaid != null ? cn.unpaid : (cn.commissions || 0)) : 0;
+      var n = t[0] === 'providers' && ov && ov.pending ? ov.pending : t[0] === 'reports' && ov && ov.reports_open ? ov.reports_open : t[0] === 'issues' && ov && ov.issues_open ? ov.issues_open : t[0] === 'badges' ? (cn.badges || 0) : t[0] === 'custom' ? (cn.custom || 0) : t[0] === 'payments' ? (cn.unpaid != null ? cn.unpaid : (cn.commissions || 0)) : 0;
       return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-tab="' + t[0] + '">' + t[1] + (n ? '<span class="cnt">' + n + '</span>' : '') + '</button>';
     }).join('');
     $app.innerHTML = '<header class="top"><a class="back" href="' + esc(svc === 'sabil' ? location.origin + '/' : appUrl() + 'sanayei/') + '" title="' + (svc === 'sabil' ? 'فتح بوابة سبيل' : 'فتح التطبيق') + '" aria-label="فتح">' + SQ.I('home', 22) + '</a><h1>إدارة ' + esc(curSvc().name) + '</h1><button class="back" id="out" title="خروج" aria-label="خروج">' + SQ.I('out', 22) + '</button></header>' +
@@ -115,7 +115,7 @@
     try {
       var o = await db.adminOverview(code), c = await db.adminCounts(code); ov = o; cn = c;
       U.each('.anav button[data-tab]', function (b) {
-        var t = b.getAttribute('data-tab'), n = t === 'providers' ? o.pending : t === 'reports' ? o.reports_open : t === 'badges' ? c.badges : t === 'custom' ? c.custom : t === 'payments' ? (c.unpaid != null ? c.unpaid : c.commissions) : 0;
+        var t = b.getAttribute('data-tab'), n = t === 'providers' ? o.pending : t === 'reports' ? o.reports_open : t === 'issues' ? o.issues_open : t === 'badges' ? c.badges : t === 'custom' ? c.custom : t === 'payments' ? (c.unpaid != null ? c.unpaid : c.commissions) : 0;
         var sp = b.querySelector('.cnt'); if (n) { if (!sp) { sp = document.createElement('span'); sp.className = 'cnt'; b.appendChild(sp); } sp.textContent = n; } else if (sp) sp.remove();
       });
     } catch (e) { /* تجاهل */ }
@@ -801,9 +801,12 @@
   /* ---------- البلاغات ---------- */
   var ISS = { new: ['جديد', 'warn'], review: ['قيد المراجعة', 'warn'], resolved: ['تم الحل', ''], rejected: ['مغلق', 'bad'] };
   async function viewIssues() {
-    shell('<div id="islist" class="agrid"><div class="spin">جاري التحميل...</div></div>');
+    var closed = !!window.__issClosed;
+    shell('<div style="margin-bottom:10px"><button class="btn ' + (closed ? 'ghost' : 'primary') + '" id="is_o">المفتوحة</button> <button class="btn ' + (closed ? 'primary' : 'ghost') + '" id="is_c">المحلولة والمغلقة</button></div><div id="islist" class="agrid"><div class="spin">جاري التحميل...</div></div>');
+    on('is_o', 'click', function () { window.__issClosed = false; viewIssues(); });
+    on('is_c', 'click', function () { window.__issClosed = true; viewIssues(); });
     var rows;
-    try { rows = await db.adminIssues(code); } catch (e) { return fail(e); }
+    try { rows = await db.adminIssues(code, closed); } catch (e) { return fail(e); }
     var el = document.getElementById('islist'); if (!el) return;
     el.innerHTML = rows.length ? rows.map(function (r) {
       var u = /^https?:\/\//i.test(r.url) ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.url) + '</a>' : esc(r.url);
@@ -811,14 +814,14 @@
         '<div class="psvc">من: <b>' + esc(r.reporter || '—') + '</b> (' + (r.reporter_kind === 'provider' ? 'صنايعي' : 'حساب') + ') · ' + esc(r.email) + ' · ' + U.timeAgo(r.ts) + '</div>' +
         '<div class="psvc">المكان: ' + u + '</div><p style="white-space:pre-wrap;margin:8px 0">' + esc(r.descr) + '</p>' +
         '<select data-st="' + r.id + '">' + Object.keys(ISS).map(function (k) { return '<option value="' + k + '"' + (k === r.status ? ' selected' : '') + '>' + ISS[k][0] + '</option>'; }).join('') + '</select> ' +
-        '<input data-nt="' + r.id + '" maxlength="500" placeholder="ملاحظة تصل لصاحب البلاغ بالبريد (اختياري)" value="' + esc(r.note || '') + '" style="width:100%;margin:6px 0;padding:8px;border:1px solid #cfd8e6;border-radius:10px">' +
+        '<textarea data-nt="' + r.id + '" rows="5" maxlength="1500" placeholder="اكتب رسالة تصل لصاحب البلاغ بالبريد (اختياري، يمكن عدة أسطر)" style="width:100%;margin:6px 0;padding:10px;border:1px solid #cfd8e6;border-radius:10px;font:inherit;resize:vertical;min-height:110px">' + esc(r.note || '') + '</textarea>' +
         '<div class="btnrow"><button class="btn primary" data-sv="' + r.id + '">حفظ وإبلاغ صاحب البلاغ بالبريد</button></div></div>';
     }).join('') : '<div class="empty"><div class="big">✔</div>لا توجد بلاغات</div>';
     el.onclick = async function (e) {
       var b = e.target.closest('[data-sv]'); if (!b) return; var id = b.getAttribute('data-sv'); b.disabled = true;
       try {
         await db.adminIssueSet(code, id, el.querySelector('[data-st="' + id + '"]').value, el.querySelector('[data-nt="' + id + '"]').value, true);
-        toast('تم الحفظ وأُرسل البريد'); viewIssues();
+        toast('تم الحفظ وأُرسل البريد'); try { ov = await db.adminOverview(code); } catch (_) {} viewIssues();
       } catch (x) { b.disabled = false; fail(x); }
     };
   }

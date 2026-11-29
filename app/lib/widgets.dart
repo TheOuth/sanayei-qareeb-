@@ -540,3 +540,19 @@ class UsernameFormatter extends TextInputFormatter {
     return TextEditingValue(text: cut, selection: TextSelection.collapsed(offset: off));
   }
 }
+
+/// تنبيه يظهر بعد أي زر يرسل بريدًا (قد تصل الرسالة إلى الرسائل غير المرغوبة)
+class SpamTip extends StatelessWidget {
+  const SpamTip({super.key});
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(color: const Color(0xFFFFF6E5), borderRadius: BorderRadius.circular(12)),
+        child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(Icons.lightbulb_outline_rounded, size: 18, color: Color(0xFFB7791F)),
+          SizedBox(width: 8),
+          Expanded(child: Text('إذا لم تصلك الرسالة، افتح بريدك وراجع مجلد الرسائل غير المرغوب فيها (Spam).', style: TextStyle(fontSize: 12.5, height: 1.5, color: Color(0xFF7A5A12)))),
+        ]),
+      );
+}

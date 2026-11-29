@@ -285,6 +285,7 @@ class _ProfileFormState extends State<ProfileForm> {
           const SizedBox(width: 8),
           OutlinedButton(onPressed: (_sending || _cool > 0) ? null : _sendCode, child: Text(_cool > 0 ? 'إعادة الإرسال ($_cool)' : 'إرسال رمز جديد')),
         ]),
+        const SpamTip(),
       ]),
     );
   }
@@ -311,9 +312,12 @@ class _ProfileFormState extends State<ProfileForm> {
     if (_codeOpen) return _codeBox();
     return Padding(
       padding: const EdgeInsets.only(top: 6),
-      child: Row(children: [
-        OutlinedButton.icon(onPressed: _sending ? null : _sendCode, icon: const Icon(Icons.mark_email_read_outlined, size: 18), label: Text(_sending ? 'جارٍ الإرسال…' : 'أرسل رمز التأكيد')),
-        TextButton(onPressed: () => setState(() => _codeOpen = true), child: const Text('لدي رمز')),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          OutlinedButton.icon(onPressed: _sending ? null : _sendCode, icon: const Icon(Icons.mark_email_read_outlined, size: 18), label: Text(_sending ? 'جارٍ الإرسال…' : 'أرسل رمز التأكيد')),
+          TextButton(onPressed: () => setState(() => _codeOpen = true), child: const Text('لدي رمز')),
+        ]),
+        const SpamTip(),
       ]),
     );
   }

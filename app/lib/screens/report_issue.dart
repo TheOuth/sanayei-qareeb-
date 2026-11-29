@@ -85,6 +85,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
             const Text('تم استلام طلبك', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
             const Text('راجع بريدك الإلكتروني لمتابعة تطور البلاغ', textAlign: TextAlign.center, style: TextStyle(color: C.mute, height: 1.6, fontSize: 15)),
+            const SpamTip(),
           ]),
         ),
       );

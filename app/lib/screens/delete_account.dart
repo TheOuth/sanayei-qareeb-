@@ -115,6 +115,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
             icon: const Icon(Icons.mark_email_read_outlined, size: 18),
             label: Text(_sending ? 'جارٍ الإرسال…' : _cool > 0 ? 'إعادة الإرسال ($_cool)' : (_sent ? 'إرسال رمز جديد' : 'أرسل رمز الحذف')),
           ),
+          const SpamTip(),
           if (_sent) ...[
             const SizedBox(height: 8),
             TextField(controller: _code, keyboardType: TextInputType.number, maxLength: 4, textAlign: TextAlign.center, textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 28, letterSpacing: 12), decoration: const InputDecoration(counterText: '', hintText: '••••')),

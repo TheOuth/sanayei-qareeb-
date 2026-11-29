@@ -136,6 +136,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         if (!_sent) ...[
           const SizedBox(height: 14),
           FilledButton(onPressed: _busy ? null : _send, child: Text(_busy ? 'جارٍ الإرسال…' : 'أرسل الرمز')),
+          const SpamTip(),
           if (_noEmail) _support(),
         ] else ...[
           const SizedBox(height: 14),
@@ -161,6 +162,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           FilledButton(onPressed: _busy ? null : _reset, child: Text(_busy ? 'جارٍ الحفظ…' : 'تغيير كلمة السر ودخول')),
           const SizedBox(height: 6),
           TextButton(onPressed: (_cool > 0 || _busy) ? null : _send, child: Text(_cool > 0 ? 'إعادة الإرسال بعد $_cool ث' : 'لم يصلك الرمز؟ أعد الإرسال')),
+          const SpamTip(),
         ],
       ]),
     );
