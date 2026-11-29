@@ -13,7 +13,8 @@ class AppVersion {
   static Future<void> load() async {
     try {
       final i = await PackageInfo.fromPlatform();
-      build = int.tryParse(i.buildNumber) ?? 0;
+      // مع --split-per-abi يضيف فلاتر رقمًا للمعمارية (1000/2000/4000) إلى رقم النسخة، فنُسقطه
+      build = (int.tryParse(i.buildNumber) ?? 0) % 1000;
       name = i.version;
     } catch (_) {}
   }
