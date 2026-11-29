@@ -157,6 +157,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ),
             ),
           ] else
+            ..._featuredSection(),
             for (final c in Meta.cats) ..._catSection(c),
           const SliverToBoxAdapter(child: ParentPlatformBar()),
           const SliverToBoxAdapter(child: SizedBox(height: 30)),
@@ -388,25 +389,59 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: .95),
           itemCount: items.length,
           itemBuilder: (_, i) {
-            final s = items[i];
-            return InkWell(
-              onTap: () => _openService(s),
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.hair)),
-                padding: const EdgeInsets.all(6),
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Container(
-                    width: 44, height: 44, alignment: Alignment.center,
-                    decoration: BoxDecoration(color: col.withOpacity(.12), shape: BoxShape.circle),
-                    child: Text(s.icon, style: const TextStyle(fontSize: 22)),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(s.name, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                ]),
-              ),
-            );
+            return _svcTile(items[i], col);
           },
+        ),
+      ),
+    ];
+  }
+
+  Widget _svcTile(Service s, Color col, {bool badge = false}) {
+    return InkWell(
+      onTap: () => _openService(s),
+      borderRadius: BorderRadius.circular(16),
+      child: Stack(children: [
+        Positioned.fill(child: Container(
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.hair)),
+          padding: const EdgeInsets.all(6),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Container(
+              width: 44, height: 44, alignment: Alignment.center,
+              decoration: BoxDecoration(color: col.withOpacity(.12), shape: BoxShape.circle),
+              child: Text(s.icon, style: const TextStyle(fontSize: 22)),
+            ),
+            const SizedBox(height: 6),
+            Text(s.name, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+          ]),
+        )),
+        if (badge && s.tag.isNotEmpty)
+          Positioned(top: 4, right: 4, child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(color: const Color(0xFFFF8A00), borderRadius: BorderRadius.circular(8)),
+            child: Text(s.tag, style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w700)),
+          )),
+      ]),
+    );
+  }
+
+  List<Widget> _featuredSection() {
+    final items = Meta.featured;
+    if (items.isEmpty) return [];
+    return [
+      const SliverPadding(
+        padding: EdgeInsets.fromLTRB(16, 18, 16, 8),
+        sliver: SliverToBoxAdapter(child: Row(children: [
+          Text('⭐', style: TextStyle(fontSize: 18)),
+          SizedBox(width: 6),
+          Text('الأكثر طلبًا', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: C.navy)),
+        ])),
+      ),
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        sliver: SliverGrid.builder(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: .95),
+          itemCount: items.length,
+          itemBuilder: (_, i) => _svcTile(items[i], Color(Meta.cats.firstWhere((c) => c.id == items[i].cat, orElse: () => Meta.cats.last).color), badge: true),
         ),
       ),
     ];

@@ -555,10 +555,10 @@
     adminServices: async function (code) {
       this.admin(code); var d = this.d;
       return d.services.slice().sort(function (a, b) { return a.sort - b.sort; }).map(function (s) {
-        return { id: s.id, name: s.name, icon: s.icon, active: s.active, sort: s.sort, cat: s.cat || SQ.catOf(s).id, providers: d.providers.filter(function (p) { return !p.demo && p.services.indexOf(s.id) > -1; }).length };
+        return { id: s.id, name: s.name, icon: s.icon, active: s.active, sort: s.sort, cat: s.cat || SQ.catOf(s).id, featured: !!s.featured, feat_order: s.feat_order || 0, tag: s.tag || '', providers: d.providers.filter(function (p) { return !p.demo && p.services.indexOf(s.id) > -1; }).length };
       });
     },
-    adminSaveService: async function (code, id, name, icon, active, cat) {
+    adminSaveService: async function (code, id, name, icon, active, cat, featured, tag) {
       this.admin(code);
       if (String(name || '').trim().length < 2) throw new Error('invalid');
       var s = id ? this.d.services.filter(function (x) { return x.id === id; })[0] : null;
@@ -569,11 +569,17 @@
         this.d.services.push(s);
       }
       s.name = String(name).trim().slice(0, 40); if (icon) s.icon = icon; if (active != null) s.active = !!active; if (cat != null) s.cat = String(cat).slice(0, 20);
+      if (featured != null) { if (featured && !s.featured) s.feat_order = this.d.services.reduce(function (m, x) { return Math.max(m, x.feat_order || 0); }, 0) + 10; s.featured = !!featured; } if (tag != null) s.tag = String(tag).slice(0, 20);
       save(this.d); return id;
     },
     adminReorderServices: async function (code, ids) {
       this.admin(code); var d = this.d;
       ids.forEach(function (id, i) { var s = d.services.filter(function (x) { return x.id === id; })[0]; if (s) s.sort = (i + 1) * 10; });
+      save(d); return true;
+    },
+    adminReorderFeatured: async function (code, ids) {
+      this.admin(code); var d = this.d;
+      ids.forEach(function (id, i) { var s = d.services.filter(function (x) { return x.id === id; })[0]; if (s) s.feat_order = (i + 1) * 10; });
       save(d); return true;
     },
     adminDeleteService: async function (code, id) {
@@ -691,7 +697,8 @@
     providerByUsername: function (u) { return SB.rpc('provider_id_by_username', { p: u }); },
     adminRequests: function (code, limit, status) { return SB.rpc('admin_requests', { p_code: code, p_limit: limit || 100, p_status: status || '' }); },
     adminServices: function (code) { return SB.rpc('admin_services', { p_code: code }); },
-    adminSaveService: function (code, id, name, icon, active, cat) { return SB.rpc('admin_save_service', { p_code: code, p_id: id || '', p_name: name, p_icon: icon || '', p_active: active == null ? true : !!active, p_cat: cat == null ? null : cat }); },
+    adminSaveService: function (code, id, name, icon, active, cat, featured, tag) { return SB.rpc('admin_save_service', { p_code: code, p_id: id || '', p_name: name, p_icon: icon || '', p_active: active == null ? true : !!active, p_cat: cat == null ? null : cat, p_featured: featured == null ? null : !!featured, p_tag: tag == null ? null : tag }); },
+    adminReorderFeatured: function (code, ids) { return SB.rpc('admin_reorder_featured', { p_code: code, p_ids: ids }); },
     adminSetVerified: function (code, id, v, doc) { return SB.rpc('admin_set_verified', { p_code: code, p_id: id, p_value: !!v, p_doc: doc == null ? null : String(doc) }); },
     adminReorderServices: function (code, ids) { return SB.rpc('admin_reorder_services', { p_code: code, p_ids: ids }); },
     adminDeleteService: function (code, id) { return SB.rpc('admin_delete_service', { p_code: code, p_id: id }); },

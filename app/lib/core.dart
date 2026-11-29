@@ -343,14 +343,17 @@ class Category {
 }
 
 class Service {
-  final String id, name, icon, cat;
-  Service(this.id, this.name, this.icon, this.cat);
+  final String id, name, icon, cat, tag;
+  final bool featured;
+  final int featOrder;
+  Service(this.id, this.name, this.icon, this.cat, {this.featured = false, this.featOrder = 0, this.tag = ''});
 }
 
 class Meta {
   static List<StateG> states = [];
   static List<Category> cats = [];
   static List<Service> services = [];
+  static List<Service> get featured => (services.where((s) => s.featured).toList()..sort((a, b) => a.featOrder.compareTo(b.featOrder)));
   static Map<String, String> keywords = {};
   static Map<String, dynamic> cfg = {};
   static Map<String, dynamic> legal = {};
@@ -384,7 +387,8 @@ class Meta {
       if (!fromAsset && s['active'] == false) continue;
       var cat = (s['cat'] is String && (s['cat'] as String).isNotEmpty) ? s['cat'] as String : 'other';
       if (fromAsset && s['cat'] is Map) cat = (s['cat'] as Map)['id'] as String;
-      out.add(Service(s['id'], s['name'], s['icon'] ?? '', cat));
+      out.add(Service(s['id'], s['name'], s['icon'] ?? '', cat,
+          featured: s['featured'] == true, featOrder: (s['feat_order'] as num?)?.toInt() ?? 0, tag: (s['tag'] ?? '').toString()));
     }
     if (out.isNotEmpty) services = out;
   }

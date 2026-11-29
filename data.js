@@ -53,6 +53,7 @@
     { id: 'energy', name: 'الطاقة والمياه', icon: '⚡', color: '#F08C2B' },
     { id: 'devices', name: 'الأجهزة والإلكترونيات', icon: '📱', color: '#6D5BEF' },
     { id: 'personal', name: 'خدمات منزلية وشخصية', icon: '🧹', color: '#E0508F' },
+    { id: 'education', name: 'تعليم ودروس', icon: '🎓', color: '#1BA67A' },
     { id: 'other', name: 'أخرى', icon: '➕', color: '#5B6F86' }
   ];
   var CAT_DEFAULT = { plumbing: 'home', electric: 'home', ac: 'home', carpentry: 'home', blacksmith: 'home', paint: 'home', building: 'home', locks: 'home',

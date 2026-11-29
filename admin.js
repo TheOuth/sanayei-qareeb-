@@ -733,15 +733,26 @@
     var list;
     try { list = await db.adminServices(code); } catch (e) { return fail(e); }
     var el = document.getElementById('slist'); if (!el) return;
-    el.innerHTML = list.map(function (s, i) {
+    var feat = list.filter(function (x) { return x.featured; }).sort(function (x, y) { return x.feat_order - y.feat_order; });
+    var fhtml = '<div class="card" style="margin-bottom:14px"><b>⭐ الأكثر طلبًا (تظهر أولا في التطبيق والموقع)</b>' + (feat.length ? feat.map(function (s, i) {
+      return '<div class="srv" style="margin-top:8px"><div><button class="mini" data-m="fup" data-id="' + s.id + '"' + (i === 0 ? ' disabled' : '') + '>▲</button><br><button class="mini" data-m="fdn" data-id="' + s.id + '"' + (i === feat.length - 1 ? ' disabled' : '') + '>▼</button></div><div class="si">' + esc(s.icon) + '</div><div class="nm"><b>' + esc(s.name) + '</b><small>' + esc(s.tag || 'بدون وسم') + (s.active ? '' : ' · مخفية') + '</small></div><button class="mini" data-m="unf" data-id="' + s.id + '" title="إزالة من المميزة">⭐✖</button></div>';
+    }).join('') : '<p class="note">لا توجد خدمات مميزة. اضغط ☆ بجانب أي خدمة لإضافتها.</p>') + '</div>';
+    el.innerHTML = fhtml + list.map(function (s, i) {
       return '<div class="srv ' + (s.active ? '' : 'off') + '"><div><button class="mini" data-m="up" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + '>▲</button><br><button class="mini" data-m="dn" data-i="' + i + '"' + (i === list.length - 1 ? ' disabled' : '') + '>▼</button></div>' +
         '<div class="si">' + esc(s.icon) + '</div><div class="nm"><b>' + esc(s.name) + '</b><small>' + esc(SQ.catOf(s).icon + ' ' + SQ.catOf(s).name) + ' · ' + s.providers + ' صنايعي' + (s.active ? '' : ' · مخفية') + '</small></div>' +
-        '<button class="mini" data-m="tg" data-i="' + i + '" title="' + (s.active ? 'إخفاء' : 'إظهار') + '">' + (s.active ? '👁' : '🚫') + '</button><button class="mini" data-m="ed" data-i="' + i + '" title="تعديل">✏️</button><button class="mini" data-m="del" data-i="' + i + '" title="حذف">🗑</button></div>';
+        '<button class="mini" data-m="ft" data-i="' + i + '" title="مميزة">' + (s.featured ? '⭐' : '☆') + '</button><button class="mini" data-m="tg" data-i="' + i + '" title="' + (s.active ? 'إخفاء' : 'إظهار') + '">' + (s.active ? '👁' : '🚫') + '</button><button class="mini" data-m="ed" data-i="' + i + '" title="تعديل">✏️</button><button class="mini" data-m="del" data-i="' + i + '" title="حذف">🗑</button></div>';
     }).join('');
     el.onclick = async function (e) {
       var b = e.target.closest('[data-m]'); if (!b || b.disabled) return;
       var i = +b.getAttribute('data-i'), m = b.getAttribute('data-m'), s = list[i];
       try {
+        if (m === 'fup' || m === 'fdn' || m === 'unf') {
+          var ids = feat.map(function (x) { return x.id; }), id = b.getAttribute('data-id'), k = ids.indexOf(id);
+          if (m === 'unf') { var f = list.filter(function (x) { return x.id === id; })[0]; await db.adminSaveService(code, f.id, f.name, f.icon, f.active, f.cat || SQ.catOf(f).id, false, null); }
+          else { var j2 = m === 'fup' ? k - 1 : k + 1, tt = ids[k]; ids[k] = ids[j2]; ids[j2] = tt; await db.adminReorderFeatured(code, ids); }
+          await SQ.refreshServices(); return viewServices();
+        }
+        if (m === 'ft') { await db.adminSaveService(code, s.id, s.name, s.icon, s.active, s.cat || SQ.catOf(s).id, !s.featured, null); await SQ.refreshServices(); return viewServices(); }
         if (m === 'up' || m === 'dn') {
           var j = m === 'up' ? i - 1 : i + 1, t = list[i]; list[i] = list[j]; list[j] = t;
           await db.adminReorderServices(code, list.map(function (x) { return x.id; })); await SQ.refreshServices(); viewServices();
@@ -756,20 +767,34 @@
     };
   }
 
+  var EMO_LIB = {"🛠️ حرف وأدوات": ["🔧", "🔨", "🛠️", "⚙️", "🪛", "🪚", "🔩", "⛏️", "🪓", "📐", "📏", "🧰", "🪜", "🧲", "🔑", "🗝️", "🔒", "🚪", "🪟", "🧱", "🪣", "🧯", "🪤", "⚒️", "🔦", "🪝", "⛓️"], "⚡ كهرباء وطاقة": ["⚡", "🔌", "💡", "🔋", "🪫", "☀️", "🌞", "🌩️", "🔆", "🕯️", "🛢️", "⛽", "🏭", "🌬️", "🔥", "💧", "🚰", "🚿", "🛁", "🚽", "🌊", "⛲", "🧊", "❄️", "🌡️"], "📱 أجهزة وإلكترونيات": ["📱", "💻", "🖥️", "⌨️", "🖨️", "📺", "📹", "📷", "📡", "📶", "🎧", "🔊", "🎮", "🕹️", "📟", "☎️", "🔭", "⌚", "💾", "🖲️", "📻", "🛰️", "🎥", "📼", "🧮", "🔍"], "🏠 بيت ونظافة": ["🏠", "🏡", "🏢", "🛋️", "🛏️", "🪑", "🧹", "🧺", "🧼", "🧽", "🪠", "🧴", "🚪", "🪞", "🧻", "🪴", "🌿", "🌳", "🪁", "🧸", "🍽️", "🍳", "🥘", "🫧", "🗑️", "🪥", "🪒"], "🚗 نقل ومواصلات": ["🚗", "🚚", "🚛", "🚐", "🚌", "🏍️", "🚲", "🛵", "🚜", "✈️", "🚢", "⛵", "🛻", "🏎️", "🚑", "🚒", "🛞", "⛟", "📦", "📮", "🧳", "🗺️", "🧭"], "🎓 تعليم وكتب": ["🎓", "📚", "📖", "📝", "✏️", "🖊️", "🗣️", "👨‍🏫", "👩‍🏫", "🏫", "🧠", "🔬", "🧪", "🔢", "🔤", "🌍", "🕌", "📓", "📒", "🎒", "💯", "🏅", "🧑‍🎓", "🎨", "🎼"], "👗 شخصي وجمال": ["🧵", "🪡", "👗", "👔", "👕", "👖", "👞", "👜", "💈", "✂️", "💇", "💅", "💄", "🧖", "💍", "🕶️", "🧢", "👑", "🪮", "🧦", "🧥", "👚"], "🐑 حيوانات وطبيعة": ["🐑", "🐐", "🐄", "🐪", "🐎", "🐓", "🐕", "🐈", "🐟", "🐝", "🌾", "🌱", "🚜", "🥛", "🍯", "🌴", "🌵", "🪵", "⛺", "🏞️", "🦅", "🐢"], "🍞 طعام ومناسبات": ["🍞", "🥖", "🍰", "🎂", "🍗", "🥩", "🍕", "☕", "🫖", "🍉", "🍅", "🥕", "🧆", "🥙", "🍲", "🎉", "🎈", "🎁", "📸", "🎤", "🎵", "💐", "🕋", "🥁"], "🩺 صحة وأمان": ["🩺", "💊", "🩹", "🏥", "🧑‍⚕️", "🦷", "👓", "🦺", "🧯", "🚨", "🛡️", "👷", "🪖", "🦯", "♿", "🧬", "🩸", "💉", "🏋️", "🧘", "⛑️", "🔐"], "➕ متفرقات": ["➕", "⭐", "✨", "🔔", "📍", "📌", "✅", "🏆", "💼", "🧾", "💰", "💳", "🏦", "📊", "🤝", "📞", "✉️", "⏰", "🌐", "♻️", "🎯", "🧩", "🪙", "🔖"]};
+  var TAGS = ['', 'الأكثر طلبًا', 'مقترحة', 'جديدة'];
   function openSvcForm(s) {
-    var EMO = ['🔧', '⚡', '☀️', '❄️', '📐', '🔨', '🎨', '🧱', '⚙️', '💧', '📱', '🔌', '🚚', '🧹', '🧵', '💈', '🔑', '🚗', '🛠️', '🪚', '🪟', '🌿', '🐑', '📷', '🍞', '💻', '🛢️', '➕'];
+    var tabs = Object.keys(EMO_LIB);
     modal('<h3>' + (s ? 'تعديل الخدمة' : 'إضافة خدمة') + '</h3><label class="field"><span>اسم الخدمة</span><input id="s_nm" maxlength="40" value="' + esc(s ? s.name : '') + '"></label>' +
       '<label class="field"><span>الأيقونة (اكتب أو اختر)</span><input id="s_ic" maxlength="8" value="' + esc(s ? s.icon : '🔧') + '" style="font-size:24px;text-align:center"></label>' +
-      '<div class="emojis">' + EMO.map(function (e) { return '<button type="button" data-e="' + e + '">' + e + '</button>'; }).join('') + '</div>' +
+      '<input id="s_es" placeholder="🔍 ابحث في الأيقونات (اكتب اسم القسم)" style="width:100%;margin:6px 0;padding:8px;border:1px solid #cfd8e6;border-radius:10px">' +
+      '<div class="emotabs" id="s_et" style="display:flex;gap:6px;overflow-x:auto;padding:4px 0">' + tabs.map(function (t, i) { return '<button type="button" class="mini" data-t="' + i + '" style="white-space:nowrap">' + esc(t) + '</button>'; }).join('') + '</div>' +
+      '<div class="emojis" id="s_eg" style="max-height:150px;overflow:auto"></div>' +
       '<label class="field"><span>التصنيف</span><select id="s_ct">' + SQ.CATEGORIES.map(function (c) { return '<option value="' + c.id + '"' + ((s ? (s.cat || SQ.catOf(s).id) : 'home') === c.id ? ' selected' : '') + '>' + c.icon + ' ' + esc(c.name) + '</option>'; }).join('') + '</select></label>' +
       '<label class="check"><input type="checkbox" id="s_ac"' + (!s || s.active ? ' checked' : '') + '> ظاهرة للزبائن وفي التسجيل</label>' +
+      '<label class="check"><input type="checkbox" id="s_ft"' + (s && s.featured ? ' checked' : '') + '> ⭐ مميزة (تظهر أولا في قسم "الأكثر طلبًا")</label>' +
+      '<label class="field"><span>وسم على البطاقة</span><select id="s_tg">' + TAGS.map(function (t) { return '<option value="' + t + '"' + ((s && s.tag || '') === t ? ' selected' : '') + '>' + (t || 'بدون وسم') + '</option>'; }).join('') + '</select></label>' +
       '<div class="row2"><button class="btn ghost" id="s_cancel">إلغاء</button><button class="btn primary" id="s_save">حفظ</button></div>');
-    U.each('.emojis button', function (b) { b.addEventListener('click', function () { document.getElementById('s_ic').value = b.getAttribute('data-e'); }); });
+    var eg = document.getElementById('s_eg');
+    function showList(list) { eg.innerHTML = list.map(function (e) { return '<button type="button" data-e="' + e + '">' + e + '</button>'; }).join(''); }
+    showList(EMO_LIB[tabs[0]]);
+    document.getElementById('s_et').onclick = function (e) { var b = e.target.closest('[data-t]'); if (b) { document.getElementById('s_es').value = ''; showList(EMO_LIB[tabs[+b.getAttribute('data-t')]]); } };
+    document.getElementById('s_es').oninput = function () {
+      var q = this.value.trim(); if (!q) return showList(EMO_LIB[tabs[0]]);
+      var out = []; tabs.forEach(function (t) { if (t.indexOf(q) > -1) out = out.concat(EMO_LIB[t]); }); showList(out);
+    };
+    eg.onclick = function (e) { var b = e.target.closest('[data-e]'); if (b) document.getElementById('s_ic').value = b.getAttribute('data-e'); };
     on('s_cancel', 'click', closeModal);
     on('s_save', 'click', async function () {
       var nm = document.getElementById('s_nm').value.trim(), ic = document.getElementById('s_ic').value.trim() || '🔧';
       if (nm.length < 2) return toast('اكتب اسم الخدمة');
-      try { await db.adminSaveService(code, s ? s.id : '', nm, ic, document.getElementById('s_ac').checked, document.getElementById('s_ct').value); closeModal(); await SQ.refreshServices(); toast('تم الحفظ'); viewServices(); } catch (e) { fail(e); }
+      try { await db.adminSaveService(code, s ? s.id : '', nm, ic, document.getElementById('s_ac').checked, document.getElementById('s_ct').value, document.getElementById('s_ft').checked, document.getElementById('s_tg').value); closeModal(); await SQ.refreshServices(); toast('تم الحفظ'); viewServices(); } catch (e) { fail(e); }
     });
   }
 
