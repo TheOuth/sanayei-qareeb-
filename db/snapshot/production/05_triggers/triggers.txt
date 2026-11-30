@@ -1,0 +1,39 @@
+-- ARCHIVAL SNAPSHOT (read-only catalog export, project pwqtvixjkpvyajqmfqpa, 2026-11-30). NOT A MIGRATION. DO NOT EXECUTE.
+-- notifications.push_on_notification enabled=O function=trg_push_notification
+CREATE TRIGGER push_on_notification AFTER INSERT ON public.notifications FOR EACH ROW EXECUTE FUNCTION trg_push_notification();
+-- providers.audit_providers_d enabled=O function=trg_audit_providers
+CREATE TRIGGER audit_providers_d AFTER DELETE ON public.providers FOR EACH ROW EXECUTE FUNCTION trg_audit_providers();
+-- providers.audit_providers_u enabled=O function=trg_audit_providers
+CREATE TRIGGER audit_providers_u AFTER UPDATE ON public.providers FOR EACH ROW EXECUTE FUNCTION trg_audit_providers();
+-- providers.ban_check_biu enabled=O function=trg_ban_check
+CREATE TRIGGER ban_check_biu BEFORE INSERT OR UPDATE OF name, birth_date, email, phone ON public.providers FOR EACH ROW EXECUTE FUNCTION trg_ban_check();
+-- providers.notif_provider_au enabled=O function=trg_notif_provider
+CREATE TRIGGER notif_provider_au AFTER UPDATE OF status, verified ON public.providers FOR EACH ROW EXECUTE FUNCTION trg_notif_provider();
+-- providers.providers_check_price enabled=O function=trg_check_price
+CREATE TRIGGER providers_check_price BEFORE INSERT OR UPDATE OF price, price_max ON public.providers FOR EACH ROW EXECUTE FUNCTION trg_check_price();
+-- providers.providers_email_bu enabled=O function=providers_email_reset
+CREATE TRIGGER providers_email_bu BEFORE UPDATE OF email ON public.providers FOR EACH ROW EXECUTE FUNCTION providers_email_reset();
+-- providers.providers_gray_pending enabled=O function=trg_gray_pending
+CREATE TRIGGER providers_gray_pending BEFORE INSERT OR UPDATE ON public.providers FOR EACH ROW EXECUTE FUNCTION trg_gray_pending();
+-- providers.providers_sync_account enabled=O function=trg_provider_sync_account
+CREATE TRIGGER providers_sync_account AFTER INSERT OR UPDATE OF phone, name, email, email_verified, password_hash, account_id ON public.providers FOR EACH ROW EXECUTE FUNCTION trg_provider_sync_account();
+-- providers.providers_username_bi enabled=O function=providers_set_username
+CREATE TRIGGER providers_username_bi BEFORE INSERT ON public.providers FOR EACH ROW EXECUTE FUNCTION providers_set_username();
+-- providers.rate_providers enabled=O function=trg_rate_providers
+CREATE TRIGGER rate_providers BEFORE INSERT ON public.providers FOR EACH ROW EXECUTE FUNCTION trg_rate_providers();
+-- reports.rate_reports enabled=O function=trg_rate_reports
+CREATE TRIGGER rate_reports BEFORE INSERT ON public.reports FOR EACH ROW EXECUTE FUNCTION trg_rate_reports();
+-- requests.commission_au enabled=O function=trg_commission
+CREATE TRIGGER commission_au AFTER UPDATE OF status, prov_confirm ON public.requests FOR EACH ROW WHEN (((new.status = 'done'::text) AND (new.prov_confirm = 'done'::text) AND (NOT ((old.status = 'done'::text) AND (NOT (old.prov_confirm IS DISTINCT FROM 'done'::text)))))) EXECUTE FUNCTION trg_commission();
+-- requests.notif_done_au enabled=O function=trg_notif_done
+CREATE TRIGGER notif_done_au AFTER UPDATE OF status, prov_confirm ON public.requests FOR EACH ROW EXECUTE FUNCTION trg_notif_done();
+-- requests.notif_request_ai enabled=O function=trg_notif_request
+CREATE TRIGGER notif_request_ai AFTER INSERT ON public.requests FOR EACH ROW EXECUTE FUNCTION trg_notif_request();
+-- requests.push_client_accept enabled=O function=trg_push_client_accept
+CREATE TRIGGER push_client_accept AFTER UPDATE OF accept_status ON public.requests FOR EACH ROW WHEN (((new.accept_status = 'accepted'::text) AND (old.accept_status = 'pending'::text))) EXECUTE FUNCTION trg_push_client_accept();
+-- requests.push_client_prov_done enabled=O function=trg_push_client_prov_done
+CREATE TRIGGER push_client_prov_done AFTER UPDATE OF prov_confirm ON public.requests FOR EACH ROW WHEN (((new.prov_confirm = 'done'::text) AND (old.prov_confirm IS DISTINCT FROM 'done'::text) AND (new.status = 'new'::text))) EXECUTE FUNCTION trg_push_client_prov_done();
+-- requests.rate_requests enabled=O function=trg_rate_requests
+CREATE TRIGGER rate_requests BEFORE INSERT ON public.requests FOR EACH ROW EXECUTE FUNCTION trg_rate_requests();
+-- reviews.notif_review_ai enabled=O function=trg_notif_review
+CREATE TRIGGER notif_review_ai AFTER INSERT ON public.reviews FOR EACH ROW EXECUTE FUNCTION trg_notif_review();

@@ -1,0 +1,2087 @@
+[
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "account_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "code_hash",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "expires_at",
+    "type": "timestamp with time zone",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "attempts",
+    "type": "integer",
+    "default": "0",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "sent_at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "day",
+    "type": "date",
+    "default": "CURRENT_DATE",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "sent_today",
+    "type": "integer",
+    "default": "1",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "account_delete_codes",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "id",
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "token",
+    "type": "text",
+    "default": "encode(gen_random_bytes(24), 'hex'::text)",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "name",
+    "type": "text",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "phone",
+    "type": "text",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "email",
+    "type": "text",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "email_verified",
+    "type": "boolean",
+    "default": "false",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "password_hash",
+    "type": "text",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "login_fails",
+    "type": "integer",
+    "default": "0",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "locked_until",
+    "type": "timestamp with time zone",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "created_at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "last_seen",
+    "type": "timestamp with time zone",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "birth_date",
+    "type": "date",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "accounts",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "key",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "value",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "app_settings",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "id",
+    "type": "bigint",
+    "default": "nextval('audit_log_id_seq'::regclass)",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "action",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "provider_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "detail",
+    "type": "text",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "audit_log",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": false,
+  "cols": [
+   {
+    "n": "last_value",
+    "type": "bigint",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "log_cnt",
+    "type": "bigint",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "is_called",
+    "type": "boolean",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "S",
+  "name": "audit_log_id_seq",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "id",
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "provider_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "kind",
+    "type": "text",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "body",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "status",
+    "type": "text",
+    "default": "'pending'::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "admin_note",
+    "type": "text",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "created_at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "decided_at",
+    "type": "timestamp with time zone",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "ban_appeals",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "id",
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "provider_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "name",
+    "type": "text",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "name_norm",
+    "type": "text",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "birth_date",
+    "type": "date",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "phone",
+    "type": "text",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "email",
+    "type": "text",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "reason",
+    "type": "text",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "created_at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "lifted_at",
+    "type": "timestamp with time zone",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "bans",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "fcm",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "anon_id",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "updated_at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "account_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "client_devices",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "id",
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "provider_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "amount",
+    "type": "numeric(12,0)",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "note",
+    "type": "text",
+    "default": "''::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "paid_at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "seq",
+    "type": "bigint",
+    "default": null,
+    "notnull": true,
+    "identity": "a",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "commission_payments",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": false,
+  "cols": [
+   {
+    "n": "last_value",
+    "type": "bigint",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "log_cnt",
+    "type": "bigint",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "is_called",
+    "type": "boolean",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "S",
+  "name": "commission_payments_seq_seq",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "id",
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "provider_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "request_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "amount",
+    "type": "numeric",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "status",
+    "type": "text",
+    "default": "'due'::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "created_at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "paid_at",
+    "type": "timestamp with time zone",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "commissions",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "id",
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "provider_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "name",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "note",
+    "type": "text",
+    "default": "''::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "status",
+    "type": "text",
+    "default": "'pending'::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "admin_note",
+    "type": "text",
+    "default": "''::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "suggest",
+    "type": "text",
+    "default": "''::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "service_id",
+    "type": "text",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "created_at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "decided_at",
+    "type": "timestamp with time zone",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "custom_services",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "provider_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "code_hash",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "expires_at",
+    "type": "timestamp with time zone",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "attempts",
+    "type": "integer",
+    "default": "0",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "sent_at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "day",
+    "type": "date",
+    "default": "CURRENT_DATE",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "sent_today",
+    "type": "integer",
+    "default": "1",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "delete_codes",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "fcm",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "provider_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "updated_at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "device_tokens",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "provider_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "email",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "code_hash",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "expires_at",
+    "type": "timestamp with time zone",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "attempts",
+    "type": "integer",
+    "default": "0",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "sent_at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "day",
+    "type": "date",
+    "default": "CURRENT_DATE",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "sent_today",
+    "type": "integer",
+    "default": "1",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "email_codes",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "id",
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "kind",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "url",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "descr",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "email",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "account_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "provider_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "reporter_name",
+    "type": "text",
+    "default": "''::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "reporter_kind",
+    "type": "text",
+    "default": "''::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "status",
+    "type": "text",
+    "default": "'new'::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "admin_note",
+    "type": "text",
+    "default": "''::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "ack_sent",
+    "type": "boolean",
+    "default": "false",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "created_at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "updated_at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "issue_reports",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "provider_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "notif_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "notif_hidden",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "provider_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "notif_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "notif_seen",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "id",
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "provider_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "kind",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "title",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "body",
+    "type": "text",
+    "default": "''::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "created_at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "notifications",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "id",
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "token",
+    "type": "text",
+    "default": "encode(gen_random_bytes(24), 'hex'::text)",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "name",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "phone",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "whatsapp",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "state_id",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "city_id",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "hood",
+    "type": "text",
+    "default": "''::text",
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "lat",
+    "type": "double precision",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "lng",
+    "type": "double precision",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "radius",
+    "type": "text",
+    "default": "'10'::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "services",
+    "type": "text[]",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "experience",
+    "type": "integer",
+    "default": "0",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "price",
+    "type": "integer",
+    "default": "0",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "bio",
+    "type": "text",
+    "default": "''::text",
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "work_from",
+    "type": "text",
+    "default": "'08:00'::text",
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "work_to",
+    "type": "text",
+    "default": "'20:00'::text",
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "status",
+    "type": "text",
+    "default": "'pending'::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "available",
+    "type": "boolean",
+    "default": "false",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "last_seen",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "created_at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "password_hash",
+    "type": "text",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "login_fails",
+    "type": "integer",
+    "default": "0",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "locked_until",
+    "type": "timestamp with time zone",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "admin_note",
+    "type": "text",
+    "default": "''::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "photo",
+    "type": "text",
+    "default": "''::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "verified",
+    "type": "boolean",
+    "default": "false",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "verify_doc",
+    "type": "text",
+    "default": "''::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "verified_at",
+    "type": "timestamp with time zone",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "birth_date",
+    "type": "date",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "username",
+    "type": "text",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "username_changed",
+    "type": "boolean",
+    "default": "false",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "email",
+    "type": "text",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "email_verified",
+    "type": "boolean",
+    "default": "false",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "notif_read_at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "gray_status",
+    "type": "text",
+    "default": "'none'::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "badge_manual",
+    "type": "text",
+    "default": "''::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "badge_reason",
+    "type": "text",
+    "default": "''::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "price_max",
+    "type": "integer",
+    "default": "0",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "open_days",
+    "type": "integer",
+    "default": "0",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "last_open_day",
+    "type": "date",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "ban_match",
+    "type": "uuid",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "inactive_reminded_at",
+    "type": "timestamp with time zone",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "account_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "providers",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "k",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "v",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "push_cfg",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "provider_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "code_hash",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "expires_at",
+    "type": "timestamp with time zone",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "attempts",
+    "type": "integer",
+    "default": "0",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "sent_at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "day",
+    "type": "date",
+    "default": "CURRENT_DATE",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "sent_today",
+    "type": "integer",
+    "default": "1",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "pw_reset_codes",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "k",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "n",
+    "type": "integer",
+    "default": "0",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "win",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "rate_limits",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "id",
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "provider_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "anon_id",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "reason",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "status",
+    "type": "text",
+    "default": "'open'::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "created_at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "reporter_name",
+    "type": "text",
+    "default": "''::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "reports",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "id",
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "provider_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "anon_id",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "service",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "city_id",
+    "type": "text",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "channel",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "status",
+    "type": "text",
+    "default": "'new'::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "created_at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "prov_confirm",
+    "type": "text",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "prov_amount",
+    "type": "numeric(12,0)",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "prov_at",
+    "type": "timestamp with time zone",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "accept_status",
+    "type": "text",
+    "default": "'pending'::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "responded_at",
+    "type": "timestamp with time zone",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "accepted_at",
+    "type": "timestamp with time zone",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "reminded_at",
+    "type": "timestamp with time zone",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "stall_stage",
+    "type": "integer",
+    "default": "0",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "client_account_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "requests",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "name",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "note",
+    "type": "text",
+    "default": "''::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "assigned_to",
+    "type": "uuid",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "created_at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "reserved_usernames",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "id",
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "request_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "provider_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "stars",
+    "type": "integer",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "comment",
+    "type": "text",
+    "default": "''::text",
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "success",
+    "type": "boolean",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "created_at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "reviews",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "id",
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "request_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "provider_id",
+    "type": "uuid",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "stars",
+    "type": "integer",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "comment",
+    "type": "text",
+    "default": "''::text",
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "success",
+    "type": "boolean",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "created_at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "hidden_at",
+    "type": "timestamp with time zone",
+    "default": "now()",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "reason",
+    "type": "text",
+    "default": null,
+    "notnull": false,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "reviews_hidden",
+  "owner": "postgres",
+  "force_rls": false
+ },
+ {
+  "rls": true,
+  "cols": [
+   {
+    "n": "id",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "name",
+    "type": "text",
+    "default": null,
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "icon",
+    "type": "text",
+    "default": "'\ud83d\udd27'::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "sort",
+    "type": "integer",
+    "default": "0",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "active",
+    "type": "boolean",
+    "default": "true",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "cat",
+    "type": "text",
+    "default": "''::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "featured",
+    "type": "boolean",
+    "default": "false",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "feat_order",
+    "type": "integer",
+    "default": "0",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   },
+   {
+    "n": "tag",
+    "type": "text",
+    "default": "''::text",
+    "notnull": true,
+    "identity": "",
+    "generated": ""
+   }
+  ],
+  "kind": "r",
+  "name": "services",
+  "owner": "postgres",
+  "force_rls": false
+ }
+]

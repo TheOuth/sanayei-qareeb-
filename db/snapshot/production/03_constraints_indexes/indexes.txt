@@ -1,0 +1,111 @@
+-- ARCHIVAL SNAPSHOT (read-only catalog export, project pwqtvixjkpvyajqmfqpa, 2026-11-30). NOT A MIGRATION. DO NOT EXECUTE.
+-- account_delete_codes.account_delete_codes_pkey
+CREATE UNIQUE INDEX account_delete_codes_pkey ON public.account_delete_codes USING btree (account_id);
+-- accounts.accounts_email_uq
+CREATE UNIQUE INDEX accounts_email_uq ON public.accounts USING btree (lower(email)) WHERE email_verified;
+-- accounts.accounts_phone_key
+CREATE UNIQUE INDEX accounts_phone_key ON public.accounts USING btree (phone);
+-- accounts.accounts_pkey
+CREATE UNIQUE INDEX accounts_pkey ON public.accounts USING btree (id);
+-- app_settings.app_settings_pkey
+CREATE UNIQUE INDEX app_settings_pkey ON public.app_settings USING btree (key);
+-- audit_log.audit_log_pkey
+CREATE UNIQUE INDEX audit_log_pkey ON public.audit_log USING btree (id);
+-- ban_appeals.ban_appeals_pkey
+CREATE UNIQUE INDEX ban_appeals_pkey ON public.ban_appeals USING btree (id);
+-- ban_appeals.ban_appeals_provider
+CREATE INDEX ban_appeals_provider ON public.ban_appeals USING btree (provider_id, created_at DESC);
+-- bans.bans_birth
+CREATE INDEX bans_birth ON public.bans USING btree (birth_date) WHERE (lifted_at IS NULL);
+-- bans.bans_email
+CREATE INDEX bans_email ON public.bans USING btree (email) WHERE (lifted_at IS NULL);
+-- bans.bans_phone
+CREATE INDEX bans_phone ON public.bans USING btree (phone) WHERE (lifted_at IS NULL);
+-- bans.bans_pkey
+CREATE UNIQUE INDEX bans_pkey ON public.bans USING btree (id);
+-- client_devices.client_devices_anon_idx
+CREATE INDEX client_devices_anon_idx ON public.client_devices USING btree (anon_id);
+-- client_devices.client_devices_pkey
+CREATE UNIQUE INDEX client_devices_pkey ON public.client_devices USING btree (fcm);
+-- commission_payments.commission_payments_pkey
+CREATE UNIQUE INDEX commission_payments_pkey ON public.commission_payments USING btree (id);
+-- commission_payments.commission_payments_provider
+CREATE INDEX commission_payments_provider ON public.commission_payments USING btree (provider_id, paid_at DESC);
+-- commissions.commissions_pkey
+CREATE UNIQUE INDEX commissions_pkey ON public.commissions USING btree (id);
+-- commissions.commissions_prov_idx
+CREATE INDEX commissions_prov_idx ON public.commissions USING btree (provider_id, status);
+-- commissions.commissions_request_id_key
+CREATE UNIQUE INDEX commissions_request_id_key ON public.commissions USING btree (request_id);
+-- custom_services.custom_services_pkey
+CREATE UNIQUE INDEX custom_services_pkey ON public.custom_services USING btree (id);
+-- custom_services.custom_services_prov
+CREATE INDEX custom_services_prov ON public.custom_services USING btree (provider_id, created_at DESC);
+-- custom_services.custom_services_status
+CREATE INDEX custom_services_status ON public.custom_services USING btree (status, created_at);
+-- delete_codes.delete_codes_pkey
+CREATE UNIQUE INDEX delete_codes_pkey ON public.delete_codes USING btree (provider_id);
+-- device_tokens.device_tokens_pkey
+CREATE UNIQUE INDEX device_tokens_pkey ON public.device_tokens USING btree (fcm);
+-- device_tokens.device_tokens_prov
+CREATE INDEX device_tokens_prov ON public.device_tokens USING btree (provider_id);
+-- email_codes.email_codes_pkey
+CREATE UNIQUE INDEX email_codes_pkey ON public.email_codes USING btree (provider_id);
+-- issue_reports.issue_reports_pkey
+CREATE UNIQUE INDEX issue_reports_pkey ON public.issue_reports USING btree (id);
+-- notif_hidden.notif_hidden_pkey
+CREATE UNIQUE INDEX notif_hidden_pkey ON public.notif_hidden USING btree (provider_id, notif_id);
+-- notif_seen.notif_seen_pkey
+CREATE UNIQUE INDEX notif_seen_pkey ON public.notif_seen USING btree (provider_id, notif_id);
+-- notifications.notifications_pkey
+CREATE UNIQUE INDEX notifications_pkey ON public.notifications USING btree (id);
+-- notifications.notifications_prov_idx
+CREATE INDEX notifications_prov_idx ON public.notifications USING btree (provider_id, created_at DESC);
+-- providers.providers_account_idx
+CREATE INDEX providers_account_idx ON public.providers USING btree (account_id);
+-- providers.providers_approved_city
+CREATE INDEX providers_approved_city ON public.providers USING btree (city_id) WHERE (status = 'approved'::text);
+-- providers.providers_phone_key
+CREATE UNIQUE INDEX providers_phone_key ON public.providers USING btree (phone);
+-- providers.providers_pkey
+CREATE UNIQUE INDEX providers_pkey ON public.providers USING btree (id);
+-- providers.providers_services_gin
+CREATE INDEX providers_services_gin ON public.providers USING gin (services);
+-- providers.providers_status
+CREATE INDEX providers_status ON public.providers USING btree (status, created_at DESC);
+-- providers.providers_username_uq
+CREATE UNIQUE INDEX providers_username_uq ON public.providers USING btree (lower(username));
+-- push_cfg.push_cfg_pkey
+CREATE UNIQUE INDEX push_cfg_pkey ON public.push_cfg USING btree (k);
+-- pw_reset_codes.pw_reset_codes_pkey
+CREATE UNIQUE INDEX pw_reset_codes_pkey ON public.pw_reset_codes USING btree (provider_id);
+-- rate_limits.rate_limits_pkey
+CREATE UNIQUE INDEX rate_limits_pkey ON public.rate_limits USING btree (k);
+-- reports.reports_pkey
+CREATE UNIQUE INDEX reports_pkey ON public.reports USING btree (id);
+-- reports.reports_prov_status
+CREATE INDEX reports_prov_status ON public.reports USING btree (provider_id, status);
+-- requests.requests_anon
+CREATE INDEX requests_anon ON public.requests USING btree (anon_id);
+-- requests.requests_anon_idx
+CREATE INDEX requests_anon_idx ON public.requests USING btree (anon_id, created_at DESC);
+-- requests.requests_client_account_idx
+CREATE INDEX requests_client_account_idx ON public.requests USING btree (client_account_id);
+-- requests.requests_created
+CREATE INDEX requests_created ON public.requests USING btree (created_at DESC);
+-- requests.requests_pkey
+CREATE UNIQUE INDEX requests_pkey ON public.requests USING btree (id);
+-- requests.requests_prov_chan_idx
+CREATE INDEX requests_prov_chan_idx ON public.requests USING btree (provider_id, channel, created_at DESC);
+-- requests.requests_provider
+CREATE INDEX requests_provider ON public.requests USING btree (provider_id, created_at);
+-- reserved_usernames.reserved_usernames_pkey
+CREATE UNIQUE INDEX reserved_usernames_pkey ON public.reserved_usernames USING btree (name);
+-- reviews.reviews_pkey
+CREATE UNIQUE INDEX reviews_pkey ON public.reviews USING btree (id);
+-- reviews.reviews_provider
+CREATE INDEX reviews_provider ON public.reviews USING btree (provider_id, created_at DESC);
+-- reviews.reviews_request_id_key
+CREATE UNIQUE INDEX reviews_request_id_key ON public.reviews USING btree (request_id);
+-- services.services_pkey
+CREATE UNIQUE INDEX services_pkey ON public.services USING btree (id);

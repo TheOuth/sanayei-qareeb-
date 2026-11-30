@@ -1,0 +1,67 @@
+-- ARCHIVAL SNAPSHOT (read-only catalog export, project pwqtvixjkpvyajqmfqpa, 2026-11-30). NOT A MIGRATION. DO NOT EXECUTE.
+account_delete_codes	account_delete_codes_account_id_fkey	f	FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+account_delete_codes	account_delete_codes_pkey	p	PRIMARY KEY (account_id)
+accounts	accounts_phone_key	u	UNIQUE (phone)
+accounts	accounts_pkey	p	PRIMARY KEY (id)
+app_settings	app_settings_pkey	p	PRIMARY KEY (key)
+audit_log	audit_log_pkey	p	PRIMARY KEY (id)
+ban_appeals	ban_appeals_pkey	p	PRIMARY KEY (id)
+ban_appeals	ban_appeals_provider_id_fkey	f	FOREIGN KEY (provider_id) REFERENCES providers(id) ON DELETE CASCADE
+ban_appeals	ban_appeals_status_check	c	CHECK ((status = ANY (ARRAY['pending'::text, 'accepted'::text, 'rejected'::text])))
+bans	bans_pkey	p	PRIMARY KEY (id)
+client_devices	client_devices_account_id_fkey	f	FOREIGN KEY (account_id) REFERENCES accounts(id)
+client_devices	client_devices_pkey	p	PRIMARY KEY (fcm)
+commission_payments	commission_payments_amount_check	c	CHECK (((amount > (0)::numeric) AND (amount <= (100000000)::numeric)))
+commission_payments	commission_payments_pkey	p	PRIMARY KEY (id)
+commission_payments	commission_payments_provider_id_fkey	f	FOREIGN KEY (provider_id) REFERENCES providers(id) ON DELETE CASCADE
+commissions	commissions_pkey	p	PRIMARY KEY (id)
+commissions	commissions_provider_id_fkey	f	FOREIGN KEY (provider_id) REFERENCES providers(id) ON DELETE CASCADE
+commissions	commissions_request_id_fkey	f	FOREIGN KEY (request_id) REFERENCES requests(id) ON DELETE CASCADE
+commissions	commissions_request_id_key	u	UNIQUE (request_id)
+commissions	commissions_status_check	c	CHECK ((status = ANY (ARRAY['due'::text, 'paid'::text])))
+custom_services	custom_services_pkey	p	PRIMARY KEY (id)
+custom_services	custom_services_provider_id_fkey	f	FOREIGN KEY (provider_id) REFERENCES providers(id) ON DELETE CASCADE
+custom_services	custom_services_status_check	c	CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text])))
+delete_codes	delete_codes_pkey	p	PRIMARY KEY (provider_id)
+delete_codes	delete_codes_provider_id_fkey	f	FOREIGN KEY (provider_id) REFERENCES providers(id) ON DELETE CASCADE
+device_tokens	device_tokens_pkey	p	PRIMARY KEY (fcm)
+device_tokens	device_tokens_provider_id_fkey	f	FOREIGN KEY (provider_id) REFERENCES providers(id) ON DELETE CASCADE
+email_codes	email_codes_pkey	p	PRIMARY KEY (provider_id)
+email_codes	email_codes_provider_id_fkey	f	FOREIGN KEY (provider_id) REFERENCES providers(id) ON DELETE CASCADE
+issue_reports	issue_reports_pkey	p	PRIMARY KEY (id)
+notif_hidden	notif_hidden_pkey	p	PRIMARY KEY (provider_id, notif_id)
+notif_hidden	notif_hidden_provider_id_fkey	f	FOREIGN KEY (provider_id) REFERENCES providers(id) ON DELETE CASCADE
+notif_seen	notif_seen_pkey	p	PRIMARY KEY (provider_id, notif_id)
+notif_seen	notif_seen_provider_id_fkey	f	FOREIGN KEY (provider_id) REFERENCES providers(id) ON DELETE CASCADE
+notifications	notifications_pkey	p	PRIMARY KEY (id)
+notifications	notifications_provider_id_fkey	f	FOREIGN KEY (provider_id) REFERENCES providers(id) ON DELETE CASCADE
+providers	providers_account_id_fkey	f	FOREIGN KEY (account_id) REFERENCES accounts(id)
+providers	providers_badge_manual_check	c	CHECK ((badge_manual = ANY (ARRAY[''::text, 'gray'::text, 'green'::text, 'blue'::text, 'gold'::text])))
+providers	providers_gray_status_check	c	CHECK ((gray_status = ANY (ARRAY['none'::text, 'pending'::text, 'approved'::text, 'rejected'::text])))
+providers	providers_phone_key	u	UNIQUE (phone)
+providers	providers_pkey	p	PRIMARY KEY (id)
+providers	providers_status_check	c	CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text, 'suspended'::text, 'banned'::text])))
+push_cfg	push_cfg_pkey	p	PRIMARY KEY (k)
+pw_reset_codes	pw_reset_codes_pkey	p	PRIMARY KEY (provider_id)
+pw_reset_codes	pw_reset_codes_provider_id_fkey	f	FOREIGN KEY (provider_id) REFERENCES providers(id) ON DELETE CASCADE
+rate_limits	rate_limits_pkey	p	PRIMARY KEY (k)
+reports	reports_pkey	p	PRIMARY KEY (id)
+reports	reports_provider_id_fkey	f	FOREIGN KEY (provider_id) REFERENCES providers(id) ON DELETE CASCADE
+reports	reports_status_check	c	CHECK ((status = ANY (ARRAY['open'::text, 'resolved'::text])))
+requests	requests_accept_status_check	c	CHECK ((accept_status = ANY (ARRAY['pending'::text, 'accepted'::text, 'declined'::text, 'taken'::text, 'cancelled'::text, 'expired'::text, 'lapsed'::text])))
+requests	requests_channel_check	c	CHECK ((channel = ANY (ARRAY['call'::text, 'whatsapp'::text, 'app'::text])))
+requests	requests_client_account_id_fkey	f	FOREIGN KEY (client_account_id) REFERENCES accounts(id)
+requests	requests_pkey	p	PRIMARY KEY (id)
+requests	requests_prov_amount_check	c	CHECK (((prov_amount IS NULL) OR ((prov_amount >= (0)::numeric) AND (prov_amount <= (1000000000)::numeric))))
+requests	requests_prov_confirm_check	c	CHECK ((prov_confirm = ANY (ARRAY['done'::text, 'not_done'::text])))
+requests	requests_provider_id_fkey	f	FOREIGN KEY (provider_id) REFERENCES providers(id) ON DELETE CASCADE
+requests	requests_status_check	c	CHECK ((status = ANY (ARRAY['new'::text, 'done'::text, 'failed'::text, 'not_agreed'::text])))
+reserved_usernames	reserved_usernames_assigned_to_fkey	f	FOREIGN KEY (assigned_to) REFERENCES providers(id) ON DELETE SET NULL
+reserved_usernames	reserved_usernames_name_check	c	CHECK ((name ~ '^[a-z][a-z0-9_]{2,19}$'::text))
+reserved_usernames	reserved_usernames_pkey	p	PRIMARY KEY (name)
+reviews	reviews_pkey	p	PRIMARY KEY (id)
+reviews	reviews_provider_id_fkey	f	FOREIGN KEY (provider_id) REFERENCES providers(id) ON DELETE CASCADE
+reviews	reviews_request_id_fkey	f	FOREIGN KEY (request_id) REFERENCES requests(id) ON DELETE CASCADE
+reviews	reviews_request_id_key	u	UNIQUE (request_id)
+reviews	reviews_stars_check	c	CHECK (((stars >= 1) AND (stars <= 5)))
+services	services_pkey	p	PRIMARY KEY (id)

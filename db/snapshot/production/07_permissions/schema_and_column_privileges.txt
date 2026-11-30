@@ -1,0 +1,6 @@
+-- ARCHIVAL SNAPSHOT (read-only catalog export, 2026-11-30). NOT A MIGRATION. DO NOT EXECUTE.
+Schema public USAGE: anon=true authenticated=true service_role=true
+Schema public CREATE: anon=false authenticated=false service_role=false
+Column-level ACLs (pg_attribute.attacl) in schema public: none (0 rows)
+Function EXECUTE privileges: see proacl in each file header under ../04_functions/ and ../00_metadata/functions_manifest.json
+Relation/sequence ACLs: see relation_acls.txt

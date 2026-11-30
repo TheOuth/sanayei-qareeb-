@@ -1,0 +1,307 @@
+-- ARCHIVAL SNAPSHOT (read-only catalog export, project pwqtvixjkpvyajqmfqpa, 2026-11-30). NOT A MIGRATION. DO NOT EXECUTE.
+-- TABLE public.account_delete_codes (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   account_id  uuid NOT NULL
+--   code_hash  text NOT NULL
+--   expires_at  timestamp with time zone NOT NULL
+--   attempts  integer NOT NULL DEFAULT 0
+--   sent_at  timestamp with time zone NOT NULL DEFAULT now()
+--   day  date NOT NULL DEFAULT CURRENT_DATE
+--   sent_today  integer NOT NULL DEFAULT 1
+
+-- TABLE public.accounts (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   id  uuid NOT NULL DEFAULT gen_random_uuid()
+--   token  text NOT NULL DEFAULT encode(gen_random_bytes(24), 'hex'::text)
+--   name  text
+--   phone  text
+--   email  text
+--   email_verified  boolean NOT NULL DEFAULT false
+--   password_hash  text
+--   login_fails  integer NOT NULL DEFAULT 0
+--   locked_until  timestamp with time zone
+--   created_at  timestamp with time zone NOT NULL DEFAULT now()
+--   last_seen  timestamp with time zone
+--   birth_date  date
+
+-- TABLE public.app_settings (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   key  text NOT NULL
+--   value  text NOT NULL
+
+-- TABLE public.audit_log (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   id  bigint NOT NULL DEFAULT nextval('audit_log_id_seq'::regclass)
+--   at  timestamp with time zone NOT NULL DEFAULT now()
+--   action  text NOT NULL
+--   provider_id  uuid
+--   detail  text
+
+-- SEQUENCE public.audit_log_id_seq (owner postgres)
+
+-- TABLE public.ban_appeals (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   id  uuid NOT NULL DEFAULT gen_random_uuid()
+--   provider_id  uuid NOT NULL
+--   kind  text
+--   body  text NOT NULL
+--   status  text NOT NULL DEFAULT 'pending'::text
+--   admin_note  text
+--   created_at  timestamp with time zone NOT NULL DEFAULT now()
+--   decided_at  timestamp with time zone
+
+-- TABLE public.bans (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   id  uuid NOT NULL DEFAULT gen_random_uuid()
+--   provider_id  uuid
+--   name  text
+--   name_norm  text
+--   birth_date  date
+--   phone  text
+--   email  text
+--   reason  text
+--   created_at  timestamp with time zone NOT NULL DEFAULT now()
+--   lifted_at  timestamp with time zone
+
+-- TABLE public.client_devices (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   fcm  text NOT NULL
+--   anon_id  text NOT NULL
+--   updated_at  timestamp with time zone NOT NULL DEFAULT now()
+--   account_id  uuid
+
+-- TABLE public.commission_payments (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   id  uuid NOT NULL DEFAULT gen_random_uuid()
+--   provider_id  uuid NOT NULL
+--   amount  numeric(12,0) NOT NULL
+--   note  text NOT NULL DEFAULT ''::text
+--   paid_at  timestamp with time zone NOT NULL DEFAULT now()
+--   seq  bigint NOT NULL IDENTITY=a
+
+-- SEQUENCE public.commission_payments_seq_seq (owner postgres)
+
+-- TABLE public.commissions (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   id  uuid NOT NULL DEFAULT gen_random_uuid()
+--   provider_id  uuid NOT NULL
+--   request_id  uuid NOT NULL
+--   amount  numeric NOT NULL
+--   status  text NOT NULL DEFAULT 'due'::text
+--   created_at  timestamp with time zone NOT NULL DEFAULT now()
+--   paid_at  timestamp with time zone
+
+-- TABLE public.custom_services (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   id  uuid NOT NULL DEFAULT gen_random_uuid()
+--   provider_id  uuid NOT NULL
+--   name  text NOT NULL
+--   note  text NOT NULL DEFAULT ''::text
+--   status  text NOT NULL DEFAULT 'pending'::text
+--   admin_note  text NOT NULL DEFAULT ''::text
+--   suggest  text NOT NULL DEFAULT ''::text
+--   service_id  text
+--   created_at  timestamp with time zone NOT NULL DEFAULT now()
+--   decided_at  timestamp with time zone
+
+-- TABLE public.delete_codes (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   provider_id  uuid NOT NULL
+--   code_hash  text NOT NULL
+--   expires_at  timestamp with time zone NOT NULL
+--   attempts  integer NOT NULL DEFAULT 0
+--   sent_at  timestamp with time zone NOT NULL DEFAULT now()
+--   day  date NOT NULL DEFAULT CURRENT_DATE
+--   sent_today  integer NOT NULL DEFAULT 1
+
+-- TABLE public.device_tokens (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   fcm  text NOT NULL
+--   provider_id  uuid NOT NULL
+--   updated_at  timestamp with time zone NOT NULL DEFAULT now()
+
+-- TABLE public.email_codes (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   provider_id  uuid NOT NULL
+--   email  text NOT NULL
+--   code_hash  text NOT NULL
+--   expires_at  timestamp with time zone NOT NULL
+--   attempts  integer NOT NULL DEFAULT 0
+--   sent_at  timestamp with time zone NOT NULL DEFAULT now()
+--   day  date NOT NULL DEFAULT CURRENT_DATE
+--   sent_today  integer NOT NULL DEFAULT 1
+
+-- TABLE public.issue_reports (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   id  uuid NOT NULL DEFAULT gen_random_uuid()
+--   kind  text NOT NULL
+--   url  text NOT NULL
+--   descr  text NOT NULL
+--   email  text NOT NULL
+--   account_id  uuid
+--   provider_id  uuid
+--   reporter_name  text NOT NULL DEFAULT ''::text
+--   reporter_kind  text NOT NULL DEFAULT ''::text
+--   status  text NOT NULL DEFAULT 'new'::text
+--   admin_note  text NOT NULL DEFAULT ''::text
+--   ack_sent  boolean NOT NULL DEFAULT false
+--   created_at  timestamp with time zone NOT NULL DEFAULT now()
+--   updated_at  timestamp with time zone NOT NULL DEFAULT now()
+
+-- TABLE public.notif_hidden (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   provider_id  uuid NOT NULL
+--   notif_id  uuid NOT NULL
+
+-- TABLE public.notif_seen (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   provider_id  uuid NOT NULL
+--   notif_id  uuid NOT NULL
+
+-- TABLE public.notifications (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   id  uuid NOT NULL DEFAULT gen_random_uuid()
+--   provider_id  uuid
+--   kind  text NOT NULL
+--   title  text NOT NULL
+--   body  text NOT NULL DEFAULT ''::text
+--   created_at  timestamp with time zone NOT NULL DEFAULT now()
+
+-- TABLE public.providers (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   id  uuid NOT NULL DEFAULT gen_random_uuid()
+--   token  text NOT NULL DEFAULT encode(gen_random_bytes(24), 'hex'::text)
+--   name  text NOT NULL
+--   phone  text NOT NULL
+--   whatsapp  text NOT NULL
+--   state_id  text NOT NULL
+--   city_id  text NOT NULL
+--   hood  text DEFAULT ''::text
+--   lat  double precision NOT NULL
+--   lng  double precision NOT NULL
+--   radius  text NOT NULL DEFAULT '10'::text
+--   services  text[] NOT NULL
+--   experience  integer NOT NULL DEFAULT 0
+--   price  integer NOT NULL DEFAULT 0
+--   bio  text DEFAULT ''::text
+--   work_from  text DEFAULT '08:00'::text
+--   work_to  text DEFAULT '20:00'::text
+--   status  text NOT NULL DEFAULT 'pending'::text
+--   available  boolean NOT NULL DEFAULT false
+--   last_seen  timestamp with time zone NOT NULL DEFAULT now()
+--   created_at  timestamp with time zone NOT NULL DEFAULT now()
+--   password_hash  text
+--   login_fails  integer NOT NULL DEFAULT 0
+--   locked_until  timestamp with time zone
+--   admin_note  text NOT NULL DEFAULT ''::text
+--   photo  text NOT NULL DEFAULT ''::text
+--   verified  boolean NOT NULL DEFAULT false
+--   verify_doc  text NOT NULL DEFAULT ''::text
+--   verified_at  timestamp with time zone
+--   birth_date  date
+--   username  text
+--   username_changed  boolean NOT NULL DEFAULT false
+--   email  text
+--   email_verified  boolean NOT NULL DEFAULT false
+--   notif_read_at  timestamp with time zone NOT NULL DEFAULT now()
+--   gray_status  text NOT NULL DEFAULT 'none'::text
+--   badge_manual  text NOT NULL DEFAULT ''::text
+--   badge_reason  text NOT NULL DEFAULT ''::text
+--   price_max  integer NOT NULL DEFAULT 0
+--   open_days  integer NOT NULL DEFAULT 0
+--   last_open_day  date
+--   ban_match  uuid
+--   inactive_reminded_at  timestamp with time zone
+--   account_id  uuid
+
+-- TABLE public.push_cfg (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   k  text NOT NULL
+--   v  text NOT NULL
+
+-- TABLE public.pw_reset_codes (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   provider_id  uuid NOT NULL
+--   code_hash  text NOT NULL
+--   expires_at  timestamp with time zone NOT NULL
+--   attempts  integer NOT NULL DEFAULT 0
+--   sent_at  timestamp with time zone NOT NULL DEFAULT now()
+--   day  date NOT NULL DEFAULT CURRENT_DATE
+--   sent_today  integer NOT NULL DEFAULT 1
+
+-- TABLE public.rate_limits (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   k  text NOT NULL
+--   n  integer NOT NULL DEFAULT 0
+--   win  timestamp with time zone NOT NULL DEFAULT now()
+
+-- TABLE public.reports (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   id  uuid NOT NULL DEFAULT gen_random_uuid()
+--   provider_id  uuid NOT NULL
+--   anon_id  text NOT NULL
+--   reason  text NOT NULL
+--   status  text NOT NULL DEFAULT 'open'::text
+--   created_at  timestamp with time zone NOT NULL DEFAULT now()
+--   reporter_name  text NOT NULL DEFAULT ''::text
+
+-- TABLE public.requests (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   id  uuid NOT NULL DEFAULT gen_random_uuid()
+--   provider_id  uuid NOT NULL
+--   anon_id  text NOT NULL
+--   service  text NOT NULL
+--   city_id  text
+--   channel  text NOT NULL
+--   status  text NOT NULL DEFAULT 'new'::text
+--   created_at  timestamp with time zone NOT NULL DEFAULT now()
+--   prov_confirm  text
+--   prov_amount  numeric(12,0)
+--   prov_at  timestamp with time zone
+--   accept_status  text NOT NULL DEFAULT 'pending'::text
+--   responded_at  timestamp with time zone
+--   accepted_at  timestamp with time zone
+--   reminded_at  timestamp with time zone
+--   stall_stage  integer NOT NULL DEFAULT 0
+--   client_account_id  uuid
+
+-- TABLE public.reserved_usernames (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   name  text NOT NULL
+--   note  text NOT NULL DEFAULT ''::text
+--   assigned_to  uuid
+--   created_at  timestamp with time zone NOT NULL DEFAULT now()
+
+-- TABLE public.reviews (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   id  uuid NOT NULL DEFAULT gen_random_uuid()
+--   request_id  uuid NOT NULL
+--   provider_id  uuid NOT NULL
+--   stars  integer
+--   comment  text DEFAULT ''::text
+--   success  boolean NOT NULL
+--   created_at  timestamp with time zone NOT NULL DEFAULT now()
+
+-- TABLE public.reviews_hidden (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   id  uuid NOT NULL DEFAULT gen_random_uuid()
+--   request_id  uuid NOT NULL
+--   provider_id  uuid NOT NULL
+--   stars  integer
+--   comment  text DEFAULT ''::text
+--   success  boolean NOT NULL
+--   created_at  timestamp with time zone NOT NULL DEFAULT now()
+--   hidden_at  timestamp with time zone NOT NULL DEFAULT now()
+--   reason  text
+
+-- TABLE public.services (owner postgres) rls=True force_rls=False
+-- columns (descriptive, reconstructed from catalog; NOT a CREATE statement):
+--   id  text NOT NULL
+--   name  text NOT NULL
+--   icon  text NOT NULL DEFAULT '🔧'::text
+--   sort  integer NOT NULL DEFAULT 0
+--   active  boolean NOT NULL DEFAULT true
+--   cat  text NOT NULL DEFAULT ''::text
+--   featured  boolean NOT NULL DEFAULT false
+--   feat_order  integer NOT NULL DEFAULT 0
+--   tag  text NOT NULL DEFAULT ''::text

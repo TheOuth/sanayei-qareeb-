@@ -1,0 +1,3 @@
+-- ARCHIVAL SNAPSHOT (read-only catalog export, project pwqtvixjkpvyajqmfqpa, 2026-11-30). NOT A MIGRATION. DO NOT EXECUTE.
+jobid=1 name=sweep-stalled schedule=7 * * * * active=True
+command: select public.sweep_stalled_requests()

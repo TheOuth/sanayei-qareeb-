@@ -1,0 +1,30 @@
+-- ARCHIVAL SNAPSHOT (read-only catalog export, project pwqtvixjkpvyajqmfqpa, 2026-11-30). NOT A MIGRATION. DO NOT EXECUTE.
+account_delete_codes	kind=r	rls_enabled=True	force=False
+accounts	kind=r	rls_enabled=True	force=False
+app_settings	kind=r	rls_enabled=True	force=False
+audit_log	kind=r	rls_enabled=True	force=False
+ban_appeals	kind=r	rls_enabled=True	force=False
+bans	kind=r	rls_enabled=True	force=False
+client_devices	kind=r	rls_enabled=True	force=False
+commission_payments	kind=r	rls_enabled=True	force=False
+commissions	kind=r	rls_enabled=True	force=False
+custom_services	kind=r	rls_enabled=True	force=False
+delete_codes	kind=r	rls_enabled=True	force=False
+device_tokens	kind=r	rls_enabled=True	force=False
+email_codes	kind=r	rls_enabled=True	force=False
+issue_reports	kind=r	rls_enabled=True	force=False
+notif_hidden	kind=r	rls_enabled=True	force=False
+notif_seen	kind=r	rls_enabled=True	force=False
+notifications	kind=r	rls_enabled=True	force=False
+providers	kind=r	rls_enabled=True	force=False
+push_cfg	kind=r	rls_enabled=True	force=False
+pw_reset_codes	kind=r	rls_enabled=True	force=False
+rate_limits	kind=r	rls_enabled=True	force=False
+reports	kind=r	rls_enabled=True	force=False
+requests	kind=r	rls_enabled=True	force=False
+reserved_usernames	kind=r	rls_enabled=True	force=False
+reviews	kind=r	rls_enabled=True	force=False
+reviews_hidden	kind=r	rls_enabled=True	force=False
+services	kind=r	rls_enabled=True	force=False
+
+Policies in schema public: 0 (none)
