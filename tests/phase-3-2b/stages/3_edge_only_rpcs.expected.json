@@ -1,0 +1,42 @@
+{
+ "changes": {
+  "func:public.issue_mail_ack(p_issue uuid, p_acc uuid, p_acc_token text, p_pid uuid, p_ptoken text)": {
+   "anon": [
+    true,
+    false
+   ],
+   "authenticated": [
+    true,
+    false
+   ],
+   "public": [
+    true,
+    false
+   ],
+   "acl": [
+    "PUBLIC:EXECUTE,anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE",
+    "postgres:EXECUTE,service_role:EXECUTE"
+   ]
+  },
+  "func:public.issue_mail_status(p_code text, p_id uuid)": {
+   "anon": [
+    true,
+    false
+   ],
+   "authenticated": [
+    true,
+    false
+   ],
+   "public": [
+    true,
+    false
+   ],
+   "acl": [
+    "PUBLIC:EXECUTE,anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE",
+    "postgres:EXECUTE,service_role:EXECUTE"
+   ]
+  }
+ },
+ "added": [],
+ "removed": []
+}

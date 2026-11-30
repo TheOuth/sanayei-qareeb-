@@ -1,0 +1,18 @@
+{
+ "changes": {
+  "rel:public.audit_log_id_seq": {
+   "acl": [
+    "anon:SELECT,anon:UPDATE,anon:USAGE,authenticated:SELECT,authenticated:UPDATE,authenticated:USAGE,postgres:SELECT,postgres:UPDATE,postgres:USAGE,service_role:SELECT,service_role:UPDATE,service_role:USAGE",
+    "postgres:SELECT,postgres:UPDATE,postgres:USAGE,service_role:SELECT,service_role:UPDATE,service_role:USAGE"
+   ]
+  },
+  "rel:public.commission_payments_seq_seq": {
+   "acl": [
+    "anon:SELECT,anon:UPDATE,anon:USAGE,authenticated:SELECT,authenticated:UPDATE,authenticated:USAGE,postgres:SELECT,postgres:UPDATE,postgres:USAGE,service_role:SELECT,service_role:UPDATE,service_role:USAGE",
+    "postgres:SELECT,postgres:UPDATE,postgres:USAGE,service_role:SELECT,service_role:UPDATE,service_role:USAGE"
+   ]
+  }
+ },
+ "added": [],
+ "removed": []
+}

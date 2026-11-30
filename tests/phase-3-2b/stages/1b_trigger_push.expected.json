@@ -1,0 +1,60 @@
+{
+ "changes": {
+  "func:public.trg_push_notification()": {
+   "anon": [
+    true,
+    false
+   ],
+   "authenticated": [
+    true,
+    false
+   ],
+   "public": [
+    true,
+    false
+   ],
+   "acl": [
+    "PUBLIC:EXECUTE,anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE",
+    "postgres:EXECUTE,service_role:EXECUTE"
+   ]
+  },
+  "func:public.trg_push_client_accept()": {
+   "anon": [
+    true,
+    false
+   ],
+   "authenticated": [
+    true,
+    false
+   ],
+   "public": [
+    true,
+    false
+   ],
+   "acl": [
+    "PUBLIC:EXECUTE,anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE",
+    "postgres:EXECUTE,service_role:EXECUTE"
+   ]
+  },
+  "func:public.trg_push_client_prov_done()": {
+   "anon": [
+    true,
+    false
+   ],
+   "authenticated": [
+    true,
+    false
+   ],
+   "public": [
+    true,
+    false
+   ],
+   "acl": [
+    "PUBLIC:EXECUTE,anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE",
+    "postgres:EXECUTE,service_role:EXECUTE"
+   ]
+  }
+ },
+ "added": [],
+ "removed": []
+}

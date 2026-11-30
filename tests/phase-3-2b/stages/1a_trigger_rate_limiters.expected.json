@@ -1,0 +1,60 @@
+{
+ "changes": {
+  "func:public.trg_rate_providers()": {
+   "anon": [
+    true,
+    false
+   ],
+   "authenticated": [
+    true,
+    false
+   ],
+   "public": [
+    true,
+    false
+   ],
+   "acl": [
+    "PUBLIC:EXECUTE,anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE",
+    "postgres:EXECUTE,service_role:EXECUTE"
+   ]
+  },
+  "func:public.trg_rate_reports()": {
+   "anon": [
+    true,
+    false
+   ],
+   "authenticated": [
+    true,
+    false
+   ],
+   "public": [
+    true,
+    false
+   ],
+   "acl": [
+    "PUBLIC:EXECUTE,anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE",
+    "postgres:EXECUTE,service_role:EXECUTE"
+   ]
+  },
+  "func:public.trg_rate_requests()": {
+   "anon": [
+    true,
+    false
+   ],
+   "authenticated": [
+    true,
+    false
+   ],
+   "public": [
+    true,
+    false
+   ],
+   "acl": [
+    "PUBLIC:EXECUTE,anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE",
+    "postgres:EXECUTE,service_role:EXECUTE"
+   ]
+  }
+ },
+ "added": [],
+ "removed": []
+}

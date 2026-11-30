@@ -1,0 +1,54 @@
+PASS 1a_trigger_rate_limiters: apply runs
+PASS 1a_trigger_rate_limiters: only intended privileges changed — OK: 3 changed objects match expected exactly; nothing else changed
+PASS 1a_trigger_rate_limiters: rollback runs
+PASS 1a_trigger_rate_limiters: rollback restores exact original state (no extra privileges) — IDENTICAL
+PASS 1b_trigger_push: apply runs
+PASS 1b_trigger_push: only intended privileges changed — OK: 3 changed objects match expected exactly; nothing else changed
+PASS 1b_trigger_push: rollback runs
+PASS 1b_trigger_push: rollback restores exact original state (no extra privileges) — IDENTICAL
+PASS 1c_trigger_other: apply runs
+PASS 1c_trigger_other: only intended privileges changed — OK: 5 changed objects match expected exactly; nothing else changed
+PASS 1c_trigger_other: rollback runs
+PASS 1c_trigger_other: rollback restores exact original state (no extra privileges) — IDENTICAL
+PASS 2_pure_helpers: apply runs
+PASS 2_pure_helpers: only intended privileges changed — OK: 9 changed objects match expected exactly; nothing else changed
+PASS 2_pure_helpers: rollback runs
+PASS 2_pure_helpers: rollback restores exact original state (no extra privileges) — IDENTICAL
+PASS 3_edge_only_rpcs: apply runs
+PASS 3_edge_only_rpcs: only intended privileges changed — OK: 2 changed objects match expected exactly; nothing else changed
+PASS 3_edge_only_rpcs: rollback runs
+PASS 3_edge_only_rpcs: rollback restores exact original state (no extra privileges) — IDENTICAL
+PASS 4a_tables_secrets: apply runs
+PASS 4a_tables_secrets: only intended privileges changed — OK: 3 changed objects match expected exactly; nothing else changed
+PASS 4a_tables_secrets: rollback runs
+PASS 4a_tables_secrets: rollback restores exact original state (no extra privileges) — IDENTICAL
+PASS 4b_tables_reports_devices_commissions: apply runs
+PASS 4b_tables_reports_devices_commissions: only intended privileges changed — OK: 3 changed objects match expected exactly; nothing else changed
+PASS 4b_tables_reports_devices_commissions: rollback runs
+PASS 4b_tables_reports_devices_commissions: rollback restores exact original state (no extra privileges) — IDENTICAL
+PASS 4c_tables_misc: apply runs
+PASS 4c_tables_misc: only intended privileges changed — OK: 4 changed objects match expected exactly; nothing else changed
+PASS 4c_tables_misc: rollback runs
+PASS 4c_tables_misc: rollback restores exact original state (no extra privileges) — IDENTICAL
+PASS 4d_sequences: apply runs
+PASS 4d_sequences: only intended privileges changed — OK: 2 changed objects match expected exactly; nothing else changed
+PASS 4d_sequences: rollback runs
+PASS 4d_sequences: rollback restores exact original state (no extra privileges) — IDENTICAL
+PASS role anon can still execute a function NOT in the applied stage (client_ip)
+PASS role anon cannot execute stage-1a function (has_function_privilege=false) — f
+PASS role anon gets permission denied on accounts after stage 4a — ERROR:  permission denied for table accounts
+PASS unrelated table behaves as before (services: permission denied already in production)
+PASS after rollback anon reads accounts again with RLS deny-all (0 rows), as in production — 0
+PASS all stages 1-4 applied cumulatively: exactly 34 objects changed, nothing else — OK: 34 changed objects match expected exactly; nothing else changed
+PASS cumulative reverse rollback restores exact original state — IDENTICAL
+PASS stage 5 apply: only the 3 public default-ACL rows changed (+1 global function row), nothing else — OK: 3 changed objects match expected exactly; nothing else changed
+PASS new function: no EXECUTE for anon/authenticated/PUBLIC, service_role keeps it — fn_anon=false fn_auth=false fn_service=true
+PASS new table: no anon grants, service_role keeps grants
+PASS new sequence: no anon USAGE
+PASS explicit GRANT EXECUTE in a migration still works
+PASS stage 5 rollback runs
+PASS stage 5 rollback restores exact default-ACL state — IDENTICAL
+PASS NEGATIVE: an extra unrelated revoke is detected — UNEXPECTED change func:public.get_provider(p_id uuid, p_lat double precision, p_lng double precision): {'anon': [True, False], 'acl': ['anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE', 'authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE']}
+PASS NEGATIVE: a rollback that adds an extra privilege is detected — DIFFERENT
+PASS mirror returned to its original state after the tests — IDENTICAL
+{"passed": 53, "failed": 0, "total": 53}

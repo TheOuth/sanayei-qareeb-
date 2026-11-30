@@ -1,0 +1,96 @@
+{
+ "changes": {
+  "func:public.trg_audit_providers()": {
+   "anon": [
+    true,
+    false
+   ],
+   "authenticated": [
+    true,
+    false
+   ],
+   "public": [
+    true,
+    false
+   ],
+   "acl": [
+    "PUBLIC:EXECUTE,anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE",
+    "postgres:EXECUTE,service_role:EXECUTE"
+   ]
+  },
+  "func:public.trg_ban_check()": {
+   "anon": [
+    true,
+    false
+   ],
+   "authenticated": [
+    true,
+    false
+   ],
+   "public": [
+    true,
+    false
+   ],
+   "acl": [
+    "PUBLIC:EXECUTE,anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE",
+    "postgres:EXECUTE,service_role:EXECUTE"
+   ]
+  },
+  "func:public.trg_check_price()": {
+   "anon": [
+    true,
+    false
+   ],
+   "authenticated": [
+    true,
+    false
+   ],
+   "public": [
+    true,
+    false
+   ],
+   "acl": [
+    "PUBLIC:EXECUTE,anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE",
+    "postgres:EXECUTE,service_role:EXECUTE"
+   ]
+  },
+  "func:public.trg_gray_pending()": {
+   "anon": [
+    true,
+    false
+   ],
+   "authenticated": [
+    true,
+    false
+   ],
+   "public": [
+    true,
+    false
+   ],
+   "acl": [
+    "PUBLIC:EXECUTE,anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE",
+    "postgres:EXECUTE,service_role:EXECUTE"
+   ]
+  },
+  "func:public.trg_commission()": {
+   "anon": [
+    true,
+    false
+   ],
+   "authenticated": [
+    true,
+    false
+   ],
+   "public": [
+    true,
+    false
+   ],
+   "acl": [
+    "PUBLIC:EXECUTE,anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE",
+    "postgres:EXECUTE,service_role:EXECUTE"
+   ]
+  }
+ },
+ "added": [],
+ "removed": []
+}

@@ -1,0 +1,168 @@
+{
+ "changes": {
+  "func:public.check_full_name(t text)": {
+   "anon": [
+    true,
+    false
+   ],
+   "authenticated": [
+    true,
+    false
+   ],
+   "public": [
+    true,
+    false
+   ],
+   "acl": [
+    "PUBLIC:EXECUTE,anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE",
+    "postgres:EXECUTE,service_role:EXECUTE"
+   ]
+  },
+  "func:public.client_ip()": {
+   "anon": [
+    true,
+    false
+   ],
+   "authenticated": [
+    true,
+    false
+   ],
+   "public": [
+    true,
+    false
+   ],
+   "acl": [
+    "PUBLIC:EXECUTE,anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE",
+    "postgres:EXECUTE,service_role:EXECUTE"
+   ]
+  },
+  "func:public.name_match(a text, b text)": {
+   "anon": [
+    true,
+    false
+   ],
+   "authenticated": [
+    true,
+    false
+   ],
+   "public": [
+    true,
+    false
+   ],
+   "acl": [
+    "PUBLIC:EXECUTE,anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE",
+    "postgres:EXECUTE,service_role:EXECUTE"
+   ]
+  },
+  "func:public.norm_ar(t text)": {
+   "anon": [
+    true,
+    false
+   ],
+   "authenticated": [
+    true,
+    false
+   ],
+   "public": [
+    true,
+    false
+   ],
+   "acl": [
+    "PUBLIC:EXECUTE,anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE",
+    "postgres:EXECUTE,service_role:EXECUTE"
+   ]
+  },
+  "func:public.profile_missing(p providers)": {
+   "anon": [
+    true,
+    false
+   ],
+   "authenticated": [
+    true,
+    false
+   ],
+   "public": [
+    true,
+    false
+   ],
+   "acl": [
+    "PUBLIC:EXECUTE,anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE",
+    "postgres:EXECUTE,service_role:EXECUTE"
+   ]
+  },
+  "func:public.provider_is_new(p providers)": {
+   "anon": [
+    true,
+    false
+   ],
+   "authenticated": [
+    true,
+    false
+   ],
+   "public": [
+    true,
+    false
+   ],
+   "acl": [
+    "PUBLIC:EXECUTE,anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE",
+    "postgres:EXECUTE,service_role:EXECUTE"
+   ]
+  },
+  "func:public.req_state(r requests)": {
+   "anon": [
+    true,
+    false
+   ],
+   "authenticated": [
+    true,
+    false
+   ],
+   "public": [
+    true,
+    false
+   ],
+   "acl": [
+    "PUBLIC:EXECUTE,anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE",
+    "postgres:EXECUTE,service_role:EXECUTE"
+   ]
+  },
+  "func:public.tier_name_ar(t text)": {
+   "anon": [
+    true,
+    false
+   ],
+   "authenticated": [
+    true,
+    false
+   ],
+   "public": [
+    true,
+    false
+   ],
+   "acl": [
+    "PUBLIC:EXECUTE,anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE",
+    "postgres:EXECUTE,service_role:EXECUTE"
+   ]
+  },
+  "func:public.tier_rank(t text)": {
+   "anon": [
+    true,
+    false
+   ],
+   "authenticated": [
+    true,
+    false
+   ],
+   "public": [
+    true,
+    false
+   ],
+   "acl": [
+    "PUBLIC:EXECUTE,anon:EXECUTE,authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE",
+    "postgres:EXECUTE,service_role:EXECUTE"
+   ]
+  }
+ },
+ "added": [],
+ "removed": []
+}
