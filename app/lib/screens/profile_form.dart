@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'about.dart';
+import 'name_change.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import '../core.dart';
@@ -456,9 +456,9 @@ class _ProfileFormState extends State<ProfileForm> {
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4), minimumSize: const Size(0, 30), tapTargetSize: MaterialTapTargetSize.shrinkWrap, textStyle: const TextStyle(fontSize: 12)),
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AboutScreen())),
-            icon: const Icon(Icons.support_agent_rounded, size: 16),
-            label: const Text('لتعديل الاسم تواصل مع الدعم'),
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => NameChangeScreen(currentName: _name.text))),
+            icon: const Icon(Icons.edit_note_rounded, size: 16),
+            label: const Text('طلب تغيير الاسم'),
           ),
         ),
       if (reg && (!widget.fromAccount || Store.accountNeedsPhone)) ...[
@@ -503,13 +503,16 @@ class _ProfileFormState extends State<ProfileForm> {
       _need(_hood.text.trim().isEmpty, 'ناقص: اكتب اسم حيّك (15% من اكتمال الملف)'),
       const SizedBox(height: 8),
       OutlinedButton.icon(onPressed: _gpsPoint, icon: Icon(_lat == null ? Icons.my_location_rounded : Icons.check_circle_rounded), label: Text(_lat == null ? 'حدّد موقعي الدقيق بالـ GPS (موصى به)' : 'تم حفظ موقعك الدقيق')),
-      sec('خدماتك'),
+      sec('خدماتك (حتى 3 خدمات)'),
       Wrap(spacing: 6, runSpacing: 4, children: [
         for (final s in Meta.services)
           FilterChip(
             label: Text('${s.icon} ${s.name}'),
             selected: _services.contains(s.id),
-            onSelected: (v) => setState(() => v ? _services.add(s.id) : _services.remove(s.id)),
+            onSelected: (v) {
+              if (v && !_services.contains(s.id) && _services.length >= 3) return toast(context, 'يمكنك اختيار 3 خدمات كحد أقصى');
+              setState(() => v ? _services.add(s.id) : _services.remove(s.id));
+            },
           ),
       ]),
       _customSection(),

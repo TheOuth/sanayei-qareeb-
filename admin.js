@@ -10,7 +10,7 @@
   try { code = sessionStorage.getItem('sq_admin') || ''; } catch (e) {}
   document.body.classList.add('admin');
 
-  var TABS = [['overview', 'نظرة عامة'], ['providers', 'مقدمو الخدمة'], ['reviews', 'التقييمات'], ['names', 'الأسماء المحجوزة'], ['requests', 'الطلبات'], ['stalled', 'معلّقة'], ['counter', 'عداد الخدمات'], ['inactive', 'غير النشطة'], ['confirmed', 'المؤكدة'], ['payments', 'الدفعيات'], ['services', 'الخدمات'], ['custom', 'خدمات مقترحة'], ['bans', 'الحظر'], ['reports', 'البلاغات'], ['issues', 'مشاكل التطبيق'], ['settings', 'الإعدادات']];
+  var TABS = [['overview', 'نظرة عامة'], ['providers', 'مقدمو الخدمة'], ['reviews', 'التقييمات'], ['names', 'الأسماء المحجوزة'], ['requests', 'الطلبات'], ['stalled', 'معلّقة'], ['counter', 'عداد الخدمات'], ['inactive', 'غير النشطة'], ['confirmed', 'المؤكدة'], ['payments', 'الدفعيات'], ['services', 'الخدمات'], ['custom', 'خدمات مقترحة'], ['bans', 'الحظر'], ['reports', 'البلاغات'], ['namechg', 'طلبات تغيير الاسم'], ['issues', 'مشاكل التطبيق'], ['settings', 'الإعدادات']];
   /* الخدمات: كل خدمة جديدة تُضاف هنا بقسمها وتبويباتها المستقلة (ثم دوال العرض في render) */
   var SERVICES = [
     { id: 'sabil', name: 'سبيل', sub: 'المنصة والحسابات', home: 's_overview', tabs: [['s_overview', 'نظرة عامة'], ['s_accounts', 'الحسابات']] },
@@ -128,7 +128,7 @@
     try { ov = await db.adminOverview(code); } catch (e) { if (guard(e)) return; ov = null; }
     try { if (ov) ov.totals = await db.adminTotals(code); } catch (e) {}
     try { cn = await db.adminCounts(code); } catch (e) { cn = { badges: 0, custom: 0 }; }
-    ({ overview: viewOverview, custom: viewCustom, providers: viewProviders, requests: viewRequests, confirmed: viewConfirmed, payments: viewPayments, services: viewServices, reports: viewReports, issues: viewIssues, settings: viewSettings, bans: viewBans, reviews: viewReviews, names: viewNames, stalled: viewStalled, counter: viewCounter, inactive: viewInactive })[tab]();
+    ({ overview: viewOverview, custom: viewCustom, providers: viewProviders, requests: viewRequests, confirmed: viewConfirmed, payments: viewPayments, services: viewServices, reports: viewReports, namechg: viewNameChg, issues: viewIssues, settings: viewSettings, bans: viewBans, reviews: viewReviews, names: viewNames, stalled: viewStalled, counter: viewCounter, inactive: viewInactive })[tab]();
   }
 
 
@@ -827,9 +827,34 @@
   }
 
   async function viewReports() {
-    shell('<div id="rplist" class="agrid"><div class="spin">جاري التحميل...</div></div>');
-    var reps;
+    shell('<div id="rpcnt"></div><div id="rplist" class="agrid"><div class="spin">جاري التحميل...</div></div>');
+    var reps, cnts = [];
     try { reps = await db.adminReports(code); } catch (e) { return fail(e); }
+    try { cnts = await db.adminReportCounts(code); } catch (e) { cnts = []; }
+    var ce = document.getElementById('rpcnt');
+    if (ce) {
+      ce.innerHTML = '<div class="card"><b>عدد البلاغات لكل مقدم خدمة</b><p class="note">يشمل كل البلاغات (المفتوحة والمحلولة). إن وصلك بلاغ من «مشاكل التطبيق» عن مقدم خدمة محدد وتأكدت أنه هو، اضغط «➕ بلاغ» لزيادة عدّاده يدويًا.</p>' +
+        (cnts.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>مقدم الخدمة</th><th>الإجمالي</th><th>مفتوحة</th><th>محلولة</th><th>يدوية</th><th>آخر بلاغ</th><th></th></tr></thead><tbody>' + cnts.map(function (c) {
+          return '<tr><td><b>' + esc(c.name) + '</b> ' + pill((STATUS[c.status] || ['—'])[0], c.status === 'approved' ? '' : 'bad') + '<br><small class="ltr muted">' + esc(c.phone) + '</small></td><td><b>' + c.total + '</b></td><td>' + c.open + '</td><td>' + c.resolved + '</td><td>' + c.manual + '</td><td>' + U.timeAgo(c.last_ts) + '</td><td><button class="btn ghost" data-addrep="' + c.provider_id + '">➕ بلاغ</button></td></tr>';
+        }).join('') + '</tbody></table></div>' : '<p class="note">لا توجد بلاغات مسجّلة بعد.</p>') +
+        '<div class="mt"><button class="btn ghost" id="rp_pick">➕ إضافة بلاغ يدوي لمقدم خدمة آخر</button></div></div>';
+      ce.onclick = async function (e) {
+        var b = e.target.closest('[data-addrep]'); if (!b) return;
+        var note = prompt('ملاحظة البلاغ اليدوي (اختياري):', ''); if (note === null) return;
+        b.disabled = true;
+        try { await db.adminAddReport(code, b.getAttribute('data-addrep'), note); toast('زاد عدّاد البلاغات'); render(); } catch (x) { b.disabled = false; fail(x); }
+      };
+      on('rp_pick', 'click', async function () {
+        var q = prompt('رقم هاتف مقدم الخدمة (أو جزء من اسمه):', ''); if (!q) return;
+        try {
+          var res = await db.adminProviders(code, { q: q, status: '', service: '', city: '', limit: 5, offset: 0 });
+          var items = (res && res.items) || [];
+          if (items.length !== 1) return toast(items.length ? 'يوجد أكثر من نتيجة، اكتب الرقم كاملًا' : 'لم نجد مقدم خدمة بهذه البيانات');
+          if (!confirm('إضافة بلاغ يدوي على: ' + items[0].name + '؟')) return;
+          await db.adminAddReport(code, items[0].id, ''); toast('زاد عدّاد البلاغات'); render();
+        } catch (x) { fail(x); }
+      });
+    }
     var el = document.getElementById('rplist'); if (!el) return;
     el.innerHTML = reps.length ? reps.map(function (r) {
       return '<div class="card"><div class="pname">' + esc(r.provider_name) + ' ' + pill((STATUS[r.provider_status] || ['—'])[0], r.provider_status === 'approved' ? '' : 'bad') + '</div><div class="psvc">السبب: ' + esc(r.reason) + (r.reporter ? ' · المبلّغ: ' + esc(r.reporter) : ' · المبلّغ: زائر بلا حساب') + ' · ' + U.timeAgo(r.ts) + '</div><div class="btnrow">' +
@@ -845,6 +870,27 @@
     };
   }
 
+
+  /* ---------- طلبات تغيير الاسم ---------- */
+  async function viewNameChg() {
+    shell('<div id="nclist" class="agrid"><div class="spin">جاري التحميل...</div></div>');
+    var rows;
+    try { rows = await db.adminNameChanges(code); } catch (e) { return fail(e); }
+    var el = document.getElementById('nclist'); if (!el) return;
+    var ST = { pending: ['بانتظار الرد', 'warn'], accepted: ['مقبول ✅', ''], rejected: ['مرفوض ❌', 'bad'] };
+    el.innerHTML = rows.length ? rows.map(function (r) {
+      return '<div class="card"><div class="pname">' + esc(r.old_name) + ' ← <b>' + esc(r.new_name) + '</b> ' + pill(ST[r.status][0], ST[r.status][1]) + '</div>' +
+        '<div class="psvc">السبب: ' + esc(r.reason) + ' · <span class="ltr">' + esc(r.phone) + '</span> · ' + U.timeAgo(r.ts) + (r.admin_note ? ' · ردّك: ' + esc(r.admin_note) : '') + '</div>' +
+        (r.status === 'pending' ? '<div class="btnrow"><button class="btn primary" data-nc="ok" data-id="' + r.id + '">✅ قبول</button><button class="btn danger" data-nc="no" data-id="' + r.id + '">❌ رفض</button></div>' : '') + '</div>';
+    }).join('') : '<div class="empty"><div class="big">✔</div>لا توجد طلبات تغيير اسم</div>';
+    el.onclick = async function (e) {
+      var b = e.target.closest('[data-nc]'); if (!b) return;
+      var acc = b.getAttribute('data-nc') === 'ok';
+      var note = prompt(acc ? 'رسالة تهنئة تصل لمقدم الخدمة (اختياري):' : 'سبب الرفض (يصل لمقدم الخدمة):', acc ? 'مبروك، تم تغيير اسمك.' : ''); if (note === null) return;
+      b.disabled = true;
+      try { await db.adminDecideNameChange(code, b.getAttribute('data-id'), acc, note); toast(acc ? 'تم القبول وأُرسلت الرسالة' : 'تم الرفض وأُرسلت الرسالة'); render(); } catch (x) { b.disabled = false; fail(x); }
+    };
+  }
 
   async function openPendingBadges() {
     var rows;
