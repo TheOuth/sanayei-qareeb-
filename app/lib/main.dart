@@ -85,7 +85,7 @@ class SanayeiApp extends StatelessWidget {
         );
       },
       navigatorKey: navKey,
-      // على الويب قد يكون المسار /username؛ نبدأ دائمًا من الشاشة الأولى ثم نفتح الصنايعي منها
+      // على الويب قد يكون المسار /username؛ نبدأ دائمًا من الشاشة الأولى ثم نفتح مقدم الخدمة منها
       home: const SplashScreen(),
       onGenerateInitialRoutes: (_) => [MaterialPageRoute(builder: (_) => const SplashScreen())],
     );

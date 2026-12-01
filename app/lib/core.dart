@@ -71,7 +71,7 @@ String errMsg(Object e) {
     'full_name': 'اكتب اسمك الرباعي كاملًا (أربع كلمات)',
     'phone_taken': 'هذا الرقم مسجّل من قبل. سجّل الدخول بدل إنشاء حساب جديد',
     'email_taken': 'هذا البريد مسجّل من قبل. سجّل الدخول',
-    'already_provider': 'حسابك مسجّل كصنايعي من قبل',
+    'already_provider': 'حسابك مسجّل كمقدم خدمة من قبل',
     'birth_required': 'تاريخ الميلاد مطلوب',
     'invalid_birth': 'تاريخ الميلاد غير صحيح',
     'underage': 'التطبيق لمن هم 18 سنة فأكثر',
@@ -84,11 +84,11 @@ String errMsg(Object e) {
     'not_configured': 'خدمة البريد غير مفعّلة بعد',
     'send_failed': 'تعذّر إرسال البريد، تأكد من العنوان وحاول لاحقًا',
     'no_email': 'احفظ بريدك أولًا',
-    'unavailable': 'الصنايعي غير متاح الآن',
+    'unavailable': 'مقدم الخدمة غير متاح الآن',
     'too_many_pending': 'لديك 5 طلبات بانتظار الرد. انتظر ردّ أحدهم',
     'daily_limit': 'وصلت للحد اليومي للطلبات، حاول غدًا',
-    'already_today': 'اعتذر هذا الصنايعي عن طلبك اليوم',
-    'not_accepted': 'لم يقبل الصنايعي هذا الطلب',
+    'already_today': 'اعتذر هذا مقدم الخدمة عن طلبك اليوم',
+    'not_accepted': 'لم يقبل مقدم الخدمة هذا الطلب',
     'banned_contact': 'لا يمكن استخدام هذه البيانات لأن حسابًا مرتبطًا بها محظور. تواصل مع الدعم',
     'appeal_pending': 'لديك طعن قيد المراجعة',
     'appeal_wait': 'يمكنك تقديم طعن جديد بعد 3 أيام من الرد على طعنك السابق',
@@ -162,7 +162,7 @@ Future<dynamic> callFunction(String name, Map<String, dynamic> body) async {
   return data;
 }
 
-/// تخزين محلي بسيط (هوية الجهاز، جلسة الصنايعي، آخر موقع، كاش خفيف)
+/// تخزين محلي بسيط (هوية الجهاز، جلسة مقدم الخدمة، آخر موقع، كاش خفيف)
 class Store {
   static late SharedPreferences p;
   static final ValueNotifier<int> tick = ValueNotifier(0);
@@ -189,7 +189,7 @@ class Store {
     return {};
   }
 
-  /// يحدّث عدّاد ردود الصنايعية على طلبات هذا الجهاز (قبول/اعتذار لم يرها الزبون بعد)
+  /// يحدّث عدّاد ردود مقدمي الخدمة على طلبات هذا الجهاز (قبول/اعتذار لم يرها الزبون بعد)
   static Future<void> refreshReqBadge() async {
     try {
       final r = await Api.rpc('my_requests', {'p_anon': anon}) as List;
@@ -239,7 +239,7 @@ class Store {
   static String? get pid => p.getString('pid');
   static String? get token => p.getString('token');
   static bool get loggedIn => pid != null && token != null;
-  // الحساب الموحّد (عميل أو صنايعي)
+  // الحساب الموحّد (عميل أو مقدم خدمة)
   static String? get aid => p.getString('aid');
   static String? get atoken => p.getString('atoken');
   static bool get hasAccount => (aid != null && atoken != null) || loggedIn;
@@ -261,7 +261,7 @@ class Store {
       tick.value++;
     }
   }
-  /// آخر رقم دخل به الصنايعي (يبقى بعد تسجيل الخروج لتسهيل الدخول القادم)
+  /// آخر رقم دخل به مقدم الخدمة (يبقى بعد تسجيل الخروج لتسهيل الدخول القادم)
   static String get lastPhone => p.getString('last_phone') ?? '';
   static Future<void> setLastPhone(String v) => p.setString('last_phone', v);
 

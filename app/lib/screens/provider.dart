@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../urlsync_stub.dart' if (dart.library.html) '../urlsync_web.dart';
@@ -25,6 +26,54 @@ class _ProviderScreenState extends State<ProviderScreen> {
   void initState() {
     super.initState();
     _load();
+    _loadMyReq();
+  }
+
+  /// طلبي الحالي عند مقدم الخدمة هذا (بانتظار الرد أو مقبول) لإظهاره أعلى الملف وفي الزر
+  Map? _myReq;
+  Timer? _reqT;
+
+  Future<void> _loadMyReq() async {
+    try {
+      final r = await Api.rpc('my_requests', {'p_anon': Store.anon}) as List;
+      Map? found;
+      for (final x in r) {
+        final m = x as Map;
+        if (m['provider_id'].toString() != widget.id) continue;
+        final a = (m['accept'] ?? '').toString();
+        final st = (m['status'] ?? 'new').toString();
+        if (a == 'pending' || (a == 'accepted' && st == 'new')) {
+          found = m;
+          break;
+        }
+      }
+      if (!mounted) return;
+      setState(() => _myReq = found);
+      _reqT?.cancel();
+      if (found != null && found['accept'] == 'pending') _reqT = Timer(const Duration(seconds: 20), _loadMyReq);
+    } catch (_) {}
+  }
+
+  Widget _reqBanner() {
+    final m = _myReq;
+    if (m == null || widget.id == Store.pid) return const SizedBox.shrink();
+    final pend = m['accept'] == 'pending';
+    final col = pend ? C.blue : C.green;
+    return Material(
+      color: col.withOpacity(.10),
+      child: InkWell(
+        onTap: () => openPage('RequestsScreen', () => const RequestsScreen()).then((_) => _loadMyReq()),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: Row(children: [
+            Icon(pend ? Icons.hourglass_top_rounded : Icons.check_circle_rounded, color: col, size: 20),
+            const SizedBox(width: 8),
+            Expanded(child: Text(pend ? 'تم طلب الخدمة، يرجى انتظار الرد' : 'قبل مقدم الخدمة طلبك. تجد رقمه في «طلباتي»', style: TextStyle(color: col, fontWeight: FontWeight.w700))),
+            Icon(Icons.chevron_left_rounded, color: col),
+          ]),
+        ),
+      ),
+    );
   }
 
   Future<void> _load() async {
@@ -41,6 +90,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
 
   @override
   void dispose() {
+    _reqT?.cancel();
     if (kIsWeb) setBrowserPath('/sanayei/');
     super.dispose();
   }
@@ -64,20 +114,20 @@ class _ProviderScreenState extends State<ProviderScreen> {
   }
 
   String _offTitle(Map p) => switch (p['off']) {
-        'hours' => 'الصنايعي خارج وقت عمله',
-        'busy' => 'الصنايعي غير متاح حاليًا',
-        _ => 'الصنايعي غير متصل الآن',
+        'hours' => 'مقدم الخدمة خارج وقت عمله',
+        'busy' => 'مقدم الخدمة غير متاح حاليًا',
+        _ => 'مقدم الخدمة غير متصل الآن',
       };
 
   String _offMsg(Map p) {
-    final tail = 'يمكنك إرسال الطلب إذا كنت تريد الاتفاق على الخدمة وتنفيذها في وقت آخر، أو اختيار صنايعي آخر متاح للعمل الآن.';
+    final tail = 'يمكنك إرسال الطلب إذا كنت تريد الاتفاق على الخدمة وتنفيذها في وقت آخر، أو اختيار مقدم خدمة آخر متاح للعمل الآن.';
     switch (p['off']) {
       case 'hours':
         return 'ساعات عمله من ${t12(p['from'])} إلى ${t12(p['to'])}.\n\n$tail';
       case 'busy':
-        return 'حدّد الصنايعي نفسه «غير متاح» في الوقت الحالي، وقد يتأخر في الرد.\n\n$tail';
+        return 'حدّد مقدم الخدمة نفسه «غير متاح» في الوقت الحالي، وقد يتأخر في الرد.\n\n$tail';
       default:
-        return 'لم يفتح الصنايعي التطبيق منذ فترة، وقد يتأخر في رؤية طلبك.\n\n$tail';
+        return 'لم يفتح مقدم الخدمة التطبيق منذ فترة، وقد يتأخر في رؤية طلبك.\n\n$tail';
     }
   }
 
@@ -96,7 +146,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
           actionsOverflowAlignment: OverflowBarAlignment.center,
           actions: [
             FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('أرسل الطلب لوقت آخر')),
-            OutlinedButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('اختيار صنايعي آخر متاح الآن')),
+            OutlinedButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('اختيار مقدم خدمة آخر متاح الآن')),
           ],
         ),
       );
@@ -109,12 +159,13 @@ class _ProviderScreenState extends State<ProviderScreen> {
       final existing = r is Map && r['existing'] == true;
       Push.syncClient();
       Store.refreshReqBadge();
+      _loadMyReq();
       if (!mounted) return;
       await showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text(existing ? 'لديك طلب قائم عند هذا الصنايعي' : 'تم إرسال طلبك'),
-          content: Text(existing ? 'طلبك السابق ما زال قائمًا (قيد الانتظار أو مقبول)، تجده في "طلباتي". يمكنك إرسال طلب جديد بعد إنهائه أو انتهاء مدته.' : 'سيظهر لك رقم الصنايعي وواتساب في "طلباتي" بمجرد أن يضغط "قبول". يمكنك طلب الخدمة من أكثر من صنايعي، ومن يرد أولًا تبدأ معه.\n\nتنبيه: لا تحوّل أي مبلغ ولا تدفع قبل انتهاء الخدمة وتسلّمها؛ الدفع وجهًا لوجه.', style: TextStyle(height: 1.6)),
+          title: Text(existing ? 'لديك طلب قائم عند مقدم الخدمة هذا' : 'تم إرسال طلبك'),
+          content: Text(existing ? 'طلبك السابق ما زال قائمًا (قيد الانتظار أو مقبول)، تجده في "طلباتي". يمكنك إرسال طلب جديد بعد إنهائه أو انتهاء مدته.' : 'سيظهر لك رقم مقدم الخدمة وواتساب في "طلباتي" بمجرد أن يضغط "قبول". يمكنك طلب الخدمة من أكثر من مقدم خدمة، ومن يرد أولًا تبدأ معه.\n\nتنبيه: لا تحوّل أي مبلغ ولا تدفع قبل انتهاء الخدمة وتسلّمها؛ الدفع وجهًا لوجه.', style: TextStyle(height: 1.6)),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('البقاء هنا')),
             FilledButton(
@@ -167,7 +218,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
     return Scaffold(
       drawer: const AppDrawer(current: 'home'),
       appBar: bar(
-        'الصنايعي',
+        'مقدم الخدمة',
         actions: [
           if (p != null && p.isNotEmpty && p['username'] != null)
             IconButton(
@@ -182,8 +233,8 @@ class _ProviderScreenState extends State<ProviderScreen> {
           : p == null
               ? const Center(child: CircularProgressIndicator())
               : p.isEmpty
-                  ? const Empty('هذا الصنايعي غير متاح')
-                  : _body(p),
+                  ? const Empty('مقدم الخدمة هذا غير متاح')
+                  : Column(children: [_reqBanner(), Expanded(child: _body(p))]),
       bottomNavigationBar: (p == null || p.isEmpty || widget.id == Store.pid)
           ? null
           : SafeArea(
@@ -191,9 +242,13 @@ class _ProviderScreenState extends State<ProviderScreen> {
                 padding: const EdgeInsets.all(12),
                 child: FilledButton.icon(
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-                  onPressed: (p['state_closed'] != true && !_sending) ? _request : null,
-                  icon: _sending ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.handyman_rounded),
-                  label: Text(p['state_closed'] == true ? 'غير متاحة حاليًا في هذه الولاية' : 'طلب الخدمة'),
+                  onPressed: _myReq != null
+                      ? (_myReq!['accept'] == 'pending' ? null : () => openPage('RequestsScreen', () => const RequestsScreen()).then((_) => _loadMyReq()))
+                      : ((p['state_closed'] != true && !_sending) ? _request : null),
+                  icon: _sending
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      : Icon(_myReq == null ? Icons.handyman_rounded : (_myReq!['accept'] == 'pending' ? Icons.hourglass_top_rounded : Icons.check_circle_rounded)),
+                  label: Text(p['state_closed'] == true ? 'غير متاحة حاليًا في هذه الولاية' : (_myReq == null ? 'طلب الخدمة' : (_myReq!['accept'] == 'pending' ? 'تم طلب الخدمة، يرجى انتظار الرد' : 'طلبك مقبول، افتح «طلباتي»'))),
                 ),
               ),
             ),
@@ -458,7 +513,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
             _kv('ساعات العمل', 'من ${t12(p['from'])} إلى ${t12(p['to'])}'),
             _kv('الخبرة', '${p['experience']} سنة'),
             if (priceText(p).isNotEmpty) _kv('السعر', priceText(p)),
-            if (priceText(p).isNotEmpty) const Padding(padding: EdgeInsets.only(top: 2, bottom: 4, left: 8, right: 8), child: Text('السعر النهائي يُتفق عليه مع الصنايعي بعد معرفة حجم الخدمة، ويكون ضمن هذا النطاق.', style: TextStyle(color: C.mute, fontSize: 12, height: 1.5))),
+            if (priceText(p).isNotEmpty) const Padding(padding: EdgeInsets.only(top: 2, bottom: 4, left: 8, right: 8), child: Text('السعر النهائي يُتفق عليه مع مقدم الخدمة بعد معرفة حجم الخدمة، ويكون ضمن هذا النطاق.', style: TextStyle(color: C.mute, fontSize: 12, height: 1.5))),
             if (p['age'] != null) _kv('العمر', '${p['age']} سنة'),
           ]),
         ),

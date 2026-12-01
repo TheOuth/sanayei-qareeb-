@@ -5,7 +5,7 @@ import '../theme.dart';
 import 'home.dart';
 import 'register.dart';
 
-/// تظهر مرة واحدة فقط بعد أول تثبيت: تعرّف الزبون والصنايعي بما يفعله كلٌّ منهما
+/// تظهر مرة واحدة فقط بعد أول تثبيت: تعرّف الزبون ومقدم الخدمة بما يفعله كلٌّ منهما
 class Onboarding {
   static const _k = 'onboarded_v1';
   /// من ثبّت التطبيق سابقًا (له معرّف محفوظ) لا يرى الترحيب عند التحديث؛ يُستدعى قبل أي شيء يُنشئ المعرّف
@@ -52,7 +52,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ]),
       );
 
-  /// نموذج مصغّر يوضح مكان الزر: القائمة ثم «إنشاء حساب صنايعي»
+  /// نموذج مصغّر يوضح مكان الزر: القائمة ثم «إنشاء حساب»
   Widget _menuHint() => Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
@@ -71,10 +71,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(color: C.blue, borderRadius: BorderRadius.circular(10)),
-              child: const Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.app_registration_rounded, color: Colors.white, size: 18), SizedBox(width: 4), Text('إنشاء حساب صنايعي', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700))]),
+              child: const Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.app_registration_rounded, color: Colors.white, size: 18), SizedBox(width: 4), Text('إنشاء حساب', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700))]),
             ),
             const SizedBox(width: 10),
-            const Expanded(child: Text('2. اختر «إنشاء حساب صنايعي» ثم أكمل بياناتك', style: TextStyle(color: C.ink, fontSize: 13.5, fontWeight: FontWeight.w700))),
+            const Expanded(child: Text('2. اختر «إنشاء حساب» ثم أكمل بياناتك', style: TextStyle(color: C.ink, fontSize: 13.5, fontWeight: FontWeight.w700))),
           ]),
         ]),
       );
@@ -93,9 +93,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             Expanded(
               child: PageView(controller: _pc, onPageChanged: (v) => setState(() => _i = v), children: [
-                _page(icon: Icons.search_rounded, title: 'ابحث عن صنايعي قريب', text: 'اختر الخدمة التي تحتاجها وسنعرض لك أقرب الصنايعية إليك، وتتواصل معهم مباشرة بالاتصال أو الواتساب، بدون تسجيل ومجانًا.'),
-                _page(icon: Icons.handshake_rounded, title: 'اطلب الخدمة بسهولة', text: 'اضغط «طلب الخدمة» ليصل طلبك للصنايعي، وعندما يقبله يظهر لك رقمه فورًا مع إشعار على هاتفك.'),
-                _page(icon: Icons.engineering_rounded, title: 'هل أنت صنايعي؟', text: 'اعرض خدمتك لآلاف الباحثين عنها في منطقتك. أنشئ حسابك من القائمة الجانبية:', extra: _menuHint()),
+                _page(icon: Icons.search_rounded, title: 'ابحث عن مقدم خدمة قريب', text: 'اختر الخدمة التي تحتاجها وسنعرض لك أقرب مقدمي الخدمة إليك، وتتواصل معهم مباشرة بالاتصال أو الواتساب، بدون تسجيل ومجانًا.'),
+                _page(icon: Icons.handshake_rounded, title: 'اطلب الخدمة بسهولة', text: 'اضغط «طلب الخدمة» ليصل طلبك لمقدم الخدمة، وعندما يقبله يظهر لك رقمه فورًا مع إشعار على هاتفك.'),
+                _page(icon: Icons.engineering_rounded, title: 'هل أنت مقدم خدمة؟', text: 'اعرض خدمتك لآلاف الباحثين عنها في منطقتك. أنشئ حسابك من القائمة الجانبية:', extra: _menuHint()),
               ]),
             ),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -111,7 +111,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               padding: const EdgeInsets.fromLTRB(24, 20, 24, 22),
               child: last
                   ? Column(children: [
-                      SizedBox(width: double.infinity, child: FilledButton(style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: C.blue, minimumSize: const Size(0, 50)), onPressed: () => _finish(register: true), child: const Text('إنشاء حساب صنايعي الآن', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)))),
+                      SizedBox(width: double.infinity, child: FilledButton(style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: C.blue, minimumSize: const Size(0, 50)), onPressed: () => _finish(register: true), child: const Text('إنشاء حساب مقدم خدمة الآن', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)))),
                       const SizedBox(height: 8),
                       TextButton(onPressed: () => _finish(), child: const Text('أنا زبون، ابدأ التصفح', style: TextStyle(color: Colors.white, fontSize: 15))),
                     ])

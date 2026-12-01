@@ -354,7 +354,7 @@
     },
     appConfig: async function () { return { support_whatsapp: this.d.settings.support_whatsapp || '', support_email: this.d.settings.support_email || '', commission_pct: +this.d.settings.commission_pct || 0, commission_fixed: +this.d.settings.commission_fixed || 0 }; },
 
-    /* ===== حسابات الصنايعية ===== */
+    /* ===== حسابات مقدمي الخدمة ===== */
     providerLogin: async function (phone, pw) {
       var np = SQ.util.normalizePhone(phone);
       var p = this.d.providers.filter(function (x) { return x.phone === np && !x.demo; })[0];

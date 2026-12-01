@@ -294,7 +294,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
         ]),
         const SizedBox(height: 14),
-        const Text('اطلب الخدمة من أقرب صنايعي ليك', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
+        const Text('اطلب الخدمة من أقرب مقدم خدمة ليك', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
         const SizedBox(height: 12),
         Container(
           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 3))]),
@@ -304,7 +304,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 controller: _q,
                 onChanged: (v) => setState(() => _query = v),
                 decoration: InputDecoration(
-                  hintText: _tab == 0 ? 'ابحث: سباك، كهربائي، تكييف…' : 'ابحث باسم الصنايعي أو خدمته',
+                  hintText: _tab == 0 ? 'ابحث: سباك، كهربائي، تكييف…' : 'ابحث باسم مقدم الخدمة أو خدمته',
                   filled: false,
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
@@ -333,7 +333,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  /// «طلباتي» للزبون بلا حساب: تظهر بعد أول طلب وعليها عدّاد أحمر عند قبول/اعتذار صنايعي، وتختفي عند تسجيل الدخول
+  /// «طلباتي» للزبون بلا حساب: تظهر بعد أول طلب وعليها عدّاد أحمر عند قبول/اعتذار مقدم خدمة، وتختفي عند تسجيل الدخول
   Widget _reqBtn() => ValueListenableBuilder<List<int>>(
         valueListenable: Store.reqInfo,
         builder: (_, v, __) {

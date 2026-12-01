@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'app_drawer.dart';
 import '../core.dart';
 import '../widgets.dart';
-import 'account.dart';
+import 'register.dart';
 import 'dashboard.dart';
 import 'forgot.dart';
 
@@ -53,8 +53,7 @@ class _LoginScreenState extends State<LoginScreen> {
         if (banned) {
           openPage('DashboardScreen', () => const DashboardScreen());
         } else {
-          final c = navKey.currentContext;
-          if (c != null) toast(c, 'تم تسجيل الدخول. لوحتك من القائمة الجانبية');
+          authFx(login: true, name: Store.meName);
         }
       } else {
         final e = (r['error'] ?? 'invalid').toString();
@@ -93,7 +92,7 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 18),
         FilledButton(onPressed: _busy ? null : _go, child: Text(_busy ? 'جارٍ الدخول…' : 'دخول')),
         const SizedBox(height: 10),
-        OutlinedButton(onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const AccountRegisterScreen())), child: const Text('ما عندي حساب؟ إنشاء حساب جديد')),
+        OutlinedButton(onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const RegisterScreen())), child: const Text('ما عندي حساب؟ إنشاء حساب جديد')),
         const SizedBox(height: 10),
         TextButton(
           onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ForgotPasswordScreen(initial: _byPhone ? (_ph.text.trim().isEmpty ? '' : '0${_ph.text.trim()}') : _id.text.trim()))),

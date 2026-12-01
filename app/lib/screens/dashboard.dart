@@ -349,7 +349,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ],
       ]);
     } else {
-      final t = const {'declined': 'اعتذرت', 'expired': 'انتهت المهلة دون رد', 'lapsed': 'أُغلق لعدم التأكيد', 'taken': 'بدأ العميل مع صنايعي آخر'}[acc] ?? acc;
+      final t = const {'declined': 'اعتذرت', 'expired': 'انتهت المهلة دون رد', 'lapsed': 'أُغلق لعدم التأكيد', 'taken': 'بدأ العميل مع مقدم خدمة آخر'}[acc] ?? acc;
       body = Row(children: [Expanded(child: title), Text('$t · ${_ago(r['ts'] as int)}', style: const TextStyle(color: C.mute, fontSize: 12))]);
     }
     return Padding(padding: const EdgeInsets.only(bottom: 8), child: Card(color: acc == 'pending' ? const Color(0xFFFFF8E1) : null, child: Padding(padding: const EdgeInsets.all(12), child: body)));

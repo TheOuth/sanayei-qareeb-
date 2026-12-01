@@ -90,7 +90,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
     List<Widget> actions = [];
     switch (acc) {
       case 'pending':
-        tag = _tag('بانتظار رد الصنايعي', C.blue, Icons.hourglass_top_rounded);
+        tag = _tag('بانتظار رد مقدم الخدمة', C.blue, Icons.hourglass_top_rounded);
         actions = [TextButton(onPressed: () => _cancel(r), child: const Text('إلغاء الطلب'))];
         break;
       case 'accepted':
@@ -110,7 +110,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
         }
         break;
       case 'declined':
-        tag = _tag('اعتذر الصنايعي', C.red, Icons.cancel_rounded);
+        tag = _tag('اعتذر مقدم الخدمة', C.red, Icons.cancel_rounded);
         break;
       case 'expired':
         tag = _tag('انتهت المهلة دون رد', C.mute, Icons.timer_off_rounded);
@@ -119,7 +119,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
         tag = _tag('أُغلق لعدم التأكيد', C.mute, Icons.event_busy_rounded);
         break;
       case 'taken':
-        tag = _tag('بدأت مع صنايعي آخر', C.mute, Icons.swap_horiz_rounded);
+        tag = _tag('بدأت مع مقدم خدمة آخر', C.mute, Icons.swap_horiz_rounded);
         break;
       default:
         tag = _tag('ألغيت الطلب', C.mute, Icons.block_rounded);
@@ -282,7 +282,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
                   Expanded(
                     child: (Store.loggedIn && _tab == 1)
                         ? _list(_recv, _recvCard, 'لا توجد طلبات وصلتك بعد')
-                        : _list(_items!, _card, 'ما عندك طلبات بعد. افتح صنايعي واضغط "طلب الخدمة"'),
+                        : _list(_items!, _card, 'ما عندك طلبات بعد. افتح ملف مقدم خدمة واضغط "طلب الخدمة"'),
                   ),
                 ]),
     );

@@ -13,7 +13,7 @@
     supabaseUrl: 'https://pwqtvixjkpvyajqmfqpa.supabase.co',
     supabaseKey: 'sb_publishable_sFHW2864oPilfQvjs3txaA__QjKY0sG', // مفتاح عام آمن للنشر
     adminCode: '1234', // للوضع التجريبي فقط (mode: 'demo'). في Supabase يُحفظ رمز المدير في جدول app_settings
-    availableTimeoutHours: 6, // يتحول الصنايعي إلى غير متاح لو لم يفتح التطبيق هذه المدة
+    availableTimeoutHours: 6, // يتحول مقدم الخدمة إلى غير متاح لو لم يفتح التطبيق هذه المدة
     speedKmh: 25, // لحساب زمن الوصول التقريبي داخل المدينة
     minReviewsForStars: 3, // تظهر النجوم بعد هذا العدد من التقييمات
     reviewDelayHours: 24, // يسأل التطبيق عن الشغلانة بعد هذه المدة

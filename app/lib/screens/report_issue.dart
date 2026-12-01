@@ -29,7 +29,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
   bool get _isUser => _kind == 'الإبلاغ عن مستخدم';
   static final _linkRe = RegExp(r'^(https?://)?[A-Za-z0-9.-]+\.[A-Za-z]{2,}/\S+', caseSensitive: false);
   bool get _okWhere => _url.text.trim().length >= 3 && (!_isUser || _linkRe.hasMatch(_url.text.trim()));
-  static const places = ['الصفحة الرئيسية', 'لوحة الخدمات', 'ملفي', 'طلباتي', 'الإشعارات', 'تسجيل الدخول', 'إنشاء حساب', 'صفحة صنايعي'];
+  static const places = ['الصفحة الرئيسية', 'لوحة الخدمات', 'ملفي', 'طلباتي', 'الإشعارات', 'تسجيل الدخول', 'إنشاء حساب', 'صفحة مقدم خدمة'];
   bool get _valid => _kind != null && _okWhere && _desc.text.trim().length >= 10 && _okMail;
 
   Future<void> _send() async {
