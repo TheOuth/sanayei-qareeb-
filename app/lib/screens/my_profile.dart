@@ -102,6 +102,8 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                   if (user.isNotEmpty) Text('@$user', textDirection: TextDirection.ltr, style: const TextStyle(color: C.blue, fontWeight: FontWeight.w600, fontSize: 13)),
                   const SizedBox(height: 2),
                   const SeenLabel(p: {'seen_s': 0}, size: 12),
+                  const SizedBox(height: 6),
+                  JoinedChip(p: me),
                 ]),
               ),
             ]),
