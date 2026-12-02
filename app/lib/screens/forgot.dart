@@ -29,7 +29,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     super.dispose();
   }
 
-  /// يحوّل ما كتبه الصنايعي إلى صيغة يفهمها الخادم (هاتف / اسم مستخدم / بريد)
+  /// يحوّل ما كتبه مقدم الخدمة إلى صيغة يفهمها الخادم (هاتف / اسم مستخدم / بريد)
   String _login() {
     final t = _id.text.trim();
     final d = t.replaceAll(RegExp(r'[\s\-]'), '');

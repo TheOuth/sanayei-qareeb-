@@ -181,7 +181,7 @@ class _CommissionScreenState extends State<CommissionScreen> {
         onPressed: wa.isEmpty
             ? null
             : () {
-                final msg = 'السلام عليكم، أنا ${Store.meName.isEmpty ? 'صنايعي' : Store.meName}. أرسلت عمولة ${_n(total)} جنيه عن ${due.length} ${due.length == 1 ? 'خدمة مكتملة' : 'خدمات مكتملة'} في تطبيق صنايعي قريب، وهذا إشعار التحويل.';
+                final msg = 'السلام عليكم، أنا ${Store.meName.isEmpty ? 'مقدم خدمة' : Store.meName}. أرسلت عمولة ${_n(total)} جنيه عن ${due.length} ${due.length == 1 ? 'خدمة مكتملة' : 'خدمات مكتملة'} في تطبيق صنايعي قريب، وهذا إشعار التحويل.';
                 openUrl('https://wa.me/$wa?text=${Uri.encodeComponent(msg)}');
               },
         icon: const Icon(Icons.chat_rounded),
@@ -205,7 +205,7 @@ class _CommissionScreenState extends State<CommissionScreen> {
           ),
         ),
       const SizedBox(height: 10),
-      const Text('تبقى هذه الرسالة ظاهرة حتى تؤكد الإدارة استلام المبلغ. العمولة على الصنايعي فقط، والزبون لا يدفع أي شيء للتطبيق.', style: TextStyle(color: C.mute, fontSize: 12, height: 1.6)),
+      const Text('تبقى هذه الرسالة ظاهرة حتى تؤكد الإدارة استلام المبلغ. العمولة على مقدم الخدمة فقط، والزبون لا يدفع أي شيء للتطبيق.', style: TextStyle(color: C.mute, fontSize: 12, height: 1.6)),
       const SizedBox(height: 20),
     ]);
   }

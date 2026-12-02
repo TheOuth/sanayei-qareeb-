@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme.dart';
 
-/// يظهر عند فتح رابط ملف صنايعي غير موجود. يبقى داخل صنايعي قريب ويعيد للرئيسية.
+/// يظهر عند فتح رابط ملف مقدم خدمة غير موجود. يبقى داخل صنايعي قريب ويعيد للرئيسية.
 class UserNotFoundScreen extends StatelessWidget {
   final String name;
   const UserNotFoundScreen({super.key, required this.name});
@@ -21,7 +21,7 @@ class UserNotFoundScreen extends StatelessWidget {
               const SizedBox(height: 18),
               const Text('المستخدم غير موجود', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
               const SizedBox(height: 10),
-              Text('لا يوجد صنايعي باسم @$name في صنايعي قريب. تأكد من كتابة الاسم صحيحًا، أو ابحث عن صنايعي من الصفحة الرئيسية.',
+              Text('لا يوجد مقدم خدمة باسم @$name في صنايعي قريب. تأكد من كتابة الاسم صحيحًا، أو ابحث عن مقدم خدمة من الصفحة الرئيسية.',
                   textAlign: TextAlign.center, style: const TextStyle(color: C.mute, height: 1.7)),
               const SizedBox(height: 22),
               FilledButton.icon(

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'about.dart';
+import 'name_change.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import '../core.dart';
@@ -196,6 +196,22 @@ class _ProfileFormState extends State<ProfileForm> {
     if (mounted) setState(() => _savingEmail = false);
   }
 
+  /// زر واحد: يحفظ البريد ثم يرسل الرمز ويفتح خانة الإدخال
+  Future<void> _confirmEmail() async {
+    final em = _email.text.trim().toLowerCase();
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$').hasMatch(em)) return toast(context, 'البريد الإلكتروني غير صحيح');
+    setState(() => _savingEmail = true);
+    try {
+      await Api.rpc('update_profile', {'p_id': Store.pid, 'p_token': Store.token, 'p': {'email': em}});
+      if (!mounted) return;
+      setState(() { _savedEmail = em; _verified = false; _codeOpen = false; _savingEmail = false; });
+    } catch (e) {
+      if (mounted) { setState(() => _savingEmail = false); toast(context, errMsg(e)); }
+      return;
+    }
+    await _sendCode();
+  }
+
   final _code = TextEditingController();
   bool _codeOpen = false, _checking = false;
   int _cool = 0;
@@ -277,7 +293,6 @@ class _ProfileFormState extends State<ProfileForm> {
           textDirection: TextDirection.ltr,
           style: const TextStyle(fontSize: 28, letterSpacing: 12),
           decoration: const InputDecoration(counterText: '', hintText: '••••'),
-          onChanged: (v) { if (v.trim().length == 4 && !_checking) _checkCode(); },
         ),
         const SizedBox(height: 8),
         Row(children: [
@@ -301,9 +316,9 @@ class _ProfileFormState extends State<ProfileForm> {
           alignment: AlignmentDirectional.centerStart,
           child: FilledButton.icon(
             style: FilledButton.styleFrom(minimumSize: const Size(0, 40)),
-            onPressed: _savingEmail ? null : _saveEmail,
-            icon: const Icon(Icons.save_rounded, size: 18),
-            label: Text(_savingEmail ? 'جارٍ الحفظ…' : (typed.isEmpty ? 'حذف البريد' : 'حفظ البريد')),
+            onPressed: (_savingEmail || _sending) ? null : (typed.isEmpty ? _saveEmail : _confirmEmail),
+            icon: Icon(typed.isEmpty ? Icons.delete_outline_rounded : Icons.mark_email_read_outlined, size: 18),
+            label: Text((_savingEmail || _sending) ? 'جارٍ الإرسال…' : (typed.isEmpty ? 'حذف البريد' : 'تأكيد البريد')),
           ),
         ),
       );
@@ -314,7 +329,7 @@ class _ProfileFormState extends State<ProfileForm> {
       padding: const EdgeInsets.only(top: 6),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          OutlinedButton.icon(onPressed: _sending ? null : _sendCode, icon: const Icon(Icons.mark_email_read_outlined, size: 18), label: Text(_sending ? 'جارٍ الإرسال…' : 'أرسل رمز التأكيد')),
+          OutlinedButton.icon(onPressed: _sending ? null : _sendCode, icon: const Icon(Icons.mark_email_read_outlined, size: 18), label: Text(_sending ? 'جارٍ الإرسال…' : 'تأكيد البريد')),
           TextButton(onPressed: () => setState(() => _codeOpen = true), child: const Text('لدي رمز')),
         ]),
         const SpamTip(),
@@ -441,9 +456,9 @@ class _ProfileFormState extends State<ProfileForm> {
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4), minimumSize: const Size(0, 30), tapTargetSize: MaterialTapTargetSize.shrinkWrap, textStyle: const TextStyle(fontSize: 12)),
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AboutScreen())),
-            icon: const Icon(Icons.support_agent_rounded, size: 16),
-            label: const Text('لتعديل الاسم تواصل مع الدعم'),
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => NameChangeScreen(currentName: _name.text))),
+            icon: const Icon(Icons.edit_note_rounded, size: 16),
+            label: const Text('طلب تغيير الاسم'),
           ),
         ),
       if (reg && (!widget.fromAccount || Store.accountNeedsPhone)) ...[
@@ -454,7 +469,7 @@ class _ProfileFormState extends State<ProfileForm> {
       PhoneField(controller: _wa, label: 'رقم الواتساب', note: reg ? 'اتركه فارغًا لو هو نفس رقم الهاتف' : null),
       if (!reg) ...[
         const SizedBox(height: 10),
-        TextField(controller: _email, keyboardType: TextInputType.emailAddress, textDirection: TextDirection.ltr, decoration: const InputDecoration(labelText: 'البريد الإلكتروني (اختياري)', helperText: 'للرسائل المهمة مثل التهنئة والتوثيق'), onChanged: (_) => setState(() {})),
+        TextField(controller: _email, keyboardType: TextInputType.emailAddress, textDirection: TextDirection.ltr, decoration: const InputDecoration(labelText: 'البريد الإلكتروني', helperText: 'للرسائل المهمة مثل التهنئة والتوثيق'), onChanged: (_) => setState(() {})),
         _emailStatus(),
       ],
       if (reg && !widget.fromAccount) ...[
@@ -488,13 +503,16 @@ class _ProfileFormState extends State<ProfileForm> {
       _need(_hood.text.trim().isEmpty, 'ناقص: اكتب اسم حيّك (15% من اكتمال الملف)'),
       const SizedBox(height: 8),
       OutlinedButton.icon(onPressed: _gpsPoint, icon: Icon(_lat == null ? Icons.my_location_rounded : Icons.check_circle_rounded), label: Text(_lat == null ? 'حدّد موقعي الدقيق بالـ GPS (موصى به)' : 'تم حفظ موقعك الدقيق')),
-      sec('خدماتك'),
+      sec('خدماتك (حتى 3 خدمات)'),
       Wrap(spacing: 6, runSpacing: 4, children: [
         for (final s in Meta.services)
           FilterChip(
             label: Text('${s.icon} ${s.name}'),
             selected: _services.contains(s.id),
-            onSelected: (v) => setState(() => v ? _services.add(s.id) : _services.remove(s.id)),
+            onSelected: (v) {
+              if (v && !_services.contains(s.id) && _services.length >= 3) return toast(context, 'يمكنك اختيار 3 خدمات كحد أقصى');
+              setState(() => v ? _services.add(s.id) : _services.remove(s.id));
+            },
           ),
       ]),
       _customSection(),

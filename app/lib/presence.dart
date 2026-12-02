@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'core.dart';
 
-/// نبضة حضور: طالما التطبيق مفتوح على الشاشة يُحدَّث «آخر ظهور» للصنايعي المسجّل كل دقيقتين،
+/// نبضة حضور: طالما التطبيق مفتوح على الشاشة يُحدَّث «آخر ظهور» لمقدم الخدمة المسجّل كل دقيقتين،
 /// فيظهر «نشط الآن» للجميع، وعند إغلاق التطبيق يتحول إلى «آخر ظهور قبل X».
 class Presence with WidgetsBindingObserver {
   static final Presence _i = Presence._();

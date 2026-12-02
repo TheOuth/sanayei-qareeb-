@@ -332,6 +332,10 @@
     },
     adminIssues: async function (code) { this.admin(code); return []; },
     adminIssueSet: async function (code) { this.admin(code); return true; },
+    adminReportCounts: async function (code) { this.admin(code); return []; },
+    adminAddReport: async function (code) { this.admin(code); return true; },
+    adminNameChanges: async function (code) { this.admin(code); return []; },
+    adminDecideNameChange: async function (code) { this.admin(code); return true; },
     adminResolveReport: async function (code, id) {
       this.admin(code);
       this.d.reports.forEach(function (r) { if (r.id === id) r.status = 'resolved'; });
@@ -354,7 +358,7 @@
     },
     appConfig: async function () { return { support_whatsapp: this.d.settings.support_whatsapp || '', support_email: this.d.settings.support_email || '', commission_pct: +this.d.settings.commission_pct || 0, commission_fixed: +this.d.settings.commission_fixed || 0 }; },
 
-    /* ===== حسابات الصنايعية ===== */
+    /* ===== حسابات مقدمي الخدمة ===== */
     providerLogin: async function (phone, pw) {
       var np = SQ.util.normalizePhone(phone);
       var p = this.d.providers.filter(function (x) { return x.phone === np && !x.demo; })[0];
@@ -652,6 +656,10 @@
     adminSetStatus: function (code, id, status) { return SB.rpc('admin_set_status', { p_code: code, p_id: id, p_status: status }); },
     adminReports: function (code) { return SB.rpc('admin_reports', { p_code: code }); },
     adminResolveReport: function (code, id) { return SB.rpc('admin_resolve_report', { p_code: code, p_id: id }); },
+    adminReportCounts: function (code) { return SB.rpc('admin_report_counts', { p_code: code }); },
+    adminAddReport: function (code, id, note) { return SB.rpc('admin_add_report', { p_code: code, p_provider: id, p_note: note || '' }); },
+    adminNameChanges: function (code) { return SB.rpc('admin_name_changes', { p_code: code }); },
+    adminDecideNameChange: function (code, id, accept, note) { return SB.rpc('admin_decide_name_change', { p_code: code, p_id: id, p_accept: accept, p_note: note || '' }); },
     adminStats: function (code) { return SB.rpc('admin_stats', { p_code: code }); },
 
     listServices: function () { return SB.rpc('list_services'); },

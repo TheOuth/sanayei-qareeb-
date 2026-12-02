@@ -145,6 +145,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       case 'badge':
       case 'badge_down':
       case 'account':
+      case 'name_ok':
+      case 'name_no':
         return () => openPage('MyProfileScreen', () => const MyProfileScreen());
       case 'service':
       case 'verify':
@@ -159,7 +161,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final base = k.split(':')[0];
     final t = _target(k);
     final body = (n['body'] ?? '').toString();
-    const direct = {'commission', 'request', 'confirm', 'review', 'badge', 'badge_down', 'account', 'service', 'verify'};
+    const direct = {'commission', 'request', 'confirm', 'review', 'badge', 'badge_down', 'account', 'service', 'verify', 'name_ok', 'name_no'};
     if (t != null && direct.contains(base) && body.length <= 110 && !NotificationDetailScreen.urlRe.hasMatch(body)) return t();
     Navigator.push(context, MaterialPageRoute(builder: (_) => NotificationDetailScreen(n: n, target: t)));
   }
@@ -171,6 +173,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         'badge' => Icons.workspace_premium_rounded,
         'verify' => Icons.verified_rounded,
         'account' => Icons.manage_accounts_rounded,
+        'name_ok' => Icons.check_circle_rounded,
+        'name_no' => Icons.cancel_rounded,
         'broadcast' => Icons.campaign_rounded,
         'service' => Icons.handyman_rounded,
         'commission' => Icons.account_balance_wallet_rounded,
@@ -187,6 +191,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         'badge' => C.gold,
         'verify' => C.blue,
         'account' => C.navy,
+        'name_ok' => C.green,
+        'name_no' => C.red,
         'service' => C.blue,
         'commission' => const Color(0xFFE67E22),
         'commission_thanks' => C.green,

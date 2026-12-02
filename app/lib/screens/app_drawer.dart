@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import '../widgets.dart' show openUrl, openSocial;
+import '../widgets.dart' show openUrl, openSocial, authFx;
 import '../core.dart';
 import '../push.dart';
 import '../theme.dart';
 import 'requests.dart';
 import 'login.dart';
 import 'register.dart';
-import 'account.dart';
 import 'dashboard.dart';
 import 'my_profile.dart';
 import 'about.dart';
@@ -31,7 +30,7 @@ AppBar bar(String title, {List<Widget> actions = const [], bool menu = true, boo
       actions: [...actions, if (bell) const BellBtn(), if (menu) const MenuBtn()],
     );
 
-/// جرس الرسائل للصنايعي المسجّل، وعليه عدّاد أحمر للرسائل غير المقروءة
+/// جرس الرسائل لمقدم الخدمة المسجّل، وعليه عدّاد أحمر للرسائل غير المقروءة
 class BellBtn extends StatelessWidget {
   final bool light;
   const BellBtn({super.key, this.light = false});
@@ -161,12 +160,12 @@ class AppDrawer extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(name.isEmpty ? 'حسابي' : name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                Text(Store.loggedIn ? 'صنايعي' : 'زبون', style: const TextStyle(color: Colors.white70, fontSize: 11.5)),
+                Text(Store.loggedIn ? 'مقدم خدمة' : 'زبون', style: const TextStyle(color: Colors.white70, fontSize: 11.5)),
               ])),
             ]),
           )
         else
-          const Text('اطلب الخدمة من أقرب صنايعي ليك', style: TextStyle(color: Colors.white70, fontSize: 12.5)),
+          const Text('اطلب الخدمة من أقرب مقدم خدمة ليك', style: TextStyle(color: Colors.white70, fontSize: 12.5)),
       ]),
     );
   }
@@ -193,16 +192,15 @@ class AppDrawer extends StatelessWidget {
           if (!Store.hasAccount) ...[
             _cap('حسابي'),
             _item(context, 'login', Icons.login_rounded, 'تسجيل الدخول', build: () => const LoginScreen()),
-            _item(context, 'signup', Icons.person_add_alt_1_rounded, 'إنشاء حساب', subtitle: 'احفظ طلباتك وتابعها من أي جهاز', build: () => const AccountRegisterScreen()),
           ],
-          _cap('أنا صنايعي'),
+          _cap('أنا مقدم خدمة'),
           if (Store.loggedIn)
             ...[
               _item(context, 'dash', Icons.dashboard_rounded, 'لوحة الخدمات', build: () => const DashboardScreen()),
               _item(context, 'me', Icons.person_rounded, 'ملفي', build: () => const MyProfileScreen()),
             ]
           else
-            _item(context, 'register', Icons.app_registration_rounded, Store.aid != null ? 'التسجيل كصنايعي' : 'إنشاء حساب صنايعي', subtitle: 'اعرض خدمتك حسب المهارات العندك', build: () => const RegisterScreen()),
+            _item(context, 'register', Icons.app_registration_rounded, Store.aid != null ? 'التسجيل كمقدم خدمة' : 'إنشاء حساب', subtitle: 'اعرض خدمتك حسب المهارات العندك', build: () => const RegisterScreen()),
           _cap('المساعدة'),
           _item(context, 'about', Icons.info_outline_rounded, 'عن التطبيق والدعم', build: () => const AboutScreen()),
           _item(context, 'report', Icons.flag_outlined, 'الإبلاغ عن مشكلة', build: () => const ReportIssueScreen()),
@@ -232,6 +230,7 @@ class AppDrawer extends StatelessWidget {
                 if (ok != true) return;
                 await Store.signOut();
                 nav.popUntil((r) => r.isFirst);
+                authFx(login: false);
               },
             ),
           ],

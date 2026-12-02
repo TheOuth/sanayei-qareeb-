@@ -8,7 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'core.dart';
 import 'theme.dart';
 
-/// الاسم الأول والثاني فقط (الكامل يظهر في ملف الصنايعي)
+/// الاسم الأول والثاني فقط (الكامل يظهر في ملف مقدم الخدمة)
 String shortName(String n) {
   final parts = n.trim().split(RegExp(r'\s+'));
   return parts.take(2).join(' ');
@@ -24,6 +24,78 @@ void toast(BuildContext c, String m) {
   ScaffoldMessenger.of(c)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(m), behavior: SnackBarBehavior.floating));
+}
+
+/// تأثير خفيف عند تسجيل الدخول/الخروج: شريط صغير ينزل من أعلى الشاشة ثم يختفي، مع اهتزاز خفيف
+void authFx({required bool login, String? name}) {
+  final overlay = navKey.currentState?.overlay;
+  if (overlay == null) return;
+  HapticFeedback.lightImpact();
+  late OverlayEntry entry;
+  entry = OverlayEntry(builder: (_) => _AuthFx(login: login, name: name, onDone: () => entry.remove()));
+  overlay.insert(entry);
+}
+
+class _AuthFx extends StatefulWidget {
+  final bool login;
+  final String? name;
+  final VoidCallback onDone;
+  const _AuthFx({required this.login, this.name, required this.onDone});
+  @override
+  State<_AuthFx> createState() => _AuthFxState();
+}
+
+class _AuthFxState extends State<_AuthFx> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
+
+  @override
+  void initState() {
+    super.initState();
+    _c.forward().whenComplete(() { if (mounted) widget.onDone(); });
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final col = widget.login ? C.green : C.blue;
+    final first = (widget.name ?? '').trim().split(RegExp(r'\s+')).first;
+    final text = widget.login ? (first.isEmpty ? 'تم تسجيل الدخول بنجاح' : 'أهلًا $first، تم تسجيل الدخول') : 'تم تسجيل الخروج. نراك قريبًا';
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (_, __) {
+        final t = _c.value;
+        final inT = Curves.easeOutBack.transform((t / .15).clamp(0.0, 1.0));
+        final out = ((t - .82) / .18).clamp(0.0, 1.0);
+        return Positioned(
+          top: MediaQuery.of(context).padding.top + 10 - (1 - inT) * 70 - out * 70,
+          left: 24,
+          right: 24,
+          child: IgnorePointer(
+            child: Opacity(
+              opacity: (1 - out).clamp(0.0, 1.0),
+              child: Material(
+                color: Colors.transparent,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: col.withOpacity(.5)), boxShadow: [BoxShadow(color: col.withOpacity(.25), blurRadius: 16, offset: const Offset(0, 6))]),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(widget.login ? Icons.check_circle_rounded : Icons.waving_hand_rounded, color: col, size: 24),
+                    const SizedBox(width: 10),
+                    Flexible(child: Text(text, style: TextStyle(color: col, fontWeight: FontWeight.w800, fontSize: 14.5))),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
 }
 
 Future<void> openUrl(String u) async {
@@ -140,7 +212,7 @@ class TierBadge extends StatelessWidget {
   }
 }
 
-/// نافذة «موثّق»: سبب التوثيق ومتطلبات كل شارة. [own] لملف الصنايعي نفسه.
+/// نافذة «موثّق»: سبب التوثيق ومتطلبات كل شارة. [own] لملف مقدم الخدمة نفسه.
 void trustSheet(BuildContext context, Map p, {bool own = false}) {
   final jobs = (p['jobs'] ?? 0) as int;
   final t = Meta.tierOfProvider(p);
@@ -185,7 +257,7 @@ void trustSheet(BuildContext context, Map p, {bool own = false}) {
           tr(chip('gold', 'ذهبية'), const Text('أكمل 100 معاملة ناجحة', style: TextStyle(height: 1.5))),
         ]),
         const SizedBox(height: 10),
-        const Text('تُحسب المعاملة الناجحة عندما يقول العميل «تمت الخدمة» ويؤكدها الصنايعي، ومن عملاء مختلفين.', style: TextStyle(color: C.mute, fontSize: 12, height: 1.5)),
+        const Text('تُحسب المعاملة الناجحة عندما يقول العميل «تمت الخدمة» ويؤكدها مقدم الخدمة، ومن عملاء مختلفين.', style: TextStyle(color: C.mute, fontSize: 12, height: 1.5)),
         const SizedBox(height: 14),
         FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('حسنًا')),
       ]),
@@ -212,7 +284,7 @@ class Stars extends StatelessWidget {
   }
 }
 
-/// "نشط الآن" أو "آخر ظهور قبل X" تحت أيقونة الصنايعي.
+/// "نشط الآن" أو "آخر ظهور قبل X" تحت أيقونة مقدم الخدمة.
 class SeenLabel extends StatelessWidget {
   final Map p;
   final double size;
@@ -379,7 +451,7 @@ class ErrorRetry extends StatelessWidget {
 }
 
 
-/// سرعة الرد: نسبة الطلبات التي ردّ عليها الصنايعي خلال 15 دقيقة، داخل دائرة
+/// سرعة الرد: نسبة الطلبات التي ردّ عليها مقدم الخدمة خلال 15 دقيقة، داخل دائرة
 class ReplyRing extends StatelessWidget {
   final Map p;
   final double size;

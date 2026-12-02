@@ -146,7 +146,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
             const SizedBox(height: 8),
             LinearProgressIndicator(value: (pct / 100).clamp(0, 1).toDouble(), minHeight: 8, borderRadius: BorderRadius.circular(6), color: pct >= 100 ? C.green : C.blue),
             if (pct < 100 && missing.isNotEmpty)
-              _tip(Icons.lightbulb_outline_rounded, 'ينقصك: ${missing.map((k) => const {'photo': 'الصورة', 'bio': 'الوصف (20 حرفًا)', 'hood': 'الحي', 'price': 'أدنى سعر', 'price_max': 'أعلى سعر', 'experience': 'سنوات الخبرة', 'password': 'كلمة السر'}[k] ?? k).join('، ')}', c: const Color(0xFFB45309))
+              _tip(Icons.lightbulb_outline_rounded, 'ينقصك: ${missing.map((k) => const {'photo': 'الصورة', 'bio': 'الوصف (20 حرفًا)', 'hood': 'الحي', 'price': 'أدنى سعر', 'price_max': 'أعلى سعر', 'experience': 'سنوات الخبرة', 'password': 'كلمة السر', 'email': 'تأكيد البريد (من تعديل الملف)'}[k] ?? k).join('، ')}', c: const Color(0xFFB45309))
             else
               _tip(Icons.check_circle_outline_rounded, 'ملفك مكتمل. الملفات المكتملة تظهر أعلى في القوائم.', c: C.green),
           ]),

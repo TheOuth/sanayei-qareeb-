@@ -111,7 +111,7 @@ class Push with WidgetsBindingObserver {
     }
   }
 
-  /// يربط هذا الجهاز بحساب الصنايعي الحالي
+  /// يربط هذا الجهاز بحساب مقدم الخدمة الحالي
   static Future<void> sync() async {
     if (!_ready || _fcm == null || !Store.loggedIn) return;
     final key = '${Store.pid}|$_fcm';

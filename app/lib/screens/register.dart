@@ -4,7 +4,7 @@ import '../core.dart';
 import '../widgets.dart';
 import 'profile_form.dart';
 
-/// إنشاء ملف صنايعي: من حساب موجود، أو حساب جديد كليًا
+/// إنشاء ملف مقدم خدمة: من حساب موجود، أو حساب جديد كليًا
 class RegisterScreen extends StatelessWidget {
   const RegisterScreen({super.key});
   @override
@@ -12,7 +12,7 @@ class RegisterScreen extends StatelessWidget {
     final fromAcc = Store.aid != null && Store.atoken != null;
     return Scaffold(
       drawer: const AppDrawer(current: 'register'),
-      appBar: bar(fromAcc ? 'التسجيل كصنايعي' : 'إنشاء حساب صنايعي'),
+      appBar: bar(fromAcc ? 'التسجيل كمقدم خدمة' : 'إنشاء حساب'),
       body: ProfileForm(
         isRegister: true,
         fromAccount: fromAcc,
@@ -21,7 +21,7 @@ class RegisterScreen extends StatelessWidget {
                 margin: const EdgeInsets.only(bottom: 14),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(color: const Color(0xFFE3F0FD), borderRadius: BorderRadius.circular(12)),
-                child: const Text('حسابك موجود. أكمل بيانات عملك وسيصير حسابك صنايعيًا بنفس الدخول.', style: TextStyle(height: 1.5, fontWeight: FontWeight.w600)),
+                child: const Text('حسابك موجود. أكمل بيانات عملك وسيصير حسابك حساب مقدم خدمة بنفس الدخول.', style: TextStyle(height: 1.5, fontWeight: FontWeight.w600)),
               )
             : const RegistrationNote(),
         onSubmit: (body) async {
