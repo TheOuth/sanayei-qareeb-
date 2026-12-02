@@ -598,6 +598,9 @@
       this.admin(code); this.d.settings.support_whatsapp = o.support_whatsapp || ''; this.d.settings.support_email = o.support_email || ''; this.d.settings.commission_pct = Math.max(0, Math.min(30, +o.commission_pct || 0)); this.d.settings.commission_fixed = Math.max(0, Math.min(100000, +o.commission_fixed || 0)); ['min_build','latest_build','update_url','update_msg','price_floor','price_cap'].forEach(function (k) { if (k in o) this.d.settings[k] = o[k]; }, this); save(this.d); return true;
     },
     adminSendNotification: async function (code) { this.admin(code); return true; },
+    adminSendPromo: async function (code) { this.admin(code); return true; },
+    adminPromos: async function (code) { this.admin(code); return []; },
+    adminPromoStop: async function (code) { this.admin(code); return true; },
     adminStalled: async function (code) { this.admin(code); return []; },
     adminServiceCounter: async function (code) { this.admin(code); return []; },
     adminNudgeStalled: async function (code) { this.admin(code); return true; },
@@ -750,7 +753,10 @@
     adminReservedAdd: function (code, names, note) { return SB.rpc('admin_reserved_add', { p_code: code, p_names: names, p_note: note || '' }); },
     adminReservedRemove: function (code, name) { return SB.rpc('admin_reserved_remove', { p_code: code, p_name: name }); },
     adminReservedAssign: function (code, name, pid) { return SB.rpc('admin_reserved_assign', { p_code: code, p_name: name, p_provider: pid }); },
-    adminSendNotification: function (code, id, title, body, kind) { return SB.rpc('admin_send_notification', { p_code: code, p_id: id, p_title: title, p_body: body, p_kind: kind || null }); }
+    adminSendNotification: function (code, id, title, body, kind) { return SB.rpc('admin_send_notification', { p_code: code, p_id: id, p_title: title, p_body: body, p_kind: kind || null }); },
+    adminSendPromo: function (code, title, body, links, hours) { return SB.rpc('admin_send_promo', { p_code: code, p_title: title, p_body: body || '', p_links: links || [], p_popup_hours: hours || 0 }); },
+    adminPromos: function (code) { return SB.rpc('admin_promos', { p_code: code }); },
+    adminPromoStop: function (code, id) { return SB.rpc('admin_promo_stop', { p_code: code, p_id: id }); }
   };
 
   if (C.mode === 'supabase' && C.supabaseUrl && C.supabaseKey) {

@@ -3,6 +3,7 @@ import '../core.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'app_drawer.dart' show bar;
+import 'promo_cards.dart';
 
 /// صفحة كاملة لرسالة واحدة (نص طويل، روابط كأزرار، وزر تحديث إن كانت رسالة تحديث)
 class NotificationDetailScreen extends StatelessWidget {
@@ -24,7 +25,9 @@ class NotificationDetailScreen extends StatelessWidget {
     final title = (n['title'] ?? '').toString();
     final body = (n['body'] ?? '').toString();
     final kind = (n['kind'] ?? '').toString().split(':')[0];
-    final links = urlRe.allMatches(body).map((m) => m.group(0)!.replaceAll(RegExp(r'[).,،؛]+$'), '')).toSet().toList();
+    final promo = kind == 'promo';
+    final cards = promo ? promoLinksOf(n['links']) : <Map<String, String>>[];
+    final links = promo ? <String>[] : urlRe.allMatches(body).map((m) => m.group(0)!.replaceAll(RegExp(r'[).,،؛]+$'), '')).toSet().toList();
     final upUrl = (Meta.cfg['update_url'] ?? '').toString();
     return Scaffold(
       appBar: bar('الرسالة', bell: false, menu: false),
@@ -42,6 +45,10 @@ class NotificationDetailScreen extends StatelessWidget {
             ],
           ]),
         ),
+        if (cards.isNotEmpty) ...[
+          const SizedBox(height: 18),
+          PromoCards(links: cards),
+        ],
         if (kind == 'update' && upUrl.isNotEmpty) ...[
           const SizedBox(height: 14),
           FilledButton.icon(onPressed: () => openUrl(upUrl), icon: const Icon(Icons.system_update_rounded), label: const Text('تحديث الآن')),

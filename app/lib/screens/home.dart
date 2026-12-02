@@ -16,6 +16,7 @@ import 'dart:async';
 import 'about.dart';
 import 'app_drawer.dart';
 import '../parent_bar.dart';
+import 'promo_cards.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -41,6 +42,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     Store.refreshUnread();
     Store.refreshReqBadge();
+    Future.delayed(const Duration(milliseconds: 1500), () {
+      if (mounted) Promo.checkPopup();
+    });
     _poll = Timer.periodic(const Duration(seconds: 45), (_) {
       Store.refreshUnread();
       Store.refreshReqBadge();
