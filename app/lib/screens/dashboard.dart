@@ -180,6 +180,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('أهلًا ${shortName((me['name'] ?? '').toString())} 👋', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+            Padding(padding: const EdgeInsets.only(top: 4), child: Align(alignment: AlignmentDirectional.centerStart, child: JoinedChip(p: me))),
             if (status == 'approved')
               InkWell(
                 onTap: () => openPage('MyProfileScreen', () => const MyProfileScreen()).then((_) => _load()),
@@ -234,6 +235,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ]),
           ),
         ),
+        const SizedBox(height: 10),
+        MyServicesCard(p: me, onEdit: () async {
+          await openEditProfile(context);
+          _load();
+        }),
         const SizedBox(height: 10),
         const SafetyNote(provider: true),
         if (fresh.isNotEmpty) ...[

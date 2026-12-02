@@ -351,6 +351,8 @@ class _ProviderScreenState extends State<ProviderScreen> {
                     ),
                   const SizedBox(height: 6),
                   SeenLabel(p: p, size: 12),
+                  const SizedBox(height: 6),
+                  JoinedChip(p: p),
                   const SizedBox(height: 8),
                   _infoRow(Icons.schedule_rounded, avail ? 'متاح الآن' : (p['off'] == 'hours' ? 'خارج وقت العمل' : 'غير متاح الآن'), avail ? C.green : C.mute),
                   _infoRow(Icons.place_rounded, place + (p['distance_km'] != null ? ' · ${p['distance_km']} كم' : ''), C.blue),

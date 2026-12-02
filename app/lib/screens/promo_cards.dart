@@ -163,6 +163,7 @@ class _PromoGlyph extends CustomPainter {
 class Promo {
   static const _seenKey = 'promo_seen';
   static bool _showing = false;
+  static bool get showing => _showing;
 
   static Future<Map?> _latest(bool popupOnly) async {
     try {

@@ -628,3 +628,79 @@ class SpamTip extends StatelessWidget {
         ]),
       );
 }
+
+
+const _arMonths = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+/// «نوفمبر 2026» من تاريخ بصيغة YYYY-MM-DD (null إن لم يوجد)
+String? joinedLabel(dynamic j) {
+  final m = RegExp(r'^(\d{4})-(\d{2})-').firstMatch((j ?? '').toString());
+  if (m == null) return null;
+  final mo = int.parse(m.group(2)!);
+  if (mo < 1 || mo > 12) return null;
+  return '${_arMonths[mo - 1]} ${m.group(1)}';
+}
+
+/// شارة صغيرة: «عضو منذ نوفمبر 2026»
+class JoinedChip extends StatelessWidget {
+  final Map p;
+  const JoinedChip({super.key, required this.p});
+  @override
+  Widget build(BuildContext context) {
+    final l = joinedLabel(p['joined']);
+    if (l == null) return const SizedBox.shrink();
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(color: C.blue.withOpacity(.08), borderRadius: BorderRadius.circular(20), border: Border.all(color: C.blue.withOpacity(.22))),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        const Icon(Icons.event_available_rounded, size: 15, color: C.blue),
+        const SizedBox(width: 6),
+        Text('عضو منذ $l', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: C.navy)),
+      ]),
+    );
+  }
+}
+
+/// بطاقة «خدماتك»: الخدمات التي يقدمها مقدم الخدمة كبطاقات ملوّنة مرتبة (تحت شريط الإحصاءات في لوحته)
+class MyServicesCard extends StatelessWidget {
+  final Map p;
+  final VoidCallback? onEdit;
+  const MyServicesCard({super.key, required this.p, this.onEdit});
+  @override
+  Widget build(BuildContext context) {
+    final ids = ((p['services'] as List?) ?? []).map((e) => e.toString()).toList();
+    if (ids.isEmpty) return const SizedBox.shrink();
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.hair)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.handyman_rounded, size: 18, color: C.blue),
+          const SizedBox(width: 6),
+          const Text('خدماتك', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+          const SizedBox(width: 6),
+          Text('${ids.length}', style: const TextStyle(color: C.mute, fontWeight: FontWeight.w700, fontSize: 13)),
+          const Spacer(),
+          if (onEdit != null) InkWell(onTap: onEdit, borderRadius: BorderRadius.circular(10), child: const Padding(padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4), child: Text('تعديل', style: TextStyle(color: C.blue, fontWeight: FontWeight.w700, fontSize: 13)))),
+        ]),
+        const SizedBox(height: 10),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final id in ids)
+            Builder(builder: (_) {
+              final s = Meta.service(id);
+              final col = Color(Meta.cat(s?.cat ?? 'other').color);
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(color: col.withOpacity(.10), borderRadius: BorderRadius.circular(12), border: Border.all(color: col.withOpacity(.35))),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text(s?.icon ?? '🔧', style: const TextStyle(fontSize: 18)),
+                  const SizedBox(width: 7),
+                  Text(Meta.serviceName(id), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, color: Color.lerp(col, Colors.black, .35))),
+                ]),
+              );
+            }),
+        ]),
+      ]),
+    );
+  }
+}

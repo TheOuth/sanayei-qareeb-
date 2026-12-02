@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../widgets.dart' show openUrl, openSocial, authFx;
 import '../core.dart';
@@ -12,6 +13,7 @@ import 'about.dart';
 import 'report_issue.dart';
 import 'location.dart';
 import 'notifications.dart';
+import 'store_dialog.dart';
 
 /// زر القائمة (ثلاث خطوط) يفتح القائمة الجانبية للصفحة الحالية
 class MenuBtn extends StatelessWidget {
@@ -204,8 +206,11 @@ class AppDrawer extends StatelessWidget {
           _cap('المساعدة'),
           _item(context, 'about', Icons.info_outline_rounded, 'عن التطبيق والدعم', build: () => const AboutScreen()),
           _item(context, 'report', Icons.flag_outlined, 'الإبلاغ عن مشكلة', build: () => const ReportIssueScreen()),
+          if (kIsWeb && StoreDialog.url.isNotEmpty)
+            ListTile(leading: const Icon(Icons.download_rounded, color: C.blue), title: const Text('حمّل التطبيق', style: TextStyle(fontWeight: FontWeight.w600)), onTap: () { Navigator.pop(context); StoreDialog.show(); }),
           const SizedBox(height: 10),
           const _Socials(),
+          const _DoneCounter(),
         ])),
           if (Store.hasAccount) ...[
             const Divider(height: 1),
@@ -307,4 +312,28 @@ class _GlyphPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter old) => false;
+}
+
+
+/// عدد الخدمات المنفذة فعليًا عبر المنصة (يظهر فقط إن فعّلته الإدارة من لوحة التحكم؛ والرقم حقيقي دائمًا)
+class _DoneCounter extends StatelessWidget {
+  const _DoneCounter();
+  @override
+  Widget build(BuildContext context) {
+    final on = Meta.cfg['show_done_count'] == true;
+    final n = ((Meta.cfg['done_count'] ?? 0) as num).toInt();
+    if (!on || n <= 0) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(color: C.green.withOpacity(.08), borderRadius: BorderRadius.circular(14), border: Border.all(color: C.green.withOpacity(.28))),
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          const Icon(Icons.verified_rounded, color: C.green, size: 20),
+          const SizedBox(width: 8),
+          Flexible(child: Text('$n خدمة نُفّذت عبر صنايعي قريب', textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF14724A), fontWeight: FontWeight.w800, fontSize: 13))),
+        ]),
+      ),
+    );
+  }
 }
