@@ -8,6 +8,7 @@ import 'sound.dart';
 import 'screens/commission.dart';
 import 'screens/dashboard.dart';
 import 'screens/notifications.dart';
+import 'screens/promo_cards.dart';
 import 'screens/requests.dart';
 
 /// الإشعارات الفورية (FCM). أي خطأ هنا لا يجب أن يوقف التطبيق.
@@ -70,6 +71,7 @@ class Push with WidgetsBindingObserver {
       // التطبيق مفتوح: نحدّث عدّاد الجرس فقط (النظام يعرض الإشعار وقت الخلفية)
       FirebaseMessaging.onMessage.listen((m) {
         Sfx.forKind((m.data['kind'] ?? '').toString());
+        if ((m.data['kind'] ?? '').toString() == 'promo') Promo.checkPopup();
         Store.refreshUnread();
         Store.refreshReqBadge();
       });
@@ -96,6 +98,12 @@ class Push with WidgetsBindingObserver {
   static void _open(String kind) {
     final nav = navKey.currentState;
     if (nav == null) return;
+    if (kind == 'promo') {
+      Promo.openLatest().then((ok) {
+        if (!ok && Store.loggedIn) openPage('NotificationsScreen', () => const NotificationsScreen());
+      });
+      return;
+    }
     if (kind != 'client_accept' && !Store.loggedIn) return;
     Store.refreshUnread();
     final goCommission = kind == 'commission';

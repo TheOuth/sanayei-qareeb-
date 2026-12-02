@@ -176,6 +176,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         'name_ok' => Icons.check_circle_rounded,
         'name_no' => Icons.cancel_rounded,
         'broadcast' => Icons.campaign_rounded,
+        'promo' => Icons.card_giftcard_rounded,
         'service' => Icons.handyman_rounded,
         'commission' => Icons.account_balance_wallet_rounded,
         'commission_thanks' => Icons.favorite_rounded,
@@ -198,6 +199,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         'commission_thanks' => C.green,
         'completed' => C.green,
         'update' => C.blue,
+        'promo' => const Color(0xFFE91E63),
         _ => const Color(0xFF6D5BEF),
       };
 

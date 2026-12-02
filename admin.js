@@ -10,7 +10,7 @@
   try { code = sessionStorage.getItem('sq_admin') || ''; } catch (e) {}
   document.body.classList.add('admin');
 
-  var TABS = [['overview', 'نظرة عامة'], ['providers', 'مقدمو الخدمة'], ['reviews', 'التقييمات'], ['names', 'الأسماء المحجوزة'], ['requests', 'الطلبات'], ['stalled', 'معلّقة'], ['counter', 'عداد الخدمات'], ['inactive', 'غير النشطة'], ['confirmed', 'المؤكدة'], ['payments', 'الدفعيات'], ['services', 'الخدمات'], ['custom', 'خدمات مقترحة'], ['bans', 'الحظر'], ['reports', 'البلاغات'], ['namechg', 'طلبات تغيير الاسم'], ['issues', 'مشاكل التطبيق'], ['settings', 'الإعدادات']];
+  var TABS = [['overview', 'نظرة عامة'], ['providers', 'مقدمو الخدمة'], ['reviews', 'التقييمات'], ['names', 'الأسماء المحجوزة'], ['requests', 'الطلبات'], ['stalled', 'معلّقة'], ['counter', 'عداد الخدمات'], ['inactive', 'غير النشطة'], ['confirmed', 'المؤكدة'], ['payments', 'الدفعيات'], ['services', 'الخدمات'], ['custom', 'خدمات مقترحة'], ['bans', 'الحظر'], ['reports', 'البلاغات'], ['namechg', 'طلبات تغيير الاسم'], ['promo', 'إشعار مسابقة'], ['issues', 'مشاكل التطبيق'], ['settings', 'الإعدادات']];
   /* الخدمات: كل خدمة جديدة تُضاف هنا بقسمها وتبويباتها المستقلة (ثم دوال العرض في render) */
   var SERVICES = [
     { id: 'sabil', name: 'سبيل', sub: 'المنصة والحسابات', home: 's_overview', tabs: [['s_overview', 'نظرة عامة'], ['s_accounts', 'الحسابات']] },
@@ -128,7 +128,7 @@
     try { ov = await db.adminOverview(code); } catch (e) { if (guard(e)) return; ov = null; }
     try { if (ov) ov.totals = await db.adminTotals(code); } catch (e) {}
     try { cn = await db.adminCounts(code); } catch (e) { cn = { badges: 0, custom: 0 }; }
-    ({ overview: viewOverview, custom: viewCustom, providers: viewProviders, requests: viewRequests, confirmed: viewConfirmed, payments: viewPayments, services: viewServices, reports: viewReports, namechg: viewNameChg, issues: viewIssues, settings: viewSettings, bans: viewBans, reviews: viewReviews, names: viewNames, stalled: viewStalled, counter: viewCounter, inactive: viewInactive })[tab]();
+    ({ overview: viewOverview, custom: viewCustom, providers: viewProviders, requests: viewRequests, confirmed: viewConfirmed, payments: viewPayments, services: viewServices, reports: viewReports, namechg: viewNameChg, promo: viewPromo, issues: viewIssues, settings: viewSettings, bans: viewBans, reviews: viewReviews, names: viewNames, stalled: viewStalled, counter: viewCounter, inactive: viewInactive })[tab]();
   }
 
 
@@ -890,6 +890,78 @@
       b.disabled = true;
       try { await db.adminDecideNameChange(code, b.getAttribute('data-id'), acc, note); toast(acc ? 'تم القبول وأُرسلت الرسالة' : 'تم الرفض وأُرسلت الرسالة'); render(); } catch (x) { b.disabled = false; fail(x); }
     };
+  }
+
+  /* ===== إشعار مسابقة/ترويج: نص + بطاقات منصات (الرابط مخفي خلف البطاقة) ===== */
+  var PROMO_P = [
+    ['facebook', 'فيسبوك', 'linear-gradient(135deg,#1877F2,#0B5BD3)', 'https://www.facebook.com/...'],
+    ['instagram', 'إنستغرام', 'linear-gradient(135deg,#F58529,#DD2A7B,#8134AF)', 'https://www.instagram.com/...'],
+    ['tiktok', 'تيك توك', 'linear-gradient(135deg,#25F4EE,#111,#FE2C55)', 'https://www.tiktok.com/@...'],
+    ['x', 'X', 'linear-gradient(135deg,#1b1b1b,#000)', 'https://x.com/...'],
+    ['youtube', 'يوتيوب', 'linear-gradient(135deg,#FF0000,#B80000)', 'https://www.youtube.com/...'],
+    ['telegram', 'تيليجرام', 'linear-gradient(135deg,#2AABEE,#1C93D6)', 'https://t.me/...'],
+    ['whatsapp', 'واتساب', 'linear-gradient(135deg,#25D366,#128C7E)', 'https://wa.me/... أو https://chat.whatsapp.com/...']
+  ];
+  function promoMem(k, v) { try { if (v === undefined) return localStorage.getItem('sq_promo_' + k) || ''; localStorage.setItem('sq_promo_' + k, v); } catch (e) { return ''; } }
+  async function viewPromo() {
+    shell('<div class="card"><b>إشعار مسابقة أو ترويج</b><p class="note">يصل لكل من ثبّت التطبيق كإشعار على الهاتف، ويظهر لمقدمي الخدمة في جرس الرسائل. الروابط لا تظهر نصًا أبدًا، بل خلف بطاقات المنصات.</p>' +
+      '<label class="field"><span>العنوان</span><input id="pr_t" maxlength="100" placeholder="🎁 مسابقة سبيل الكبرى"></label>' +
+      '<label class="field"><span>نص الرسالة (بدون روابط)</span><textarea id="pr_b" rows="4" maxlength="500" placeholder="شارك في المسابقة على صفحتنا واربح..."></textarea></label>' +
+      '<b style="display:block;margin:10px 0 4px">المنصات التي تظهر بطاقاتها (اختر واحدة أو أكثر)</b>' +
+      PROMO_P.map(function (p) {
+        return '<div class="kv" style="display:block;border:1px solid #dce8f5;border-radius:12px;padding:10px;margin:8px 0"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" data-pc="' + p[0] + '" style="width:20px;height:20px"><span style="background:' + p[2] + ';color:#fff;border-radius:8px;padding:3px 12px;font-weight:700">' + p[1] + '</span></label>' +
+          '<div data-pbox="' + p[0] + '" style="display:none;margin-top:8px"><input class="ltr" data-pu="' + p[0] + '" placeholder="' + esc(p[3]) + '" maxlength="300" value="' + esc(promoMem(p[0])) + '"><input data-pl="' + p[0] + '" maxlength="24" placeholder="كلمة تحت اسم المنصة (اختياري) مثل: صفحة المسابقة" style="margin-top:6px"></div></div>';
+      }).join('') +
+      '<label class="field"><span>عرضها عند فتح التطبيق</span><select id="pr_pop"><option value="0">لا، فقط في الإشعار والرسائل</option><option value="24">نافذة عند فتح التطبيق لمدة 24 ساعة</option><option value="72">نافذة لمدة 3 أيام</option><option value="168">نافذة لمدة 7 أيام</option><option value="720">نافذة لمدة 30 يومًا</option></select></label>' +
+      '<b style="display:block;margin:10px 0 4px">معاينة</b><div id="pr_pv"></div>' +
+      '<button class="btn primary" id="pr_send" style="width:100%;margin-top:12px">🎁 إرسال للجميع</button></div>' +
+      '<div class="card"><b>آخر الإشعارات الترويجية</b><div id="pr_list"><div class="spin">جاري التحميل...</div></div></div>');
+    function chosen() {
+      return PROMO_P.filter(function (p) { return document.querySelector('[data-pc="' + p[0] + '"]').checked; }).map(function (p) {
+        return { p: p[0], u: document.querySelector('[data-pu="' + p[0] + '"]').value.trim(), l: document.querySelector('[data-pl="' + p[0] + '"]').value.trim() };
+      });
+    }
+    function preview() {
+      var ch = chosen(), t = document.getElementById('pr_t').value.trim(), b = document.getElementById('pr_b').value.trim();
+      PROMO_P.forEach(function (p) { document.querySelector('[data-pbox="' + p[0] + '"]').style.display = document.querySelector('[data-pc="' + p[0] + '"]').checked ? '' : 'none'; });
+      var bg = {}; PROMO_P.forEach(function (p) { bg[p[0]] = [p[1], p[2]]; });
+      document.getElementById('pr_pv').innerHTML = '<div style="max-width:380px;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.18);background:#fff"><div style="background:linear-gradient(135deg,#2B8CF0,#0F3A68);color:#fff;padding:14px;font-weight:800">' + esc(t || 'عنوان الإشعار') + '</div><div style="padding:14px"><div style="line-height:1.9;white-space:pre-wrap">' + esc(b || 'نص الرسالة...') + '</div>' +
+        (ch.length ? '<div style="text-align:center;font-weight:800;color:#0F3A68;margin:14px 0 8px">☝️ اضغط للانتقال</div><div style="display:flex;flex-wrap:wrap;gap:8px">' + ch.map(function (c) { return '<div style="flex:1 1 ' + (ch.length > 1 ? '45%' : '100%') + ';background:' + bg[c.p][1] + ';color:#fff;border-radius:12px;padding:10px 12px"><b>' + bg[c.p][0] + '</b><div style="font-size:11px;opacity:.9">' + esc(c.l || '') + '</div></div>'; }).join('') + '</div>' : '') + '</div></div>';
+    }
+    ['pr_t', 'pr_b'].forEach(function (id) { on(id, 'input', preview); });
+    document.querySelectorAll('[data-pc]').forEach(function (x) { x.onchange = preview; });
+    document.querySelectorAll('[data-pl]').forEach(function (x) { x.oninput = preview; });
+    preview();
+    async function loadList() {
+      var el = document.getElementById('pr_list'); if (!el) return;
+      try {
+        var rows = await db.adminPromos(code);
+        el.innerHTML = rows.length ? rows.map(function (r) { return '<div class="kv"><span><b>' + esc(r.title) + '</b><br><small class="muted">' + U.timeAgo(r.ts) + ' · ' + r.nlinks + ' بطاقة' + (r.popup ? ' · <span style="color:#1FA463">النافذة فعّالة</span>' : '') + '</small></span>' + (r.popup ? '<button class="btn ghost" data-ps="' + r.id + '" style="width:auto;padding:6px 12px">إيقاف النافذة</button>' : '') + '</div>'; }).join('') : '<p class="note">لا توجد إشعارات ترويجية بعد.</p>';
+      } catch (e) { el.innerHTML = '<p class="note">تعذر التحميل</p>'; }
+    }
+    document.getElementById('pr_list').onclick = async function (e) {
+      var b = e.target.closest('[data-ps]'); if (!b) return;
+      b.disabled = true;
+      try { await db.adminPromoStop(code, b.getAttribute('data-ps')); toast('أُوقفت النافذة'); loadList(); } catch (x) { fail(x); }
+    };
+    loadList();
+    on('pr_send', 'click', async function () {
+      var t = document.getElementById('pr_t').value.trim(), b = document.getElementById('pr_b').value.trim(), ch = chosen();
+      if (!t) return toast('اكتب عنوانا للإشعار');
+      if (/(https?:\/\/|www\.)/i.test(t + ' ' + b)) return toast('لا تكتب روابط داخل النص، ضعها في خانات المنصات');
+      for (var i = 0; i < ch.length; i++) if (!/^https:\/\//i.test(ch[i].u)) return toast('رابط ' + PROMO_P.filter(function (p) { return p[0] === ch[i].p; })[0][1] + ' يجب أن يبدأ بـ https://');
+      if (!confirm('إرسال هذا الإشعار لجميع مستخدمي التطبيق؟')) return;
+      var btn = document.getElementById('pr_send'); btn.disabled = true;
+      try {
+        await db.adminSendPromo(code, t, b, ch, +document.getElementById('pr_pop').value);
+        ch.forEach(function (c) { promoMem(c.p, c.u); });
+        toast('تم الإرسال للجميع'); document.getElementById('pr_t').value = ''; document.getElementById('pr_b').value = ''; preview(); loadList();
+      } catch (e) {
+        var m = String((e && e.message) || e);
+        toast(/bad_link/.test(m) ? 'رابط غير مقبول: يجب أن يكون https وبنطاق المنصة نفسها' : /no_links_in_text/.test(m) ? 'لا روابط داخل النص' : /too_many/.test(m) ? 'الحد الأقصى 6 بطاقات' : 'تعذر الإرسال');
+      }
+      btn.disabled = false;
+    });
   }
 
   async function openPendingBadges() {
