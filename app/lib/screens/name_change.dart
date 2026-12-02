@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'app_drawer.dart';
 import '../core.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -80,7 +81,7 @@ class _NameChangeScreenState extends State<NameChangeScreen> {
   Widget build(BuildContext context) {
     final pending = _last != null && _last!['status'] == 'pending';
     return Scaffold(
-      appBar: bar('طلب تغيير الاسم'),
+      appBar: bar('طلب تغيير الاسم', menu: false),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(padding: const EdgeInsets.all(20), children: [
