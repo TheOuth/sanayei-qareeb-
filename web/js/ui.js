@@ -185,6 +185,68 @@
     if (t.value !== d) t.value = d;
   });
 
+
+  /* ======== مكوّنات مشتركة (تُستعمل في عدة شاشات) ======== */
+  U.css('shared', '.rr{display:inline-grid;place-items:center;position:relative;vertical-align:middle}.rr svg{position:absolute;inset:0;transform:rotate(-90deg)}.rr b{position:relative;font-weight:800}.rr-l{display:inline-flex;align-items:center;gap:8px}.rr-l b{font-size:13px}.rr-l small{display:block;font-size:11.5px;color:var(--mute)}' +
+    '.sn{margin-bottom:10px;background:#FFF4D6;border:1px solid #F0C95A;border-radius:14px}.sn-h{display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;border:0;background:none;cursor:pointer;color:#6B4A00;font-weight:800;font-size:13.5px;text-align:start}.sn-b{display:none;padding:0 12px 12px;color:#6B4A00;line-height:1.6;font-size:13px;white-space:pre-line}.sn.open .sn-b{display:block}.sn.open .sn-c{transform:rotate(180deg)}' +
+    '.regnote{margin-bottom:14px;padding:12px;background:#FFF4D6;border:1px solid #F0C95A;border-radius:12px;display:flex;gap:8px;color:#6B4A00;line-height:1.5;font-weight:600}' +
+    '.spamtip{margin-top:8px;padding:10px;background:#FFF6E5;border-radius:12px;display:flex;gap:8px;font-size:12.5px;line-height:1.5;color:#7A5A12}' +
+    '.joined{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;background:rgba(43,140,240,.08);border:1px solid rgba(43,140,240,.22);font-size:12px;font-weight:700;color:var(--navy)}' +
+    '.msc{padding:12px 14px 14px;background:#fff;border:1px solid var(--hair);border-radius:16px}.msc-h{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px}.msc-h small{color:var(--mute);font-weight:700;font-size:13px}.msc-h .btn-t{margin-inline-start:auto;font-size:13px}.msc-w{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.msc-i{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:12px;font-weight:800;font-size:13.5px;border:1px solid}.msc-i span{font-size:18px}' +
+    '.pcards-t{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:14.5px;color:var(--navy);margin-bottom:10px}.pcards{display:flex;flex-wrap:wrap;gap:10px}.pcard{flex:1 1 calc(50% - 5px);min-width:0;display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;color:#fff;text-decoration:none;box-shadow:0 5px 12px rgba(0,0,0,.18)}.pcards.one .pcard{flex-basis:100%}.pcard-g{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}.pcard-t{flex:1;min-width:0}.pcard-t b{display:block;font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcard-t small{display:block;font-size:11px;font-weight:600;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}');
+
+  U.reply = function (p, size, label) {
+    var v = p.reply_pct; if (v == null) return '';
+    var pct = Math.max(0, Math.min(100, Math.round(+v))), s = size || 36, st = s / 9, r = (s - st) / 2, c = 2 * Math.PI * r;
+    var col = pct >= 80 ? '#1A7F4B' : pct >= 50 ? '#B45309' : '#B42318';
+    var ring = '<span class="rr" style="width:' + s + 'px;height:' + s + 'px" title="سرعة الرد"><svg width="' + s + '" height="' + s + '" viewBox="0 0 ' + s + ' ' + s + '"><circle cx="' + s / 2 + '" cy="' + s / 2 + '" r="' + r + '" fill="none" stroke="' + col + '" stroke-opacity=".15" stroke-width="' + st + '"/><circle cx="' + s / 2 + '" cy="' + s / 2 + '" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="' + st + '" stroke-linecap="round" stroke-dasharray="' + (c * pct / 100) + ' ' + c + '"/></svg><b style="font-size:' + (s * .30) + 'px;color:' + col + '">' + pct + '%</b></span>';
+    return label ? '<span class="rr-l">' + ring + '<span><b>سرعة الرد</b><small>ردّ خلال 15 دقيقة على ' + pct + '% من الطلبات</small></span></span>' : ring;
+  };
+  U.replyRing = U.reply;
+  U.safetyNote = function (provider) {
+    var txt = provider ? '• لا تطلب أي مبلغ مقدّمًا.\n• لا تشترِ مواد أو أدوات للخدمة على حسابك قبل الاتفاق مع الزبون وسداد ثمنها.\n• التسليم والدفع يتمّان وجهًا لوجه بعد إنهاء الخدمة.\n• التطبيق غير مسؤول عن أي مشتريات أو تحويلات تتم خارج ذلك.'
+      : '• لا تحوّل أي مبلغ ولا تدفع قبل أن تنتهي الخدمة وتستلمها.\n• تسليم الخدمة ودفع المال يتمّان وجهًا لوجه.\n• التطبيق غير مسؤول عن أي تعامل مالي يتم خارج ذلك.';
+    return '<div class="sn"><button type="button" class="sn-h" data-sn>' + U.icon('shield', 18, '#9A6B00') + '<span class="grow">حافظ على حقك</span><span class="sn-c">' + U.icon('chevD', 20, '#9A6B00') + '</span></button><div class="sn-b">' + esc(txt) + '</div></div>';
+  };
+  U.on(document, 'click', '[data-sn]', function (e, el) { el.parentNode.classList.toggle('open'); });
+  U.spamTip = function () { return '<div class="spamtip">' + U.icon('info', 18, '#B7791F') + '<span>إذا لم تصلك الرسالة، افتح بريدك وراجع مجلد الرسائل غير المرغوب فيها (Spam).</span></div>'; };
+  U.registrationNote = function () { return '<div class="regnote">' + U.icon('info', 20, '#9A6B00') + '<span>التسجيل خاص بمقدمي الخدمات. إذا كنت تبحث عن خدمة فلا تحتاج إلى تسجيل.</span></div>'; };
+  U.joinedChip = function (p) { var l = SQ.joinedLabel(p.joined); return l ? '<span class="joined">' + U.icon('calendar', 15, '#2B8CF0') + 'عضو منذ ' + esc(l) + '</span>' : ''; };
+  U.myServicesCard = function (p, withEdit) {
+    var ids = (p.services || []).map(String); if (!ids.length) return '';
+    var chips = ids.map(function (id) {
+      var s = SQ.meta.service(id), col = SQ.meta.cat(s ? s.cat : 'other').color || '#5B6F86';
+      return '<span class="msc-i" style="background:' + col + '1A;border-color:' + col + '59;color:' + col + '"><span>' + esc(s ? s.icon : '🔧') + '</span><b style="color:#10233A">' + esc(SQ.meta.serviceName(id)) + '</b></span>';
+    }).join('');
+    return '<div class="msc"><div class="msc-h">' + U.icon('tool', 18, '#2B8CF0') + 'خدماتك <small>' + ids.length + '</small>' + (withEdit ? '<button type="button" class="btn-t" data-go="/edit">تعديل</button>' : '') + '</div><div class="msc-w">' + chips + '</div></div>';
+  };
+  /* نافذة «موثّق»: p مقدم الخدمة، own=true لملفه الشخصي */
+  U.trustSheet = function (p, own) {
+    var M = SQ.meta, jobs = +p.jobs || 0, t = M.tierOfProvider(p), gs = String(p.gray_status || ''), next = jobs >= 100 ? null : jobs >= 25 ? 100 : jobs >= 5 ? 25 : 5;
+    function chip(b, l) { return '<span class="row gap8"><img src="img/badge-' + b + '.png" width="22" height="22" alt=""><b>' + l + '</b></span>'; }
+    function tr(a, b) { return '<tr><td style="width:36%">' + a + '</td><td>' + b + '</td></tr>'; }
+    var rows = tr('الأعمال المؤكدة', jobs + (next == null ? '' : '  (باقي ' + (next - jobs) + ' للشارة التالية)')) + tr('الشارة الحالية', t ? chip(t, 'شارة ' + M.tierName(t)) : '<span class="mute">لا توجد بعد</span>');
+    if (own && gs === 'pending') rows += tr('ملفك', '<span style="color:#2B8CF0">مكتمل وبانتظار موافقة الإدارة على الشارة الرمادية</span>');
+    if (own && gs === 'rejected') rows += tr('ملفك', '<span style="color:#D64545">لم تُمنح الشارة الرمادية. راجع بياناتك وتواصل مع الدعم</span>');
+    if (own && String(p.badge_reason || '')) rows += tr('سبب المنح', esc(p.badge_reason));
+    var how = tr(chip('gray', 'رمادية'), 'أكمل بيانات ملفك بالكامل (الصورة، الوصف، الحي، السعر، الخبرة). تراجعها الإدارة وتمنحك الشارة إن كانت البيانات صحيحة.') + tr(chip('green', 'خضراء'), 'أكمل 5 معاملات ناجحة') + tr(chip('blue', 'زرقاء'), 'أكمل 25 معاملة ناجحة') + tr(chip('gold', 'ذهبية'), 'أكمل 100 معاملة ناجحة');
+    return U.sheet('<div class="row" style="gap:12px">' + (t ? '<img src="img/badge-' + t + '.png" width="46" height="46" alt="">' : '') + '<h3 class="grow" style="font-size:18px">' + esc(own ? 'شاراتك وكيف تحصل عليها' : 'لماذا ' + SQ.shortName(p.name) + ' موثوق؟') + '</h3></div>' +
+      '<table class="tbl mt12">' + rows + '</table><h4 style="font-size:16px;margin:18px 0 8px">كيف تحصل على الشارات؟</h4><table class="tbl">' + how + '</table>' +
+      '<p class="mute sm" style="line-height:1.6">تُحسب المعاملة الناجحة عندما يقول العميل «تمت الخدمة» ويؤكدها مقدم الخدمة، ومن عملاء مختلفين.</p><button type="button" class="btn mt12" data-close>حسنًا</button>');
+  };
+  /* بطاقات المنصات في إشعارات المسابقات: مستطيلة، والرابط مخفي خلف البطاقة */
+  var BR = { facebook: ['فيسبوك', 'linear-gradient(225deg,#1877F2,#0B5BD3)', 'صفحتنا على فيسبوك'], instagram: ['إنستغرام', 'linear-gradient(225deg,#F58529,#DD2A7B,#8134AF)', 'حسابنا على إنستغرام'], tiktok: ['تيك توك', 'linear-gradient(225deg,#25F4EE,#111,#FE2C55)', 'حسابنا على تيك توك'], x: ['X', 'linear-gradient(225deg,#1B1B1B,#000)', 'حسابنا على X'], youtube: ['يوتيوب', 'linear-gradient(225deg,#FF0000,#B80000)', 'قناتنا على يوتيوب'], telegram: ['تيليجرام', 'linear-gradient(225deg,#2AABEE,#1C93D6)', 'قناتنا على تيليجرام'], whatsapp: ['واتساب', 'linear-gradient(225deg,#25D366,#128C7E)', 'تواصل عبر واتساب'] };
+  var BG = { facebook: '<b style="font-size:27px;font-weight:900;line-height:1">f</b>', instagram: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"><rect x="1.5" y="1.5" width="21" height="21" rx="7"/><circle cx="12" cy="12" r="5"/><circle cx="18" cy="6" r="1.2" fill="#fff" stroke="none"/></svg>', tiktok: U.icon('music', 23, '#fff'), x: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-linecap="round"><path d="M3 2.5l18 19" stroke-width="3"/><path d="M21 2.5L3 21.5" stroke-width="2"/></svg>', youtube: '<svg width="24" height="24" viewBox="0 0 24 24"><rect x="0" y="4" width="24" height="16" rx="5" fill="#fff"/><path d="M10 8.5l5 3.5-5 3.5z" fill="#D00000"/></svg>', telegram: U.icon('send', 21, '#fff'), whatsapp: U.icon('chat', 21, '#fff') };
+  U.promoLinksOf = function (raw) {
+    try { var v = typeof raw === 'string' ? JSON.parse(raw) : raw; if (!Array.isArray(v)) return []; return v.filter(function (e) { return e && BR[e.p] && /^https:\/\//.test(String(e.u || '')); }).map(function (e) { return { p: e.p, u: String(e.u), l: String(e.l || '') }; }); } catch (e) { return []; }
+  };
+  U.promoCards = function (links) {
+    if (!links || !links.length) return '';
+    return '<div class="pcards-t">' + U.icon('touch', 18, '#2B8CF0') + 'اضغط للانتقال</div><div class="pcards' + (links.length === 1 ? ' one' : '') + '">' + links.map(function (l) {
+      var b = BR[l.p]; return '<a class="pcard" href="' + esc(l.u) + '" target="_blank" rel="noopener noreferrer" style="background:' + b[1] + '"><span class="pcard-g">' + BG[l.p] + '</span><span class="pcard-t"><b>' + b[0] + '</b><small>' + esc(l.l || b[2]) + '</small></span>' + U.icon('chevL', 16, '#fff') + '</a>';
+    }).join('') + '</div>';
+  };
+
   /* ---------- موقع الجهاز ---------- */
   U.detectLocation = function () {
     return new Promise(function (res) {
