@@ -21,7 +21,7 @@
     ['/welcome', 'auth', 'welcome', ''],
     ['/dash', 'provider', 'dashboard', 'dash'],
     ['/me', 'provider', 'myProfile', 'me'],
-    ['/edit', 'provider', 'profileForm', ''],
+    ['/edit', 'profile_form', 'profileForm', ''],
     ['/commission', 'provider', 'commission', ''],
     ['/notifications', 'provider', 'notifications', ''],
     ['/notification/:id', 'provider', 'notificationDetail', ''],

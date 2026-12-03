@@ -10,6 +10,9 @@
     root.addEventListener(ev, function (e) { var t = e.target.closest ? e.target.closest(sel) : null; if (t && root.contains(t)) fn.call(t, e, t); });
   };
 
+  /* أنماط خاصة بشاشة/ملف: U.css('client', '.x{...}') تُحقن مرة واحدة */
+  U.css = function (id, text) { if (document.getElementById('css-' + id)) return; var s = document.createElement('style'); s.id = 'css-' + id; s.textContent = text; document.head.appendChild(s); };
+
   /* ---------- الأيقونات (خطّية 24×24) ---------- */
   var IC = {
     home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
