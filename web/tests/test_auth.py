@@ -136,7 +136,7 @@ def t(page, base):
     au(appeal_err='appeal_pending'); au(appeal=None); nav('/'); nav('/banned'); page.click('#bnOpen'); page.fill('#bnBody', 'y' * 16); page.check('#bnPl'); page.click('#bnSend'); page.wait_for_timeout(400); ok('لديك طعن قيد المراجعة' in toast(), 'appeal err msg')
     au(ban_err=True); nav('/'); nav('/banned'); ok('لا يوجد اتصال' in page.inner_text('#view') or 'حدث خطأ' in page.inner_text('#view'), 'ban err'); ok(page.query_selector('[data-retry]') is not None, 'retry btn'); shot('banned_err')
     au(ban_err=False); page.click('[data-retry]'); page.wait_for_timeout(500); ok('حسابك محظور' in page.inner_text('#view'), 'retry works')
-    page.evaluate("()=>SQ.store.signOut()"); nav('/banned'); page.wait_for_timeout(300); ok(hashv() == '#/login', 'banned w/o login -> login')
+    page.evaluate("()=>SQ.store.signOut()"); nav("/"); nav("/banned"); page.wait_for_timeout(300); ok(hashv() == '#/login', 'banned w/o login -> login')
     # ===== welcome =====
     nav('/welcome'); ok(page.is_visible('.wl') and not page.is_visible('#bar'), 'welcome overlay'); ok('ابحث عن مقدم خدمة قريب' in page.inner_text('.wl') and 'تخطي' in page.inner_text('.wl'), 'welcome p1'); shot('welcome_1')
     page.click('[data-w=next]'); ok('اطلب الخدمة بسهولة' in page.inner_text('.wl'), 'welcome p2'); shot('welcome_2')
