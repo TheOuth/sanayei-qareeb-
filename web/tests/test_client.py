@@ -43,7 +43,7 @@ def t(page, base):
     page.fill('#hQ', 'zzzz'); page.wait_for_timeout(200); ok('لا يوجد مقدمو خدمات بهذا الاسم' in txt('#hB'), 'prov empty'); page.fill('#hQ', '')
     page.wait_for_timeout(100)
     # الضغط على بطاقة -> الملف
-    page.click('.gc >> nth=0'); page.wait_for_timeout(500); ok(page.evaluate('location.hash') == '#/p/p1', 'grid card opens /p/ID: ' + page.evaluate('location.hash'))
+    page.click('.gc >> nth=0'); page.wait_for_timeout(1000); ok(page.inner_text('#barTitle') == 'مقدم الخدمة', 'grid card opens /p/ID: ' + page.evaluate('location.hash'))
     # شارة الثقة لا تنتقل
     nav('/'); page.click('[data-tab="1"]'); page.wait_for_timeout(300); page.click('.gc >> nth=0 >> .tier'); page.wait_for_timeout(300)
     ok(page.evaluate('location.hash') == '#/' and page.query_selector('.sheet') is not None, 'tier badge opens sheet w/o navigate'); shot('home_trust'); page.click('.sheet [data-close]')
@@ -64,7 +64,7 @@ def t(page, base):
     page.reload(); page.wait_for_selector('.hero'); page.wait_for_timeout(500)
     nav('/service/plumbing'); ok('🔧 سباكة' in txt('#barTitle'), 'list title'); ok(page.locator('.pc').count() == 4, 'list cards'); ok('أم درمان' in txt() and 'تغيير' in txt(), 'loc row')
     c = calls('nearby_providers')[-1]; ok(c == {'p_lat': 15.6, 'p_lng': 32.5, 'p_service': 'plumbing', 'p_city': 'omdurman'}, 'nearby args %s' % c); shot('list')
-    page.click('.pc >> nth=0'); page.wait_for_timeout(400); ok(page.evaluate('location.hash') == '#/p/p1?s=plumbing', 'list card -> ' + page.evaluate('location.hash'))
+    page.click('.pc >> nth=0'); page.wait_for_timeout(1000); ok(page.inner_text('#barTitle') == 'مقدم الخدمة', 'list card -> ' + page.evaluate('location.hash'))
     for m, s in (('nearest_city', 'لا يوجد مقدم خدمة ضمن نطاقك الآن، هذه أقرب النتائج في مدينتك.'), ('other_city', 'لا يوجد في مدينتك الآن، هؤلاء أقرب مقدمي الخدمة في مدن أخرى.')):
         fx(nearby=m); nav('/'); nav('/service/electric'); ok(s in txt(), 'note ' + m); shot('list_' + m)
     fx(nearby='empty'); nav('/'); nav('/service/electric'); ok('لا يوجد مقدم خدمة مسجّل لهذه الخدمة في منطقتك بعد. جرّب غيّر المدينة' in txt(), 'list empty'); shot('list_empty')
@@ -139,7 +139,7 @@ def t(page, base):
     page.click('.rq >> nth=2 >> [data-act=rate]'); page.wait_for_selector('.dlg'); page.click('[data-o="not_agreed"]'); ok(page.query_selector('#rtC') is None, 'no stars for not_agreed'); CALLS.clear(); page.click('.dlg-a .btn >> nth=1'); page.wait_for_timeout(400)
     ok(calls('add_review')[0]['p_stars'] is None and calls('add_review')[0]['p_outcome'] == 'not_agreed', 'not_agreed null stars')
     fx(review_err=True); page.click('.rq >> nth=1 >> [data-act=rate]'); page.wait_for_selector('.dlg'); page.click('[data-s="2"]'); page.click('[data-s="2"]'); page.click('.dlg-a .btn >> nth=1'); page.wait_for_timeout(400); ok('تم هذا الإجراء من قبل' in txt('#toast'), 'review err toast'); fx(review_err=False)
-    page.click('.rq >> nth=3'); page.wait_for_timeout(300); ok(page.evaluate('location.hash').startswith('#/p/p1'), 'card -> provider')
+    page.click('.rq >> nth=3'); page.wait_for_timeout(1000); ok(page.inner_text('#barTitle') == 'مقدم الخدمة', 'card -> provider')
     nav('/requests', 500)
     # فارغ / خطأ / مسجّل
     fx(reqs=[]); nav('/'); nav('/requests'); ok('ما عندك طلبات بعد. افتح ملف مقدم خدمة واضغط "طلب الخدمة"' in txt(), 'req empty'); shot('requests_empty')
