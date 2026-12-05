@@ -3,10 +3,8 @@
 User-agent: *
 Allow: /
 
-# صفحات لا ينبغي أن تظهر في نتائج البحث
-Disallow: /admin.html
-Disallow: /account.html
-Disallow: /404.html
+# admin.html و account.html و 404.html غير محجوبة هنا عمدًا: تحمل وسم noindex ويجب أن يقرأه الزاحف.
+# النسخة القديمة الاحتياطية تبقى محجوبة:
 Disallow: /sanayei/classic/
 
 Sitemap: https://saqapp.net/sitemap.xml
