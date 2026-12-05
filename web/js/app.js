@@ -48,7 +48,7 @@
 
   /* ---------- الشريط العلوي ---------- */
   var barEl = $('#bar'), titleEl = $('#barTitle'), actEl = $('#barActions'), backEl = $('#barBack');
-  var cur = { nav: '', path: '/' };
+  var cur = { nav: '', path: '/' }, bellOn = true;
   SQ.bar = function (o) {
     o = o || {};
     barEl.classList.toggle('hide', !!o.hide);
@@ -56,7 +56,8 @@
     backEl.style.visibility = (o.back === false || (o.back == null && cur.path === '/')) ? 'hidden' : 'visible';
     actEl.innerHTML = '';
     if (o.actions) { if (typeof o.actions === 'string') actEl.innerHTML = o.actions; else actEl.appendChild(o.actions); }
-    $('#barBell').style.display = o.bell === false || !S.loggedIn ? 'none' : '';
+    bellOn = o.bell !== false;
+    $('#barBell').style.display = !bellOn || !S.loggedIn ? 'none' : '';
     $('#barMenu').style.display = o.menu === false ? 'none' : '';
     renderBell();
   };
@@ -165,7 +166,7 @@
   $('#barBack').addEventListener('click', function () { SQ.back(); });
   $('#barBell').addEventListener('click', function () { SQ.go('/notifications'); });
   function highlight() { /* القائمة تُرسم عند الفتح */ }
-  S.onChange(function () { renderBell(); $('#barBell').style.display = S.loggedIn && !barEl.classList.contains('hide') ? '' : 'none'; });
+  S.onChange(function () { renderBell(); $('#barBell').style.display = S.loggedIn && bellOn && !barEl.classList.contains('hide') ? '' : 'none'; });
 
   /* ---------- البدء ---------- */
   function hideBoot() { var b = $('#boot'); if (b) { b.classList.add('gone'); setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 400); } }

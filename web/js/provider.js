@@ -21,7 +21,6 @@
   IC.hourglass = IC.hourglass || '<path d="M6 2h12M6 22h12M7 2v4a5 5 0 0 0 2 4l3 2-3 2a5 5 0 0 0-2 4v4M17 2v4a5 5 0 0 1-2 4l-3 2 3 2a5 5 0 0 1 2 4v4"/>';
 
   U.css('provider',
-    'body.pv-nobell #barBell{display:none!important}' +
     '.pv-c{background:#fff;border:1px solid var(--hair);border-radius:16px}.pv-p{padding:14px}' +
     '.pv-g{margin-top:10px}' +
     '.pv-tip{display:flex;align-items:flex-start;gap:6px;font-size:12.5px;line-height:1.5;color:var(--mute);padding-top:6px}.pv-tip .ic{margin-top:2px}' +
@@ -431,16 +430,13 @@
       var id = t.getAttribute('data-n'); if (selecting) return toggle(id);
       var n = find(id); if (!n) return; readOne(n); open(n);
     });
-    document.body.classList.add('pv-nobell');
     draw(); loadN();
-    return function () { document.body.classList.remove('pv-nobell'); };
   };
 
   /* ======================= تفاصيل الرسالة ======================= */
   SQ.screens.notificationDetail = function (el, params, ctx) {
     ctx.bar({ title: 'الرسالة', bell: false, menu: false });
     if (!S.loggedIn) { SQ.replace('/login'); return; }
-    document.body.classList.add('pv-nobell');
     var id = String(params.id);
     function show(n) {
       var title = String(n.title == null ? '' : n.title), body = String(n.body == null ? '' : n.body), kindFull = String(n.kind == null ? '' : n.kind), kind = baseKind(kindFull), promo = kind === 'promo';
@@ -458,8 +454,7 @@
       if (t) h += '<button type="button" class="btn btn-o" style="margin-top:10px" data-go="' + esc(t) + '">فتح القسم</button>';
       el.innerHTML = h;
     }
-    var unbell = function () { document.body.classList.remove('pv-nobell'); };
-    if (NCACHE[id]) { show(NCACHE[id]); return unbell; }
+    if (NCACHE[id]) { show(NCACHE[id]); return; }
     el.innerHTML = U.spinner();
     SQ.rpc('provider_notifications', { p_id: S.pid, p_token: S.token }).then(function (r) {
       if (!live(el)) return;
@@ -467,7 +462,6 @@
       if (!f) { el.innerHTML = U.empty('الرسالة غير موجودة', 'mail'); return; }
       NCACHE[id] = f; show(f);
     }).catch(function (e) { if (live(el)) el.innerHTML = U.errorRetry(e); });
-    return unbell;
   };
 
   /* ======================= طلب تغيير الاسم ======================= */
