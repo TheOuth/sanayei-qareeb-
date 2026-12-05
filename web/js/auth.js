@@ -1,4 +1,4 @@
-/* صنايعي قريب (الويب الخفيف): شاشات الحسابات — login, register, forgot, deleteAccount, banned, welcome.
+/* قريب (الويب الخفيف): شاشات الحسابات — login, register, forgot, deleteAccount, banned, welcome.
    منقولة من login.dart / register.dart / forgot.dart / delete_account.dart / banned.dart / onboarding.dart.
    يصدّر: SQ.ui.bannedView(el) لتضمين صفحة الحظر داخل لوحة الخدمات/ملفي كما في Dart. */
 (function () {

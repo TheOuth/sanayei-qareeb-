@@ -1,4 +1,4 @@
-/* صنايعي قريب - الواجهة والتنقل
+/* قريب - الواجهة والتنقل
    مسارات: #/ (البداية) | #/c/... (طالب الخدمة) | #/p/... (مقدم الخدمة) */
 (function () {
   'use strict';
@@ -219,7 +219,7 @@
     var el = document.getElementById('pProv'); if (!el) return;
     var pid = getPid();
     if (!pid) {
-      el.innerHTML = '<div class="provhero"><div class="pe">' + SQ.I('wrench', 30) + '</div><h2>اعرض مهارتك للناس القريبين منك</h2><p>سجّل مجانا في دقائق، وفريق صنايعي قريب يراجع طلبك ويؤكد بياناتك.</p>' +
+      el.innerHTML = '<div class="provhero"><div class="pe">' + SQ.I('wrench', 30) + '</div><h2>اعرض مهارتك للناس القريبين منك</h2><p>سجّل مجانا في دقائق، وفريق قريب يراجع طلبك ويؤكد بياناتك.</p>' +
         '<ul class="perks"><li><i>' + SQ.I('gift', 20) + '</i>اعرض خدمتك حسب المهارات العندك</li><li><i>' + SQ.I('pin', 20) + '</i>يصلك الزبون الأقرب إليك</li><li><i>' + SQ.I('phone', 20) + '</i>الزبون يتصل بك مباشرة</li><li><i>' + SQ.I('star', 20) + '</i>تقييماتك تبني سمعتك</li></ul>' +
         '<button class="btn primary" id="bNew">سجّل الآن مجانا</button><button class="btn ghost" id="bIn">عندي حساب؟ دخول</button></div>' +
         '<div class="card how"><b>كيف يعمل؟</b><ol><li>تسجّل بياناتك وخدماتك ومنطقتك</li><li>نؤكد حسابك معك على واتساب ويُوثَّق ملفك</li><li>تفعّل "متاح" فيصلك الزبائن</li></ol></div>';
@@ -455,7 +455,7 @@
     function acc(key, ic, title, body, open) { return '<div class="acc' + (open ? ' open' : '') + '" data-k="' + key + '"><button class="acch" aria-expanded="' + (!!open) + '"><i>' + SQ.I(ic, 20) + '</i><span>' + title + '</span><b class="chev"></b></button><div class="accb"><div>' + body + '</div></div></div>'; }
     var steps = '<ol class="dsteps"><li>حدد موقعك أو اختر مدينتك.</li><li>اختر الخدمة التي تحتاجها.</li><li>سنعرض لك الأقرب والأعلى تقييما أولا.</li><li>اتصل أو راسل عبر واتساب، ثم قيّم الصنايعي بعد انتهاء العمل.</li></ol>';
     var html = '<div class="scrim" id="dScrim"></div><aside class="dpanel" role="dialog" aria-label="القائمة">' +
-      '<div class="dhead"><span class="dlogo">' + SVG_LOGO + '</span><div><b>صنايعي قريب</b><small>خدمتك لحدي بيتك</small></div><button class="dclose" id="dClose" aria-label="إغلاق">' + SQ.I('plus', 20) + '</button></div>' +
+      '<div class="dhead"><span class="dlogo">' + SVG_LOGO + '</span><div><b>قريب</b><small>خدمتك لحدي بيتك</small></div><button class="dclose" id="dClose" aria-label="إغلاق">' + SQ.I('plus', 20) + '</button></div>' +
       '<div class="dbody">' +
         (isP ? '' : '<div class="dauth"><button class="btn primary" id="dLogin">تسجيل الدخول</button><button class="btn ghost" id="dJoin">إنشاء حساب صنايعي</button><small>الدخول والتسجيل لمقدمي الخدمة. طلب الخدمة متاح للجميع بلا حساب.</small></div>') +
         item('dHome', 'home', 'الرئيسية') + item('dReq', 'clock', 'طلباتي') +
@@ -481,7 +481,7 @@
     q('dPHome', function () { close(function () { go('#/p/home'); }); });
     q('dOut', function () { close(confirmLogout); });
     q('dSup', function () { setTimeout(function () { close(); }, 100); });
-    q('dShare', function () { var u = location.origin + location.pathname, t = 'صنايعي قريب: اعثر على أقرب صنايعي لك'; if (navigator.share) navigator.share({ title: 'صنايعي قريب', text: t, url: u }).catch(function () {}); else { try { navigator.clipboard.writeText(u); } catch (e) {} toast('تم نسخ رابط التطبيق'); } });
+    q('dShare', function () { var u = location.origin + location.pathname, t = 'قريب: اعثر على أقرب مقدم خدمة لك'; if (navigator.share) navigator.share({ title: 'قريب', text: t, url: u }).catch(function () {}); else { try { navigator.clipboard.writeText(u); } catch (e) {} toast('تم نسخ رابط التطبيق'); } });
     q('dReset', function () { close(function () { db.resetDemo(); ['pid', 'ptoken', 'loc'].forEach(store.del); loc = null; toast('تمت إعادة الضبط'); go('#/'); }); });
   }
 
@@ -642,7 +642,7 @@
         [['الاسم', reg.name], ['الهاتف', reg.phone], ['الواتساب', reg.whatsapp], ['الخدمات', svcNames(reg.services)], ['المنطقة', (reg.hood ? reg.hood + '، ' : '') + SQ.cityName(reg.city_id) + ' - ' + SQ.stateName(reg.state_id)],
           ['النطاق', reg.radius === 'all' ? 'كل المدينة' : reg.radius + ' كم'], ['الخبرة', reg.experience + ' سنة'], ['السعر', priceTxt(reg)], ['أوقات العمل', 'من ' + reg.from + ' إلى ' + reg.to], ['الوصف', reg.bio]]
           .map(function (r) { return '<div class="kv"><span>' + r[0] + '</span><span style="text-align:left">' + esc(r[1]) + '</span></div>'; }).join('') + '</div>' +
-        '<p class="note">بعد الإرسال يراجع فريق صنايعي قريب طلبك ويتواصل معك على واتساب لتأكيد بياناتك خلال 24 ساعة. تدخل بعدها بالهاتف وكلمة السر.</p>',
+        '<p class="note">بعد الإرسال يراجع فريق قريب طلبك ويتواصل معك على واتساب لتأكيد بياناتك خلال 24 ساعة. تدخل بعدها بالهاتف وكلمة السر.</p>',
       foot: '<button class="btn primary" id="send">أرسل للمراجعة</button>'
     });
     bindMenu();
@@ -670,7 +670,7 @@
     try { me = await db.providerSelf(pid, tk); } catch (e) { return sessionExpired(); }
     var pwBanner = !me.has_password ? '<div class="banner">🔐 أضف كلمة سر لتتمكن من الدخول لحسابك من أي جهاز.<br><button class="btn primary" id="addPw">إضافة كلمة سر</button></div>' : '';
     if (me.status !== 'approved') {
-      var msg = { pending: ['⏳', 'طلبك قيد المراجعة', 'سيصلك على واتساب رسالة من فريق صنايعي قريب لتأكيد بياناتك. رد عليها برقم طلبك: <b class="ltr" style="font-size:22px">' + String(me.id).replace(/-/g, '').slice(0, 4).toUpperCase() + '</b>'], rejected: ['✖', 'لم يتم قبول طلبك', 'تواصل مع الدعم لمعرفة السبب.'], suspended: ['⛔', 'حسابك موقوف مؤقتا', 'تواصل مع الدعم لمراجعة حسابك.'] }[me.status] || ['⏳', 'قيد المراجعة', ''];
+      var msg = { pending: ['⏳', 'طلبك قيد المراجعة', 'سيصلك على واتساب رسالة من فريق قريب لتأكيد بياناتك. رد عليها برقم طلبك: <b class="ltr" style="font-size:22px">' + String(me.id).replace(/-/g, '').slice(0, 4).toUpperCase() + '</b>'], rejected: ['✖', 'لم يتم قبول طلبك', 'تواصل مع الدعم لمعرفة السبب.'], suspended: ['⛔', 'حسابك موقوف مؤقتا', 'تواصل مع الدعم لمراجعة حسابك.'] }[me.status] || ['⏳', 'قيد المراجعة', ''];
       var sup = (SQ.cfg && SQ.cfg.support_whatsapp) || C.supportWhatsapp;
       page({
         title: 'ملفي', menu: true, tab: 'home',

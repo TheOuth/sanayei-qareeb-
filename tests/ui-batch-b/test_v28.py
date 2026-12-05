@@ -71,7 +71,7 @@ try:
     ok("profile_missing no longer lists 'email'", 'email' not in psql(f"select profile_missing(p) from providers p where id='{pid}'").stdout)
     # (2) approval message
     psql(f"update providers set status='pending' where id='{pid}'; update providers set status='approved' where id='{pid}'")
-    ok('approval notification is the welcome text', 'أهلًا بك في صنايعي قريب' in psql("select string_agg(body,'|') from notifications where title='تم قبول حسابك'").stdout)
+    ok('approval notification is the welcome text', 'أهلًا بك في قريب' in psql("select string_agg(body,'|') from notifications where title='تم قبول حسابك'").stdout)
     # (3) report counters
     for i in range(2): psql(f"insert into reports(provider_id, anon_id, reason, reporter_name) values ('{pid}','anon{i}','سبب','ز')")
     ok('admin_report_counts rejects wrong code', 'forbidden' in (fail_msg("select admin_report_counts('nope')") or '') or fail_msg("select admin_report_counts('nope')") is not None)

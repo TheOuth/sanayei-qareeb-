@@ -16,7 +16,7 @@ class AboutScreen extends StatelessWidget {
       drawer: const AppDrawer(current: 'about'),
       appBar: bar('عن التطبيق'),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('صنايعي قريب يوصلك بأقرب مقدم خدمة في منطقتك بالاتصال أو الواتساب مباشرة، مجانًا للزبائن.', style: TextStyle(height: 1.6)),
+        const Text('قريب يوصلك بأقرب مقدم خدمة في منطقتك بالاتصال أو الواتساب مباشرة، مجانًا للزبائن.', style: TextStyle(height: 1.6)),
         const SizedBox(height: 14),
         if (wa.isNotEmpty) Card(child: ListTile(leading: const Icon(Icons.chat_rounded, color: C.green), title: const Text('الدعم على واتساب'), onTap: () => openUrl('https://wa.me/$wa'))),
         if (mail.isNotEmpty) Card(child: ListTile(leading: const Icon(Icons.email_outlined), title: Text(mail), onTap: () => openUrl('mailto:$mail'))),

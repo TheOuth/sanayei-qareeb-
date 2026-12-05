@@ -149,7 +149,7 @@ class AppDrawer extends StatelessWidget {
         Row(children: [
           Container(padding: const EdgeInsets.all(3), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)), child: ClipRRect(borderRadius: BorderRadius.circular(11), child: Image.asset('assets/icon.png', width: 40, height: 40))),
           const SizedBox(width: 10),
-          const Expanded(child: Text('صنايعي قريب', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white))),
+          const Expanded(child: Text('قريب', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white))),
           IconButton(icon: const Icon(Icons.close_rounded, color: Colors.white), tooltip: 'إغلاق', onPressed: () => Navigator.pop(context)),
         ]),
         const SizedBox(height: 12),
@@ -331,7 +331,7 @@ class _DoneCounter extends StatelessWidget {
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           const Icon(Icons.verified_rounded, color: C.green, size: 20),
           const SizedBox(width: 8),
-          Flexible(child: Text('$n خدمة نُفّذت عبر صنايعي قريب', textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF14724A), fontWeight: FontWeight.w800, fontSize: 13))),
+          Flexible(child: Text('$n خدمة نُفّذت عبر قريب', textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF14724A), fontWeight: FontWeight.w800, fontSize: 13))),
         ]),
       ),
     );

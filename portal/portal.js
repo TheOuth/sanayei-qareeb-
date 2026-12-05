@@ -1,4 +1,4 @@
-/* حساب سبيل على الموقع: دخول/تسجيل، ويشارك الجلسة مع تطبيق صنايعي قريب (نفس الموقع) */
+/* حساب سبيل على الموقع: دخول/تسجيل، ويشارك الجلسة مع تطبيق قريب (نفس الموقع) */
 var Sabil = (function () {
   var URL = 'https://pwqtvixjkpvyajqmfqpa.supabase.co', KEY = 'sb_publishable_sFHW2864oPilfQvjs3txaA__QjKY0sG';
   var FK = ['aid', 'atoken', 'a_name', 'a_phone', 'a_email', 'a_everified', 'a_birth', 'pid', 'token', 'me_name', 'me_photo'];

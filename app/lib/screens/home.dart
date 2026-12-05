@@ -133,7 +133,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           context: context,
           builder: (_) => AlertDialog(
             title: const Text('الخروج من التطبيق'),
-            content: const Text('هل تريد الخروج من صنايعي قريب؟'),
+            content: const Text('هل تريد الخروج من قريب؟'),
             actions: [
               TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('البقاء')),
               FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('خروج')),
@@ -274,7 +274,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             child: ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.asset('assets/icon.png', width: 34, height: 34)),
           ),
           const SizedBox(width: 10),
-          const Expanded(child: Text('صنايعي قريب', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700))),
+          const Expanded(child: Text('قريب', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700))),
           if (!Store.loggedIn) _reqBtn(),
           if (Store.loggedIn) const BellBtn(light: true),
           if (Store.loggedIn)

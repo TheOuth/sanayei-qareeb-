@@ -1,4 +1,4 @@
-/* صنايعي قريب (الويب الخفيف): الهيكل — الراوتر، الشريط العلوي، القائمة الجانبية، البدء.
+/* قريب (الويب الخفيف): الهيكل — الراوتر، الشريط العلوي، القائمة الجانبية، البدء.
    كل شاشة ملف مستقل يُحمَّل عند أول استخدام ويسجّل نفسه: SQ.screens.<name> = function (el, params, ctx) { ...; return cleanupFn|undefined } */
 (function () {
   'use strict';
@@ -52,7 +52,7 @@
   SQ.bar = function (o) {
     o = o || {};
     barEl.classList.toggle('hide', !!o.hide);
-    titleEl.textContent = o.title == null ? 'صنايعي قريب' : o.title;
+    titleEl.textContent = o.title == null ? 'قريب' : o.title;
     backEl.style.visibility = (o.back === false || (o.back == null && cur.path === '/')) ? 'hidden' : 'visible';
     actEl.innerHTML = '';
     if (o.actions) { if (typeof o.actions === 'string') actEl.innerHTML = o.actions; else actEl.appendChild(o.actions); }
@@ -118,7 +118,7 @@
     closeDrawer();
     if (cleanup) { try { cleanup(); } catch (e) { /* ignore */ } cleanup = null; }
     var view = $('#view'); view.className = ''; view.innerHTML = U.spinner();
-    SQ.bar({ title: 'صنايعي قريب' });
+    SQ.bar({ title: 'قريب' });
     window.scrollTo(0, 0);
     loadScript(r.file).then(function () {
       if (id !== seq) return;
@@ -160,12 +160,12 @@
   function doneCounter() {
     var c = SQ.meta.cfg, n = +c.done_count || 0;
     if (c.show_done_count !== true || n <= 0) return '';
-    return '<div class="donec">' + U.icon('verified', 20, '#1FA463') + '<span>' + n + ' خدمة نُفّذت عبر صنايعي قريب</span></div>';
+    return '<div class="donec">' + U.icon('verified', 20, '#1FA463') + '<span>' + n + ' خدمة نُفّذت عبر قريب</span></div>';
   }
   function playItem() { var u = SQ.meta.cfg.show_play === true ? String(SQ.meta.cfg.play_url || '') : ''; return /^https:\/\/play\.google\.com\//.test(u) ? ditem('dl', 'download', 'حمّل التطبيق') : ''; }
   function renderDrawer() {
     var name = S.aName || S.meName || '';
-    var head = '<div class="dr-head"><div class="dr-top"><span class="dr-logo"><img src="img/icon-192.png" width="40" height="40" alt=""></span><b class="grow">صنايعي قريب</b><button type="button" class="bt" data-dk="close" aria-label="إغلاق">' + U.icon('x', 22, '#fff') + '</button></div>' +
+    var head = '<div class="dr-head"><div class="dr-top"><span class="dr-logo"><img src="img/icon-192.png" width="40" height="40" alt=""></span><b class="grow">قريب</b><button type="button" class="bt" data-dk="close" aria-label="إغلاق">' + U.icon('x', 22, '#fff') + '</button></div><div class="dr-tag">خدمتك أسهل وأقرب</div>' +
       (S.hasAccount ? '<div class="dr-acc"><span class="dr-av">' + esc(name ? name.charAt(0) : '👤') + '</span><div class="grow"><b>' + esc(name || 'حسابي') + '</b><small>' + (S.loggedIn ? 'مقدم خدمة' : 'زبون') + '</small></div></div>' : '<div class="dr-sub">اطلب الخدمة من أقرب مقدم خدمة ليك</div>') + '</div>';
     var ri = S.reqInfo, body = '<div class="dr-cap">التصفح</div>' + ditem('home', 'home', 'الرئيسية') + ditem('requests', 'clock', 'طلباتي', { badge: ri[1] > 0 ? ri[1] : 0 }) + ditem('location', 'pin', 'تغيير موقعي');
     if (!S.hasAccount) body += '<div class="dr-cap">حسابي</div>' + ditem('login', 'login', 'تسجيل الدخول');
