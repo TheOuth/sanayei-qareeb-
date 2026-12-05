@@ -1,0 +1,12 @@
+# سبيل — saqapp.net
+# الصفحات العامة وملفات CSS/JS/الصور مسموحة للزحف (لازمة لعرض الموقع).
+User-agent: *
+Allow: /
+
+# صفحات لا ينبغي أن تظهر في نتائج البحث
+Disallow: /admin.html
+Disallow: /account.html
+Disallow: /404.html
+Disallow: /sanayei/classic/
+
+Sitemap: https://saqapp.net/sitemap.xml
