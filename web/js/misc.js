@@ -1,4 +1,4 @@
-/* صنايعي قريب (الويب الخفيف): شاشات متفرقة — about, legal, report, location + hooks.start (نافذة الإشعار الترويجي) + hooks.storeDialog (نافذة تنزيل التطبيق).
+/* قريب (الويب الخفيف): شاشات متفرقة — about, legal, report, location + hooks.start (نافذة الإشعار الترويجي) + hooks.storeDialog (نافذة تنزيل التطبيق).
    منقولة من about.dart / legal.dart / report_issue.dart / location.dart / promo_cards.dart (Promo) / store_dialog.dart.
    يصدّر: SQ.ui.legalSheet(initial) = LegalScreen.showSheet (الشروط والأحكام في ورقة فوق الصفحة الحالية). */
 (function () {
@@ -32,7 +32,7 @@
   SQ.screens.about = function (el, params, ctx) {
     ctx.bar({ title: 'عن التطبيق' });
     var wa = waDigits(), mail = String(M.cfg.support_email || '');
-    var h = '<p style="margin:0 0 14px;line-height:1.6">صنايعي قريب يوصلك بأقرب مقدم خدمة في منطقتك بالاتصال أو الواتساب مباشرة، مجانًا للزبائن.</p>';
+    var h = '<p style="margin:0 0 14px;line-height:1.6">قريب يوصلك بأقرب مقدم خدمة في منطقتك بالاتصال أو الواتساب مباشرة، مجانًا للزبائن.</p>';
     if (wa) h += '<div class="card nop"><a class="lt2" href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener">' + U.icon('chat', 24, '#1FA463') + '<span class="grow">الدعم على واتساب</span></a></div>';
     if (mail) h += '<div class="card nop"><a class="lt2" href="mailto:' + esc(mail) + '">' + U.icon('mail', 24, '#44546A') + '<span class="grow">' + esc(mail) + '</span></a></div>';
     h += '<div class="card nop"><button type="button" class="lt2" data-go="/legal/privacy">' + U.icon('shield', 24, '#44546A') + '<span class="grow">سياسة الخصوصية</span>' + U.icon('chevL', 24, '#44546A') + '</button></div>' +
@@ -43,7 +43,7 @@
 
   /* ================= الخصوصية والقوانين ================= */
   var PRIVACY = [
-    ['من نحن', ['صنايعي قريب تطبيق يربط طالب الخدمة بأقرب مقدم خدمة في منطقته، ويتم التواصل بينهما بالاتصال أو الواتساب مباشرة. نحترم خصوصيتك، وهذه الصفحة توضح ما نجمعه ولماذا.']],
+    ['من نحن', ['قريب تطبيق يربط طالب الخدمة بأقرب مقدم خدمة في منطقته، ويتم التواصل بينهما بالاتصال أو الواتساب مباشرة. نحترم خصوصيتك، وهذه الصفحة توضح ما نجمعه ولماذا.']],
     ['البيانات التي نجمعها', [
       'من مقدم الخدمة: الاسم، الهاتف والواتساب، تاريخ الميلاد (للتحقق من العمر ومنع تكرار الحسابات المحظورة)، الولاية والمدينة والحي، الموقع التقريبي عند التسجيل، المهارات، سنوات الخبرة، السعر، النبذة، أوقات العمل، والصورة الشخصية.',
       'من طالب الخدمة: معرّف عشوائي مجهول محفوظ في جهازه (بلا اسم ولا هاتف)، وسجل الطلبات والتقييمات التي يرسلها. موقعه يُستخدم لحساب المسافة فقط.',
@@ -263,7 +263,7 @@
     var url = storeUrl(); if (!url || storeShowing) return;
     storeShowing = true;
     var h = U.dialog({
-      body: '<div class="sd-h"><b>حمّل تطبيق صنايعي قريب</b><button type="button" data-sc aria-label="إغلاق">' + U.icon('x', 24, '#5B6F86') + '</button></div>' +
+      body: '<div class="sd-h"><b>حمّل تطبيق قريب</b><button type="button" data-sc aria-label="إغلاق">' + U.icon('x', 24, '#5B6F86') + '</button></div>' +
         '<p class="sd-p">أسرع وأسهل على هاتفك، مع إشعارات فورية بالطلبات.</p>' +
         '<div class="sd-r"><a class="sd-bt" href="' + esc(url) + '" target="_blank" rel="noopener">' + U.icon('store', 30, '#fff') + '<span class="grow"><small>حمّله الآن من</small><b>Google Play</b></span></a>' +
         '<div class="sd-q"><div class="bx" id="sdQr" style="width:134px;height:134px"></div><span>امسح الرمز بهاتفك</span></div></div>',

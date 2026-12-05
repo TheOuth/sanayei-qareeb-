@@ -1,4 +1,4 @@
--- صنايعي قريب - قاعدة البيانات (Supabase / Postgres)
+-- قريب - قاعدة البيانات (Supabase / Postgres)
 -- التشغيل: Supabase > SQL Editor > الصق الملف كله > Run
 -- قبل التشغيل: غيّر رمز المدير في آخر الملف (السطر الذي يحتوي CHANGE_ME_ADMIN_CODE)
 

@@ -30,7 +30,7 @@ def t(page, base):
     # ===== about =====
     page.reload(); page.wait_for_selector('#boot', state='detached'); nav('/about')
     ok(txt('#barTitle') == 'عن التطبيق', 'about title'); tx = txt()
-    for s in ['صنايعي قريب يوصلك بأقرب مقدم خدمة في منطقتك', 'الدعم على واتساب', 'help@example.com', 'سياسة الخصوصية', 'قوانين التطبيق', 'الإصدار 1.0.0']: ok(s in tx, 'about ' + s)
+    for s in ['قريب يوصلك بأقرب مقدم خدمة في منطقتك', 'الدعم على واتساب', 'help@example.com', 'سياسة الخصوصية', 'قوانين التطبيق', 'الإصدار 1.0.0']: ok(s in tx, 'about ' + s)
     ok(page.get_attribute('a[href^="https://wa.me/"]', 'href') == 'https://wa.me/249912345678', 'wa link')
     shot('about')
     page.click('[data-go="/legal/terms"]'); page.wait_for_timeout(500)
@@ -77,10 +77,10 @@ def t(page, base):
     ok('تم استلام طلبك' in txt() and 'راجع بريدك الإلكتروني' in txt(), 'report success'); shot('report_ok')
     # ===== drawer: counter + store item =====
     page.click('#barMenu'); page.wait_for_selector('#drawer.open'); page.wait_for_timeout(450)
-    d = txt('#drawer'); ok('4 خدمة نُفّذت عبر صنايعي قريب' in d, 'done counter'); ok('حمّل التطبيق' in d, 'store item')
+    d = txt('#drawer'); ok('4 خدمة نُفّذت عبر قريب' in d, 'done counter'); ok('حمّل التطبيق' in d, 'store item')
     ok(d.index('تابعنا على مواقع التواصل') < d.index('نُفّذت'), 'counter under socials'); shot('drawer')
     page.click('[data-dk="dl"]'); page.wait_for_selector('.dlg.sd', timeout=3000); page.wait_for_selector('#sdQr svg', timeout=3000)
-    ok('حمّل تطبيق صنايعي قريب' in txt('.dlg.sd') and 'Google Play' in txt('.dlg.sd') and 'امسح الرمز بهاتفك' in txt('.dlg.sd'), 'store texts')
+    ok('حمّل تطبيق قريب' in txt('.dlg.sd') and 'Google Play' in txt('.dlg.sd') and 'امسح الرمز بهاتفك' in txt('.dlg.sd'), 'store texts')
     ok(page.get_attribute('.sd-bt', 'href').startswith('https://play.google.com/'), 'store link'); shot('store_dialog')
     page.click('[data-sc]'); page.wait_for_timeout(300); ok(page.locator('.dlg.sd').count() == 0, 'store closed')
     # الإخفاء: show_play=false أو رابط غير play

@@ -1,4 +1,4 @@
-/* صنايعي قريب - لوحة المدير (صفحة منفصلة، غير مرتبطة بالتطبيق العام) */
+/* قريب - لوحة المدير (صفحة منفصلة، غير مرتبطة بالتطبيق العام) */
 (function () {
   'use strict';
   var SQ = window.SQ, C = SQ.CONFIG, db = SQ.db, U = SQ.ui, esc = U.esc, toast = U.toast, on = U.on, modal = U.modal, closeModal = U.closeModal;
@@ -14,7 +14,7 @@
   /* الخدمات: كل خدمة جديدة تُضاف هنا بقسمها وتبويباتها المستقلة (ثم دوال العرض في render) */
   var SERVICES = [
     { id: 'sabil', name: 'سبيل', sub: 'المنصة والحسابات', home: 's_overview', tabs: [['s_overview', 'نظرة عامة'], ['s_accounts', 'الحسابات']] },
-    { id: 'sanayei', name: 'صنايعي قريب', sub: 'خدمة', home: 'overview', tabs: TABS }
+    { id: 'sanayei', name: 'قريب', sub: 'خدمة', home: 'overview', tabs: TABS }
   ];
   var svc = 'sanayei';
   try { svc = sessionStorage.getItem('sq_admin_svc') || 'sanayei'; } catch (e) {}
@@ -83,7 +83,7 @@
 
   /* ---------- الدخول ---------- */
   function login() {
-    $app.innerHTML = '<header class="top"><span class="back ghost"></span><h1>إدارة صنايعي قريب</h1><span class="back ghost"></span></header><main class="main" style="max-width:420px;margin:0 auto">' +
+    $app.innerHTML = '<header class="top"><span class="back ghost"></span><h1>إدارة قريب</h1><span class="back ghost"></span></header><main class="main" style="max-width:420px;margin:0 auto">' +
       '<div class="h2" style="margin-top:20px">دخول المدير</div>' + U.pwHtml('code', 'رمز المدير') +
       (SQ.demo ? '<p class="note">وضع تجريبي: الرمز ' + esc(C.adminCode) + '</p>' : '') + '<button class="btn primary" id="ok" style="width:100%">دخول</button></main>';
     var go = async function () {

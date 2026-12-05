@@ -1,4 +1,4 @@
-/* صنايعي قريب (الويب الخفيف): شاشات مقدم الخدمة — لوحة الخدمات، ملفي، العمولة، الرسائل، تفاصيل الرسالة، طلب تغيير الاسم.
+/* قريب (الويب الخفيف): شاشات مقدم الخدمة — لوحة الخدمات، ملفي، العمولة، الرسائل، تفاصيل الرسالة، طلب تغيير الاسم.
    نقل أمين من dashboard.dart و my_profile.dart و commission.dart و notifications.dart و notification_detail.dart و name_change.dart. */
 (function () {
   'use strict';
@@ -258,7 +258,7 @@
     });
     on(el, 'click', '#pvTrust', function () { if (me) U.trustSheet(me, true); });
     on(el, 'click', '#pvCopy', function () { copyText(link(), 'تم نسخ الرابط'); });
-    on(el, 'click', '#pvShare', function () { U.share({ text: String(me.name) + ' على صنايعي قريب\n' + link() }); });
+    on(el, 'click', '#pvShare', function () { U.share({ text: String(me.name) + ' على قريب\n' + link() }); });
     loadMe();
   };
 
@@ -311,7 +311,7 @@
     on(el, 'click', '[data-cp]', function (e, b) { copyText(b.getAttribute('data-cp'), 'تم نسخ ' + b.getAttribute('data-w')); });
     on(el, 'click', '#pvWa', function () {
       var due = Array.isArray(d.due) ? d.due : [], total = +d.total || 0, wa = waNumber(d.whatsapp); if (!wa) return;
-      var msg = 'السلام عليكم، أنا ' + (S.meName || 'مقدم خدمة') + '. أرسلت عمولة ' + n(total) + ' جنيه عن ' + due.length + ' ' + (due.length === 1 ? 'خدمة مكتملة' : 'خدمات مكتملة') + ' في تطبيق صنايعي قريب، وهذا إشعار التحويل.';
+      var msg = 'السلام عليكم، أنا ' + (S.meName || 'مقدم خدمة') + '. أرسلت عمولة ' + n(total) + ' جنيه عن ' + due.length + ' ' + (due.length === 1 ? 'خدمة مكتملة' : 'خدمات مكتملة') + ' في تطبيق قريب، وهذا إشعار التحويل.';
       SQ.openUrl('https://wa.me/' + wa + '?text=' + encodeURIComponent(msg));
     });
     loadC();
