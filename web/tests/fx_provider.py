@@ -35,7 +35,7 @@ def commissions(a, s):
     if s.get('com_err'): raise MockError('Failed host', 500)
     if 'com' in s: return s['com']
     return {'due': [{'service': 'سباكة', 'ts': NOW - 86400000, 'amount': 20000}, {'service': 'كهرباء', 'ts': NOW - 2 * 86400000, 'amount': 5000.4}], 'total': 25000.4, 'amount': 20000, 'text': 'نشكرك على إكمال الخدمة. عمولة التطبيق {amount} جنيه. شكرًا لالتزامك.',
-            'account_no': '1234567', 'account_name': 'صنايعي قريب', 'whatsapp': '0912345678',
+            'account_no': '1234567', 'account_name': 'قريب', 'whatsapp': '0912345678',
             'methods': [{'id': 'bankak', 'name': 'بنكك', 'account_no': '1111222', 'account_name': 'اسم بنكك'}, {'id': 'fawry', 'name': 'فوري', 'account_no': '3333', 'account_name': 'اسم فوري'}, {'id': 'ocash', 'name': 'أو كاش', 'account_no': '', 'account_name': ''}, {'id': 'mashreq', 'name': 'مشرق', 'account_no': '5555', 'account_name': 'مشرق'}]}
 def _items(s):
     if 'notifs' not in s:

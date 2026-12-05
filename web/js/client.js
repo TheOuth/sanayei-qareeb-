@@ -1,4 +1,4 @@
-/* صنايعي قريب (الويب الخفيف): شاشات الزبون — الرئيسية، قائمة الخدمة، ملف مقدم الخدمة، طلباتي. نقل أمين من home.dart / list.dart / provider.dart / requests.dart
+/* قريب (الويب الخفيف): شاشات الزبون — الرئيسية، قائمة الخدمة، ملف مقدم الخدمة، طلباتي. نقل أمين من home.dart / list.dart / provider.dart / requests.dart
    ويصدّر SQ.ui.providerCard(p, svc?) و SQ.ui.providerGridCard(p). */
 (function () {
   'use strict';
@@ -143,7 +143,7 @@
       return h;
     }
     el.innerHTML = '<div class="hero"><div class="hero-r"><button type="button" class="hm" data-menu aria-label="القائمة">' + icon('menu', 24, '#fff') + '</button>' +
-      '<span class="hlogo"><img src="img/icon-192.png" width="34" height="34" alt=""></span><div class="htitle">صنايعي قريب</div><div class="hacts" id="hAct">' + acts() + '</div></div>' +
+      '<span class="hlogo"><img src="img/icon-192.png" width="34" height="34" alt=""></span><div class="htitle">قريب</div><div class="hacts" id="hAct">' + acts() + '</div></div>' +
       '<div class="hh">اطلب الخدمة من أقرب مقدم خدمة ليك</div>' +
       '<div class="hs">' + icon('search', 24) + '<input type="text" id="hQ" placeholder="ابحث: سباك، كهربائي، تكييف…" autocomplete="off" enterkeyhint="search"><button type="button" class="hs-x" id="hQx" style="display:none" aria-label="مسح">' + icon('x', 22) + '</button><span class="hs-d"></span>' +
       '<button type="button" class="hs-l" data-loc>' + icon(loc && loc.gps === true ? 'gps' : 'pin', 24, '#2B8CF0') + '<small>اختيار موقعي</small></button></div></div>' +
@@ -219,7 +219,7 @@
     if (S.loggedIn && !S.meName) S.refreshMe();
     if (!skipInit) M.refresh().then(function () { if (!dead && tab === 0 && !query) renderBody(); });
     load(false);
-    if (SQ.hooks.missingUser) { var mu = SQ.hooks.missingUser; SQ.hooks.missingUser = null; U.toast('لا يوجد مقدم خدمة باسم @' + mu + ' في صنايعي قريب'); }
+    if (SQ.hooks.missingUser) { var mu = SQ.hooks.missingUser; SQ.hooks.missingUser = null; U.toast('لا يوجد مقدم خدمة باسم @' + mu + ' في قريب'); }
     return function () { dead = true; clearInterval(poll); var i = S.listeners.indexOf(onTick); if (i >= 0) S.listeners.splice(i, 1); };
   };
 
@@ -329,7 +329,7 @@
     }
     function barActions() {
       var n = document.createElement('span'); n.style.cssText = 'display:flex';
-      if (p.username != null) { var s = document.createElement('button'); s.type = 'button'; s.className = 'bt'; s.setAttribute('aria-label', 'مشاركة'); s.innerHTML = icon('share', 22); s.onclick = function () { var t = p.name + ' على صنايعي قريب\n' + SQ.cfg.siteUrl + '/' + p.username; U.share({ text: t }); }; n.appendChild(s); }
+      if (p.username != null) { var s = document.createElement('button'); s.type = 'button'; s.className = 'bt'; s.setAttribute('aria-label', 'مشاركة'); s.innerHTML = icon('share', 22); s.onclick = function () { var t = p.name + ' على قريب\n' + SQ.cfg.siteUrl + '/' + p.username; U.share({ text: t }); }; n.appendChild(s); }
       var f = document.createElement('button'); f.type = 'button'; f.className = 'bt'; f.setAttribute('aria-label', 'إبلاغ'); f.innerHTML = icon('flag', 22); f.onclick = report; n.appendChild(f);
       return n;
     }
@@ -533,7 +533,7 @@
     function cancel(r) { SQ.rpc('cancel_request', { p_request: r.id, p_anon: S.anon }).then(load, function (e) { U.toast(SQ.errMsg(e)); }); }
     function wa(r) {
       var d = String(r.whatsapp != null ? r.whatsapp : r.phone).replace(/\D/g, '');
-      SQ.openUrl('https://wa.me/' + d + '?text=' + encodeURIComponent('السلام عليكم، قبلت طلبي في تطبيق صنايعي قريب لخدمة ' + M.serviceName(String(r.service || ''))));
+      SQ.openUrl('https://wa.me/' + d + '?text=' + encodeURIComponent('السلام عليكم، قبلت طلبي في تطبيق قريب لخدمة ' + M.serviceName(String(r.service || ''))));
     }
     function rate(r) {
       var outcome = 'done', stars = 0, comment = '';

@@ -1,11 +1,11 @@
-/* صنايعي قريب - البيانات الثابتة والإعدادات
+/* قريب - البيانات الثابتة والإعدادات
    لإضافة دولة جديدة: أضف عنصرا في SQ.COUNTRIES ثم غيّر CONFIG.countryCode. */
 (function () {
   'use strict';
   var SQ = (window.SQ = window.SQ || {});
 
   SQ.CONFIG = {
-    appName: 'صنايعي قريب',
+    appName: 'قريب',
     tagline: 'خدمتك لحدي بيتك',
     countryCode: 'SD',
     // 'demo' = يعمل محليا على الجهاز ببيانات تجريبية | 'supabase' = قاعدة بيانات حقيقية

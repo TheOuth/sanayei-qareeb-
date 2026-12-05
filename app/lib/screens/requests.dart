@@ -72,7 +72,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
 
   Future<void> _wa(Map r) {
     final d = (r['whatsapp'] ?? r['phone']).toString().replaceAll(RegExp(r'\D'), '');
-    final msg = Uri.encodeComponent('السلام عليكم، قبلت طلبي في تطبيق صنايعي قريب لخدمة ${Meta.serviceName((r['service'] ?? '').toString())}');
+    final msg = Uri.encodeComponent('السلام عليكم، قبلت طلبي في تطبيق قريب لخدمة ${Meta.serviceName((r['service'] ?? '').toString())}');
     return openUrl('https://wa.me/$d?text=$msg');
   }
 

@@ -1,4 +1,4 @@
-/* صنايعي قريب (الويب الخفيف): تعديل الملف (/edit) — نقل أمين من profile_form.dart (وضع التعديل) و _EditScreen في dashboard.dart. */
+/* قريب (الويب الخفيف): تعديل الملف (/edit) — نقل أمين من profile_form.dart (وضع التعديل) و _EditScreen في dashboard.dart. */
 (function () {
   'use strict';
   var SQ = window.SQ, U = SQ.ui, S = SQ.store, M = SQ.meta, esc = SQ.esc, on = U.on, icon = U.icon, $ = U.$;
@@ -318,7 +318,7 @@
       on(el, 'click', '#pfChk', checkCode);
       on(el, 'click', '#pfRen', rename);
       on(el, 'click', '#pfCopy', function () { U.copy(link()).then(function () { U.toast('تم نسخ الرابط'); }); });
-      on(el, 'click', '#pfShare', function () { U.share({ text: val(me.name) + ' على صنايعي قريب\n' + link() }); });
+      on(el, 'click', '#pfShare', function () { U.share({ text: val(me.name) + ' على قريب\n' + link() }); });
       on(el, 'click', '#pfSave', submit);
       el.addEventListener('change', function (e) {
         var id = e.target.id;

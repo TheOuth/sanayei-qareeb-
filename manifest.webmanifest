@@ -1,7 +1,7 @@
 {
-  "name": "صنايعي قريب",
-  "short_name": "صنايعي قريب",
-  "description": "خدمتك لحدي بيتك - اطلب أقرب صنايعي ليك",
+  "name": "قريب",
+  "short_name": "قريب",
+  "description": "خدمتك لحدي بيتك - خدمتك أسهل وأقرب",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./index.html",

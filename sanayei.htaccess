@@ -1,4 +1,4 @@
-# روابط نظيفة لملفات الصنايعية: saqapp.net/sanayei/اسم_المستخدم (تبقى داخل خدمة صنايعي قريب)
+# روابط نظيفة لملفات الصنايعية: saqapp.net/sanayei/اسم_المستخدم (تبقى داخل خدمة قريب)
 RewriteEngine On
 RewriteBase /sanayei/
 RewriteCond %{REQUEST_FILENAME} !-d
