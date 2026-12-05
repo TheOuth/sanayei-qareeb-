@@ -74,8 +74,21 @@
   SQ.refresh = function () { route(); };
   SQ.cur = function () { return cur; };
   var seq = 0, cleanup = null;
+  /* رابط ملف الصنايعي يظهر في شريط العنوان باسم المستخدم: /sanayei/اسم (بدل #/p/المعرّف) */
+  var UM = {};
+  function baseDir() { return location.pathname.replace(/[^/]*$/, ''); }
+  SQ.showUsername = function (username, id) {
+    if (!username || !/^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(username)) return;
+    UM[username.toLowerCase()] = String(id);
+    try { history.replaceState(null, '', baseDir() + username + location.search); } catch (e) { /* ignore */ }
+  };
+  function userPathId() {
+    var last = location.pathname.split('/').filter(Boolean).pop() || '';
+    return !location.hash && UM[last.toLowerCase()] ? UM[last.toLowerCase()] : null;
+  }
   function parse() {
-    var h = location.hash.replace(/^#/, '') || '/'; var q = {}, i = h.indexOf('?');
+    var uid = userPathId();
+    var h = uid ? '/p/' + uid : (location.hash.replace(/^#/, '') || '/'); var q = {}, i = h.indexOf('?');
     if (i >= 0) { h.substring(i + 1).split('&').forEach(function (kv) { var p = kv.split('='); if (p[0]) q[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || ''); }); h = h.substring(0, i); }
     return { path: h, q: q };
   }
@@ -87,6 +100,7 @@
     if (stack.length > 1 && stack[stack.length - 2] === p.path) stack.pop(); else if (stack[stack.length - 1] !== p.path) stack.push(p.path);
     var params = {}; r.keys.forEach(function (k, j) { params[k] = decodeURIComponent(m[j + 1]); }); for (var k in p.q) params[k] = p.q[k];
     cur = { nav: r.nav, path: p.path, name: r.name };
+    if (location.hash && UM[(location.pathname.split('/').pop() || '').toLowerCase()]) { try { history.replaceState(null, '', baseDir() + location.search + location.hash); } catch (e) { /* ignore */ } }
     closeDrawer();
     if (cleanup) { try { cleanup(); } catch (e) { /* ignore */ } cleanup = null; }
     var view = $('#view'); view.className = ''; view.innerHTML = U.spinner();
@@ -108,6 +122,7 @@
   U.on(document, 'click', '[data-go]', function (e, el) { e.preventDefault(); SQ.go(el.getAttribute('data-go')); });
   U.on(document, 'click', '[data-trust]', function (e, el) { var p = U._p[el.getAttribute('data-trust')]; if (!p) return; e.stopPropagation(); loadScript('client').then(function () { if (U.trustSheet) U.trustSheet(p); }); });
   window.addEventListener('hashchange', route);
+  window.addEventListener('popstate', function () { setTimeout(function () { if (parse().path !== cur.path) route(); }, 60); });
 
   /* ---------- القائمة الجانبية ---------- */
   var dr = $('#drawer'), dov = $('#dr-ov');

@@ -81,7 +81,7 @@ def t(page, base):
     page.click('#pvTrust'); page.wait_for_timeout(300); ok('شاراتك وكيف تحصل عليها' in txt('.sheet') and 'سبب' not in 'x', 'trust sheet own'); shot('me_trust'); page.click('.sheet [data-close]'); page.wait_for_timeout(200)
     page.click('#pvCopy'); page.wait_for_timeout(300); ok('تم نسخ الرابط' in toast(), 'copy toast')
     page.click('[data-go="/delete-account"]'); page.wait_for_timeout(500); ok(hashv() == '#/delete-account', 'delete nav'); nav('/me', 600)
-    page.click('[data-go="/p/%s"]' % PID); page.wait_for_timeout(400); ok(hashv() == '#/p/' + PID, 'view as client nav'); nav('/me', 500); page.click('.pv-c [data-go="/edit"]'); page.wait_for_timeout(300); ok(hashv() == '#/edit', 'edit nav 2')
+    page.click('[data-go="/p/%s"]' % PID); page.wait_for_timeout(1000); ok(page.inner_text('#barTitle') == 'مقدم الخدمة', 'view as client nav'); nav('/me', 500); page.click('.pv-c [data-go="/edit"]'); page.wait_for_timeout(300); ok(hashv() == '#/edit', 'edit nav 2')
     pv(pv_me={'pct': 100, 'missing': [], 'birth_date': '1990-01-01', 'jobs': 120, 'tier': 'gold', 'gray_status': 'pending'}); nav('/me', 800); tx = txt()
     ok('ملفك مكتمل. الملفات المكتملة تظهر أعلى في القوائم.' in tx and 'شارة ذهبية' in tx and 'ملفك مكتمل ✓ وينتظر موافقة الإدارة على الشارة الرمادية.' in tx and 'باقي' not in tx and 'أضف تاريخ' not in tx, 'me complete/gold/pending'); shot('me_gold')
     pv(pv_me={'status': 'pending', 'jobs': 0, 'tier': '', 'pct': 40}); nav('/me', 800); ok('حسابك قيد المراجعة' in txt() and 'أنا متاح الآن' not in txt() and 'شاهد ملفك كما يراه الزبون' not in txt(), 'me pending')
