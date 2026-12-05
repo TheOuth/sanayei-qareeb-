@@ -68,7 +68,16 @@
 
   /* ---------- التنقل ---------- */
   var stack = [];
-  SQ.go = function (path) { if (location.hash === '#' + path) route(); else location.hash = '#' + path; };
+  SQ.go = function (path) {
+    var m = /^\/p\/([^?]+)\?(.*)$/.exec(path), uq = null;
+    if (m) { var qs = new URLSearchParams(m[2]); var u = qs.get('u'); if (u && /^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(u)) { qs.delete('u'); uq = { u: u, id: decodeURIComponent(m[1]), q: qs.toString() }; } }
+    if (uq) { /* رابط الصنايعي باسم المستخدم مباشرة بلا المرور بـ #/p/المعرّف */
+      UM[uq.u.toLowerCase()] = { id: uq.id, q: uq.q };
+      try { history.pushState(null, '', baseDir() + uq.u + cleanSearch()); } catch (e) { /* ignore */ }
+      route(); return;
+    }
+    if (location.hash === '#' + path) route(); else location.hash = '#' + path;
+  };
   SQ.replace = function (path) { history.replaceState(null, '', '#' + path); route(); };
   SQ.back = function () { if (stack.length > 1) history.back(); else SQ.replace('/'); };
   SQ.refresh = function () { route(); };
@@ -77,10 +86,11 @@
   /* رابط ملف الصنايعي يظهر في شريط العنوان باسم المستخدم: /sanayei/اسم (بدل #/p/المعرّف) */
   var UM = {};
   function baseDir() { return location.pathname.replace(/[^/]*$/, ''); }
-  SQ.showUsername = function (username, id) {
+  function cleanSearch() { var q = new URLSearchParams(location.search); q.delete('u'); var t = q.toString(); return t ? '?' + t : ''; }
+  SQ.showUsername = function (username, id, q) {
     if (!username || !/^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(username)) return;
-    UM[username.toLowerCase()] = String(id);
-    try { history.replaceState(null, '', baseDir() + username + location.search); } catch (e) { /* ignore */ }
+    UM[username.toLowerCase()] = { id: String(id), q: q || '' };
+    try { history.replaceState(null, '', baseDir() + username + cleanSearch()); } catch (e) { /* ignore */ }
   };
   function userPathId() {
     var last = location.pathname.split('/').filter(Boolean).pop() || '';
@@ -88,7 +98,7 @@
   }
   function parse() {
     var uid = userPathId();
-    var h = uid ? '/p/' + uid : (location.hash.replace(/^#/, '') || '/'); var q = {}, i = h.indexOf('?');
+    var h = uid ? '/p/' + uid.id + (uid.q ? '?' + uid.q : '') : (location.hash.replace(/^#/, '') || '/'); var q = {}, i = h.indexOf('?');
     if (i >= 0) { h.substring(i + 1).split('&').forEach(function (kv) { var p = kv.split('='); if (p[0]) q[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || ''); }); h = h.substring(0, i); }
     return { path: h, q: q };
   }
@@ -100,6 +110,10 @@
     if (stack.length > 1 && stack[stack.length - 2] === p.path) stack.pop(); else if (stack[stack.length - 1] !== p.path) stack.push(p.path);
     var params = {}; r.keys.forEach(function (k, j) { params[k] = decodeURIComponent(m[j + 1]); }); for (var k in p.q) params[k] = p.q[k];
     cur = { nav: r.nav, path: p.path, name: r.name };
+    if (r.name === 'provider' && p.q.u && location.hash) {
+      var uq = Object.keys(p.q).filter(function (k) { return k !== 'u'; }).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(p.q[k]); }).join('&');
+      SQ.showUsername(p.q.u, params.id, uq);
+    }
     if (location.hash && UM[(location.pathname.split('/').pop() || '').toLowerCase()]) { try { history.replaceState(null, '', baseDir() + location.search + location.hash); } catch (e) { /* ignore */ } }
     closeDrawer();
     if (cleanup) { try { cleanup(); } catch (e) { /* ignore */ } cleanup = null; }
@@ -192,7 +206,7 @@
     if (!name && /^[a-zA-Z][a-zA-Z0-9_]{2,19}$/.test(last) && last !== 'index' && seg.length >= 2 && seg[seg.length - 2] === 'sanayei') name = last;
     if (!name || location.hash.length > 2) return Promise.resolve(false);
     return SQ.rpc('provider_id_by_username', { p: name.toLowerCase() }).then(function (id) {
-      if (id) { history.replaceState(null, '', location.pathname.replace(/[^/]*$/, '') + '#/p/' + id); return true; }
+      if (id) { SQ.showUsername(name, id); return true; }
       SQ.hooks.missingUser = name; return false;
     }).catch(function () { return false; });
   }

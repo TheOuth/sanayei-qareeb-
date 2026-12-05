@@ -102,12 +102,12 @@
       e.stopPropagation(); var p = U._p[t.getAttribute('data-trust')]; if (p) U.trustSheet(p);
     });
   }
-  function goUrl(path, q) { return '/p/' + encodeURIComponent(path) + (q ? '?s=' + encodeURIComponent(q) : ''); }
+  function goUrl(path, q, u) { var t = []; if (q) t.push('s=' + encodeURIComponent(q)); if (u) t.push('u=' + encodeURIComponent(u)); return '/p/' + encodeURIComponent(path) + (t.length ? '?' + t.join('&') : ''); }
 
   /* ---------- بطاقة مقدم الخدمة (قائمة) ---------- */
   U.providerCard = function (p, svc) {
     U.reg(p); var d = p.distance_km, av = p.available === true;
-    return '<div class="pc" role="link" data-go="' + esc(goUrl(p.id, svc)) + '"><div class="pc-a">' + U.avatar(p.photo, p.name || '', 60) + U.seenLabel(p) + '</div>' +
+    return '<div class="pc" role="link" data-go="' + esc(goUrl(p.id, svc, p.username)) + '"><div class="pc-a">' + U.avatar(p.photo, p.name || '', 60) + U.seenLabel(p) + '</div>' +
       '<div class="pc-m grow"><div class="row" style="gap:6px"><b class="pc-n">' + esc(SQ.shortName(p.name)) + '</b>' + U.tierBadge(p) + '</div><div class="pc-s">' + esc(svcNames(p, 3)) + '</div>' +
       '<div class="pc-w">' + U.stars(p) + (d != null ? '<span class="pc-x">' + esc(d) + ' كم</span>' : '') + (p.age != null ? '<span class="pc-x">' + esc(p.age) + ' سنة</span>' : '') + U.reply(p, 30) + '</div></div>' +
       '<div class="pc-st' + (av ? ' on' : '') + '"><i class="pc-d' + (av ? ' on' : '') + '"></i><span>' + statusText(p) + '</span></div></div>';
@@ -115,7 +115,7 @@
   /* ---------- بطاقة مقدم الخدمة (شبكة) ---------- */
   U.providerGridCard = function (p) {
     U.reg(p); var d = p.distance_km, av = p.available === true;
-    return '<div class="gc" role="link" data-go="' + esc(goUrl(p.id)) + '"><div class="gc-av">' + U.avatar(p.photo, p.name || '', 64) + '<i class="gc-d' + (av ? ' on' : '') + '"></i></div>' + U.seenLabel(p) +
+    return '<div class="gc" role="link" data-go="' + esc(goUrl(p.id, null, p.username)) + '"><div class="gc-av">' + U.avatar(p.photo, p.name || '', 64) + '<i class="gc-d' + (av ? ' on' : '') + '"></i></div>' + U.seenLabel(p) +
       '<div class="gc-n"><b>' + esc(SQ.shortName(p.name)) + '</b>' + U.tierBadge(p, 18) + '</div><div class="gc-s">' + esc(svcNames(p, 2)) + '</div><div class="gc-r">' + U.stars(p) + '</div>' +
       (p.reply_pct != null ? '<div class="gc-q">' + U.reply(p, 30) + '</div>' : '') + '<div class="gc-t' + (av ? ' on' : '') + '">' + (av ? (d != null ? 'متاح · ' + esc(d) + ' كم' : 'متاح') : (p.off === 'hours' ? 'خارج وقت العمل' : 'غير متاح الآن')) + '</div></div>';
   };
