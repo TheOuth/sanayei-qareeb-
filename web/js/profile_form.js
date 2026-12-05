@@ -1,0 +1,343 @@
+/* صنايعي قريب (الويب الخفيف): تعديل الملف (/edit) — نقل أمين من profile_form.dart (وضع التعديل) و _EditScreen في dashboard.dart. */
+(function () {
+  'use strict';
+  var SQ = window.SQ, U = SQ.ui, S = SQ.store, M = SQ.meta, esc = SQ.esc, on = U.on, icon = U.icon, $ = U.$;
+
+  U.icons.addCircle = U.icons.addCircle || '<circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/>';
+  U.icons.editNote = U.icons.editNote || '<path d="M3 21h4L19 9a2.8 2.8 0 0 0-4-4L3 17zM13 7l4 4"/>';
+  U.icons.mailCheck = U.icons.mailCheck || '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M22 6l-10 7L2 6M8 14l2 2 4-4"/>';
+  U.icons.gpsFix = U.icons.gpsFix || '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/>';
+
+  U.css('pf',
+    '.pf-s{padding:18px 0 8px;font-weight:700;font-size:15px;color:var(--navy)}' +
+    '.pf-ph{display:flex;justify-content:center}.pf-pw{position:relative;border:0;background:none;padding:0;cursor:pointer;width:96px;height:96px;border-radius:50%}' +
+    '.pf-pw .pf-cam{position:absolute;bottom:0;left:0;width:32px;height:32px;border-radius:50%;background:var(--blue);display:grid;place-items:center}' +
+    '.pf-pw[disabled]{opacity:.6}' +
+    '.pf-c{text-align:center;margin-top:4px;color:var(--mute);font-size:12px}' +
+    '.pf-need{display:flex;align-items:flex-start;gap:4px;margin-top:4px;color:#B45309;font-size:12px}.pf-need .ic{margin-top:1px}.pf-need.c{justify-content:center}' +
+    '.pf-lock{position:relative}.pf-lock input{padding-inline-end:40px}.pf-lock .ic{position:absolute;top:15px;inset-inline-end:12px}' +
+    '.pf-nm{display:inline-flex;align-items:center;gap:4px;margin:-6px 0 6px;padding:0 4px;min-height:30px;font-size:12px}' +
+    '.pf-g3{display:flex;gap:8px}.pf-g3 .fld{margin:0}.pf-g3 .f1{flex:1;min-width:0}.pf-g3 .f2{flex:2;min-width:0}' +
+    '.pf-w{background:#FFF4D6;border:1px solid #F0C95A;border-radius:10px;padding:10px;margin:8px 0;display:flex;gap:8px;font-size:12.5px;color:#6B4A00;align-items:flex-start}' +
+    '.pf-sv{display:flex;flex-wrap:wrap;gap:4px 6px}.pf-sv .chip,.pf-rd .chip{min-height:32px;padding:5px 12px}.pf-rd{display:flex;flex-wrap:wrap;gap:6px}' +
+    '.pf-cs{font-size:12.5px;margin-top:6px}' +
+    '.pf-cu{display:flex;align-items:center;gap:6px;margin-top:6px}.pf-cu span{flex:1}' +
+    '.pf-two{display:flex;gap:8px}.pf-two>*{flex:1;min-width:0}' +
+    '.pf-hint{margin-top:6px;color:var(--mute);font-size:12px;line-height:1.5}' +
+    '.pf-tm{position:relative;overflow:hidden}.pf-tm input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}' +
+    '.pf-cnt{text-align:end;font-size:12px;color:var(--mute);margin-top:-8px}' +
+    '.pf-code{margin-top:8px;padding:12px;background:#F3F8FF;border:1px solid #DCE8F5;border-radius:14px}.pf-code b{display:block;font-weight:600;margin-bottom:8px}' +
+    '.pf-code input{text-align:center;font-size:28px;letter-spacing:12px;direction:ltr}.pf-code .pf-two{margin-top:8px}.pf-code .pf-two .btn-o{flex:none;width:auto;padding:0 14px}' +
+    '.pf-ok{display:flex;align-items:center;gap:6px;margin-top:6px;color:var(--green);font-weight:600}' +
+    '.pf-em{margin-top:6px}.pf-em .btn{width:auto;min-height:40px;padding:0 16px}.pf-em .row{gap:4px}' +
+    '.pf-bx{margin-bottom:8px;padding:14px;background:#E3F0FD;border:1px solid rgba(43,140,240,.3);border-radius:16px}.pf-bx>b{display:block;font-weight:700;margin-bottom:8px}' +
+    '.pf-lk{padding:10px;background:#fff;border-radius:12px}.pf-lk .u{font-size:18px;font-weight:700;color:var(--blue);direction:ltr;text-align:left}.pf-lk .l{margin-top:4px;font-size:12px;color:var(--mute);direction:ltr;text-align:left;word-break:break-all}' +
+    '.pf-bx .pf-two{margin-top:10px}.pf-bx .btn-t{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:6px 4px}' +
+    '.pf-pre{display:flex;align-items:center;direction:ltr;border:1px solid var(--hair);border-radius:12px;overflow:hidden}.pf-pre span{padding:0 0 0 12px;color:var(--mute);font-size:13px;white-space:nowrap}.pf-pre input{border:0!important;box-shadow:none!important;padding-inline-start:0!important;direction:ltr;text-align:left}');
+
+  var AR_M = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  var EMAIL_RE = /^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/;
+  function val(v) { return v == null ? '' : String(v); }
+  function toInt(s) { var t = String(s == null ? '' : s).replace(/[٠-٩]/g, function (m) { return String(m.charCodeAt(0) - 1632); }).trim(); return /^[+-]?\d+$/.test(t) ? parseInt(t, 10) : null; }
+  function hm(v, d) { var m = /^(\d{1,2}):(\d{2})/.exec(val(v)); return m ? (m[1].length < 2 ? '0' : '') + m[1] + ':' + m[2] : d; }
+  function need(c, msg, cls) { return c ? '<div class="pf-need' + (cls ? ' ' + cls : '') + '">' + icon('alert', 15, '#B45309') + '<span>' + esc(msg) + '</span></div>' : ''; }
+  function opts(list, cur, ph) {
+    return '<option value="">' + esc(ph) + '</option>' + list.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('');
+  }
+  function fld(label, inner, note) { return '<label class="fld"><span class="fld-l">' + esc(label) + '</span>' + inner + (note ? '<span class="fld-n">' + esc(note) + '</span>' : '') + '</label>'; }
+
+  SQ.screens.profileForm = function (el, params, ctx) {
+    ctx.bar({ title: 'تعديل الملف', menu: false });
+    if (!S.loggedIn) { SQ.replace('/login'); return; }
+    var alive = true, coolT = null;
+    el.innerHTML = U.spinner();
+    function live() { return alive && el.isConnected; }
+    function load() {
+      el.innerHTML = U.spinner();
+      SQ.rpc('provider_self', { p_id: S.pid, p_token: S.token }).then(function (me) {
+        if (!live()) return;
+        if (!me || typeof me !== 'object') throw new SQ.ApiError('invalid');
+        S.setMe(val(me.name), val(me.photo));
+        build(me);
+      }).catch(function (e) {
+        if (!live()) return;
+        if (e && e.code === 'forbidden') { S.signOut(); SQ.replace('/'); return; }
+        el.innerHTML = U.errorRetry(e);
+      });
+    }
+    el.addEventListener('click', function (e) { if (e.target.closest('[data-retry]')) { e.stopPropagation(); load(); } });
+
+    function build(me) {
+      var st = null, cityId = '', services = (Array.isArray(me.services) ? me.services : []).map(String), radius = val(me.radius || '10') || '10';
+      var from = hm(me.from, '08:00'), to = hm(me.to, '20:00'), photo = val(me.photo), name = val(me.name);
+      var priceV = val(me.price), pmaxV = val((+me.price_max || 0) === 0 ? me.price : me.price_max);
+      var c0 = M.city(val(me.city_id)); if (c0) { cityId = c0.id; st = M.stateOf(c0.id); }
+      var bd = me.birth_date, by = '', bm = '', bdd = '';
+      if (typeof bd === 'string' && bd.length >= 10) { by = parseInt(bd.substring(0, 4), 10) || ''; bm = parseInt(bd.substring(5, 7), 10) || ''; bdd = parseInt(bd.substring(8, 10), 10) || ''; }
+      var savedEmail = val(me.email), verified = false, codeOpen = false, savingEmail = false, sending = false, checking = false, cool = 0;
+      var lat = null, lng = null, busy = false, picBusy = false, custom = [], user = val(me.username), changed = me.username_changed === true;
+      var nowY = new Date().getFullYear();
+
+      var days = [], yrs = [], i;
+      for (i = 1; i <= 31; i++) days.push([i, String(i)]);
+      for (i = 0; i <= nowY - 1950; i++) yrs.push([nowY - i, String(nowY - i)]);
+      var mons = AR_M.map(function (m, k) { return [k + 1, m]; });
+      var states = M.states.map(function (s) { return [s.id, s.name]; });
+      function cities() { return st ? st.cities.map(function (c) { return [c.id, c.name]; }) : []; }
+
+      var chips = M.services.map(function (s) { return '<button type="button" class="chip' + (services.indexOf(s.id) >= 0 ? ' on' : '') + '" data-sv="' + esc(s.id) + '">' + esc(s.icon + ' ' + s.name) + '</button>'; }).join('');
+      var rads = [['5', '5 كم'], ['10', '10 كم'], ['20', '20 كم'], ['all', 'كل المدينة']].map(function (r) { return '<button type="button" class="chip' + (radius === r[0] ? ' on' : '') + '" data-rd="' + r[0] + '">' + esc(r[1]) + '</button>'; }).join('');
+
+      el.innerHTML =
+        '<div id="pfPh"></div>' +
+        '<div class="pf-c">صورة شخصية واضحة (تزيد ثقة الزبائن)</div><div id="pfPhN"></div>' +
+        '<input type="file" id="pfFile" accept="image/*" hidden>' +
+        '<div class="pf-s">بياناتك</div>' +
+        '<div class="fld pf-lock"><span class="fld-l">الاسم الرباعي</span><input type="text" id="pfName" value="' + esc(name) + '" readonly>' + icon('lock', 18, '#5B6F86') + '</div>' +
+        '<button type="button" class="btn-t pf-nm" data-go="/name-change">' + icon('editNote', 16) + 'طلب تغيير الاسم</button>' +
+        U.phoneField({ id: 'pfWa', label: 'رقم الواتساب', value: SQ.phoneBody(val(me.whatsapp)) }) +
+        fld('البريد الإلكتروني', '<input type="text" id="pfEm" inputmode="email" dir="ltr" autocomplete="email" autocapitalize="off" value="' + esc(val(me.email)) + '">', 'للرسائل المهمة مثل التهنئة والتوثيق') +
+        '<div id="pfEmSt" class="pf-em"></div>' +
+        '<div class="pf-s">تاريخ الميلاد (18 سنة فأكثر) — اكتب عمرك الحقيقي</div>' +
+        '<div class="pf-g3"><div class="f1">' + fld('اليوم', '<select id="pfD">' + opts(days, bdd, 'اليوم') + '</select>') + '</div><div class="f2">' + fld('الشهر', '<select id="pfM">' + opts(mons, bm, 'الشهر') + '</select>') + '</div><div class="f2">' + fld('السنة', '<select id="pfY">' + opts(yrs, by, 'السنة') + '</select>') + '</div></div>' +
+        '<div class="pf-s">موقعك</div>' +
+        fld('الولاية', '<select id="pfSt">' + opts(states, st ? st.id : '', 'الولاية') + '</select>') +
+        fld('المدينة / المنطقة', '<select id="pfCt">' + opts(cities(), cityId, 'المدينة / المنطقة') + '</select>') +
+        '<div class="pf-w">' + icon('info', 18, '#9A6B00') + '<span>إذا انتقلت لمدينة أخرى قم بتحديث موقعك الحالي</span></div>' +
+        '<div style="height:10px"></div>' +
+        fld('الحي', '<input type="text" id="pfHood" value="' + esc(val(me.hood)) + '">') + '<div id="pfHoodN" style="margin:-8px 0 10px"></div>' +
+        '<button type="button" class="btn btn-o" id="pfGps"></button>' +
+        '<div class="pf-s">خدماتك (حتى 3 خدمات)</div>' +
+        '<div class="pf-sv" id="pfSv">' + chips + '</div>' +
+        '<div style="margin-top:8px"><button type="button" class="btn btn-o" id="pfCu" style="min-height:40px">' + icon('addCircle', 18) + 'خدمتي غير موجودة؟ اقترح خدمة خاصة</button><div id="pfCl"></div></div>' +
+        '<div class="pf-s">نطاق التغطية</div><div class="pf-rd" id="pfRd">' + rads + '</div>' +
+        '<div class="pf-s">العمل</div>' +
+        fld('سنوات الخبرة', '<input type="text" id="pfExp" inputmode="numeric" value="' + esc(val(me.experience)) + '">') + '<div id="pfExpN" style="margin:-8px 0 10px"></div>' +
+        '<div class="pf-two">' + fld('أدنى سعر (جنيه)', '<input type="text" id="pfPr" inputmode="numeric" value="' + esc(priceV) + '">') + fld('أعلى سعر (جنيه)', '<input type="text" id="pfPx" inputmode="numeric" value="' + esc(pmaxV) + '">') + '</div>' +
+        '<div class="pf-hint" style="margin-top:-6px">السعر النهائي يُحدَّد بالاتفاق مع الزبون بعد أن تعرف حجم الخدمة، ويقع بين الأدنى والأعلى. يظهر هذا للزبون في ملفك.</div><div id="pfPrN"></div>' +
+        '<div class="pf-two" style="margin-top:10px"><label class="btn btn-o pf-tm" id="pfFrom"><span></span><input type="time" id="pfTf"></label><label class="btn btn-o pf-tm" id="pfTo"><span></span><input type="time" id="pfTt"></label></div>' +
+        '<label class="fld" style="margin-top:10px"><span class="fld-l">نبذة عنك وعن شغلك</span><textarea id="pfBio" rows="3" maxlength="200">' + esc(val(me.bio)) + '</textarea></label><div class="pf-cnt" id="pfBioC"></div><div id="pfBioN"></div>' +
+        '<div style="height:16px"></div><div id="pfBox"></div>' +
+        '<button type="button" class="btn" id="pfSave" style="margin-top:10px">حفظ التعديلات</button><div style="height:30px"></div>';
+
+      /* ---- أدوات ---- */
+      function v(id) { return $('#' + id, el).value; }
+      function lower() { return v('pfEm').trim().toLowerCase(); }
+      function drawPhoto() {
+        $('#pfPh', el).innerHTML = '<div class="pf-ph"><button type="button" class="pf-pw" id="pfPick" aria-label="تغيير الصورة"' + (picBusy ? ' disabled' : '') + '>' + U.avatar(photo, name, 96) + '<span class="pf-cam">' + icon('camera', 16, '#fff') + '</span></button></div>';
+        $('#pfPhN', el).innerHTML = need(!photo, 'ناقص: أضف صورة شخصية (30% من اكتمال الملف)', 'c');
+      }
+      function drawGps() { var b = $('#pfGps', el); b.innerHTML = icon(lat == null ? 'gpsFix' : 'checkCircle', 20) + (lat == null ? 'حدّد موقعي الدقيق بالـ GPS (موصى به)' : 'تم حفظ موقعك الدقيق'); }
+      function drawNeeds() {
+        var hood = v('pfHood').trim(), exp = toInt(v('pfExp')) || 0, pmn = toInt(v('pfPr')) || 0, pmx = toInt(v('pfPx')) || 0, bio = v('pfBio').trim().length;
+        $('#pfHoodN', el).innerHTML = need(!hood, 'ناقص: اكتب اسم حيّك (15% من اكتمال الملف)');
+        $('#pfExpN', el).innerHTML = need(exp <= 0, 'ناقص: اكتب سنوات خبرتك (سنة على الأقل) (10%)');
+        $('#pfPrN', el).innerHTML = need(pmn <= 0, 'ناقص: اكتب أدنى سعر لخدمتك (10%). ' + SQ.priceRangeMsg()) + need(pmn > 0 && pmx < pmn, 'اكتب أعلى سعر (لا يقل عن الأدنى)');
+        $('#pfBioN', el).innerHTML = need(bio < 20, 'ناقص: اكتب وصفًا لا يقل عن 20 حرفًا (25% من اكتمال الملف)، متبقي ' + (20 - bio) + ' حرفًا');
+        $('#pfBioC', el).textContent = v('pfBio').length + '/200';
+      }
+      function drawTimes() { $('#pfFrom span', el).textContent = 'من ' + SQ.t12(from); $('#pfTo span', el).textContent = 'إلى ' + SQ.t12(to); $('#pfTf', el).value = from; $('#pfTt', el).value = to; }
+      var CS = { pending: ['بانتظار موافقة الإدارة', '#B45309'], approved: ['تمت الموافقة', '#1FA463'], rejected: ['لم تُقبل', '#D64545'] };
+      function drawCustom() {
+        $('#pfCl', el).innerHTML = custom.filter(function (x) { return x && x.status !== 'approved'; }).slice(0, 5).map(function (c) {
+          var s = CS[c.status] || ['', '#5B6F86'], sg = val(c.suggest);
+          return '<div class="pf-cs" style="color:' + s[1] + '">' + esc('• ' + val(c.name) + ' — ' + s[0] + (sg ? ' (اقتراح الإدارة: ' + sg + ')' : '')) + '</div>';
+        }).join('');
+      }
+      function loadCustom() {
+        return SQ.rpc('my_custom_services', { p_id: S.pid, p_token: S.token }).then(function (r) { if (live() && Array.isArray(r)) { custom = r; drawCustom(); } }).catch(function () { });
+      }
+
+      /* ---- البريد ---- */
+      function emailRe() { return EMAIL_RE.test(lower()); }
+      function drawEmail() {
+        var box = $('#pfEmSt', el), typed = lower();
+        var verOk = verified || (me.email_verified === true && savedEmail !== '' && typed === savedEmail && typed === val(me.email));
+        if (!typed && !savedEmail) { box.innerHTML = ''; return; }
+        if (typed !== savedEmail) {
+          var bz = savingEmail || sending;
+          box.innerHTML = '<button type="button" class="btn" id="pfEmGo"' + (bz ? ' disabled' : '') + '>' + icon(typed ? 'mailCheck' : 'trash', 18, '#fff') + (bz ? 'جارٍ الإرسال…' : (typed ? 'تأكيد البريد' : 'حذف البريد')) + '</button>'; return;
+        }
+        if (verOk) { box.innerHTML = '<div class="pf-ok"><span>✅</span><span>تم التحقق من البريد</span></div>'; return; }
+        if (codeOpen) {
+          box.innerHTML = '<div class="pf-code"><b>اكتب الرمز الذي وصل إلى بريدك</b><input type="text" id="pfCode" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="one-time-code">' +
+            '<div class="pf-two"><button type="button" class="btn" id="pfChk"' + (checking ? ' disabled' : '') + '>' + (checking ? 'جارٍ التحقق…' : 'تأكيد الرمز') + '</button><button type="button" class="btn btn-o" id="pfRe"' + (sending || cool > 0 ? ' disabled' : '') + '>' + (cool > 0 ? 'إعادة الإرسال (' + cool + ')' : 'إرسال رمز جديد') + '</button></div>' + U.spamTip() + '</div>'; return;
+        }
+        box.innerHTML = '<div class="row"><button type="button" class="btn btn-o" id="pfSend"' + (sending ? ' disabled' : '') + '>' + icon('mailCheck', 18) + (sending ? 'جارٍ الإرسال…' : 'تأكيد البريد') + '</button><button type="button" class="btn-t" id="pfHave">لدي رمز</button></div>' + U.spamTip();
+      }
+      function updCool() { var b = $('#pfRe', el); if (b) { b.disabled = sending || cool > 0; b.textContent = cool > 0 ? 'إعادة الإرسال (' + cool + ')' : 'إرسال رمز جديد'; } }
+      function startCool() {
+        if (coolT) clearInterval(coolT); cool = 60; updCool();
+        coolT = setInterval(function () { if (!live()) { clearInterval(coolT); return; } cool--; updCool(); if (cool <= 0) clearInterval(coolT); }, 1000);
+      }
+      function saveEmail() {
+        var em = lower();
+        if (em && !EMAIL_RE.test(em)) return U.toast('البريد الإلكتروني غير صحيح');
+        savingEmail = true; drawEmail();
+        SQ.rpc('update_profile', { p_id: S.pid, p_token: S.token, p: { email: em } }).then(function () {
+          if (!live()) return; savedEmail = em; verified = false; codeOpen = false; savingEmail = false; drawEmail();
+          U.toast(em === '' ? 'تم حذف البريد' : 'تم حفظ البريد. اضغط "أرسل رمز التأكيد" لتوثيقه');
+        }).catch(function (e) { if (!live()) return; savingEmail = false; drawEmail(); U.toast(SQ.errMsg(e)); });
+      }
+      function confirmEmail() {
+        var em = lower();
+        if (!EMAIL_RE.test(em)) return U.toast('البريد الإلكتروني غير صحيح');
+        savingEmail = true; drawEmail();
+        SQ.rpc('update_profile', { p_id: S.pid, p_token: S.token, p: { email: em } }).then(function () {
+          if (!live()) return; savedEmail = em; verified = false; codeOpen = false; savingEmail = false; sendCode();
+        }).catch(function (e) { if (!live()) return; savingEmail = false; drawEmail(); U.toast(SQ.errMsg(e)); });
+      }
+      function sendCode() {
+        sending = true; drawEmail();
+        SQ.callFn('send-email-code', { id: S.pid, token: S.token }).then(function () {
+          if (!live()) return; sending = false; codeOpen = true; drawEmail(); startCool();
+          U.toast('أرسلنا رمزًا من 4 أرقام إلى بريدك (تفقد الرسائل غير المرغوبة أيضًا)');
+        }).catch(function (e) {
+          if (!live()) return; sending = false;
+          if (e && e.code === 'wait') codeOpen = true;
+          drawEmail(); U.toast(SQ.errMsg(e));
+        });
+      }
+      function checkCode() {
+        var c = ($('#pfCode', el) || { value: '' }).value.trim();
+        if (c.length !== 4) return U.toast('اكتب الرمز المكوّن من 4 أرقام');
+        checking = true; drawEmail(); var inp = $('#pfCode', el); if (inp) inp.value = c;
+        SQ.rpc('verify_email_code', { p_id: S.pid, p_token: S.token, p_code: c }).then(function (r) {
+          if (!live()) return; checking = false;
+          if (r && r.ok === true) { verified = true; codeOpen = false; drawEmail(); U.toast('تم توثيق بريدك ✓'); return; }
+          var e = r && r.error; drawEmail();
+          if (e === 'wrong') U.toast('الرمز غير صحيح (متبقي ' + r.left + ' محاولات). أعد الكتابة');
+          else U.toast(e === 'expired' ? 'انتهت صلاحية الرمز. اطلب رمزًا جديدًا' : e === 'too_many' ? 'محاولات كثيرة. اطلب رمزًا جديدًا' : 'اطلب رمزًا جديدًا');
+        }).catch(function (e) { if (!live()) return; checking = false; drawEmail(); U.toast(SQ.errMsg(e)); });
+      }
+
+      /* ---- الصورة ---- */
+      function pickPhoto(file) {
+        if (!file) return;
+        function fail() { if (live()) U.toast('تعذّر اختيار الصورة'); }
+        var url = URL.createObjectURL(file), im = new Image();
+        im.onerror = function () { URL.revokeObjectURL(url); fail(); };
+        im.onload = function () {
+          URL.revokeObjectURL(url);
+          try {
+            var w = im.naturalWidth, h = im.naturalHeight, side = Math.min(w, h), cv = document.createElement('canvas'), g;
+            cv.width = cv.height = 320; g = cv.getContext('2d'); g.imageSmoothingQuality = 'high';
+            g.drawImage(im, (w - side) / 2, (h - side) / 2, side, side, 0, 0, 320, 320);
+            var b64 = cv.toDataURL('image/jpeg', 0.8).split(',')[1];
+            picBusy = true; drawPhoto();
+            SQ.callFn('upload-photo', { id: S.pid, token: S.token, image: b64 }).then(function (r) {
+              if (!live()) return; photo = val(r && r.url); picBusy = false; drawPhoto();
+            }).catch(function (e) { if (!live()) return; picBusy = false; drawPhoto(); U.toast(SQ.errMsg(e)); });
+          } catch (e) { fail(); }
+        };
+        im.src = url;
+      }
+
+      /* ---- رابط الملف واسم المستخدم ---- */
+      function link() { return SQ.cfg.siteUrl + '/' + user; }
+      function drawBox() {
+        $('#pfBox', el).innerHTML = '<div class="pf-bx"><b>رابط ملفك واسم المستخدم</b><div class="pf-lk"><div class="u">@' + esc(user) + '</div><div class="l">' + esc(link()) + '</div></div>' +
+          '<div class="pf-two"><button type="button" class="btn btn-o" id="pfCopy" style="min-height:44px">' + icon('copy', 18) + 'نسخ</button><button type="button" class="btn" id="pfShare" style="min-height:44px">' + icon('share', 18, '#fff') + 'مشاركة</button></div>' +
+          (changed ? '<div class="pf-hint">تم استخدام تغيير الاسم. للتعديل تواصل مع الدعم.</div>' : '<button type="button" class="btn-t" id="pfRen" style="font-size:13px">' + icon('edit', 16) + 'تغيير اسم المستخدم (مرة واحدة)</button>') + '</div>';
+      }
+      function rename() {
+        U.dialog({ title: 'تغيير اسم المستخدم',
+          body: '<p class="dlg-p" style="font-size:12px;line-height:1.6">يمكن تغييره مرة واحدة فقط. حروف إنجليزية وأرقام و _ فقط (3 إلى 20)، يبدأ بحرف، وتتحول تلقائيًا إلى حروف صغيرة.</p><div class="pf-pre"><span>saqapp.net/sanayei/</span><input type="text" id="pfUn" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="username" value="' + esc(user) + '"></div>',
+          onOpen: function (ov) { var i = $('#pfUn', ov); i.addEventListener('input', function () { var t = i.value.toLowerCase().replace(/[^a-z0-9_]/g, '').substring(0, 20); if (t !== i.value) i.value = t; }); },
+          actions: [{ label: 'إلغاء' }, { label: 'حفظ', primary: true, cb: function (h) {
+            var nv = $('#pfUn', h.el).value.trim();
+            SQ.rpc('set_username', { p_id: S.pid, p_token: S.token, p_username: nv }).then(function (r) { if (!live()) return; user = val(r); changed = true; drawBox(); }).catch(function (e) { if (live()) U.toast(SQ.errMsg(e)); });
+          } }] });
+      }
+
+      /* ---- خدمة خاصة ---- */
+      function customDlg() {
+        U.dialog({ title: 'اقتراح خدمة خاصة',
+          body: '<p class="dlg-p" style="font-size:12.5px;line-height:1.5">إن كانت خدمتك غير موجودة في القائمة اكتبها هنا. تراجعها الإدارة وقد تضيفها للجميع.</p>' + fld('اسم الخدمة', '<input type="text" id="pfCn" maxlength="40">') + fld('وصف قصير (اختياري)', '<textarea id="pfCd" rows="2" maxlength="200" style="min-height:70px"></textarea>'),
+          actions: [{ label: 'إلغاء' }, { label: 'إرسال للإدارة', primary: true, cb: function (h) {
+            var nm = $('#pfCn', h.el).value.trim(), d = $('#pfCd', h.el).value.trim();
+            if (nm.length < 2) { U.toast('اكتب اسم الخدمة'); return; }
+            SQ.rpc('suggest_service', { p_id: S.pid, p_token: S.token, p_name: nm, p_note: d }).then(function () {
+              if (!live()) return; U.toast('أرسلنا اقتراحك للإدارة وسنخبرك بالقرار في الرسائل'); return loadCustom();
+            }).catch(function (e) { if (live()) U.toast(SQ.errMsg(e)); });
+          } }] });
+      }
+
+      /* ---- الحفظ ---- */
+      function submit() {
+        if (busy) return;
+        var d = toInt(v('pfD')), m = toInt(v('pfM')), y = toInt(v('pfY'));
+        if (d == null || m == null || y == null) return U.toast('اختر تاريخ ميلادك الحقيقي');
+        if (!cityId) return U.toast('اختر مدينتك');
+        if (!services.length) return U.toast('اختر خدمة واحدة على الأقل أو اقترح خدمة خاصة');
+        var exp = toInt(v('pfExp'));
+        if (exp == null) return U.toast('اكتب سنوات الخبرة');
+        var waRaw = v('pfWa').trim(), wa = waRaw ? SQ.normalizePhone('0' + waRaw) : '';
+        if (waRaw && !wa) return U.toast('رقم الواتساب غير صحيح');
+        var city = M.city(cityId);
+        function p2(n, l) { var s = String(n); while (s.length < l) s = '0' + s; return s; }
+        var body = {
+          name: v('pfName').trim(), whatsapp: wa, state_id: st.id, city_id: city.id, hood: v('pfHood').trim(), lat: lat != null ? lat : city.lat, lng: lng != null ? lng : city.lng,
+          radius: radius, services: services.slice(), experience: exp, price: toInt(v('pfPr')) || 0, price_max: toInt(v('pfPx')) || 0, bio: v('pfBio').trim(), from: from, to: to, photo: photo,
+          birth_date: p2(y, 4) + '-' + p2(m, 2) + '-' + p2(d, 2)
+        };
+        var em = v('pfEm').trim();
+        if (em && !EMAIL_RE.test(em)) return U.toast('البريد الإلكتروني غير صحيح');
+        body.email = em;
+        if (lat == null) { delete body.lat; delete body.lng; }
+        var pmn = body.price, pmx = body.price_max, fl = SQ.priceFloor(), cp = SQ.priceCap();
+        if (pmn > 0 && pmx > 0 && pmx < pmn) return U.toast('أعلى سعر يجب ألا يقل عن أدنى سعر');
+        if (pmn > 0 && (pmn < fl || pmn > cp)) return U.toast(SQ.priceRangeMsg());
+        if (pmx > 0 && (pmx < fl || pmx > cp)) return U.toast(SQ.priceRangeMsg());
+        busy = true; var b = $('#pfSave', el); b.disabled = true; b.textContent = 'جارٍ الحفظ…';
+        SQ.rpc('update_profile', { p_id: S.pid, p_token: S.token, p: body }).then(function () {
+          if (!live()) return; busy = false; SQ.back();
+        }).catch(function (e) {
+          if (!live()) return; busy = false; b.disabled = false; b.textContent = 'حفظ التعديلات'; U.toast(SQ.errMsg(e));
+        });
+      }
+
+      /* ---- الأحداث ---- */
+      on(el, 'click', '#pfPick', function () { $('#pfFile', el).click(); });
+      $('#pfFile', el).addEventListener('change', function (e) { var f = e.target.files && e.target.files[0]; e.target.value = ''; pickPhoto(f); });
+      on(el, 'click', '#pfGps', function () {
+        U.detectLocation().then(function (l) { if (l && live()) { lat = l.lat; lng = l.lng; drawGps(); U.toast('تم حفظ موقعك الدقيق'); } });
+      });
+      on(el, 'click', '[data-sv]', function (e, b) {
+        var id = b.getAttribute('data-sv'), k = services.indexOf(id);
+        if (k >= 0) { services.splice(k, 1); b.classList.remove('on'); return; }
+        if (services.length >= 3) return U.toast('يمكنك اختيار 3 خدمات كحد أقصى');
+        services.push(id); b.classList.add('on');
+      });
+      on(el, 'click', '[data-rd]', function (e, b) { radius = b.getAttribute('data-rd'); U.$$('[data-rd]', el).forEach(function (x) { x.classList.toggle('on', x === b); }); });
+      on(el, 'click', '#pfCu', customDlg);
+      on(el, 'click', '#pfEmGo', function () { lower() ? confirmEmail() : saveEmail(); });
+      on(el, 'click', '#pfSend', sendCode);
+      on(el, 'click', '#pfRe', sendCode);
+      on(el, 'click', '#pfHave', function () { codeOpen = true; drawEmail(); });
+      on(el, 'click', '#pfChk', checkCode);
+      on(el, 'click', '#pfRen', rename);
+      on(el, 'click', '#pfCopy', function () { U.copy(link()).then(function () { U.toast('تم نسخ الرابط'); }); });
+      on(el, 'click', '#pfShare', function () { U.share({ text: val(me.name) + ' على صنايعي قريب\n' + link() }); });
+      on(el, 'click', '#pfSave', submit);
+      el.addEventListener('change', function (e) {
+        var id = e.target.id;
+        if (id === 'pfSt') {
+          st = M.states.filter(function (s) { return s.id === e.target.value; })[0] || null; cityId = '';
+          $('#pfCt', el).innerHTML = opts(cities(), '', 'المدينة / المنطقة');
+        } else if (id === 'pfCt') cityId = e.target.value;
+        else if (id === 'pfTf') { from = hm(e.target.value, from); drawTimes(); }
+        else if (id === 'pfTt') { to = hm(e.target.value, to); drawTimes(); }
+      });
+      el.addEventListener('input', function (e) {
+        var id = e.target.id;
+        if (id === 'pfEm') drawEmail();
+        else if (id === 'pfHood' || id === 'pfExp' || id === 'pfPr' || id === 'pfPx' || id === 'pfBio') drawNeeds();
+      });
+
+      drawPhoto(); drawGps(); drawNeeds(); drawTimes(); drawEmail(); drawBox(); drawCustom(); loadCustom();
+    }
+    load();
+    return function () { alive = false; if (coolT) clearInterval(coolT); };
+  };
+})();
