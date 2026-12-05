@@ -10,8 +10,28 @@ RewriteRule ^([a-zA-Z][a-zA-Z0-9_]{2,19})$ /sanayei/index.html [L]
 # احتياطي: إن لم تعمل إعادة الكتابة تتولى صفحة 404 تحويل الرابط داخل الخدمة نفسها
 ErrorDocument 404 /404.html
 
+# ضغط الملفات النصية (يقلّل حجم التحميل كثيرًا)
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript text/javascript application/json image/svg+xml application/wasm application/xml
+</IfModule>
+<IfModule mod_mime.c>
+  AddType application/wasm .wasm
+  AddType application/javascript .js
+  AddType application/json .json
+</IfModule>
+
+# الكاش: الصفحة الرئيسية بدون كاش (لتصل التحديثات)، وما فيه ?v= أو الصور يُخزَّن طويلًا
 <IfModule mod_headers.c>
-  <FilesMatch "\.(html|js|json)$">
+  <FilesMatch "\.(html)$">
     Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(js|css)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  <FilesMatch "\.(png|jpg|jpeg|webp|svg|ico|woff2|wasm)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  <FilesMatch "\.(json)$">
+    Header set Cache-Control "public, max-age=3600"
   </FilesMatch>
 </IfModule>

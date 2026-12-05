@@ -1,3 +1,4 @@
+import os; os.environ['WANTMISC']='1'
 import sys, os, json
 sys.path.insert(0, os.path.dirname(__file__))
 from pw_helper import run

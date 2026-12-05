@@ -15,7 +15,7 @@
 
   U.css('auth',
     '.au{padding:4px 4px 0}.au .btn+.btn,.au .btn+.btn-t{margin-top:10px}.au .btn-t{display:block;width:100%;min-height:44px}' +
-    '.au .btn-t.st{width:auto;display:inline-block;padding-inline:8px;margin-top:0}' +
+    '.au .btn-t.lgsw{width:auto;display:inline-block;padding-inline:8px;margin-top:0}' +
     '.pw-w{display:flex;align-items:center;border:1px solid var(--hair);border-radius:12px;background:#fff;overflow:hidden}.pw-w:focus-within{border-color:var(--blue);box-shadow:0 0 0 1.5px var(--blue)}' +
     '.pw-w input{border:0!important;box-shadow:none!important;flex:1;min-width:0}.pw-t{border:0;background:none;width:48px;height:48px;color:var(--mute);cursor:pointer;display:grid;place-items:center;flex:none}' +
     '.au .fld{margin-bottom:12px}.au input[disabled]{background:#F3F6FA;color:var(--mute)}' +
@@ -60,7 +60,7 @@
   SQ.screens.login = function (el, params, ctx) {
     ctx.bar({ title: 'تسجيل الدخول' });
     var byPhone = true, busy = false, phv = S.lastPhone ? SQ.phoneBody(S.lastPhone) : '', idv = '';
-    el.innerHTML = '<form class="au" id="lgF" novalidate><div id="lgFld"></div><div><button type="button" class="btn-t st" id="lgSw"></button></div><div style="height:4px"></div>' +
+    el.innerHTML = '<form class="au" id="lgF" novalidate><div id="lgFld"></div><div><button type="button" class="btn-t lgsw" id="lgSw"></button></div><div style="height:4px"></div>' +
       pwField('lgPw', 'كلمة السر') + '<div style="height:6px"></div><button type="submit" class="btn" id="lgGo">دخول</button>' +
       '<button type="button" class="btn btn-o" id="lgReg">ما عندي حساب؟ إنشاء حساب جديد</button><button type="button" class="btn-t" id="lgForgot">نسيت كلمة السر؟</button></form>';
     function field() {

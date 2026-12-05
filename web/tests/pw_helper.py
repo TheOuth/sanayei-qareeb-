@@ -15,6 +15,7 @@ def run(fn, width=390, height=800, shots=None):
     errors = []
     with server() as port, sync_playwright() as p:
         b = p.chromium.launch(); ctx = b.new_context(viewport={'width': width, 'height': height}, device_scale_factor=1, locale='ar'); page = ctx.new_page()
+        if not os.environ.get('WANTMISC'): page.route('**/js/misc.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body='window.SQ.hooks=window.SQ.hooks||{};'))
         page.on('console', lambda m: errors.append('console.%s: %s' % (m.type, m.text)) if m.type in ('error',) else None)
         page.on('pageerror', lambda e: errors.append('pageerror: %s' % e))
         # الخطوط الخارجية غير متاحة في بيئة الاختبار؛ نتجاهل أخطاءها
