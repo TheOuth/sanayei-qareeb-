@@ -124,7 +124,7 @@ def t(page, base):
     c = calls('report_provider'); ok(c and set(c[0]) == {'p_id', 'p_anon', 'p_reason', 'p_acc', 'p_acc_token', 'p_pid', 'p_ptoken'} and c[0]['p_reason'] == 'سلوك غير لائق' and c[0]['p_id'] == 'p1', 'report args %s' % c); ok('وصلنا بلاغك، شكرًا' in txt('#toast'), 'report toast')
     # مشاركة: بلا navigator.share يُنسخ
     page.evaluate("()=>{window.__c=null;navigator.share=undefined;navigator.clipboard.writeText=(t)=>{window.__c=t;return Promise.resolve()}}"); page.click('#barActions .bt >> nth=0'); page.wait_for_timeout(300)
-    ok(page.evaluate('window.__c') is None or 'saqapp.net/sanayei/mohamed1' in page.evaluate('window.__c'), 'share url')
+    ok(page.evaluate('window.__c') is None or 'saqapp.net/garib/mohamed1' in page.evaluate('window.__c'), 'share url')
     # ===== طلباتي =====
     nav('/requests', 700); tx = txt(); ok('طلباتي' in txt('#barTitle'), 'req title'); ok('حافظ على حقك' in tx, 'safety note'); ok(page.locator('.rq').count() == 10, 'req cards')
     for s in ['بانتظار رد مقدم الخدمة', 'إلغاء الطلب', 'قبل طلبك', 'اتصال', 'واتساب', 'تمت الخدمة؟ أكّد', 'قيّم', 'تمت الخدمة', 'لم تنجح', 'اعتذر مقدم الخدمة', 'انتهت المهلة دون رد', 'أُغلق لعدم التأكيد', 'بدأت مع مقدم خدمة آخر', 'ألغيت الطلب']: ok(s in tx, 'req text: ' + s)
