@@ -36,7 +36,7 @@ def t(page, base):
               'الزبون أكّد إنجاز الخدمة. أكّدها أنت الآن لتُضاف إلى ملفك.', 'أنجزت الخدمة؟ أكّدها الآن. لا تُحتسب لك إلا بتأكيد الطرفين.', '85%']:
         ok(s in tx, 'dash text ' + s)
     ok(len(calls('provider_requests')) == 1 and calls('provider_requests')[0] == {'p_id': PID, 'p_token': 'ptok1'}, 'provider_requests args')
-    ok(page.evaluate("localStorage.me_name") == 'محمد أحمد عثمان حسن', 'setMe')
+    ok(page.evaluate("JSON.parse(localStorage['flutter.me_name']||'null')") == 'محمد أحمد عثمان حسن', 'setMe')
     shot('dash')
     page.click('.pv-hist summary'); page.wait_for_timeout(100); tx = txt(); ok('اعتذرت' in tx and 'انتهت المهلة دون رد' in tx and 'خدمة مكتملة ✓ أُضيفت إلى ملفك وتُحتسب في شارتك.' in tx and 'أغلق الزبون الطلب (لم تتفقا).' in tx, 'history'); shot('dash_hist')
     page.click('[data-acc="1"]'); page.wait_for_timeout(500)
@@ -66,7 +66,7 @@ def t(page, base):
     pv(pv_me={'status': 'approved'}, req_err=True); nav('/dash'); ok('جديدة' in txt(), 'requests failure tolerated')
     pv(req_err=False, self_err=True); nav('/dash'); ok('لا يوجد اتصال بالإنترنت' in txt() and page.query_selector('[data-retry]'), 'error retry'); shot('dash_error')
     pv(self_err=False); page.click('[data-retry]'); page.wait_for_timeout(700); ok('جديدة' in txt(), 'retry works')
-    pv(forbidden=True); nav('/dash', 900); ok(page.evaluate("localStorage.pid") is None and hashv() in ('#/', ''), 'forbidden signs out ' + hashv())
+    pv(forbidden=True); nav('/dash', 900); ok(page.evaluate("JSON.parse(localStorage['flutter.pid']||'null')") is None and hashv() in ('#/', ''), 'forbidden signs out ' + hashv())
     page.evaluate("()=>{localStorage.setItem('pid','%s');localStorage.setItem('token','ptok1');localStorage.setItem('me_name','محمد أحمد عثمان حسن')}" % PID); pv(forbidden=False, pv_reqs=None)
     page.evaluate("()=>{delete 1}") if False else None
     # ===== ملفي =====
@@ -86,7 +86,7 @@ def t(page, base):
     ok('ملفك مكتمل. الملفات المكتملة تظهر أعلى في القوائم.' in tx and 'شارة ذهبية' in tx and 'ملفك مكتمل ✓ وينتظر موافقة الإدارة على الشارة الرمادية.' in tx and 'باقي' not in tx and 'أضف تاريخ' not in tx, 'me complete/gold/pending'); shot('me_gold')
     pv(pv_me={'status': 'pending', 'jobs': 0, 'tier': '', 'pct': 40}); nav('/me', 800); ok('حسابك قيد المراجعة' in txt() and 'أنا متاح الآن' not in txt() and 'شاهد ملفك كما يراه الزبون' not in txt(), 'me pending')
     pv(pv_me={'status': 'banned'}); nav('/me', 900); ok('حسابك محظور' in txt(), 'me banned'); pv(self_err=True); nav('/me'); ok(page.query_selector('[data-retry]') is not None, 'me error')
-    pv(self_err=False, forbidden=True); nav('/me', 800); ok(page.evaluate("localStorage.pid") is None, 'me forbidden signout')
+    pv(self_err=False, forbidden=True); nav('/me', 800); ok(page.evaluate("JSON.parse(localStorage['flutter.pid']||'null')") is None, 'me forbidden signout')
     page.evaluate("()=>{localStorage.setItem('pid','%s');localStorage.setItem('token','ptok1');localStorage.setItem('me_name','محمد أحمد عثمان حسن')}" % PID); pv(reset=True, pv_me={})
     # ===== العمولة =====
     nav('/commission', 900); ok(txt('#barTitle') == 'رسالة من الإدارة', 'com title'); tx = txt()

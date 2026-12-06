@@ -50,14 +50,14 @@ def t(page, base):
     page.click('.hm'); page.wait_for_selector('#drawer.open'); page.click('[data-dk=close]'); page.wait_for_timeout(300)
     page.click('[data-loc]'); page.wait_for_timeout(300); ok(page.evaluate('location.hash') == '#/location', 'loc button -> /location')
     # حالة خطأ بلا كاش
-    page.evaluate("localStorage.removeItem('c_featured')"); fx(feat_err=True); page.evaluate("location.hash='#/'"); page.reload(); page.wait_for_selector('.hero'); page.wait_for_timeout(300); page.click('[data-tab="1"]'); page.wait_for_timeout(500)
+    page.evaluate("(localStorage.removeItem('c_featured'),localStorage.removeItem('flutter.c_featured'))"); fx(feat_err=True); page.evaluate("location.hash='#/'"); page.reload(); page.wait_for_selector('.hero'); page.wait_for_timeout(300); page.click('[data-tab="1"]'); page.wait_for_timeout(500)
     ok('لا يوجد اتصال' in txt('#hB') or 'حدث خطأ' in txt('#hB'), 'home err retry'); shot('home_err'); fx(feat_err=False)
     # بلا موقع
-    page.evaluate("localStorage.removeItem('loc')"); nav('/service/plumbing'); nav('/'); page.wait_for_timeout(400); ok(calls('featured_providers')[-1]['p_lat'] is None, 'null loc ok')
+    page.evaluate("(localStorage.removeItem('loc'),localStorage.removeItem('flutter.loc'))"); nav('/service/plumbing'); nav('/'); page.wait_for_timeout(400); ok(calls('featured_providers')[-1]['p_lat'] is None, 'null loc ok')
     # مسجّل دخول
     page.evaluate("()=>{localStorage.setItem('pid','p1');localStorage.setItem('token','t');localStorage.setItem('me_name','محمد أحمد');localStorage.setItem('loc',JSON.stringify({lat:15.6,lng:32.5,city_id:'omdurman',label:'أم درمان',gps:true}))}")
     page.reload(); page.wait_for_selector('.hero'); page.wait_for_timeout(600); ok(page.query_selector('#hAct .hav') is not None and page.query_selector('#hAct .hb') is not None, 'logged-in hero'); shot('home_logged')
-    page.evaluate("()=>{localStorage.removeItem('pid');localStorage.removeItem('token')}")
+    page.evaluate("()=>{(localStorage.removeItem('pid'),localStorage.removeItem('flutter.pid'));(localStorage.removeItem('token'),localStorage.removeItem('flutter.token'))}")
     # missingUser
     page.evaluate("SQ.hooks.missingUser='nobody'"); nav('/requests'); nav('/'); ok('@nobody' in txt('#toast'), 'missingUser toast')
     # ===== القائمة =====
@@ -70,7 +70,7 @@ def t(page, base):
     fx(nearby='empty'); nav('/'); nav('/service/electric'); ok('لا يوجد مقدم خدمة مسجّل لهذه الخدمة في منطقتك بعد. جرّب غيّر المدينة' in txt(), 'list empty'); shot('list_empty')
     fx(closed='khartoum', nearby='empty'); page.reload(); page.wait_for_timeout(700); nav('/service/electric', 700); ok('الخدمة غير متاحة حاليًا في ولايتك. اختر ولاية أخرى من «موقعي».' in txt(), 'list closed'); fx(closed='', nearby='normal'); page.reload(); page.wait_for_timeout(500)
     fx(nearby='err'); nav('/'); nav('/service/electric'); ok('إعادة المحاولة' in txt(), 'list err'); shot('list_err'); fx(nearby='normal')
-    page.evaluate("localStorage.removeItem('loc')"); nav('/'); nav('/service/electric'); ok('نحتاج موقعك لنعرض لك الأقرب' in txt(), 'list no loc'); shot('list_noloc')
+    page.evaluate("(localStorage.removeItem('loc'),localStorage.removeItem('flutter.loc'))"); nav('/'); nav('/service/electric'); ok('نحتاج موقعك لنعرض لك الأقرب' in txt(), 'list no loc'); shot('list_noloc')
     page.click('[data-loc]'); page.wait_for_timeout(300); ok(page.evaluate('location.hash') == '#/location', 'list loc btn')
     page.evaluate("localStorage.setItem('loc',JSON.stringify({lat:15.6,lng:32.5,city_id:'omdurman',label:'أم درمان',gps:false}))")
     # ===== ملف مقدم الخدمة =====

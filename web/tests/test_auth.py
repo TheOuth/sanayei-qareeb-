@@ -54,14 +54,14 @@ def t(page, base):
     nav('/login'); page.fill('#lgPh', '912345678'); page.click('#lgForgot'); page.wait_for_timeout(300); ok(page.input_value('#fgId') == '0912345678', 'forgot carries phone')
     # دخول ناجح كمقدم خدمة
     nav('/login'); page.fill('#lgPh', '912345678'); page.fill('#lgPw', 'secret1'); page.click('#lgGo'); page.wait_for_timeout(900)
-    ok(hashv() in ('#/', ''), 'login success -> home ' + hashv()); ok(page.evaluate("[localStorage.pid,localStorage.token,localStorage.aid,localStorage.atoken,localStorage.a_name,localStorage.a_phone,localStorage.last_phone].join('|')") == '00000000-0000-0000-0000-0000000000a1|ptok1|acc1|atok1|محمد أحمد عثمان حسن|+249912345678|0912345678', 'store keys ' + page.evaluate("JSON.stringify(localStorage)"))
+    ok(hashv() in ('#/', ''), 'login success -> home ' + hashv()); ok(page.evaluate("[JSON.parse(localStorage['flutter.pid']||'null'),JSON.parse(localStorage['flutter.token']||'null'),JSON.parse(localStorage['flutter.aid']||'null'),JSON.parse(localStorage['flutter.atoken']||'null'),JSON.parse(localStorage['flutter.a_name']||'null'),JSON.parse(localStorage['flutter.a_phone']||'null'),JSON.parse(localStorage['flutter.last_phone']||'null')].join('|')") == '00000000-0000-0000-0000-0000000000a1|ptok1|acc1|atok1|محمد أحمد عثمان حسن|+249912345678|0912345678', 'store keys ' + page.evaluate("JSON.stringify(localStorage)"))
     ok(page.query_selector('.authfx.in') is not None, 'authfx'); shot('login_success')
     ok(len(calls('provider_self')) >= 1, 'provider_self called')
     # الدخول يحفظ الهاتف الأخير
     page.evaluate("()=>SQ.store.signOut()"); nav('/login'); ok(page.input_value('#lgPh') == '912345678', 'last phone prefilled')
     # runAfterAuth
     page.evaluate("()=>{window.__after=0;SQ.store.afterAuth=function(){window.__after++}}"); page.fill('#lgPw', 'cust1'); page.click('#lgGo'); page.wait_for_timeout(700)
-    ok(page.evaluate('window.__after') == 1, 'runAfterAuth'); ok(page.evaluate("localStorage.pid") is None and page.evaluate("localStorage.aid") == 'acc2', 'customer sign-in (no provider)')
+    ok(page.evaluate('window.__after') == 1, 'runAfterAuth'); ok(page.evaluate("JSON.parse(localStorage['flutter.pid']||'null')") is None and page.evaluate("JSON.parse(localStorage['flutter.aid']||'null')") == 'acc2', 'customer sign-in (no provider)')
     # محظور -> لوحة الخدمات
     page.evaluate("()=>SQ.store.signOut()"); au(reset=True); nav('/login'); page.fill('#lgPh', '912345678'); page.fill('#lgPw', 'banned1'); page.click('#lgGo'); page.wait_for_timeout(900)
     ok(hashv() == '#/dash', 'banned -> dash ' + hashv()); page.evaluate("()=>SQ.store.signOut()")
@@ -71,11 +71,11 @@ def t(page, base):
     page.click('#pfGo'); page.wait_for_timeout(900)
     r = calls('register_provider'); ok(r and set(r[-1]) == {'p'}, 'register_provider args'); a = calls('account_login'); ok(a and a[-1]['p_login'] == '+249912345678' and a[-1]['p_password'] == 'secret1', 'register links account')
     ok(hashv() in ('#/', ''), 'register -> home'); ok('تم إنشاء ملفك وهو قيد المراجعة. تابع حالته من «ملفي» في القائمة' in toast(), 'register toast'); ok(page.evaluate('window.__subm') == 'ok', 'submit promise ok')
-    ok(page.evaluate("localStorage.aid") == 'acc1', 'registered signInAccount')
+    ok(page.evaluate("JSON.parse(localStorage['flutter.aid']||'null')") == 'acc1', 'registered signInAccount')
     page.evaluate("()=>localStorage.clear()"); au(reset=True)
     page.evaluate("()=>{localStorage.setItem('aid','acc9');localStorage.setItem('atoken','at9')}"); nav('/register'); ok(page.inner_text('#barTitle') == 'التسجيل كمقدم خدمة', 'register fromAcc title')
     ok('حسابك موجود. أكمل بيانات عملك وسيصير حسابك حساب مقدم خدمة بنفس الدخول.' in page.inner_text('#view') and page.evaluate('window.__pfOpts.fromAccount') is True, 'fromAcc header'); shot('register_fromacc')
-    page.click('#pfGo'); page.wait_for_timeout(700); b = calls('account_become_provider'); ok(b and b[-1]['p_id'] == 'acc9' and b[-1]['p_token'] == 'at9' and 'p' in b[-1], 'become_provider args'); ok(page.evaluate("localStorage.pid") == '00000000-0000-0000-0000-0000000000a1', 'become signIn')
+    page.click('#pfGo'); page.wait_for_timeout(700); b = calls('account_become_provider'); ok(b and b[-1]['p_id'] == 'acc9' and b[-1]['p_token'] == 'at9' and 'p' in b[-1], 'become_provider args'); ok(page.evaluate("JSON.parse(localStorage['flutter.pid']||'null')") == '00000000-0000-0000-0000-0000000000a1', 'become signIn')
     page.evaluate("()=>SQ.store.signOut()")
     # ===== forgot =====
     nav('/forgot'); ok(page.inner_text('#barTitle') == 'استعادة كلمة السر', 'forgot title'); ok(not page.is_visible('#barMenu') and not page.is_visible('#barBell'), 'forgot no menu/bell')
@@ -95,7 +95,7 @@ def t(page, base):
         if code in ('222222', '333333'): ok(page.input_value('#fgCode') == '', 'code cleared ' + code)
     page.fill('#fgCode', '111111'); page.click('#fgReset'); page.wait_for_timeout(800)
     rr = calls('reset_password_with_code')[-1]; ok(rr == {'p_login': 'MoUser', 'p_code': '111111', 'p_new': '123456'}, 'reset args %s' % rr)
-    ok(hashv() in ('#/', '') and page.evaluate("localStorage.token") == 'ptok-reset' and 'تم تغيير كلمة السر وتسجيل دخولك' in toast(), 'reset success'); page.evaluate("()=>SQ.store.signOut()")
+    ok(hashv() in ('#/', '') and page.evaluate("JSON.parse(localStorage['flutter.token']||'null')") == 'ptok-reset' and 'تم تغيير كلمة السر وتسجيل دخولك' in toast(), 'reset success'); page.evaluate("()=>SQ.store.signOut()")
     # ===== delete account =====
     page.evaluate("()=>{localStorage.setItem('pid','%s');localStorage.setItem('token','ptok1')}" % 'p-id'); au(reset=True)
     nav('/delete-account'); ok(page.inner_text('#barTitle') == 'حذف الحساب', 'del title'); tx = page.inner_text('#view')
@@ -117,7 +117,7 @@ def t(page, base):
     page.check('#dwAgree'); page.fill('#dwPw', 'pass123'); page.fill('#dwCode', '9999'); page.click('#dwDel'); page.wait_for_selector('.dlg'); page.click('.dlg [data-a="1"]'); page.wait_for_timeout(400)
     ok('الرمز غير صحيح (متبقي 2 محاولات)' in toast() and page.input_value('#dwCode') == '', 'wrong_code'); ok(calls('delete_account')[-1]['p_code'] == '9999', 'code arg')
     page.fill('#dwCode', '1234'); page.click('#dwDel'); page.wait_for_selector('.dlg'); page.click('.dlg [data-a="1"]'); page.wait_for_timeout(700)
-    ok('تم حذف حسابك' in toast() and page.evaluate("localStorage.pid") is None and hashv() in ('#/', ''), 'delete success')
+    ok('تم حذف حسابك' in toast() and page.evaluate("JSON.parse(localStorage['flutter.pid']||'null')") is None and hashv() in ('#/', ''), 'delete success')
     nav('/delete-account'); page.wait_for_timeout(300); ok(hashv() == '#/login', 'delete w/o login -> login')
     # ===== banned =====
     page.evaluate("()=>{localStorage.setItem('pid','p-id');localStorage.setItem('token','ptok1')}"); au(reset=True); cfg()
@@ -141,7 +141,7 @@ def t(page, base):
     nav('/welcome'); ok(page.is_visible('.wl') and not page.is_visible('#bar'), 'welcome overlay'); ok('ابحث عن مقدم خدمة قريب' in page.inner_text('.wl') and 'تخطي' in page.inner_text('.wl'), 'welcome p1'); shot('welcome_1')
     page.click('[data-w=next]'); ok('اطلب الخدمة بسهولة' in page.inner_text('.wl'), 'welcome p2'); shot('welcome_2')
     page.click('[data-w=next]'); tx = page.inner_text('.wl'); ok('هل أنت مقدم خدمة؟' in tx and '2. اختر «إنشاء حساب» ثم أكمل بياناتك' in tx and 'أنا زبون، ابدأ التصفح' in tx and 'إنشاء حساب مقدم خدمة الآن' in tx, 'welcome p3'); shot('welcome_3')
-    page.click('[data-w=reg]'); page.wait_for_timeout(500); ok(hashv() == '#/register' and page.query_selector('.wl') is None and page.evaluate("localStorage.onb_done") == '1', 'welcome reg ' + hashv())
+    page.click('[data-w=reg]'); page.wait_for_timeout(500); ok(hashv() == '#/register' and page.query_selector('.wl') is None and page.evaluate("JSON.parse(localStorage['flutter.onb_done']||'null')") == '1', 'welcome reg ' + hashv())
     nav('/welcome'); page.click('[data-w=skip]'); page.wait_for_timeout(400); ok(hashv() in ('#/', '') and page.query_selector('.wl') is None, 'welcome skip')
     # لقطات الهاتف الصغير لتخطيط
     nav('/login'); shot('login_final')
