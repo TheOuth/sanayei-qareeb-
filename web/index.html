@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2B8CF0">
 <meta name="description" content="قريب: خدمتك أسهل وأقرب. اطلب الخدمة من أقرب مقدم خدمة ليك. سباكة وكهرباء وتكييف وصيانة وأكثر في كل ولايات السودان.">
+<script>/* تنظيف worker النسخة القديمة (Flutter) إن وُجد على هذا المسار، مرة واحدة */
+try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){var k=0;rs.forEach(function(r){var u=(r.active||r.waiting||r.installing||{}).scriptURL||'';if(u.indexOf('/classic/')<0){k++;r.unregister()}});if(k&&window.caches)caches.keys().then(function(ks){ks.forEach(function(x){caches.delete(x)})});if(k&&!sessionStorage.getItem('sw_clean')){sessionStorage.setItem('sw_clean','1');location.reload()}})}}catch(e){}</script>
 <title>قريب | خدمتك أسهل وأقرب</title>
 <link rel="icon" href="img/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
