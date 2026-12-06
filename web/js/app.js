@@ -102,12 +102,16 @@
     if (i >= 0) { h.substring(i + 1).split('&').forEach(function (kv) { var p = kv.split('='); if (p[0]) q[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || ''); }); h = h.substring(0, i); }
     return { path: h, q: q };
   }
+  var scrollMem = {};
+  try { history.scrollRestoration = 'manual'; } catch (e) { /* ignore */ }
   function route() {
     var p = parse(), id = ++seq, m = null, r = null;
     for (var i = 0; i < compiled.length; i++) { m = compiled[i].re.exec(p.path); if (m) { r = compiled[i]; break; } }
     if (!r) { SQ.replace('/'); return; }
     // مكدس بسيط لمعرفة هل الرجوع ممكن
-    if (stack.length > 1 && stack[stack.length - 2] === p.path) stack.pop(); else if (stack[stack.length - 1] !== p.path) stack.push(p.path);
+    var prevPath = cur && cur.path, isBack = stack.length > 1 && stack[stack.length - 2] === p.path;
+    if (prevPath) scrollMem[prevPath] = window.pageYOffset || 0;
+    if (isBack) stack.pop(); else if (stack[stack.length - 1] !== p.path) stack.push(p.path);
     var params = {}; r.keys.forEach(function (k, j) { params[k] = decodeURIComponent(m[j + 1]); }); for (var k in p.q) params[k] = p.q[k];
     cur = { nav: r.nav, path: p.path, name: r.name };
     if (r.name === 'provider' && p.q.u && location.hash) {
@@ -119,7 +123,8 @@
     if (cleanup) { try { cleanup(); } catch (e) { /* ignore */ } cleanup = null; }
     var view = $('#view'); view.className = ''; view.innerHTML = U.spinner();
     SQ.bar({ title: 'قريب' });
-    window.scrollTo(0, 0);
+    var restoreY = isBack && scrollMem[p.path] ? scrollMem[p.path] : 0;
+    if (!restoreY) window.scrollTo(0, 0);
     loadScript(r.file).then(function () {
       if (id !== seq) return;
       var fn = SQ.screens[r.name]; if (!fn) throw new Error('missing screen ' + r.name);
@@ -127,6 +132,7 @@
       var out = fn(sec, params, { go: SQ.go, replace: SQ.replace, back: SQ.back, bar: SQ.bar, flush: function (on) { view.classList.toggle('flush', !!on); } });
       if (typeof out === 'function') cleanup = out;
       highlight();
+      if (restoreY) { var tries = 0; (function put() { window.scrollTo(0, restoreY); if (++tries < 7 && Math.abs((window.pageYOffset || 0) - restoreY) > 2) setTimeout(put, 140); })(); }
     }).catch(function (e) {
       if (id !== seq) return;
       $('#view').innerHTML = U.errorRetry(e);

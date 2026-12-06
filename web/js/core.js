@@ -13,7 +13,7 @@
   // للاختبار فقط: ?api=http://127.0.0.1:PORT يوجّه الاتصال لخادم تجريبي محلي (يُتجاهل على الموقع الحقيقي)
   try {
     var q = new URLSearchParams(location.search).get('api');
-    if (q && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q)) SQ.cfg.apiUrl = q;
+    if (q && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q)) { SQ.cfg.apiUrl = q; SQ.cfg.noCache = true; }
   } catch (e) { /* ignore */ }
 
   /* ---------- التخزين المحلي (نفس مفاتيح تطبيق Flutter) ---------- */
@@ -114,7 +114,11 @@
       .then(function (r) { clearTimeout(t); return r.text().then(function (txt) { var d = null; try { d = txt ? JSON.parse(txt) : null; } catch (e) { /* ignore */ } return { r: r, d: d }; }); })
       .catch(function (e) { clearTimeout(t); throw new ApiError(e && e.name === 'AbortError' ? 'TimeoutException' : 'Failed host'); });
   }
-  SQ.rpc = function (fn, args) {
+  /* كاش خفيف لقراءات عامة: يجعل الرجوع والتنقل بين الصفحات فوريًا.
+     أحدث من دقيقتين: يُعاد كما هو. حتى 10 دقائق: يُعرض فورًا ويُحدَّث في الخلفية. أي عملية تعديل تمسح الكاش. */
+  var RC = {}, RCN = 0, CACHEABLE = { nearby_providers: 1, featured_providers: 1, get_provider: 1, list_services: 1, legal_texts: 1 }, FRESH = 120000, STALE = 600000;
+  var WRITES = /^(add_|create_|cancel_|update_|set_|save_|delete_|register_|account_become|provider_respond|provider_confirm|provider_remind|request_|report_|submit_|suggest_|verify_|reset_|notif_|admin_)/;
+  function rpcRaw(fn, args) {
     return post('/rest/v1/rpc/' + fn, args, 25000).then(function (x) {
       if (x.r.status >= 300) {
         var m = (x.d && (x.d.message || x.d.hint)) || ('HTTP ' + x.r.status);
@@ -123,6 +127,24 @@
       }
       return x.d;
     });
+  }
+  function copy(d) { try { return d === undefined ? d : JSON.parse(JSON.stringify(d)); } catch (e) { return d; } }
+  SQ.clearCache = function () { RC = {}; RCN = 0; };
+  SQ.rpc = function (fn, args) {
+    if (!CACHEABLE[fn] || (SQ.cfg.noCache && !window.__RC)) {
+      return rpcRaw(fn, args).then(function (d) { if (WRITES.test(fn)) SQ.clearCache(); return d; });
+    }
+    var key = fn + JSON.stringify(args || {}), e = RC[key], age = e ? Date.now() - e.t : 1e12;
+    function load() {
+      return rpcRaw(fn, args).then(function (d) {
+        if (RCN > 60) SQ.clearCache();
+        if (!RC[key]) RCN++;
+        RC[key] = { t: Date.now(), d: copy(d) }; return d;
+      });
+    }
+    if (e && age < FRESH) return Promise.resolve(copy(e.d));
+    if (e && age < STALE) { load().catch(function () { /* نُبقي القديم */ }); return Promise.resolve(copy(e.d)); }
+    return load();
   };
   SQ.callFn = function (name, body) {
     return post('/functions/v1/' + name, body, 30000).then(function (x) {
