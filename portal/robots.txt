@@ -5,6 +5,6 @@ Allow: /
 
 # admin.html و account.html و 404.html غير محجوبة هنا عمدًا: تحمل وسم noindex ويجب أن يقرأه الزاحف.
 # النسخة القديمة الاحتياطية تبقى محجوبة:
-Disallow: /sanayei/classic/
+Disallow: /garib/classic/
 
 Sitemap: https://saqapp.net/sitemap.xml

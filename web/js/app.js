@@ -83,7 +83,7 @@
   SQ.refresh = function () { route(); };
   SQ.cur = function () { return cur; };
   var seq = 0, cleanup = null;
-  /* رابط ملف الصنايعي يظهر في شريط العنوان باسم المستخدم: /sanayei/اسم (بدل #/p/المعرّف) */
+  /* رابط ملف الصنايعي يظهر في شريط العنوان باسم المستخدم: /garib/اسم (بدل #/p/المعرّف) */
   var UM = {};
   function baseDir() { return location.pathname.replace(/[^/]*$/, ''); }
   function cleanSearch() { var q = new URLSearchParams(location.search); q.delete('u'); var t = q.toString(); return t ? '?' + t : ''; }
@@ -200,10 +200,10 @@
   /* ---------- البدء ---------- */
   function hideBoot() { var b = $('#boot'); if (b) { b.classList.add('gone'); setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 400); } }
   function deepLink() {
-    // saqapp.net/sanayei/اسم_المستخدم  أو  ?u=اسم
+    // saqapp.net/garib/اسم_المستخدم  أو  ?u=اسم
     var seg = location.pathname.replace(/\/+$/, '').split('/').filter(Boolean), last = seg[seg.length - 1] || '';
     var name = new URLSearchParams(location.search).get('u');
-    if (!name && /^[a-zA-Z][a-zA-Z0-9_]{2,19}$/.test(last) && last !== 'index' && seg.length >= 2 && seg[seg.length - 2] === 'sanayei') name = last;
+    if (!name && /^[a-zA-Z][a-zA-Z0-9_]{2,19}$/.test(last) && last !== 'index' && seg.length >= 2 && seg[seg.length - 2] === 'garib') name = last;
     if (!name || location.hash.length > 2) return Promise.resolve(false);
     return SQ.rpc('provider_id_by_username', { p: name.toLowerCase() }).then(function (id) {
       if (id) { SQ.showUsername(name, id); return true; }

@@ -203,7 +203,7 @@
     function paint() {
       var u = isUser();
       W.placeholder = u ? 'الصق رابط صفحة المستخدم' : 'مثال: الصفحة الرئيسية، لوحة الخدمات...'; W.dir = u ? 'ltr' : ''; W.inputMode = u ? 'url' : 'text';
-      $('#rpWh', el).textContent = u ? 'افتح صفحة المستخدم وانسخ رابطها (مثل saqapp.net/sanayei/اسم_المستخدم)' : 'اكتب أين ظهرت المشكلة أو اختر من الاقتراحات';
+      $('#rpWh', el).textContent = u ? 'افتح صفحة المستخدم وانسخ رابطها (مثل saqapp.net/garib/اسم_المستخدم)' : 'اكتب أين ظهرت المشكلة أو اختر من الاقتراحات';
       $('#rpCh', el).style.display = u ? 'none' : '';
       $('#rpC', el).textContent = Dd.value.length + '/2000';
       $('#rpWe', el).textContent = u ? 'ضع رابط صفحة المستخدم' : 'هذا الحقل مطلوب';

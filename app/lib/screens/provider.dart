@@ -82,7 +82,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
       final l = Store.loc;
       final r = await Api.rpc('get_provider', {'p_id': widget.id, 'p_lat': l?['lat'], 'p_lng': l?['lng']});
       if (mounted) setState(() => _p = (r is Map) ? r : {});
-      if (kIsWeb && r is Map && r['username'] != null && mounted) setBrowserPath('/sanayei/${r['username']}');
+      if (kIsWeb && r is Map && r['username'] != null && mounted) setBrowserPath('/garib/${r['username']}');
     } catch (e) {
       if (mounted) setState(() => _err = e);
     }
@@ -91,7 +91,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
   @override
   void dispose() {
     _reqT?.cancel();
-    if (kIsWeb) setBrowserPath('/sanayei/');
+    if (kIsWeb) setBrowserPath('/garib/');
     super.dispose();
   }
 

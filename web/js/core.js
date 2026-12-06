@@ -7,7 +7,7 @@
   SQ.cfg = {
     apiUrl: 'https://pwqtvixjkpvyajqmfqpa.supabase.co',
     apiKey: 'sb_publishable_sFHW2864oPilfQvjs3txaA__QjKY0sG',
-    siteUrl: 'https://saqapp.net/sanayei',
+    siteUrl: 'https://saqapp.net/garib',
     commissionNote: 5000
   };
   // للاختبار فقط: ?api=http://127.0.0.1:PORT يوجّه الاتصال لخادم تجريبي محلي (يُتجاهل على الموقع الحقيقي)
