@@ -143,7 +143,7 @@ jobs:
           sed -i "s#main.dart.js#main.dart.js?v=$V#g" site/sanayei/classic/flutter_bootstrap.js
           sed -i "s#flutter_bootstrap.js#flutter_bootstrap.js?v=$V#g" site/sanayei/classic/index.html
           # الموقع الخفيف الجديد في /sanayei/
-          cp -r web/index.html web/sq.css web/js web/img web/data site/sanayei/
+          cp -r web/index.html web/sq.css web/flutter_service_worker.js web/js web/img web/data site/sanayei/
           sed -i -E "s#(sq\.css|js/(core|ui|app)\.js)\?v=[0-9]+#\1?v=$V#g" site/sanayei/index.html
           sed -i "s#(SQ.ver || '1')#'$V'#" site/sanayei/js/app.js
           echo "build $V" > site/sanayei/BUILD.txt
