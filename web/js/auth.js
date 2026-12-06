@@ -88,10 +88,13 @@
           if (byPhone) S.setLastPhone(SQ.localPhone(ph));
           if (mas) mas.happy();
           S.signInAccount(r); S.refreshMe();
+          return new Promise(function (ok) { setTimeout(ok, mas ? 650 : 0); }).then(function () {
+          if (!live(el)) return;
           SQ.replace('/'); S.runAfterAuth();
           if (!S.loggedIn) { U.authFx(true, S.meName); return; }
           return SQ.rpc('provider_self', { p_id: S.pid, p_token: S.token }).then(function (me) { return !!(me && me.status === 'banned'); }, function () { return false; }).then(function (banned) {
             if (banned) SQ.go('/dash'); else U.authFx(true, S.meName);
+          });
           });
         }
         var e = String((r && r.error) || 'invalid');
