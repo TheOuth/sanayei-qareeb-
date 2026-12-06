@@ -70,6 +70,7 @@
     }
     function cur() { var a = $('#lgPh', el), b = $('#lgId', el); if (a) phv = a.value; if (b) idv = b.value; }
     field(); bindEye(el);
+    var mas = null; SQ.loadScript('mascot').then(function () { if (live(el) && SQ.mascot) mas = SQ.mascot($('#lgF', el)); }).catch(function () { /* الشخصية زخرفة فقط */ });
     $('#lgSw', el).addEventListener('click', function () { cur(); byPhone = !byPhone; field(); });
     $('#lgReg', el).addEventListener('click', function () { SQ.replace('/register'); });
     $('#lgForgot', el).addEventListener('click', function () { cur(); var v = byPhone ? (phv.trim() ? '0' + phv.trim() : '') : idv.trim(); SQ.go('/forgot' + (v ? '?i=' + encodeURIComponent(v) : '')); });
@@ -85,6 +86,7 @@
       SQ.rpc('account_login', { p_login: ph, p_password: pw, p_anon: S.anon }).then(function (r) {
         if (r && r.ok === true) {
           if (byPhone) S.setLastPhone(SQ.localPhone(ph));
+          if (mas) mas.happy();
           S.signInAccount(r); S.refreshMe();
           SQ.replace('/'); S.runAfterAuth();
           if (!S.loggedIn) { U.authFx(true, S.meName); return; }
@@ -93,7 +95,7 @@
           });
         }
         var e = String((r && r.error) || 'invalid');
-        U.toast(e === 'invalid' ? (byPhone ? 'الرقم أو كلمة السر غير صحيحة' : 'البيانات أو كلمة السر غير صحيحة') : SQ.errMsg(e));
+        if (mas) mas.sad(); U.toast(e === 'invalid' ? (byPhone ? 'الرقم أو كلمة السر غير صحيحة' : 'البيانات أو كلمة السر غير صحيحة') : SQ.errMsg(e));
       }).catch(function (e) { if (live(el)) U.toast(SQ.errMsg(e)); }).then(function () { if (live(el)) setBusy(false); });
     }
     $('#lgF', el).addEventListener('submit', function (e) { e.preventDefault(); go(); });
@@ -143,6 +145,7 @@
       pwField('fgPw', 'كلمة السر الجديدة', { ac: 'new-password' }) + pwField('fgPw2', 'أعد كتابة كلمة السر', { ac: 'new-password', noEye: true }) +
       '<div style="height:4px"></div><button type="button" class="btn" id="fgReset">تغيير كلمة السر ودخول</button><button type="button" class="btn-t" id="fgRe"></button>' + U.spamTip() + '</div></div>';
     bindEye(el);
+    SQ.loadScript('mascot').then(function () { var f = el.querySelector('.au'); if (live(el) && f && SQ.mascot) SQ.mascot(f); }).catch(function () { /* زخرفة فقط */ });
     function login() {
       var t = $('#fgId', el).value.trim(), d = t.replace(/[\s\-]/g, '');
       if (/^[+٠-٩0-9]+$/.test(d)) { var n = SQ.normalizePhone(/^[0+٠]/.test(d) ? d : '0' + d); if (n) return n; }
