@@ -1,0 +1,5 @@
+# الرابط القديم /sanayei/ صار /garib/ — تحويل دائم يحفظ بقية المسار (مثل أسماء المستخدمين)
+RewriteEngine On
+# ملف إنهاء الـ service worker القديم يبقى كما هو (لا يجوز تحويله)
+RewriteCond %{REQUEST_URI} !flutter_service_worker\.js$
+RewriteRule ^(.*)$ /garib/$1 [R=301,L]

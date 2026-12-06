@@ -32,9 +32,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     if (!mounted) return;
     String? deepId, missing;
     if (kIsWeb) {
-      // رابط الملف الشخصي: /sanayei/اسم  أو  /sanayei/?u=اسم (احتياطي إن لم تعمل إعادة الكتابة)
+      // رابط الملف الشخصي: /garib/اسم  أو  /garib/?u=اسم (احتياطي إن لم تعمل إعادة الكتابة)
       final seg = Uri.base.pathSegments.where((x) => x.isNotEmpty).toList();
-      if (seg.isNotEmpty && seg.first.toLowerCase() == 'sanayei') seg.removeAt(0);
+      if (seg.isNotEmpty && seg.first.toLowerCase() == 'garib') seg.removeAt(0);
       String? name = Uri.base.queryParameters['u'];
       if ((name == null || name.isEmpty) && seg.length == 1) name = seg[0];
       if (name != null && RegExp(r'^[A-Za-z][A-Za-z0-9_]{2,19}$').hasMatch(name) && !RegExp(r'^(index|admin)$', caseSensitive: false).hasMatch(name)) {

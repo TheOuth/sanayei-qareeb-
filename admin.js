@@ -102,7 +102,7 @@
       var n = t[0] === 'providers' && ov && ov.pending ? ov.pending : t[0] === 'reports' && ov && ov.reports_open ? ov.reports_open : t[0] === 'issues' && ov && ov.issues_open ? ov.issues_open : t[0] === 'badges' ? (cn.badges || 0) : t[0] === 'custom' ? (cn.custom || 0) : t[0] === 'payments' ? (cn.unpaid != null ? cn.unpaid : (cn.commissions || 0)) : 0;
       return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-tab="' + t[0] + '">' + t[1] + (n ? '<span class="cnt">' + n + '</span>' : '') + '</button>';
     }).join('');
-    $app.innerHTML = '<header class="top"><a class="back" href="' + esc(svc === 'sabil' ? location.origin + '/' : appUrl() + 'sanayei/') + '" title="' + (svc === 'sabil' ? 'فتح بوابة سبيل' : 'فتح التطبيق') + '" aria-label="فتح">' + SQ.I('home', 22) + '</a><h1>إدارة ' + esc(curSvc().name) + '</h1><button class="back" id="out" title="خروج" aria-label="خروج">' + SQ.I('out', 22) + '</button></header>' +
+    $app.innerHTML = '<header class="top"><a class="back" href="' + esc(svc === 'sabil' ? location.origin + '/' : appUrl() + 'garib/') + '" title="' + (svc === 'sabil' ? 'فتح بوابة سبيل' : 'فتح التطبيق') + '" aria-label="فتح">' + SQ.I('home', 22) + '</a><h1>إدارة ' + esc(curSvc().name) + '</h1><button class="back" id="out" title="خروج" aria-label="خروج">' + SQ.I('out', 22) + '</button></header>' +
       '<nav class="anav">' + nav + '</nav><main class="main">' + inner + '</main>';
     on('out', 'click', logout);
     U.each('.anav button[data-tab]', function (b) { b.addEventListener('click', function () { tab = b.getAttribute('data-tab'); mp = null; render(); }); });
@@ -111,7 +111,7 @@
 
   /* تحديث تلقائي لعدّادات التبويبات كل دقيقة دون إزعاج ما تعمل عليه */
   setInterval(async function () {
-    if (!code || svc !== 'sanayei') return;
+    if (!code || svc !== 'garib') return;
     try {
       var o = await db.adminOverview(code), c = await db.adminCounts(code); ov = o; cn = c;
       U.each('.anav button[data-tab]', function (b) {

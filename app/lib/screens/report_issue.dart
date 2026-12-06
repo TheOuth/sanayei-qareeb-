@@ -111,7 +111,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
           decoration: InputDecoration(
             labelText: 'مكان المشكلة',
             hintText: _isUser ? 'الصق رابط صفحة المستخدم' : 'مثال: الصفحة الرئيسية، لوحة الخدمات...',
-            helperText: _isUser ? 'افتح صفحة المستخدم وانسخ رابطها (مثل saqapp.net/sanayei/اسم_المستخدم)' : 'اكتب أين ظهرت المشكلة أو اختر من الاقتراحات',
+            helperText: _isUser ? 'افتح صفحة المستخدم وانسخ رابطها (مثل saqapp.net/garib/اسم_المستخدم)' : 'اكتب أين ظهرت المشكلة أو اختر من الاقتراحات',
             helperMaxLines: 2,
             errorText: _tried && !_okWhere ? (_isUser ? 'ضع رابط صفحة المستخدم' : 'هذا الحقل مطلوب') : null,
             border: const OutlineInputBorder(),
