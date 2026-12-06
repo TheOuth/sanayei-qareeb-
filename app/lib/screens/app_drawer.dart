@@ -152,6 +152,8 @@ class AppDrawer extends StatelessWidget {
           const Expanded(child: Text('قريب', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white))),
           IconButton(icon: const Icon(Icons.close_rounded, color: Colors.white), tooltip: 'إغلاق', onPressed: () => Navigator.pop(context)),
         ]),
+        const SizedBox(height: 6),
+        const Text('خدمتك أسهل وأقرب', style: TextStyle(color: Colors.white70, fontSize: 12.5)),
         const SizedBox(height: 12),
         if (Store.hasAccount)
           Container(
