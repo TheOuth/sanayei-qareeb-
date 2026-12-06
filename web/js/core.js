@@ -18,10 +18,22 @@
 
   /* ---------- التخزين المحلي (نفس مفاتيح تطبيق Flutter) ---------- */
   var mem = {};
+  /* نفس صيغة shared_preferences في Flutter Web وبوابة سبيل: المفتاح flutter.<اسم> والقيمة JSON
+     (النصوص بين علامتي تنصيص؛ store_seen/upd_seen أرقام؛ onboarded_v1 منطقي). هذا ما يجعل الجلسة مشتركة. */
+  var P = 'flutter.', NUMK = { store_seen: 1, upd_seen: 1 }, BOOLK = { onboarded_v1: 1 };
+  function rd(k) {
+    var raw = localStorage.getItem(P + k);
+    if (raw !== null) { try { var v = JSON.parse(raw); return v === null ? null : String(v); } catch (e) { return raw; } }
+    return localStorage.getItem(k); /* توافق مع نسخ الويب الخفيف السابقة (بلا بادئة) */
+  }
+  function wr(k, v) {
+    var x = String(v), enc = NUMK[k] && /^\d+$/.test(x) ? x : BOOLK[k] ? (x === 'true' || x === '1' ? 'true' : 'false') : JSON.stringify(x);
+    localStorage.setItem(P + k, enc); localStorage.removeItem(k);
+  }
   var S = SQ.store = {
-    get: function (k) { try { var v = localStorage.getItem(k); return v === null ? (mem[k] === undefined ? null : mem[k]) : v; } catch (e) { return mem[k] === undefined ? null : mem[k]; } },
-    set: function (k, v) { mem[k] = String(v); try { localStorage.setItem(k, String(v)); } catch (e) { /* ignore */ } },
-    del: function (k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) { /* ignore */ } },
+    get: function (k) { try { var v = rd(k); return v === null ? (mem[k] === undefined ? null : mem[k]) : v; } catch (e) { return mem[k] === undefined ? null : mem[k]; } },
+    set: function (k, v) { mem[k] = String(v); try { wr(k, v); } catch (e) { /* ignore */ } },
+    del: function (k) { delete mem[k]; try { localStorage.removeItem(P + k); localStorage.removeItem(k); } catch (e) { /* ignore */ } },
     json: function (k) { try { var s = S.get(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } },
     setJson: function (k, v) { S.set(k, JSON.stringify(v)); },
     cachePut: function (k, v) { S.setJson('c_' + k, { t: Date.now(), v: v }); },

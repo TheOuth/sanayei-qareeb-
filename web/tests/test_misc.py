@@ -53,7 +53,7 @@ def t(page, base):
     ok(txt('#barTitle') != 'موقعي', 'state title'); shot('location_cities')
     page.evaluate("()=>SQ.back()"); page.wait_for_timeout(300); ok(txt('#barTitle') == 'موقعي', 'back to states')
     page.click('[data-st]'); page.wait_for_timeout(300); page.click('[data-ct]'); page.wait_for_timeout(500)
-    loc = page.evaluate("()=>JSON.parse(localStorage.getItem('loc')||'null')")
+    loc = page.evaluate("()=>JSON.parse(JSON.parse(localStorage.getItem('flutter.loc')||'null'))")
     ok(loc and loc.get('city_id') and loc.get('gps') is False and loc.get('label'), 'loc saved ' + str(loc))
     # ===== report =====
     page.evaluate("()=>{['aid','atoken','pid','token'].forEach(k=>localStorage.removeItem(k))}"); nav('/report')
@@ -94,9 +94,9 @@ def t(page, base):
     page.goto(base + '/index.html?api=' + base + '#/'); page.evaluate("()=>{sessionStorage.setItem('nosup','1');localStorage.clear()}"); page.reload(); page.wait_for_selector('#boot', state='detached')
     page.wait_for_selector('.dlg.pp', timeout=5000); ok('نص الإشعار' in txt('.dlg.pp') and '<i>' in txt('.dlg.pp'), 'promo shown + escaped')
     ok(calls('promo_latest')[-1] == {'p_popup_only': True}, 'promo args'); shot('promo'); page.click('[data-pc]'); page.wait_for_timeout(300)
-    ok(page.locator('.dlg.pp').count() == 0, 'promo closed'); ok(page.evaluate("localStorage.getItem('promo_seen')") == '5', 'promo_seen')
+    ok(page.locator('.dlg.pp').count() == 0, 'promo closed'); ok(page.evaluate("JSON.parse(localStorage.getItem('flutter.promo_seen'))") == '5', 'promo_seen')
     page.wait_for_selector('.dlg.sd', timeout=6000); ok(True, 'store popup auto'); page.click('[data-sc]'); page.wait_for_timeout(300)
-    ok(page.evaluate("+localStorage.getItem('store_seen')") > 0, 'store_seen set')
+    ok(page.evaluate("+localStorage.getItem('flutter.store_seen')") > 0, 'store_seen set')
     page.reload(); page.wait_for_selector('#boot', state='detached'); page.wait_for_timeout(5500)
     ok(page.locator('.ov').count() == 0, 'no popups on second visit')
     return None
