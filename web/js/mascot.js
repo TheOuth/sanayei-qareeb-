@@ -8,7 +8,7 @@
   var SQ = window.SQ, uid = 0;
   var st = document.createElement('style');
   st.textContent = '.mas{display:flex;justify-content:center;margin:0 0 6px;height:170px;pointer-events:none}' +
-    '.mas svg{height:170px;width:auto;overflow:visible}';
+    '.mas svg{height:170px;width:auto;overflow:visible}.mas canvas{height:170px;width:auto;display:none;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}.mas.g3 svg{display:none}.mas.g3 canvas{display:block}';
   document.head.appendChild(st);
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -72,10 +72,11 @@
       '<ellipse cx="' + (13 * th) + '" cy="-7" rx="6.5" ry="8.5" transform="rotate(' + (28 * th) + ' ' + (13 * th) + ' -7)" fill="url(#' + p + 'g)" stroke="#A9BCD8" stroke-width="1.6"/></g>';
   }
 
-  SQ.mascot = function (host) {
+  /* ===== نسخة SVG (احتياطية وتظهر فورًا أثناء تحميل النسخة ثلاثية الأبعاد) ===== */
+  function svgMascot(box) {
     var p = 'ms' + (++uid) + '_';
-    host.insertAdjacentHTML('afterbegin', '<div class="mas">' + svg(p) + '</div>');
-    var box = host.querySelector('.mas'), $ = function (i) { return box.querySelector('#' + p + i); };
+    box.insertAdjacentHTML('afterbegin', svg(p));
+    var $ = function (i) { return box.querySelector('#' + p + i); };
     var el = {
       sh: $('sh'), bd: $('bd'), hd: $('hd'), sc: $('sc'), fc: $('fc'), ind: $('ind'),
       pL: $('pL'), pR: $('pR'), eL: $('eL'), eR: $('eR'),
@@ -90,7 +91,7 @@
       mw: new Sp(14, 220, 17), mt: new Sp(10, 220, 17), mb: new Sp(10, 220, 17),
       hLx: new Sp(28, 230, 15), hLy: new Sp(182, 230, 15), hRx: new Sp(192, 230, 15), hRy: new Sp(182, 230, 15), hs: new Sp(1, 230, 15)
     };
-    var covered = false, peek = false, base = 0, tok = 0, timers = [], nextBlink = 1.2, nextSac = 2, last = 0, t0 = 0, raf, tracking = false;
+    var covered = false, peek = false, base = 0, tok = 0, timers = [], nextBlink = 1.2, nextSac = 2, last = 0, t0 = 0, raf, tracking = false, stopped = false;
     function later(f, ms) { var id = setTimeout(f, ms); timers.push(id); return id; }
     function mouth(w, t, b) { S.mw.set(w); S.mt.set(t); S.mb.set(b); }
     function lids(v) { base = v; if (!covered) { S.lidL.set(v); S.lidR.set(v); } }
@@ -105,7 +106,7 @@
     pose('smile');
 
     function frame(ts) {
-      if (!box.isConnected) return;
+      if (stopped || !box.isConnected) return;
       var now = ts / 1000; if (!t0) t0 = now;
       var dt = Math.min(.033, now - (last || now)); last = now; var tt = now - t0;
       for (var n = 0; n < 2; n++) for (var k in S) S[k].step(dt / 2);
@@ -192,6 +193,34 @@
       }
     };
 
+    api.stop = function () { stopped = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); };
+    return api;
+  }
+
+  /* ===== الربط بحقول النموذج + اختيار 3D أو SVG ===== */
+  var gl2ok;
+  function hasGL2() {
+    if (gl2ok === undefined) { try { var c = document.createElement('canvas'); gl2ok = !!c.getContext('webgl2'); } catch (e) { gl2ok = false; } }
+    return gl2ok;
+  }
+  SQ._Sp = Sp; SQ._RM = RM;
+  SQ.mascot = function (host) {
+    host.insertAdjacentHTML('afterbegin', '<div class="mas"></div>');
+    var box = host.querySelector('.mas'), cur = svgMascot(box), last = ['idle'], dead = false;
+    function call(m, a, keep) { if (keep) last = [m].concat(a); cur[m].apply(cur, a); }
+    var api = {
+      track: function (i) { call('track', [i], 1); }, idle: function () { call('idle', [], 1); },
+      cover: function (on, pk) { call('cover', [on, pk], 1); },
+      sad: function () { call('sad', []); }, happy: function () { call('happy', []); }
+    };
+    if (!window.NO3D && hasGL2() && !(navigator.connection && navigator.connection.saveData)) {
+      SQ.loadScript('mascot3d').then(function () { return SQ.mascot3d(box); }).then(function (m3) {
+        if (!m3) return;
+        if (dead || !box.isConnected) { m3.stop(); return; }
+        var old = cur; cur = m3; var f = last; m3[f[0]].apply(m3, f.slice(1));
+        m3.show(function () { box.classList.add('g3'); old.stop(); });
+      }).catch(function () {});
+    }
     function isPw(e) { return e.matches && e.matches('.pw-w input'); }
     function isEyeOn() { var i = host.querySelector('.pw-w input'); return !!(i && i.type === 'text'); }
     host.addEventListener('focusin', function (e) {
@@ -200,7 +229,7 @@
     });
     host.addEventListener('input', function (e) { var t = e.target; if (t && t.tagName === 'INPUT' && !isPw(t)) api.track(t); });
     host.addEventListener('focusout', function () { setTimeout(function () { var a = document.activeElement; if (a && a.closest && a.closest('[data-eye]')) return; if (!a || a.tagName !== 'INPUT' || !host.contains(a)) { api.cover(false); api.idle(); } }, 60); });
-    host.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-eye]')) setTimeout(function () { var on = isEyeOn(); covered = true; api.cover(true, on); }, 20); });
+    host.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-eye]')) setTimeout(function () { api.cover(true, isEyeOn()); }, 20); });
     return api;
   };
 })();
