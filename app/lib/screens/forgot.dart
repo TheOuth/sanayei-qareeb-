@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import '../mascot.dart';
 import 'app_drawer.dart' show bar;
 
 /// استعادة كلمة السر برمز من 6 أرقام يصل إلى البريد الموثّق، ثم دخول مباشر بكلمة السر الجديدة.
@@ -18,6 +19,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _code = TextEditingController();
   final _pw = TextEditingController();
   final _pw2 = TextEditingController();
+  final _mc = MascotController();
   bool _busy = false, _sent = false, _show = false, _noEmail = false;
   String _masked = '';
   int _cool = 0;
@@ -62,10 +64,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       } else {
         setState(() { _sent = true; _masked = (r is Map ? (r['masked'] ?? '') : '').toString(); });
         _startCool();
+        _mc.say('أرسلت الرمز 📬 تفقّد بريدك');
         toast(context, 'إن كان الحساب موجودًا وبريده موثّقًا فقد أرسلنا الرمز (تفقد الرسائل غير المرغوبة)');
       }
     } catch (e) {
-      if (mounted) toast(context, errMsg(e));
+      if (mounted) {
+        _mc.oops(errMsg(e));
+        toast(context, errMsg(e));
+      }
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -82,16 +88,18 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         await Store.signIn(r['id'], r['token']);
         Store.refreshMe();
         if (!mounted) return;
+        _mc.happy();
+        await Future.delayed(const Duration(milliseconds: 700));
+        if (!mounted) return;
         Navigator.of(context).popUntil((x) => x.isFirst);
         final c = navKey.currentContext;
         if (c != null) toast(c, 'تم تغيير كلمة السر وتسجيل دخولك');
         return;
       }
       final e = (r['error'] ?? '').toString();
-      toast(
-        context,
-        e == 'wrong' ? 'الرمز غير صحيح (متبقي ${r['left']} محاولات)' : e == 'expired' ? 'انتهت صلاحية الرمز، اطلب رمزًا جديدًا' : e == 'too_many' ? 'محاولات كثيرة، اطلب رمزًا جديدًا' : e == 'weak' ? 'كلمة السر قصيرة (6 أحرف على الأقل)' : 'اطلب رمزًا جديدًا',
-      );
+      final em = e == 'wrong' ? 'الرمز غير صحيح (متبقي ${r['left']} محاولات)' : e == 'expired' ? 'انتهت صلاحية الرمز، اطلب رمزًا جديدًا' : e == 'too_many' ? 'محاولات كثيرة، اطلب رمزًا جديدًا' : e == 'weak' ? 'كلمة السر قصيرة (6 أحرف على الأقل)' : 'اطلب رمزًا جديدًا';
+      _mc.oops('$em 🤔');
+      toast(context, em);
       if (e == 'expired' || e == 'too_many' || e == 'no_code') _code.clear();
     } catch (e) {
       if (mounted) toast(context, errMsg(e));
@@ -122,9 +130,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return Scaffold(
       appBar: bar('استعادة كلمة السر', menu: false, bell: false),
       body: ListView(padding: const EdgeInsets.all(20), children: [
+        Center(child: QareebMascot(controller: _mc)),
         const Text('اكتب رقم هاتفك أو اسم المستخدم أو بريدك، وسنرسل رمزًا من 6 أرقام إلى بريدك الموثّق.', style: TextStyle(height: 1.7, color: C.mute)),
         const SizedBox(height: 14),
-        TextField(
+        Focus(onFocusChange: _mc.phoneFocus, child: TextField(
           controller: _id,
           enabled: !_sent,
           keyboardType: TextInputType.emailAddress,
@@ -132,7 +141,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => _busy || _sent ? null : _send(),
           decoration: const InputDecoration(labelText: 'رقم الهاتف أو اسم المستخدم أو البريد', hintText: '9XXXXXXXX أو username'),
-        ),
+        )),
         if (!_sent) ...[
           const SizedBox(height: 14),
           FilledButton(onPressed: _busy ? null : _send, child: Text(_busy ? 'جارٍ الإرسال…' : 'أرسل الرمز')),
@@ -151,13 +160,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             decoration: const InputDecoration(labelText: 'الرمز (6 أرقام)', counterText: ''),
           ),
           const SizedBox(height: 10),
-          TextField(
+          Focus(onFocusChange: (x) => _mc.passFocus(x, _show), child: TextField(
             controller: _pw,
             obscureText: !_show,
-            decoration: InputDecoration(labelText: 'كلمة السر الجديدة', suffixIcon: IconButton(icon: Icon(_show ? Icons.visibility_off : Icons.visibility), onPressed: () => setState(() => _show = !_show))),
-          ),
+            decoration: InputDecoration(labelText: 'كلمة السر الجديدة', suffixIcon: IconButton(icon: Icon(_show ? Icons.visibility_off : Icons.visibility), onPressed: () {
+              setState(() => _show = !_show);
+              _mc.eyeToggle(_show);
+            })),
+          )),
           const SizedBox(height: 10),
-          TextField(controller: _pw2, obscureText: !_show, decoration: const InputDecoration(labelText: 'أعد كتابة كلمة السر')),
+          Focus(onFocusChange: (x) => _mc.passFocus(x, _show), child: TextField(controller: _pw2, obscureText: !_show, decoration: const InputDecoration(labelText: 'أعد كتابة كلمة السر'))),
           const SizedBox(height: 16),
           FilledButton(onPressed: _busy ? null : _reset, child: Text(_busy ? 'جارٍ الحفظ…' : 'تغيير كلمة السر ودخول')),
           const SizedBox(height: 6),
