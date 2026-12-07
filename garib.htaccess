@@ -12,12 +12,13 @@ ErrorDocument 404 /404.html
 
 # ضغط الملفات النصية (يقلّل حجم التحميل كثيرًا)
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript text/javascript application/json image/svg+xml application/wasm application/xml
+  AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript text/javascript application/json application/octet-stream image/svg+xml application/wasm application/xml
 </IfModule>
 <IfModule mod_mime.c>
   AddType application/wasm .wasm
   AddType application/javascript .js
   AddType application/json .json
+  AddType application/octet-stream .bin
 </IfModule>
 
 # الكاش: الصفحة الرئيسية بدون كاش (لتصل التحديثات)، وما فيه ?v= أو الصور يُخزَّن طويلًا
@@ -31,7 +32,7 @@ ErrorDocument 404 /404.html
   <FilesMatch "\.(png|jpg|jpeg|webp|svg|ico|woff2|wasm)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
-  <FilesMatch "\.(json)$">
+  <FilesMatch "\.(json|bin)$">
     Header set Cache-Control "public, max-age=3600"
   </FilesMatch>
 </IfModule>
