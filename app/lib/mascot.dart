@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 /// «روبوت قريب»: شخصية تفاعلية مرسومة بالكامل بالكود (بدون صور أو مكتبات).
@@ -132,7 +133,7 @@ class _QMascotState extends State<QareebMascot> with SingleTickerProviderStateMi
   double _ringT0 = -10, _shakeT0 = -10;
 
   /// فقاعة الكلام
-  String _typed = '', _rest = '';
+  String _typed = '', _bRest = '';
   int _bType = 0; // 0 عادية، 1 تحذير، 2 نجاح
   bool _bOn = false;
   Timer? _bt, _bh;
@@ -628,7 +629,7 @@ class _QMascotState extends State<QareebMascot> with SingleTickerProviderStateMi
       _bType = type;
       _bOn = true;
       _typed = '';
-      _rest = txt;
+      _bRest = txt;
     });
     var n = 0;
     _bt = Timer.periodic(Duration(milliseconds: _rm ? 1 : 22), (t) {
@@ -636,7 +637,7 @@ class _QMascotState extends State<QareebMascot> with SingleTickerProviderStateMi
       n = math.min(txt.length, n + 1);
       setState(() {
         _typed = txt.substring(0, n);
-        _rest = txt.substring(n);
+        _bRest = txt.substring(n);
       });
       if (n >= txt.length) t.cancel();
     });
@@ -1160,7 +1161,7 @@ class _QMascotState extends State<QareebMascot> with SingleTickerProviderStateMi
                       child: Text.rich(
                         TextSpan(children: [
                           TextSpan(text: _typed, style: style),
-                          TextSpan(text: _rest, style: style.copyWith(color: Colors.transparent)),
+                          TextSpan(text: _bRest, style: style.copyWith(color: Colors.transparent)),
                         ]),
                         textAlign: TextAlign.center,
                       ),
