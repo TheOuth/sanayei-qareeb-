@@ -37,10 +37,10 @@
 
   var VS = '#version 300 es\nprecision highp float;\nin vec4 aP;in vec3 aN;in vec4 aC;\nuniform mat4 uM,uVP;uniform vec3 uMin,uSc;\nout vec3 vN,vW;out vec4 vC;\n' +
     'void main(){vec3 p=(aP.xyz+32767.0)*uSc+uMin;vec4 w=uM*vec4(p,1.0);vW=w.xyz;vN=transpose(inverse(mat3(uM)))*aN;vC=aC;gl_Position=uVP*w;}';
-  var FS = '#version 300 es\nprecision highp float;\nin vec3 vN,vW;in vec4 vC;uniform vec3 uCam;uniform float uGlow;out vec4 o;\n' +
+  var FS = '#version 300 es\nprecision highp float;\nin vec3 vN,vW;in vec4 vC;uniform vec3 uCam;uniform float uGlow,uTint;out vec4 o;\n' +
     'void main(){vec3 N=normalize(vN),V=normalize(uCam-vW);if(!gl_FrontFacing)N=-N;\n' +
     'vec3 al=pow(vC.rgb,vec3(2.2));\n' +
-    'if(vC.a>.5){vec3 e=al*(1.5+uGlow);o=vec4(pow(e/(1.0+e*.18),vec3(1.0/2.2)),1.0);return;}\n' +
+    'if(vC.a>.5){vec3 e=mix(al*(1.5+uGlow),vec3(1.0,.42,.02)*(1.7+uGlow),uTint);o=vec4(pow(e/(1.0+e*.18),vec3(1.0/2.2)),1.0);return;}\n' +
     'float hm=N.y*.5+.5;vec3 amb=mix(vec3(.22,.27,.38),vec3(1.0,1.0,1.02),hm)*.5;\n' +
     'vec3 L1=normalize(vec3(-.55,.75,.95));float d1=max(dot(N,L1),0.0);\n' +
     'vec3 L2=normalize(vec3(.9,.15,.55));float d2=max(dot(N,L2),0.0);\n' +
@@ -76,7 +76,7 @@
       gl.vertexAttribPointer(gl.getAttribLocation(pr, 'aC'), 4, gl.UNSIGNED_BYTE, true, 4, n * 12);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(buf, n * 16, M.ni * 2), gl.STATIC_DRAW);
-      var U = {}; ['uM', 'uVP', 'uMin', 'uSc', 'uCam', 'uGlow'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+      var U = {}; ['uM', 'uVP', 'uMin', 'uSc', 'uCam', 'uGlow', 'uTint'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
       gl.uniform3fv(U.uMin, M.min); gl.uniform3fv(U.uSc, M.sc);
       var fov = 22 * Math.PI / 180, dist = 1.45 / Math.tan(fov / 2), tgt = [0, 3.2, 0], cam = [0, 3.2, dist];
       var VP = mul(persp(fov, W / H, 1, 30), T(-tgt[0], -tgt[1], -dist));
@@ -86,7 +86,7 @@
       /* ---------- الحالة والنوابض ---------- */
       var S = {
         lx: new Sp(0, 150, 16), ly: new Sp(0, 150, 16), tilt: new Sp(0, 120, 12), tx: new Sp(0, 260, 9),
-        sy: new Sp(1, 240, 12), jy: new Sp(0, 210, 13), hr: new Sp(0, 90, 9), as: new Sp(1, 200, 16),
+        sy: new Sp(1, 240, 12), jy: new Sp(0, 210, 13), hr: new Sp(0, 90, 9), as: new Sp(1, 200, 16), spin: new Sp(0, 60, 11), tn: new Sp(0, 160, 18), ay: new Sp(0, 200, 16),
         lidL: new Sp(0, 700, 38), lidR: new Sp(0, 700, 38),
         ar: new Sp(0, 200, 16), hp: new Sp(0, 220, 16), ps: new Sp(1, 200, 14), mo: new Sp(1, 220, 17), mw: new Sp(1, 220, 17), glow: new Sp(0, 120, 14)
       };
@@ -96,14 +96,15 @@
       var HN = hs(restN), HP = hs(restP);
       function setH(h, t) { h.x.set(t[0]); h.y.set(t[1]); h.z.set(t[2]); }
       function rest() { setH(HN, restN); setH(HP, restP); }
-      var attached = false, covered = false, peek = false, base_ = 0, tok = 0, timers = [], nextBlink = 1.2, nextSac = 2, last = 0, t0 = 0, raf, tracking = false, stopped = false;
+      var attached = false, covered = false, peek = false, base_ = 0, tok = 0, timers = [], nextBlink = 1.2, nextSac = 2, last = 0, t0 = 0, raf, tracking = false, stopped = false, asleep = false;
       function later(f, ms) { var id = setTimeout(f, ms); timers.push(id); return id; }
       function lids(x) { base_ = x; if (!covered) { S.lidL.set(x); S.lidR.set(x); } }
       function pose(k) {
-        S.hp.set(0); S.glow.set(0);
+        S.hp.set(0); S.glow.set(0); S.ay.set(0);
         if (k === 'smile') { S.mo.set(1); S.mw.set(1); lids(0); S.ar.set(0); S.ps.set(1); }
         if (k === 'flat') { S.mo.set(.12); S.mw.set(.8); lids(0); S.ar.set(0); S.ps.set(1); }
-        if (k === 'sad') { S.mo.set(-.9); S.mw.set(.9); lids(.28); S.ar.set(-.3); S.ps.set(1.05); }
+        if (k === 'oops') { S.mo.set(.1); S.mw.set(.55); lids(0); S.ar.set(0); S.ps.set(1.15); S.ay.set(1); }
+        if (k === 'sleep') { S.mo.set(.12); S.mw.set(.55); lids(.92); S.ar.set(0); S.ps.set(1); }
         if (k === 'big') { S.mo.set(2.1); S.mw.set(1.35); lids(0); S.ar.set(0); S.hp.set(1); S.glow.set(.6); }
       }
       pose('smile');
@@ -128,15 +129,15 @@
             S.lidL.set(1); S.lidR.set(1); later(function () { S.lidL.set(base_); S.lidR.set(base_); }, 95);
             if (Math.random() < .25) later(function () { S.lidL.set(1); S.lidR.set(1); later(function () { S.lidL.set(base_); S.lidR.set(base_); }, 90); }, 260);
           }
-          if (tt > nextSac && !tracking) { nextSac = tt + 1.4 + Math.random() * 2.2; S.lx.set((Math.random() - .5) * .5); S.ly.set((Math.random() - .5) * .35); }
+          if (tt > nextSac && !tracking && !asleep) { nextSac = tt + 1.4 + Math.random() * 2.2; S.lx.set((Math.random() - .5) * .5); S.ly.set((Math.random() - .5) * .35); }
         }
         var br = RM ? 0 : Math.sin(tt * 2.1), bob = RM ? 0 : Math.sin(tt * 1.3);
         var sy = S.sy.x + br * .008, sx = 1 + (1 - sy) * .5, jy = S.jy.x * .045 + bob * .012;
-        var root = chain(T(S.tx.x * .012, jy, 0), T(0, 1.65, 0), RZ(-S.tilt.x * .012), Sc(sx, sy, sx), T(0, -1.65, 0));
+        var root = chain(T(S.tx.x * .012, jy, 0), T(0, 1.65, 0), RZ(-S.tilt.x * .012), RY(S.spin.x), Sc(sx, sy, sx), T(0, -1.65, 0));
         var lag = -S.jy.v * .0018 - S.tx.v * .0003;
         var Hm = chain(root, T(0, 2.85, 0), RY(S.lx.x * .42), RX(S.ly.x * .2 + lag), RZ(-(S.tilt.x + S.hr.x) * .011 - S.tx.v * .0008), T(0, -2.85, 0));
         gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-        gl.uniform1f(U.uGlow, S.glow.x + (RM ? 0 : .08 * Math.sin(tt * 3)));
+        gl.uniform1f(U.uTint, Math.max(0, S.tn.x)); gl.uniform1f(U.uGlow, S.glow.x + (RM ? 0 : .08 * Math.sin(tt * 3)));
         draw('body', root); draw('head', Hm);
         var lc = Math.max(0, Math.min(1, S.lidL.x)), rc = Math.max(0, Math.min(1, S.lidR.x)), hp = Math.max(0, Math.min(1.1, S.hp.x));
         var fx = S.lx.x * .07, fy = -S.ly.x * .045;
@@ -146,7 +147,7 @@
         }
         function dotS(c) { return Math.max(.07, 1 - c * .92) * (1 - hp * .93) * S.ps.x; }
         draw('dotN', face('dotN', S.ps.x, dotS(lc), 0)); draw('dotP', face('dotP', S.ps.x, dotS(rc), 0));
-        draw('arcN', face('arcN', 1, 1, -.005 - hp * .17 - lc * .06, S.ar.x)); draw('arcP', face('arcP', 1, 1, -.005 - hp * .17 - rc * .06, -S.ar.x));
+        draw('arcN', face('arcN', 1, 1, -.005 - hp * .17 - lc * .06 + S.ay.x * .06, S.ar.x)); draw('arcP', face('arcP', 1, 1, -.005 - hp * .17 - rc * .06 + S.ay.x * .06, -S.ar.x));
         draw('mouth', face('mouth', S.mw.x, S.mo.x, S.mo.x < 0 ? -.05 : 0));
         var sw = RM ? 0 : Math.sin(tt * 1.7) * .02, cal = covered ? 0 : 1;
         draw('armN', armM(shN, hdN, { x: HN.x, y: { x: HN.y.x + sw * cal }, z: HN.z }, root));
@@ -195,10 +196,41 @@
           later(function () { if (me !== tok) return; setH(HN, [-1.35, 3.55, .5]); setH(HP, [1.35, 3.55, .5]); }, 200);
           later(function () { if (me === tok) rest(); }, 1100);
         },
+        look: function (x, y) { tracking = true; S.lx.set(x); S.ly.set(y); S.tilt.set(x * 2); },
+        release: function () { tracking = false; S.lx.set(0); S.ly.set(0); S.tilt.set(0); },
+        tint: function (on) { S.tn.set(on ? 1 : 0); },
+        oops: function () {
+          cancelAct(); var me = tok; tracking = false; asleep = false; if (covered) { covered = false; applyHands(); }
+          pose('oops'); api.tint(true); S.lx.set(0); S.ly.set(0);
+          [[0, 9], [170, -9], [330, 7], [480, -5], [620, 3]].forEach(function (a) { later(function () { if (me === tok) S.lx.v = a[1]; }, a[0]); });
+          later(function () { if (me !== tok) return; api.tint(false); pose('smile'); }, 1900);
+        },
+        nod: function () { if (!covered) S.ly.v = 5; },
+        wave: function () {
+          if (covered) return; cancelAct(); var me = tok; asleep = false; pose('smile'); S.as.set(1); setH(HP, [1.3, 3.55, .75]);
+          for (var i = 0; i < 6; i++) (function (i) { later(function () { if (me !== tok) return; setH(HP, [i % 2 ? 1.45 : 1.15, i % 2 ? 3.4 : 3.7, .75]); }, 350 + i * 210); })(i);
+          later(function () { if (me === tok) rest(); }, 1900);
+        },
+        laugh: function () {
+          if (covered) return; cancelAct(); var me = tok; tracking = false; asleep = false; pose('big'); S.ly.set(-.2);
+          for (var i = 0; i < 8; i++) (function (i) { later(function () { if (me !== tok) return; S.sy.set(i % 2 ? 1.04 : .93); S.tilt.set(i % 2 ? 3 : -3); }, i * 120); })(i);
+          later(function () { if (me !== tok) return; S.sy.set(1); S.tilt.set(0); pose('smile'); S.ly.set(0); }, 1300);
+        },
+        spin: function () {
+          if (covered) return; cancelAct(); var me = tok; asleep = false; pose('big'); S.spin.set(Math.PI * 2); S.jy.set(-14);
+          later(function () { if (me === tok) S.jy.set(0); }, 300);
+          later(function () { S.spin.x = 0; S.spin.t = 0; S.spin.v = 0; if (me === tok) pose('smile'); }, 1000);
+        },
+        sleep: function (on) {
+          if (covered) return; asleep = !!on;
+          if (on) { cancelAct(); tracking = false; pose('sleep'); S.ly.set(.7); S.lx.set(0); }
+          else { pose('smile'); S.ly.set(0); S.lidL.set(0); S.lidR.set(0); }
+        },
         stop: function () { stopped = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); },
         show: function (cb) { attached = true; box.appendChild(cv); requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(cb, 30); }); }); },
         _gl: gl
       };
+      api.sad = api.oops;
       raf = requestAnimationFrame(frame);
       return api;
     });

@@ -98,7 +98,8 @@
           });
         }
         var e = String((r && r.error) || 'invalid');
-        if (mas) mas.sad(); U.toast(e === 'invalid' ? (byPhone ? 'الرقم أو كلمة السر غير صحيحة' : 'البيانات أو كلمة السر غير صحيحة') : SQ.errMsg(e));
+        var em = e === 'invalid' ? (byPhone ? 'الرقم أو كلمة السر غير صحيحة' : 'البيانات أو كلمة السر غير صحيحة') : SQ.errMsg(e);
+        if (mas) mas.oops(em + ' 🤔'); U.toast(em);
       }).catch(function (e) { if (live(el)) U.toast(SQ.errMsg(e)); }).then(function () { if (live(el)) setBusy(false); });
     }
     $('#lgF', el).addEventListener('submit', function (e) { e.preventDefault(); go(); });

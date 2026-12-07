@@ -10,6 +10,20 @@
   st.textContent = '.mas{display:flex;justify-content:center;margin:0 0 6px;height:170px;pointer-events:none}' +
     '.mas svg{height:170px;width:auto;overflow:visible}.mas canvas{height:170px;width:auto;display:none;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}.mas.g3 svg{display:none}.mas.g3 canvas{display:block}';
   document.head.appendChild(st);
+  st.textContent += '.mas-w{position:relative}.mas-b{min-height:40px;display:flex;justify-content:center;align-items:flex-end;pointer-events:none;padding:0 8px}' +
+    '.mas{position:relative}.mas svg,.mas canvas{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+    '.mas-b .bb{background:#fff;color:#0F2341;border:1.5px solid #CFE0F7;border-radius:14px;padding:6px 13px;font-size:12.5px;font-weight:700;line-height:1.5;max-width:100%;box-shadow:0 5px 16px rgba(18,105,235,.16);position:relative;margin-bottom:7px;transform:scale(.6) translateY(10px);opacity:0;transition:transform .3s cubic-bezier(.3,1.6,.5,1),opacity .2s;text-align:center}' +
+    '.mas-b .bb.on{transform:none;opacity:1}' +
+    '.mas-b .bb:after{content:"";position:absolute;bottom:-6.5px;left:50%;margin-left:-5.5px;width:10px;height:10px;background:inherit;border:inherit;border-top:0;border-left:0;transform:rotate(45deg)}' +
+    '.mas-b .bb.warn{background:#FFF4E1;border-color:#FFB547;color:#7A4300}.mas-b .bb.ok{background:#E8F8EE;border-color:#58C781;color:#116333}' +
+    '.mas-b .bb i{font-style:normal;opacity:0}' +
+    '.mas.oops:before{content:"";position:absolute;left:50%;top:48%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:3px solid #FFB020;animation:masRing .9s ease-out 2;pointer-events:none}' +
+    '@keyframes masRing{0%{transform:scale(.55);opacity:.95}100%{transform:scale(1.25);opacity:0}}' +
+    '.masBad{animation:masShk .5s;box-shadow:0 0 0 2px #FFB020!important;border-radius:12px}' +
+    '@keyframes masShk{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}' +
+    '.cf{position:absolute;left:50%;top:42%;width:7px;height:11px;border-radius:2px;pointer-events:none;animation:masCf 1.15s cubic-bezier(.2,.7,.4,1) forwards}' +
+    '@keyframes masCf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}' +
+    '@media (prefers-reduced-motion:reduce){.mas.oops:before,.masBad,.cf{animation:none}}';
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
 
   function Sp(x, k, d) { this.x = x; this.v = 0; this.t = x; this.k = k || 190; this.d = d || 15; }
@@ -85,13 +99,13 @@
     };
     var S = {
       lx: new Sp(0, 150, 16), ly: new Sp(0, 150, 16), tilt: new Sp(0, 120, 12), tx: new Sp(0, 260, 9),
-      sy: new Sp(1, 240, 12), jy: new Sp(0, 210, 13), hr: new Sp(0, 90, 9),
+      sy: new Sp(1, 240, 12), jy: new Sp(0, 210, 13), hr: new Sp(0, 90, 9), spin: new Sp(0, 60, 11),
       lidL: new Sp(0, 700, 38), lidR: new Sp(0, 700, 38),
       ar: new Sp(0, 200, 16), ay: new Sp(0, 200, 16), hp: new Sp(0, 220, 16), ps: new Sp(1, 200, 14), ch: new Sp(1, 200, 14),
       mw: new Sp(14, 220, 17), mt: new Sp(10, 220, 17), mb: new Sp(10, 220, 17),
       hLx: new Sp(28, 230, 15), hLy: new Sp(182, 230, 15), hRx: new Sp(192, 230, 15), hRy: new Sp(182, 230, 15), hs: new Sp(1, 230, 15)
     };
-    var covered = false, peek = false, base = 0, tok = 0, timers = [], nextBlink = 1.2, nextSac = 2, last = 0, t0 = 0, raf, tracking = false, stopped = false;
+    var covered = false, peek = false, base = 0, tok = 0, timers = [], nextBlink = 1.2, nextSac = 2, last = 0, t0 = 0, raf, tracking = false, stopped = false, asleep = false;
     function later(f, ms) { var id = setTimeout(f, ms); timers.push(id); return id; }
     function mouth(w, t, b) { S.mw.set(w); S.mt.set(t); S.mb.set(b); }
     function lids(v) { base = v; if (!covered) { S.lidL.set(v); S.lidR.set(v); } }
@@ -100,7 +114,8 @@
       S.hp.set(0);
       if (k === 'smile') { mouth(14, 10, 10); lids(0); S.ar.set(0); S.ay.set(0); S.ps.set(1); S.ch.set(1); }
       if (k === 'flat') { mouth(9, 2, 2); lids(0); S.ar.set(0); S.ay.set(2); S.ps.set(1); S.ch.set(1); }
-      if (k === 'sad') { mouth(13, -10, -10); lids(.25); S.ar.set(-16); S.ay.set(4); S.ps.set(1.05); S.ch.set(.3); }
+      if (k === 'oops') { mouth(7, 2, 15); lids(0); S.ar.set(0); S.ay.set(-6); S.ps.set(1.15); S.ch.set(.5); }
+      if (k === 'sleep') { mouth(6, 1, 1); lids(.92); S.ar.set(0); S.ay.set(3); S.ps.set(1); S.ch.set(1); }
       if (k === 'big') { mouth(19, 4, 34); lids(0); S.ar.set(0); S.ay.set(2); S.hp.set(1); S.ps.set(1); S.ch.set(1.5); }
     }
     pose('smile');
@@ -116,10 +131,10 @@
           S.lidL.set(1); S.lidR.set(1); later(function () { S.lidL.set(base); S.lidR.set(base); }, 95);
           if (Math.random() < .25) later(function () { S.lidL.set(1); S.lidR.set(1); later(function () { S.lidL.set(base); S.lidR.set(base); }, 90); }, 260);
         }
-        if (tt > nextSac && !tracking) { nextSac = tt + 1.4 + Math.random() * 2.2; S.lx.set((Math.random() - .5) * .5); S.ly.set((Math.random() - .5) * .35); }
+        if (tt > nextSac && !tracking && !asleep) { nextSac = tt + 1.4 + Math.random() * 2.2; S.lx.set((Math.random() - .5) * .5); S.ly.set((Math.random() - .5) * .35); }
       }
       var br = RM ? 0 : Math.sin(tt * 2.1), bob = RM ? 0 : Math.sin(tt * 1.3);
-      var sy = S.sy.x + br * .01, sx = 1 + (1 - sy) * .55, jy = S.jy.x + bob * 1.5;
+      var sy = S.sy.x + br * .01, sx = (1 + (1 - sy) * .55) * Math.cos(S.spin.x), jy = S.jy.x + bob * 1.5;
       el.bd.setAttribute('transform', 'translate(' + S.tx.x.toFixed(2) + ',' + jy.toFixed(2) + ') translate(110,200) scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ') translate(-110,-200)');
       var air = Math.max(0, -S.jy.x);
       el.sh.setAttribute('rx', (62 - air * .5).toFixed(1)); el.sh.setAttribute('opacity', (.16 - air * .002).toFixed(3));
@@ -193,6 +208,38 @@
       }
     };
 
+    /* ---- تفاعلات إضافية ---- */
+    api.look = function (x, y) { tracking = true; S.lx.set(x); S.ly.set(y); S.tilt.set(x * 2); };
+    api.release = function () { tracking = false; S.lx.set(0); S.ly.set(0); S.tilt.set(0); };
+    api.tint = function (on) { el.fc.style.filter = on ? 'hue-rotate(-150deg) saturate(1.5)' : ''; };
+    api.oops = function () {
+      cancelAct(); var me = tok; tracking = false; asleep = false; if (covered) { covered = false; applyHands(); }
+      pose('oops'); api.tint(true); S.lx.set(0); S.ly.set(0);
+      [[0, 9], [170, -9], [330, 7], [480, -5], [620, 3]].forEach(function (a) { later(function () { if (me === tok) S.lx.v = a[1]; }, a[0]); });
+      later(function () { if (me !== tok) return; api.tint(false); pose('smile'); }, 1900);
+    };
+    api.sad = api.oops;
+    api.nod = function () { if (!covered) S.ly.v = 5; };
+    api.wave = function () {
+      if (covered) return; cancelAct(); var me = tok; asleep = false; pose('smile'); S.hRx.set(200); S.hRy.set(118); S.hs.set(1.05);
+      for (var i = 0; i < 6; i++) (function (i) { later(function () { if (me !== tok) return; S.hRx.set(i % 2 ? 204 : 194); S.hRy.set(i % 2 ? 112 : 122); }, 300 + i * 210); })(i);
+      later(function () { if (me === tok) rest(); }, 1800);
+    };
+    api.laugh = function () {
+      if (covered) return; cancelAct(); var me = tok; tracking = false; asleep = false; pose('big'); S.ly.set(-.2);
+      for (var i = 0; i < 8; i++) (function (i) { later(function () { if (me !== tok) return; S.sy.set(i % 2 ? 1.04 : .93); S.tilt.set(i % 2 ? 3 : -3); }, i * 120); })(i);
+      later(function () { if (me !== tok) return; S.sy.set(1); S.tilt.set(0); pose('smile'); S.ly.set(0); }, 1300);
+    };
+    api.spin = function () {
+      if (covered) return; cancelAct(); var me = tok; asleep = false; pose('big'); S.spin.set(Math.PI * 2); S.jy.set(-14);
+      later(function () { if (me === tok) S.jy.set(0); }, 300);
+      later(function () { S.spin.x = 0; S.spin.t = 0; S.spin.v = 0; if (me === tok) pose('smile'); }, 1000);
+    };
+    api.sleep = function (on) {
+      if (covered) return; asleep = !!on;
+      if (on) { cancelAct(); tracking = false; pose('sleep'); S.ly.set(.7); S.lx.set(0); }
+      else { pose('smile'); S.ly.set(0); S.lidL.set(0); S.lidR.set(0); }
+    };
     api.stop = function () { stopped = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); };
     return api;
   }
@@ -204,15 +251,65 @@
     return gl2ok;
   }
   SQ._Sp = Sp; SQ._RM = RM;
+
+  var TIPS = [
+    'أهلًا! أنا «قريب» 👋 رفيقك هنا',
+    'ابحث عن أي خدمة وشوف مقدّمي الخدمة القريبين منك 📍',
+    'شوف التقييمات قبل ما تختار مقدّم الخدمة ⭐',
+    'ما تشارك كلمة السر مع أحد، حتى معي 🙈',
+    'نسيت كلمة السر؟ اضغط «نسيت كلمة السر» وأنا معاك',
+    'تقدر تتواصل مع مقدّم الخدمة بالاتصال أو واتساب 📞',
+    'عندك مهنة؟ سجّل كمقدّم خدمة وخلّي الناس تلقاك 💪',
+    'جرّب تضغط عليّ كذا مرة... وشوف 😄',
+    'أنا أتابع إصبعك بعيوني 👀 حرّكه!'
+  ];
+  function greet() { var h = new Date().getHours(); return h >= 5 && h < 12 ? 'صباح الخير ☀️' : h < 17 ? 'نهارك سعيد 🌤️' : h < 21 ? 'مساء الخير 🌇' : 'سهرة سعيدة 🌙'; }
+
   SQ.mascot = function (host) {
-    host.insertAdjacentHTML('afterbegin', '<div class="mas"></div>');
-    var box = host.querySelector('.mas'), cur = svgMascot(box), last = ['idle'], dead = false;
-    function call(m, a, keep) { if (keep) last = [m].concat(a); cur[m].apply(cur, a); }
+    host.insertAdjacentHTML('afterbegin', '<div class="mas-w"><div class="mas-b" aria-live="polite"></div><div class="mas"></div></div>');
+    var wrap = host.querySelector('.mas-w'), bub = wrap.querySelector('.mas-b'), box = wrap.querySelector('.mas');
+    var cur = svgMascot(box), last = ['idle'], dead = false;
+    var covered = false, focused = false, busyUntil = 0, lastAct = Date.now(), lastPtr = 0, looking = false, asleep = false, idleWave = false, fails = 0, said = {}, taps = [], tipI = Math.floor(Math.random() * TIPS.length), bt, bh, ivl;
+    function busy(ms) { busyUntil = Date.now() + ms; }
+
+    /* فقاعة الكلام (كتابة تدريجية بدون اهتزاز التخطيط) */
+    function say(txt, o) {
+      o = o || {}; clearTimeout(bt); clearTimeout(bh); bub.textContent = '';
+      var b = document.createElement('div'); b.className = 'bb ' + (o.type || ''); var a1 = document.createElement('span'), a2 = document.createElement('i');
+      b.appendChild(a1); b.appendChild(a2); bub.appendChild(b); requestAnimationFrame(function () { b.classList.add('on'); });
+      var n = 0; (function tick() { n = Math.min(txt.length, n + 1); a1.textContent = txt.slice(0, n); a2.textContent = txt.slice(n); if (n < txt.length) bt = setTimeout(tick, RM ? 0 : 22); })();
+      if (!o.sticky) bh = setTimeout(function () { b.classList.remove('on'); }, (o.ms || 2200) + txt.length * 35);
+    }
+    function confetti() {
+      var cols = ['#1269EB', '#00BEFF', '#FF8B00', '#58C781', '#FFD23F', '#FF7CA8'];
+      for (var i = 0; i < 24; i++) {
+        var c = document.createElement('i'); c.className = 'cf'; var ang = Math.random() * Math.PI * 2, d = 70 + Math.random() * 70;
+        c.style.cssText = 'background:' + cols[i % cols.length] + ';--x:' + (Math.cos(ang) * d).toFixed(0) + 'px;--y:' + (Math.sin(ang) * d - 30).toFixed(0) + 'px;--r:' + (Math.random() * 720 - 360).toFixed(0) + 'deg';
+        box.appendChild(c); (function (c) { setTimeout(function () { c.remove(); }, 1300); })(c);
+      }
+    }
+    function act() {
+      lastAct = Date.now(); idleWave = false;
+      if (asleep) { asleep = false; cur.sleep(false); say('ها؟ صحّيت 😄', { ms: 1200 }); }
+    }
+    function call(m, a, keep) { if (keep) last = [m].concat(a); if (cur[m]) cur[m].apply(cur, a); }
+
     var api = {
-      track: function (i) { call('track', [i], 1); }, idle: function () { call('idle', [], 1); },
-      cover: function (on, pk) { call('cover', [on, pk], 1); },
-      sad: function () { call('sad', []); }, happy: function () { call('happy', []); }
+      track: function (i) { looking = false; call('track', [i], 1); },
+      idle: function () { looking = false; call('idle', [], 1); },
+      cover: function (on, pk) { covered = !!on; call('cover', [on, pk], 1); },
+      oops: function (msg) {
+        busy(2200); act(); fails++; call('oops', []);
+        box.classList.remove('oops'); void box.offsetWidth; box.classList.add('oops'); setTimeout(function () { box.classList.remove('oops'); }, 1900);
+        var pw = host.querySelector('.pw-w'); if (pw) { pw.classList.remove('masBad'); void pw.offsetWidth; pw.classList.add('masBad'); setTimeout(function () { pw.classList.remove('masBad'); }, 1500); }
+        say(msg || 'تحقق من البيانات وجرّب مرة ثانية 🤔', { type: 'warn', ms: 2600 });
+        if (fails >= 3) { fails = 0; setTimeout(function () { if (!dead) say('نسيتها؟ جرّب «نسيت كلمة السر» 💡', { ms: 2600 }); }, 3600); }
+      },
+      happy: function () { busy(1500); act(); call('happy', []); confetti(); say('أهلًا بك! 🎉', { type: 'ok', ms: 1000 }); }
     };
+    api.sad = api.oops;
+
+    /* التبديل للنسخة ثلاثية الأبعاد عند جاهزيتها */
     if (!window.NO3D && hasGL2() && !(navigator.connection && navigator.connection.saveData)) {
       SQ.loadScript('mascot3d').then(function () { return SQ.mascot3d(box); }).then(function (m3) {
         if (!m3) return;
@@ -221,15 +318,61 @@
         m3.show(function () { box.classList.add('g3'); old.stop(); });
       }).catch(function () {});
     }
+
+    /* نقر الشخصية: دردشة وتلميحات، ثم ضحك ودوخة عند الإكثار */
+    box.addEventListener('click', function () {
+      var n = Date.now(); taps = taps.filter(function (t) { return n - t < 1400; }); taps.push(n); act();
+      if (taps.length >= 7) { taps = []; busy(1400); cur.spin(); say('دوّختني! 😵‍💫', { ms: 1400 }); }
+      else if (taps.length >= 4) { busy(1500); cur.laugh(); say('هههه كفاية دغدغة 😂', { ms: 1200 }); }
+      else { busy(1300); (Math.random() < .5 ? cur.wave : cur.nod).call(cur); tipI = (tipI + 1) % TIPS.length; say(TIPS[tipI], { ms: 2200 }); }
+    });
+
+    /* تتبّع الإصبع/المؤشر في أي مكان بالصفحة */
+    var lastMv = 0;
+    function onPtr(e) {
+      var n = Date.now(); if (!box.isConnected) return;
+      if (e.type === 'pointerdown') act();
+      if (n - lastMv < 45) return; lastMv = n; lastAct = n; lastPtr = n;
+      if (covered || focused || n < busyUntil || asleep) return;
+      var r = box.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .45;
+      var x = Math.max(-1, Math.min(1, (e.clientX - cx) / (r.width * .9))), y = Math.max(-1, Math.min(1, (e.clientY - cy) / (r.height * 1.4)));
+      looking = true; cur.look(x, y * .8);
+    }
+    document.addEventListener('pointermove', onPtr, { passive: true }); document.addEventListener('pointerdown', onPtr, { passive: true });
+    function onOff() { if (box.isConnected) { busy(2200); cur.oops(); say('يبدو أن الإنترنت انقطع 📡', { type: 'warn', ms: 2600 }); } }
+    window.addEventListener('offline', onOff);
+
+    /* حياة ذاتية: ترحيب، تلويحة عند الخمول، نوم ثم صحيان */
+    setTimeout(function () { if (!dead && box.isConnected) { busy(2000); cur.wave(); say(greet(), { ms: 1800 }); } }, 1100);
+    ivl = setInterval(function () {
+      if (!box.isConnected) { dead = true; clearInterval(ivl); document.removeEventListener('pointermove', onPtr); document.removeEventListener('pointerdown', onPtr); window.removeEventListener('offline', onOff); return; }
+      var n = Date.now(), idle = n - lastAct;
+      if (looking && n - lastPtr > 2500 && !focused && !covered) { looking = false; cur.release(); }
+      if (idle > 10000 && !idleWave && !covered && !focused && !asleep) { idleWave = true; busy(2000); cur.wave(); say('أهلًا! سجّل دخولك لنبدأ 👋', { ms: 2200 }); }
+      if (idle > 28000 && !asleep && !covered && !focused) { asleep = true; cur.sleep(true); say('Zzz… 😴', { sticky: true }); }
+    }, 1000);
+
     function isPw(e) { return e.matches && e.matches('.pw-w input'); }
     function isEyeOn() { var i = host.querySelector('.pw-w input'); return !!(i && i.type === 'text'); }
     host.addEventListener('focusin', function (e) {
-      var t = e.target; if (!t || t.tagName !== 'INPUT') return;
-      if (isPw(t)) api.cover(true, isEyeOn()); else { api.cover(false); api.track(t); }
+      var t = e.target; if (!t || t.tagName !== 'INPUT') return; focused = true; act();
+      if (isPw(t)) { api.cover(true, isEyeOn()); if (!said.pw) { said.pw = 1; say('ما أشوف شيء! 🙈', { ms: 900 }); } }
+      else { api.cover(false); api.track(t); if (!said.ph) { said.ph = 1; say('اكتب رقم هاتفك أو بريدك 📱', { ms: 1800 }); } }
     });
-    host.addEventListener('input', function (e) { var t = e.target; if (t && t.tagName === 'INPUT' && !isPw(t)) api.track(t); });
-    host.addEventListener('focusout', function () { setTimeout(function () { var a = document.activeElement; if (a && a.closest && a.closest('[data-eye]')) return; if (!a || a.tagName !== 'INPUT' || !host.contains(a)) { api.cover(false); api.idle(); } }, 60); });
-    host.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-eye]')) setTimeout(function () { api.cover(true, isEyeOn()); }, 20); });
+    host.addEventListener('input', function (e) {
+      var t = e.target; if (!t || t.tagName !== 'INPUT') return; act();
+      if (!isPw(t)) {
+        api.track(t);
+        if (!said.done && /^[\d+\s]+$/.test(t.value) && t.value.replace(/\D/g, '').length >= 9) { said.done = 1; cur.nod(); say('تمام ✓', { type: 'ok', ms: 700 }); }
+      }
+    });
+    host.addEventListener('keydown', function (e) {
+      if (e.target && e.target.tagName === 'INPUT' && isPw(e.target) && e.getModifierState && e.getModifierState('CapsLock') && !said.caps) { said.caps = 1; say('Caps Lock شغّال ⚠️', { type: 'warn', ms: 2000 }); }
+    });
+    host.addEventListener('focusout', function () { setTimeout(function () { if (Date.now() < busyUntil) { focused = false; return; } var a = document.activeElement; if (a && a.closest && a.closest('[data-eye]')) return; if (!a || a.tagName !== 'INPUT' || !host.contains(a)) { focused = false; api.cover(false); api.idle(); } }, 60); });
+    host.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('[data-eye]')) setTimeout(function () { var on = isEyeOn(); api.cover(true, on); if (on && (said.eye = (said.eye || 0) + 1) <= 2) say('أها.. لمحتها 👀', { ms: 1200 }); }, 20);
+    });
     return api;
   };
 })();
