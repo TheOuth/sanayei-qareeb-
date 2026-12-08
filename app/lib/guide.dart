@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'mascot.dart';
+import 'prefs.dart';
 
 /// شرح الصفحات: الروبوت يتحدث بفقاعات متتابعة عند الضغط على أيقونته في الشريط العلوي.
 /// المفتاح هو عنوان الشريط. كل فقاعة نص قصير.
@@ -32,7 +33,7 @@ class GuideFab extends StatelessWidget {
   Widget build(BuildContext context) {
     final steps = _g[page];
     if (steps == null) return const SizedBox.shrink();
-    return FloatingActionButton.small(
+    return ValueListenableBuilder<bool>(valueListenable: AppPrefs.guideOn, builder: (ctx, on, _) => !on ? const SizedBox.shrink() : FloatingActionButton.small(
       heroTag: null,
       tooltip: 'مساعدة',
       backgroundColor: Colors.white,
@@ -46,8 +47,8 @@ class GuideFab extends StatelessWidget {
         transitionBuilder: (c, a, _, child) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack), alignment: Alignment.bottomLeft, child: FadeTransition(opacity: a, child: child)),
         pageBuilder: (c, _, __) => _GuideDialog(steps),
       ),
-      child: const Icon(Icons.smart_toy_rounded, color: Color(0xFF2B8CF0), size: 24),
-    );
+      child: const Reinvert(child: Icon(Icons.smart_toy_rounded, color: Color(0xFF2B8CF0), size: 24)),
+    ));
   }
 }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../prefs.dart';
 import '../guide.dart';
 import 'package:flutter/services.dart';
 import 'app_drawer.dart';
@@ -85,11 +86,11 @@ class _CommissionScreenState extends State<CommissionScreen> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           SizedBox(
             width: 46, height: 46,
-            child: Image.asset('assets/pay/$id.png', fit: BoxFit.contain, errorBuilder: (_, __, ___) => Container(
+            child: Reinvert(child: Image.asset('assets/pay/$id.png', fit: BoxFit.contain, errorBuilder: (_, __, ___) => Container(
               decoration: BoxDecoration(color: tint.withOpacity(.16), borderRadius: BorderRadius.circular(12)),
               alignment: Alignment.center,
               child: Text(name.isEmpty ? '؟' : name.characters.first, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: tint)),
-            )),
+            ))),
           ),
           const SizedBox(height: 6),
           Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: on ? FontWeight.w800 : FontWeight.w600, color: on ? C.blue : C.ink)),

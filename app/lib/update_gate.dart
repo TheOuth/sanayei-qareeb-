@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'prefs.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'core.dart';
@@ -81,7 +82,7 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
               child: Padding(
                 padding: const EdgeInsets.all(28),
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Image.asset('assets/icon.png', width: 96, height: 96),
+                  Reinvert(child: Image.asset('assets/icon.png', width: 96, height: 96)),
                   const SizedBox(height: 20),
                   const Text('يلزم تحديث التطبيق', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: C.navy)),
                   const SizedBox(height: 10),
