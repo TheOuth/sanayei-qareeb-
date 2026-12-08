@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../guide.dart';
 import '../core.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -30,7 +31,7 @@ class NotificationDetailScreen extends StatelessWidget {
     final links = promo ? <String>[] : urlRe.allMatches(body).map((m) => m.group(0)!.replaceAll(RegExp(r'[).,،؛]+$'), '')).toSet().toList();
     final upUrl = (Meta.cfg['update_url'] ?? '').toString();
     return Scaffold(
-      appBar: bar('الرسالة', bell: false, menu: false),
+      floatingActionButton: const GuideFab('الرسالة'), floatingActionButtonLocation: GuideFab.loc, appBar: bar('الرسالة', bell: false, menu: false),
       body: ListView(padding: const EdgeInsets.all(18), children: [
         Container(
           padding: const EdgeInsets.all(18),

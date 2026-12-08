@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../guide.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'app_drawer.dart';
@@ -111,7 +112,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final me = _me;
     return Scaffold(
       drawer: const AppDrawer(current: 'dash'),
-      appBar: bar('لوحة الخدمات'),
+      floatingActionButton: const GuideFab('لوحة الخدمات'), floatingActionButtonLocation: GuideFab.loc, appBar: bar('لوحة الخدمات'),
       body: _err != null
           ? ErrorRetry(_err!, _load)
           : me == null
@@ -476,7 +477,7 @@ class _EditScreenState extends State<_EditScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: bar('تعديل الملف', menu: false),
+      floatingActionButton: const GuideFab('تعديل الملف'), floatingActionButtonLocation: GuideFab.loc, appBar: bar('تعديل الملف', menu: false),
       body: ProfileForm(
         isRegister: false,
         initial: widget.me,

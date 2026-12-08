@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../guide.dart';
 import '../core.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -161,7 +162,7 @@ class LegalScreen extends StatelessWidget {
         length: 2,
         initialIndex: initial,
         child: Scaffold(
-          appBar: AppBar(
+          floatingActionButton: const GuideFab('الخصوصية والقوانين'), floatingActionButtonLocation: GuideFab.loc, appBar: AppBar(
             title: const Text('الخصوصية والقوانين'),
             bottom: const TabBar(tabs: [Tab(text: 'سياسة الخصوصية'), Tab(text: 'قوانين التطبيق')]),
           ),

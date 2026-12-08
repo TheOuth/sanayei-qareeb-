@@ -4,7 +4,6 @@ import '../widgets.dart' show openUrl, openSocial, authFx;
 import '../core.dart';
 import '../push.dart';
 import '../theme.dart';
-import '../guide.dart';
 import 'requests.dart';
 import 'login.dart';
 import 'register.dart';
@@ -30,7 +29,7 @@ AppBar bar(String title, {List<Widget> actions = const [], bool menu = true, boo
       automaticallyImplyLeading: false,
       leading: const BackButton(),
       title: Text(title),
-      actions: [GuideBtn(title), ...actions, if (bell) const BellBtn(), if (menu) const MenuBtn()],
+      actions: [...actions, if (bell) const BellBtn(), if (menu) const MenuBtn()],
     );
 
 /// جرس الرسائل لمقدم الخدمة المسجّل، وعليه عدّاد أحمر للرسائل غير المقروءة
