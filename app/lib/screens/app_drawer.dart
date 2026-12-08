@@ -305,7 +305,7 @@ class _Socials extends StatelessWidget {
           _btn('فيسبوك', const Text('f', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900, height: 1.05)), 'https://www.facebook.com/$user', app: 'fb://facewebmodal/f?href=https://www.facebook.com/$user', color: const Color(0xFF1877F2)),
           _btn('إنستغرام', const CustomPaint(size: Size(24, 24), painter: _GlyphPainter('ig')), 'https://www.instagram.com/$user', app: 'instagram://user?username=$user',
               gradient: const LinearGradient(begin: Alignment.bottomLeft, end: Alignment.topRight, colors: [Color(0xFFFEDA75), Color(0xFFFA7E1E), Color(0xFFD62976), Color(0xFF962FBF), Color(0xFF4F5BD5)])),
-          _btn('تيك توك', const Icon(Icons.music_note_rounded, color: Colors.white, size: 25), 'https://www.tiktok.com/@$user', app: 'snssdk1233://user/profile/$user', color: const Color(0xFF111111)),
+          _btn('تيك توك', const Icon(Icons.music_note_rounded, color: Colors.white, size: 25), 'https://www.tiktok.com/@$user', app: 'https://www.tiktok.com/@$user' /* رابط https يفتحه تطبيق تيك توك مباشرة؛ مخطط snssdk يحتاج رقم الحساب لا اسمه */, color: const Color(0xFF111111)),
           _btn('X', const CustomPaint(size: Size(22, 22), painter: _GlyphPainter('x')), 'https://x.com/$user', app: 'twitter://user?screen_name=$user', color: const Color(0xFF111111)),
         ]),
         const SizedBox(height: 6),
