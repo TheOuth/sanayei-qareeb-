@@ -109,7 +109,7 @@ class _GuideDialogState extends State<_GuideDialog> {
                 ),
               ),
               const SizedBox(height: 6),
-              QareebMascot(controller: _mc, size: 150),
+              QareebMascot(controller: _mc, size: 150, tips: widget.steps),
             ]),
           ),
         ),

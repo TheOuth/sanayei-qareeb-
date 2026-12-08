@@ -178,16 +178,14 @@
     if (!S.hasAccount) body += '<div class="dr-cap">حسابي</div>' + ditem('login', 'login', 'تسجيل الدخول');
     body += '<div class="dr-cap">أنا مقدم خدمة</div>' + (S.loggedIn ? ditem('dash', 'briefcase', 'لوحة الخدمات') + ditem('me', 'user', 'ملفي') : ditem('register', 'userPlus', S.aid ? 'التسجيل كمقدم خدمة' : 'إنشاء حساب', { sub: 'اعرض خدمتك حسب المهارات العندك' }));
     body += '<div class="dr-cap">المساعدة</div>' + ditem('about', 'info', 'عن التطبيق والدعم') + ditem('report', 'flag', 'الإبلاغ عن مشكلة') + playItem() + socials() + doneCounter();
-    var th = lsGet('sq_theme') || 'auto', gOn = lsGet('sq_guide') !== 'off';
-    body += '<div class="dr-cap">الإعدادات</div><div class="dr-set"><div class="dr-seg">' + [['auto', 'تلقائي'], ['light', 'فاتح'], ['dark', 'ليلي']].map(function (x) { return '<button type="button" data-th="' + x[0] + '" class="' + (th === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><button type="button" class="dr-sw' + (gOn ? ' on' : '') + '" data-rb="1" role="switch" aria-checked="' + gOn + '"><span>🤖 الروبوت المساعد العائم</span><i class="tg"></i></button></div>';
+    var th = lsGet('sq_theme') === 'dark' ? 'dark' : 'light', gOn = lsGet('sq_guide') !== 'off';
+    body += '<div class="dr-cap">الإعدادات</div><div class="dr-set"><div class="dr-seg">' + [['light', 'عادي'], ['dark', 'ليلي']].map(function (x) { return '<button type="button" data-th="' + x[0] + '" class="' + (th === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><button type="button" class="dr-sw' + (gOn ? ' on' : '') + '" data-rb="1" role="switch" aria-checked="' + gOn + '"><span>🤖 الروبوت المساعد العائم</span><i class="tg"></i></button></div>';
     var foot = S.hasAccount ? '<div class="dr-foot"><button type="button" class="dr-i out" data-dk="logout">' + U.icon('logout', 20, '#D64545') + '<b>تسجيل الخروج</b></button></div>' : '';
     dr.innerHTML = head + '<div id="dr-body">' + body + '</div>' + foot;
   }
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
-  var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
-  function applyTheme() { var t = lsGet('sq_theme') || 'auto', d = t === 'dark' || (t === 'auto' && mq && mq.matches), h = document.documentElement; if (d) h.setAttribute('data-theme', 'dark'); else h.removeAttribute('data-theme'); var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', d ? '#0F1B2A' : '#2B8CF0'); }
-  if (mq && mq.addEventListener) mq.addEventListener('change', applyTheme);
+  function applyTheme() { var d = lsGet('sq_theme') === 'dark', h = document.documentElement; if (d) h.setAttribute('data-theme', 'dark'); else h.removeAttribute('data-theme'); var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', d ? '#0F1B2A' : '#2B8CF0'); }
   U.on(dr, 'click', '[data-th]', function (e, el) { lsSet('sq_theme', el.getAttribute('data-th')); applyTheme(); renderDrawer(); });
   U.on(dr, 'click', '[data-rb]', function () { var off = lsGet('sq_guide') !== 'off'; lsSet('sq_guide', off ? 'off' : 'on'); document.documentElement.classList.toggle('noguide', off); renderDrawer(); });
   var DK = { home: '/', requests: '/requests', location: '/location', login: '/login', dash: '/dash', me: '/me', register: '/register', about: '/about', report: '/report' };

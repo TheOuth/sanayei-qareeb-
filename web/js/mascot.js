@@ -275,7 +275,7 @@
     host.insertAdjacentHTML('afterbegin', '<div class="mas-w"><div class="mas-b" aria-live="polite"></div><div class="mas"></div></div>');
     var wrap = host.querySelector('.mas-w'), bub = wrap.querySelector('.mas-b'), box = wrap.querySelector('.mas');
     var cur = svgMascot(box), last = ['idle'], dead = false;
-    var covered = false, focused = false, busyUntil = 0, lastAct = Date.now(), lastPtr = 0, looking = false, asleep = false, idleWave = false, fails = 0, said = {}, taps = [], tipI = Math.floor(Math.random() * TIPS.length), bt, bh, ivl;
+    var covered = false, focused = false, busyUntil = 0, lastAct = Date.now(), lastPtr = 0, looking = false, asleep = false, idleWave = false, fails = 0, said = {}, taps = [], tipI = Math.floor(Math.random() * (opts.tips || TIPS).length), bt, bh, ivl;
     function busy(ms) { busyUntil = Date.now() + ms; }
 
     /* فقاعة الكلام (كتابة تدريجية بدون اهتزاز التخطيط) */
@@ -330,7 +330,7 @@
       var n = Date.now(); taps = taps.filter(function (t) { return n - t < 1400; }); taps.push(n); act();
       if (taps.length >= 7) { taps = []; busy(1400); cur.spin(); say('دوّختني! 😵‍💫', { ms: 1400 }); }
       else if (taps.length >= 4) { busy(1500); cur.laugh(); say('هههه كفاية دغدغة 😂', { ms: 1200 }); }
-      else { busy(1300); (Math.random() < .5 ? cur.wave : cur.nod).call(cur); tipI = (tipI + 1) % TIPS.length; say(TIPS[tipI], { ms: 2200 }); }
+      else { busy(1300); (Math.random() < .5 ? cur.wave : cur.nod).call(cur); var TL = opts.tips || TIPS; tipI = (tipI + 1) % TL.length; say(TL[tipI], { ms: 2200 }); }
     });
 
     /* تتبّع الإصبع/المؤشر في أي مكان بالصفحة */
