@@ -85,7 +85,7 @@
     drawPhoto(); drawGps(); drawTimes(); drawCustom(); drawPw();
 
     /* الروبوت */
-    SQ.loadScript('mascot').then(function () { if (alive && el.isConnected && SQ.mascot) mas = SQ.mascot(el, { firstHint: 'أهلًا بك! اكتب اسمك الرباعي ✍️', strength: askPw }); }).catch(function () { /* زخرفة فقط */ });
+    SQ.loadScript('mascot').then(function () { if (alive && el.isConnected && SQ.mascot) mas = SQ.mascot(el, { tips: ['الصورة الواضحة تكسبك ثقة أكثر 📸', 'اكتب اسمك الرباعي الحقيقي', 'اختر كلمة سر قوية: حروف وأرقام ورموز 🔐', 'اكتب نبذة تذكر فيها خبرتك ✍️', 'اختر حتى 3 خدمات تتقنها 🛠️', 'حدّد موقعك بالـ GPS ليجدك الزبائن القريبون 📍'], firstHint: 'أهلًا بك! اكتب اسمك الرباعي ✍️', strength: askPw }); }).catch(function () { /* زخرفة فقط */ });
 
     function pickPhoto(file) {
       if (!file) return;

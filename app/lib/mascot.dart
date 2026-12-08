@@ -60,7 +60,8 @@ class MascotShake extends StatelessWidget {
 class QareebMascot extends StatefulWidget {
   final MascotController controller;
   final double size;
-  const QareebMascot({super.key, required this.controller, this.size = 168});
+  final List<String>? tips;
+  const QareebMascot({super.key, required this.controller, this.size = 168, this.tips});
   @override
   State<QareebMascot> createState() => _QMascotState();
 }
@@ -150,7 +151,7 @@ class _QMascotState extends State<QareebMascot> with SingleTickerProviderStateMi
   void initState() {
     super.initState();
     widget.controller._s = this;
-    _tipI = _rnd.nextInt(_tips.length);
+    _tipI = _rnd.nextInt((widget.tips ?? _tips).length);
     _pose('smile');
     _ticker = createTicker(_tick)..start();
     GestureBinding.instance.pointerRouter.addGlobalRoute(_onPtr);
@@ -744,8 +745,9 @@ class _QMascotState extends State<QareebMascot> with SingleTickerProviderStateMi
         } else {
           _nod();
         }
-        _tipI = (_tipI + 1) % _tips.length;
-        _say(_tips[_tipI], 0, 2200);
+        final tl = widget.tips ?? _tips;
+        _tipI = (_tipI + 1) % tl.length;
+        _say(tl[_tipI], 0, 2200);
       }
     }
   }

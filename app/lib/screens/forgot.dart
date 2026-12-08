@@ -130,7 +130,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return Scaffold(
       appBar: bar('استعادة كلمة السر', menu: false, bell: false),
       body: ListView(padding: const EdgeInsets.all(20), children: [
-        Center(child: QareebMascot(controller: _mc)),
+        Center(child: QareebMascot(controller: _mc, tips: const ['اكتب رقم هاتفك أو اسم المستخدم أو بريدك ثم «أرسل الرمز» 📩', 'الرمز من 6 أرقام يصلك على بريدك الموثّق', 'ما وصلك؟ شوف مجلد الرسائل غير المرغوبة (Spam)', 'اختر كلمة سر جديدة 6 أحرف على الأقل 🔐'])),
         const Text('اكتب رقم هاتفك أو اسم المستخدم أو بريدك، وسنرسل رمزًا من 6 أرقام إلى بريدك الموثّق.', style: TextStyle(height: 1.7, color: C.mute)),
         const SizedBox(height: 14),
         Focus(onFocusChange: _mc.phoneFocus, child: TextField(

@@ -219,7 +219,7 @@ class AppDrawer extends StatelessWidget {
               valueListenable: AppPrefs.theme,
               builder: (_, t, __) => SegmentedButton<String>(
                 showSelectedIcon: false,
-                segments: const [ButtonSegment(value: 'auto', label: Text('تلقائي')), ButtonSegment(value: 'light', label: Text('فاتح')), ButtonSegment(value: 'dark', label: Text('ليلي'))],
+                segments: const [ButtonSegment(value: 'light', label: Text('عادي')), ButtonSegment(value: 'dark', label: Text('ليلي'))],
                 selected: {t},
                 onSelectionChanged: (v) => AppPrefs.setTheme(v.first),
               ),

@@ -70,7 +70,7 @@
     }
     function cur() { var a = $('#lgPh', el), b = $('#lgId', el); if (a) phv = a.value; if (b) idv = b.value; }
     field(); bindEye(el);
-    var mas = null; SQ.loadScript('mascot').then(function () { if (live(el) && SQ.mascot) mas = SQ.mascot($('#lgF', el)); }).catch(function () { /* الشخصية زخرفة فقط */ });
+    var mas = null; SQ.loadScript('mascot').then(function () { if (live(el) && SQ.mascot) mas = SQ.mascot($('#lgF', el), { tips: ['اكتب رقم هاتفك أو اسم المستخدم 📱', 'اضغط العين لتتأكد من كلمة السر 👁️', 'ما تشارك كلمة السر مع أحد، حتى معي 🙈', 'نسيتها؟ اضغط «نسيت كلمة السر» وأنا معاك', 'ما عندك حساب؟ اضغط «إنشاء حساب جديد» 💪'] }); }).catch(function () { /* الشخصية زخرفة فقط */ });
     $('#lgSw', el).addEventListener('click', function () { cur(); byPhone = !byPhone; field(); });
     $('#lgReg', el).addEventListener('click', function () { SQ.replace('/register'); });
     $('#lgForgot', el).addEventListener('click', function () { cur(); var v = byPhone ? (phv.trim() ? '0' + phv.trim() : '') : idv.trim(); SQ.go('/forgot' + (v ? '?i=' + encodeURIComponent(v) : '')); });
@@ -149,7 +149,7 @@
       pwField('fgPw', 'كلمة السر الجديدة', { ac: 'new-password' }) + pwField('fgPw2', 'أعد كتابة كلمة السر', { ac: 'new-password', noEye: true }) +
       '<div style="height:4px"></div><button type="button" class="btn" id="fgReset">تغيير كلمة السر ودخول</button><button type="button" class="btn-t" id="fgRe"></button>' + U.spamTip() + '</div></div>';
     bindEye(el);
-    SQ.loadScript('mascot').then(function () { var f = el.querySelector('.au'); if (live(el) && f && SQ.mascot) SQ.mascot(f); }).catch(function () { /* زخرفة فقط */ });
+    SQ.loadScript('mascot').then(function () { var f = el.querySelector('.au'); if (live(el) && f && SQ.mascot) SQ.mascot(f, { tips: ['اكتب رقم هاتفك أو اسم المستخدم أو بريدك ثم «أرسل الرمز» 📩', 'الرمز من 6 أرقام يصلك على بريدك الموثّق', 'ما وصلك؟ شوف مجلد الرسائل غير المرغوبة (Spam)', 'اختر كلمة سر جديدة 6 أحرف على الأقل 🔐'] }); }).catch(function () { /* زخرفة فقط */ });
     function login() {
       var t = $('#fgId', el).value.trim(), d = t.replace(/[\s\-]/g, '');
       if (/^[+٠-٩0-9]+$/.test(d)) { var n = SQ.normalizePhone(/^[0+٠]/.test(d) ? d : '0' + d); if (n) return n; }

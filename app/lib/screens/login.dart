@@ -83,7 +83,7 @@ class _LoginScreenState extends State<LoginScreen> {
       drawer: const AppDrawer(current: 'login'),
       appBar: bar('تسجيل الدخول'),
       body: AutofillGroup(child: ListView(padding: const EdgeInsets.all(20), children: [
-        Center(child: QareebMascot(controller: _mc)),
+        Center(child: QareebMascot(controller: _mc, tips: const ['اكتب رقم هاتفك أو اسم المستخدم 📱', 'اضغط العين لتتأكد من كلمة السر 👁️', 'ما تشارك كلمة السر مع أحد، حتى معي 🙈', 'نسيتها؟ اضغط «نسيت كلمة السر» وأنا معاك', 'ما عندك حساب؟ اضغط «إنشاء حساب جديد» 💪'])),
         const SizedBox(height: 4),
         if (_byPhone)
           Focus(onFocusChange: _mc.phoneFocus, child: PhoneField(controller: _ph, label: 'رقم الهاتف', autofill: const [AutofillHints.username, AutofillHints.telephoneNumber], action: TextInputAction.next))
