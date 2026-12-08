@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../guide.dart';
 import 'app_drawer.dart';
 import 'login.dart';
 import '../core.dart';
@@ -135,7 +136,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       drawer: const AppDrawer(current: 'report'),
-      appBar: bar('الإبلاغ عن مشكلة'),
+      floatingActionButton: const GuideFab('الإبلاغ عن مشكلة'), floatingActionButtonLocation: GuideFab.loc, appBar: bar('الإبلاغ عن مشكلة'),
       body: _done ? _success() : (Store.hasAccount ? _form() : _need()),
     );
   }

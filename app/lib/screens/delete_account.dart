@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../guide.dart';
 import 'app_drawer.dart';
 import '../core.dart';
 import '../theme.dart';
@@ -95,7 +96,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: bar('حذف الحساب', menu: false),
+      floatingActionButton: const GuideFab('حذف الحساب'), floatingActionButtonLocation: GuideFab.loc, appBar: bar('حذف الحساب', menu: false),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Container(
           padding: const EdgeInsets.all(14),

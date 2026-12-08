@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../guide.dart';
 import 'app_drawer.dart';
 import '../core.dart';
 import '../theme.dart';
@@ -52,7 +53,7 @@ class _ListScreenState extends State<ListScreen> {
     final s = widget.service;
     return Scaffold(
       drawer: const AppDrawer(current: 'home'),
-      appBar: bar('${s.icon} ${s.name}'),
+      floatingActionButton: const GuideFab('الخدمة'), floatingActionButtonLocation: GuideFab.loc, appBar: bar('${s.icon} ${s.name}'),
       body: Builder(builder: (_) {
         if (_loc == null) {
           return Center(

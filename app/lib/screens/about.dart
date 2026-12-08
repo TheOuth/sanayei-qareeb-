@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../guide.dart';
 import 'app_drawer.dart';
 import 'legal.dart';
 import '../core.dart';
@@ -14,7 +15,7 @@ class AboutScreen extends StatelessWidget {
     final mail = (Meta.cfg['support_email'] ?? '').toString();
     return Scaffold(
       drawer: const AppDrawer(current: 'about'),
-      appBar: bar('عن التطبيق'),
+      floatingActionButton: const GuideFab('عن التطبيق'), floatingActionButtonLocation: GuideFab.loc, appBar: bar('عن التطبيق'),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         const Text('قريب يوصلك بأقرب مقدم خدمة في منطقتك بالاتصال أو الواتساب مباشرة، مجانًا للزبائن.', style: TextStyle(height: 1.6)),
         const SizedBox(height: 14),
