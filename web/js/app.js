@@ -132,6 +132,7 @@
       var out = fn(sec, params, { go: SQ.go, replace: SQ.replace, back: SQ.back, bar: SQ.bar, flush: function (on) { view.classList.toggle('flush', !!on); } });
       if (typeof out === 'function') cleanup = out;
       highlight();
+      loadScript('guide').then(function () { if (id === seq) SQ.guideRoute(r.name); }).catch(function () { });
       if (restoreY) { var tries = 0; (function put() { window.scrollTo(0, restoreY); if (++tries < 7 && Math.abs((window.pageYOffset || 0) - restoreY) > 2) setTimeout(put, 140); })(); }
     }).catch(function (e) {
       if (id !== seq) return;
