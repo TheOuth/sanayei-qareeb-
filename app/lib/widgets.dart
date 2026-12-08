@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'prefs.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -186,9 +187,9 @@ class Avatar extends StatelessWidget {
         color: const Color(0xFFE3F0FD),
         alignment: Alignment.center,
         child: b != null
-            ? Image.memory(b, width: size, height: size, fit: BoxFit.cover, gaplessPlayback: true)
+            ? Reinvert(child: Image.memory(b, width: size, height: size, fit: BoxFit.cover, gaplessPlayback: true))
             : (photo != null && photo!.startsWith('http'))
-                ? Image.network(photo!, width: size, height: size, fit: BoxFit.cover, gaplessPlayback: true, cacheWidth: (size * 3).round(), errorBuilder: (_, __, ___) => _initial(), loadingBuilder: (c, w, p) => p == null ? w : _initial())
+                ? Reinvert(child: Image.network(photo!, width: size, height: size, fit: BoxFit.cover, gaplessPlayback: true, cacheWidth: (size * 3).round(), errorBuilder: (_, __, ___) => _initial(), loadingBuilder: (c, w, p) => p == null ? w : _initial()))
                 : _initial(),
       ),
     );
@@ -207,7 +208,7 @@ class TierBadge extends StatelessWidget {
     if (t.isEmpty) return const SizedBox.shrink();
     return GestureDetector(
       onTap: () => trustSheet(context, p),
-      child: Image.asset('assets/badges/badge-$t.png', width: size, height: size),
+      child: Reinvert(child: Image.asset('assets/badges/badge-$t.png', width: size, height: size)),
     );
   }
 }
@@ -220,7 +221,7 @@ void trustSheet(BuildContext context, Map p, {bool own = false}) {
   final next = jobs >= 100 ? null : (jobs >= 25 ? 100 : (jobs >= 5 ? 25 : 5));
   TableRow tr(Widget a, Widget b) => TableRow(children: [Padding(padding: const EdgeInsets.all(10), child: a), Padding(padding: const EdgeInsets.all(10), child: b)]);
   Widget chip(String badge, String label) => Row(mainAxisSize: MainAxisSize.min, children: [
-        Image.asset('assets/badges/badge-$badge.png', width: 22, height: 22),
+        Reinvert(child: Image.asset('assets/badges/badge-$badge.png', width: 22, height: 22)),
         const SizedBox(width: 6),
         Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
       ]);
@@ -235,7 +236,7 @@ void trustSheet(BuildContext context, Map p, {bool own = false}) {
       maxChildSize: .95,
       builder: (_, sc) => ListView(controller: sc, padding: const EdgeInsets.fromLTRB(20, 18, 20, 28), children: [
         Row(children: [
-          if (t.isNotEmpty) Image.asset('assets/badges/badge-$t.png', width: 46, height: 46),
+          if (t.isNotEmpty) Reinvert(child: Image.asset('assets/badges/badge-$t.png', width: 46, height: 46)),
           const SizedBox(width: 12),
           Expanded(child: Text(own ? 'شاراتك وكيف تحصل عليها' : 'لماذا ${shortName((p['name'] ?? '').toString())} موثوق؟', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
         ]),

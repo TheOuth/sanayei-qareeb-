@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import '../prefs.dart';
 import '../core.dart';
 import '../push.dart';
 import '../theme.dart';
@@ -107,7 +108,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                   child: Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(34), boxShadow: [BoxShadow(color: Colors.black.withOpacity(.25), blurRadius: 30, offset: const Offset(0, 12))]),
-                    child: ClipRRect(borderRadius: BorderRadius.circular(22), child: Image.asset('assets/icon.png', width: 104, height: 104)),
+                    child: ClipRRect(borderRadius: BorderRadius.circular(22), child: Reinvert(child: Image.asset('assets/icon.png', width: 104, height: 104))),
                   ),
                 ),
               ),

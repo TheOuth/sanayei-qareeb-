@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../prefs.dart';
 import '../guide.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
@@ -180,7 +181,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
               padding: const EdgeInsets.all(14),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  if (tier.isNotEmpty) Image.asset('assets/badges/badge-$tier.png', width: 36, height: 36),
+                  if (tier.isNotEmpty) Reinvert(child: Image.asset('assets/badges/badge-$tier.png', width: 36, height: 36)),
                   const SizedBox(width: 8),
                   Expanded(child: Text(tier.isEmpty ? 'لم تحصل على شارة بعد' : 'شارة ${Meta.tierName(tier)}', style: const TextStyle(fontWeight: FontWeight.w800))),
                   Text('$jobs خدمة مكتملة'),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'prefs.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core.dart';
 import 'push.dart';
@@ -79,7 +80,7 @@ class SanayeiApp extends StatelessWidget {
             child: GestureDetector(
               behavior: HitTestBehavior.translucent,
               onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-              child: UpdateGate(child: child ?? const SizedBox.shrink()),
+              child: DarkMode(child: UpdateGate(child: child ?? const SizedBox.shrink())),
             ),
           ),
         );

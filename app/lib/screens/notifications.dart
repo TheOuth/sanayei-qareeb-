@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../prefs.dart';
 import '../guide.dart';
 import '../core.dart';
 import '../push.dart';
@@ -121,7 +122,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final base = parts[0];
     final tier = parts.length > 1 ? parts[1] : '';
     if ((base == 'badge' || base == 'badge_down') && ['gray', 'green', 'blue', 'gold'].contains(tier)) {
-      final img = Image.asset('assets/badges/badge-$tier.png', width: 40, height: 40);
+      final img = Reinvert(child: Image.asset('assets/badges/badge-$tier.png', width: 40, height: 40));
       if (base == 'badge') return img;
       return SizedBox(width: 44, height: 44, child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
         img,

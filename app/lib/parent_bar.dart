@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'prefs.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// شريط «المنصة الأم» أسفل صفحات موقع الخدمة (للويب فقط، لا يظهر في التطبيق).
@@ -27,7 +28,7 @@ class ParentPlatformBar extends StatelessWidget {
               boxShadow: [BoxShadow(color: const Color(0xFF0C3076).withOpacity(.25), blurRadius: 14, offset: const Offset(0, 6))],
             ),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Image.asset('assets/sabil-logo.png', height: 44),
+              Reinvert(child: Image.asset('assets/sabil-logo.png', height: 44)),
               const SizedBox(height: 12),
               const Text('أحد خدمات منصة سبيل', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15.5)),
               const SizedBox(height: 4),

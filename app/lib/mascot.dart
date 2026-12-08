@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'prefs.dart';
 
 /// «روبوت قريب»: شخصية تفاعلية مرسومة بالكامل بالكود (بدون صور أو مكتبات).
 /// تُستخدم في شاشات الدخول واستعادة كلمة السر. التحكم عبر [MascotController].
@@ -1190,7 +1191,7 @@ class _QMascotState extends State<QareebMascot> with SingleTickerProviderStateMi
           child: SizedBox(
             width: h * 220 / 206,
             height: h,
-            child: CustomPaint(painter: _MascotPainter(this)),
+            child: Reinvert(child: CustomPaint(painter: _MascotPainter(this))),
           ),
         ),
       ],

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import '../prefs.dart';
 import '../guide.dart';
 import 'package:flutter/services.dart';
 import '../core.dart';
@@ -273,7 +274,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           Container(
             padding: const EdgeInsets.all(2),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-            child: ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.asset('assets/icon.png', width: 34, height: 34)),
+            child: ClipRRect(borderRadius: BorderRadius.circular(10), child: Reinvert(child: Image.asset('assets/icon.png', width: 34, height: 34))),
           ),
           const SizedBox(width: 10),
           const Expanded(child: Text('قريب', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700))),

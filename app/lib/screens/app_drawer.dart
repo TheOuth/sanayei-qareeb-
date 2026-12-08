@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import '../prefs.dart';
 import '../widgets.dart' show openUrl, openSocial, authFx;
 import '../core.dart';
 import '../push.dart';
 import '../theme.dart';
+import '../prefs.dart';
 import 'requests.dart';
 import 'login.dart';
 import 'register.dart';
@@ -147,7 +149,7 @@ class AppDrawer extends StatelessWidget {
       decoration: const BoxDecoration(gradient: LinearGradient(colors: [C.navy, C.blue], begin: Alignment.topRight, end: Alignment.bottomLeft)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Container(padding: const EdgeInsets.all(3), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)), child: ClipRRect(borderRadius: BorderRadius.circular(11), child: Image.asset('assets/icon.png', width: 40, height: 40))),
+          Container(padding: const EdgeInsets.all(3), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)), child: ClipRRect(borderRadius: BorderRadius.circular(11), child: Reinvert(child: Image.asset('assets/icon.png', width: 40, height: 40)))),
           const SizedBox(width: 10),
           const Expanded(child: Text('قريب', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white))),
           IconButton(icon: const Icon(Icons.close_rounded, color: Colors.white), tooltip: 'إغلاق', onPressed: () => Navigator.pop(context)),
@@ -210,6 +212,27 @@ class AppDrawer extends StatelessWidget {
           _item(context, 'report', Icons.flag_outlined, 'الإبلاغ عن مشكلة', build: () => const ReportIssueScreen()),
           if (kIsWeb && StoreDialog.url.isNotEmpty)
             ListTile(leading: const Icon(Icons.download_rounded, color: C.blue), title: const Text('حمّل التطبيق', style: TextStyle(fontWeight: FontWeight.w600)), onTap: () { Navigator.pop(context); StoreDialog.show(); }),
+          _cap('الإعدادات'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: ValueListenableBuilder<String>(
+              valueListenable: AppPrefs.theme,
+              builder: (_, t, __) => SegmentedButton<String>(
+                showSelectedIcon: false,
+                segments: const [ButtonSegment(value: 'auto', label: Text('تلقائي')), ButtonSegment(value: 'light', label: Text('فاتح')), ButtonSegment(value: 'dark', label: Text('ليلي'))],
+                selected: {t},
+                onSelectionChanged: (v) => AppPrefs.setTheme(v.first),
+              ),
+            ),
+          ),
+          ValueListenableBuilder<bool>(
+            valueListenable: AppPrefs.guideOn,
+            builder: (_, on, __) => SwitchListTile(
+              title: const Text('🤖 الروبوت المساعد العائم', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5)),
+              value: on,
+              onChanged: AppPrefs.setGuide,
+            ),
+          ),
           const SizedBox(height: 10),
           const _Socials(),
           const _DoneCounter(),
