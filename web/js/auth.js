@@ -133,7 +133,7 @@
     var dead = false, cl;
     function mount() { if (!dead && live(el) && U.profileForm) { el.innerHTML = ''; cl = U.profileForm(el, o); } }
     if (U.profileForm) mount();
-    else SQ.loadScript('profile_form').then(function () { if (U.profileForm) mount(); else throw new Error('profileForm'); }).catch(function (e) { if (!dead && live(el)) el.innerHTML = U.errorRetry(e); });
+    else SQ.loadScript('register_form').then(function () { if (U.profileForm) mount(); else throw new Error('profileForm'); }).catch(function (e) { if (!dead && live(el)) el.innerHTML = U.errorRetry(e); });
     return function () { dead = true; if (typeof cl === 'function') cl(); };
   }
 

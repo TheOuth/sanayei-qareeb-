@@ -226,6 +226,10 @@
           if (on) { cancelAct(); tracking = false; pose('sleep'); S.ly.set(.7); S.lx.set(0); }
           else { pose('smile'); S.ly.set(0); S.lidL.set(0); S.lidR.set(0); }
         },
+        mood: function (l) {
+          if (!covered) return;
+          if (l < 0) pose('flat'); else if (l <= 1) { S.mo.set(-.3); S.mw.set(.8); } else if (l === 2) { S.mo.set(.6); S.mw.set(.9); } else if (l === 3) { S.mo.set(1); S.mw.set(1); } else { S.mo.set(1.8); S.mw.set(1.2); }
+        },
         stop: function () { stopped = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); },
         show: function (cb) { attached = true; box.appendChild(cv); requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(cb, 30); }); }); },
         _gl: gl

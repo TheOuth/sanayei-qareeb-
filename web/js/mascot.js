@@ -240,6 +240,11 @@
       if (on) { cancelAct(); tracking = false; pose('sleep'); S.ly.set(.7); S.lx.set(0); }
       else { pose('smile'); S.ly.set(0); S.lidL.set(0); S.lidR.set(0); }
     };
+    api.mood = function (l) {
+      if (!covered) return;
+      if (l <= 0) { if (l < 0) pose('flat'); else mouth(10, -4, -4); }
+      else if (l === 1) mouth(10, -4, -4); else if (l === 2) mouth(12, 6, 6); else if (l === 3) mouth(14, 10, 10); else mouth(18, 6, 24);
+    };
     api.stop = function () { stopped = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); };
     return api;
   }
@@ -265,7 +270,8 @@
   ];
   function greet() { var h = new Date().getHours(); return h >= 5 && h < 12 ? 'صباح الخير ☀️' : h < 17 ? 'نهارك سعيد 🌤️' : h < 21 ? 'مساء الخير 🌇' : 'سهرة سعيدة 🌙'; }
 
-  SQ.mascot = function (host) {
+  SQ.mascot = function (host, opts) {
+    opts = opts || {};
     host.insertAdjacentHTML('afterbegin', '<div class="mas-w"><div class="mas-b" aria-live="polite"></div><div class="mas"></div></div>');
     var wrap = host.querySelector('.mas-w'), bub = wrap.querySelector('.mas-b'), box = wrap.querySelector('.mas');
     var cur = svgMascot(box), last = ['idle'], dead = false;
@@ -352,15 +358,23 @@
       if (idle > 28000 && !asleep && !covered && !focused) { asleep = true; cur.sleep(true); say('Zzz… 😴', { sticky: true }); }
     }, 1000);
 
+    var lastLv = -1, LVM = ['قصيرة.. أكمل 6 أحرف 🙈', 'ضعيفة، زدها أحرفًا وأرقامًا 😟', 'مقبولة 🙂 زدها قوة', 'قوية 💪', 'ممتازة! 🔥'], LVT = ['warn', 'warn', '', 'ok', 'ok'];
+    function strength(v) {
+      var lv = SQ.pwLevel ? SQ.pwLevel(v) : -1; if (lv === lastLv) return; lastLv = lv;
+      if (cur.mood) cur.mood(lv);
+      if (lv >= 0) say(LVM[lv], { type: LVT[lv], ms: 1400 });
+      if (lv === 4) { cur.nod(); busy(900); }
+    }
     function isPw(e) { return e.matches && e.matches('.pw-w input'); }
     function isEyeOn() { var i = host.querySelector('.pw-w input'); return !!(i && i.type === 'text'); }
     host.addEventListener('focusin', function (e) {
       var t = e.target; if (!t || t.tagName !== 'INPUT') return; focused = true; act();
       if (isPw(t)) { api.cover(true, isEyeOn()); if (!said.pw) { said.pw = 1; say('ما أشوف شيء! 🙈', { ms: 900 }); } }
-      else { api.cover(false); api.track(t); if (!said.ph) { said.ph = 1; say('اكتب رقم هاتفك أو بريدك 📱', { ms: 1800 }); } }
+      else { api.cover(false); api.track(t); if (!said.ph) { said.ph = 1; say(opts.firstHint || 'اكتب رقم هاتفك أو بريدك 📱', { ms: 1800 }); } }
     });
     host.addEventListener('input', function (e) {
       var t = e.target; if (!t || t.tagName !== 'INPUT') return; act();
+      if (isPw(t) && opts.strength) strength(t.value);
       if (!isPw(t)) {
         api.track(t);
         if (!said.done && /^[\d+\s]+$/.test(t.value) && t.value.replace(/\D/g, '').length >= 9) { said.done = 1; cur.nod(); say('تمام ✓', { type: 'ok', ms: 700 }); }

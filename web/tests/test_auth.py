@@ -17,7 +17,7 @@ def t(page, base):
             try: CALLS.append((r.url.rsplit('/', 1)[1], json.loads(r.post_data or '{}')))
             except Exception: CALLS.append((r.url.rsplit('/', 1)[1], None))
     page.on('request', onreq)
-    page.route('**/js/profile_form.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=STUB))
+    page.route('**/js/register_form.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=STUB))
     def au(**kw): page.evaluate("([u,b])=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.text())", [api + '_au_set', kw])
     def calls(n): return [a for f, a in CALLS if f == n]
     def nav(h, wait=500):
