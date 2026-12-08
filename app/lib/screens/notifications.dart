@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../guide.dart';
 import '../core.dart';
 import '../push.dart';
 import '../theme.dart';
@@ -215,7 +216,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       drawer: const AppDrawer(current: 'home'),
-      appBar: _appBar(),
+      floatingActionButton: const GuideFab('الرسائل'), floatingActionButtonLocation: GuideFab.loc, appBar: _appBar(),
       body: Column(children: [
         ValueListenableBuilder<bool>(
           valueListenable: Push.allowed,

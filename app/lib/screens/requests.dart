@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../guide.dart';
 import 'app_drawer.dart';
 import '../core.dart';
 import '../sound.dart';
@@ -263,7 +264,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       drawer: const AppDrawer(current: 'requests'),
-      appBar: bar('طلباتي'),
+      floatingActionButton: const GuideFab('طلباتي'), floatingActionButtonLocation: GuideFab.loc, appBar: bar('طلباتي'),
       body: _err != null
           ? ErrorRetry(_err!, _load)
           : _items == null

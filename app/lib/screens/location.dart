@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../guide.dart';
 import '../core.dart';
 import '../widgets.dart';
 import '../theme.dart';
@@ -28,7 +29,7 @@ class _LocationScreenState extends State<LocationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(automaticallyImplyLeading: false, title: Text(_st == null ? 'موقعي' : _st!.name), leading: BackButton(onPressed: () { if (_st == null) { Navigator.pop(context); } else { setState(() => _st = null); } })),
+      floatingActionButton: const GuideFab('موقعي'), floatingActionButtonLocation: GuideFab.loc, appBar: AppBar(automaticallyImplyLeading: false, title: Text(_st == null ? 'موقعي' : _st!.name), leading: BackButton(onPressed: () { if (_st == null) { Navigator.pop(context); } else { setState(() => _st = null); } })),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         if (_st == null) ...[
           FilledButton.icon(

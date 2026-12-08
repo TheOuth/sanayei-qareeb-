@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import '../guide.dart';
 import 'package:flutter/services.dart';
 import '../core.dart';
 import '../theme.dart';
@@ -144,6 +145,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       },
       child: Scaffold(
       key: _key,
+      floatingActionButton: const GuideFab('الرئيسية'), floatingActionButtonLocation: GuideFab.loc,
       drawer: AppDrawer(current: 'home', onLocation: _pickLoc, onRefresh: () async { await _load(); await Meta.refresh(); if (mounted) setState(() {}); }),
       onDrawerChanged: (open) { if (open) setState(() {}); },
       body: Stack(children: [RefreshIndicator(

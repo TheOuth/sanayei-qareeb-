@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../guide.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'app_drawer.dart';
@@ -56,7 +57,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
     final me = _me;
     return Scaffold(
       drawer: const AppDrawer(current: 'me'),
-      appBar: bar('ملفي'),
+      floatingActionButton: const GuideFab('ملفي'), floatingActionButtonLocation: GuideFab.loc, appBar: bar('ملفي'),
       body: _err != null
           ? ErrorRetry(_err!, _load)
           : me == null

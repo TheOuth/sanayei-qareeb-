@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../guide.dart';
 import 'package:flutter/services.dart';
 import 'app_drawer.dart';
 import '../core.dart';
@@ -129,7 +130,7 @@ class _CommissionScreenState extends State<CommissionScreen> {
     final d = _d;
     return Scaffold(
       drawer: const AppDrawer(current: 'dash'),
-      appBar: bar('رسالة من الإدارة'),
+      floatingActionButton: const GuideFab('رسالة من الإدارة'), floatingActionButtonLocation: GuideFab.loc, appBar: bar('رسالة من الإدارة'),
       body: _err != null
           ? ErrorRetry(_err!, _load)
           : d == null

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import '../guide.dart';
 import '../urlsync_stub.dart' if (dart.library.html) '../urlsync_web.dart';
 import 'package:share_plus/share_plus.dart';
 import 'app_drawer.dart';
@@ -217,7 +218,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
     final p = _p;
     return Scaffold(
       drawer: const AppDrawer(current: 'home'),
-      appBar: bar(
+      floatingActionButton: const GuideFab('مقدم الخدمة'), floatingActionButtonLocation: GuideFab.loc, appBar: bar(
         'مقدم الخدمة',
         actions: [
           if (p != null && p.isNotEmpty && p['username'] != null)
