@@ -61,7 +61,10 @@ class QareebMascot extends StatefulWidget {
   final MascotController controller;
   final double size;
   final List<String>? tips;
-  const QareebMascot({super.key, required this.controller, this.size = 168, this.tips});
+  /// وضع الشرح: يعرض الروبوت هذه الخطوات بفقاعته، والضغط عليه يعرض التالية، وبعد الأخيرة يُستدعى [onFinish].
+  final List<String>? guide;
+  final VoidCallback? onFinish;
+  const QareebMascot({super.key, required this.controller, this.size = 168, this.tips, this.guide, this.onFinish});
   @override
   State<QareebMascot> createState() => _QMascotState();
 }
@@ -159,8 +162,18 @@ class _QMascotState extends State<QareebMascot> with SingleTickerProviderStateMi
     _later(1100, () {
       _busy(2000);
       _wave();
-      _say(_greet(), 0, 1800);
+      if (widget.guide != null) { _gShow(); } else { _say(_greet(), 0, 1800); }
     });
+  }
+
+  int _gi = 0;
+  bool _gForce = false;
+  void _gShow() {
+    final g = widget.guide!;
+    final last = _gi >= g.length - 1;
+    _gForce = true;
+    _sayHold('${g[_gi]}\n\n${last ? 'اضغط عليّ للإغلاق ✓' : '${_gi + 1} من ${g.length} · اضغط عليّ للتالي 👆'}');
+    _gForce = false;
   }
 
   @override
@@ -625,6 +638,7 @@ class _QMascotState extends State<QareebMascot> with SingleTickerProviderStateMi
 
   // ---------------------------------------------------------------- فقاعة الكلام
   void _say(String txt, int type, int ms) {
+    if (widget.guide != null && !_gForce) return;
     _bt?.cancel();
     _bh?.cancel();
     setState(() {
@@ -719,6 +733,16 @@ class _QMascotState extends State<QareebMascot> with SingleTickerProviderStateMi
 
   // ---------------------------------------------------------------- لمس وتتبّع وحياة
   void _onTap() {
+    if (widget.guide != null) {
+      HapticFeedback.selectionClick();
+      _act();
+      if (_gi >= widget.guide!.length - 1) { widget.onFinish?.call(); return; }
+      _gi++;
+      _busy(1500);
+      if (_gi.isEven) { _wave(); } else { _nod(); }
+      _gShow();
+      return;
+    }
     final n = DateTime.now();
     _taps.removeWhere((t) => n.difference(t).inMilliseconds > 1400);
     _taps.add(n);
@@ -785,6 +809,7 @@ class _QMascotState extends State<QareebMascot> with SingleTickerProviderStateMi
       _looking = false;
       _release();
     }
+    if (widget.guide != null) return;
     if (idle > 10000 && !_idleWave && !covered && !_focused && !asleep) {
       _idleWave = true;
       _busy(2000);
@@ -1122,13 +1147,17 @@ class _QMascotState extends State<QareebMascot> with SingleTickerProviderStateMi
       bd = const Color(0xFF58C781);
       fg = const Color(0xFF116333);
     }
-    final style = TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, height: 1.5, color: fg);
+    final gm = widget.guide != null;
+    final style = TextStyle(fontSize: gm ? 17 : 12.5, fontWeight: FontWeight.w700, height: gm ? 1.6 : 1.5, color: fg);
     return SizedBox(
-      height: 50,
+      height: gm ? 230 : 50,
       child: Align(
         alignment: Alignment.bottomCenter,
         child: IgnorePointer(
-          child: AnimatedScale(
+          ignoring: !gm,
+          child: GestureDetector(
+            onTap: gm ? _onTap : null,
+            child: AnimatedScale(
             scale: _bOn ? 1 : .6,
             duration: const Duration(milliseconds: 260),
             curve: Curves.easeOutBack,
@@ -1172,6 +1201,7 @@ class _QMascotState extends State<QareebMascot> with SingleTickerProviderStateMi
                   ),
                 ],
               ),
+            ),
             ),
           ),
         ),

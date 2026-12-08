@@ -61,57 +61,15 @@ class _GuideDialog extends StatefulWidget {
 
 class _GuideDialogState extends State<_GuideDialog> {
   final _mc = MascotController();
-  int _i = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _mc.happy());
-  }
-
-  void _next() {
-    if (_i >= widget.steps.length - 1) { Navigator.pop(context); return; }
-    setState(() => _i++);
-    _mc.happy();
-  }
 
   @override
   Widget build(BuildContext context) {
-    final last = _i == widget.steps.length - 1;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Material(
         type: MaterialType.transparency,
         child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              GestureDetector(
-                onTap: _next,
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 24)]),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 220),
-                      transitionBuilder: (w, a) => FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, .15), end: Offset.zero).animate(a), child: w)),
-                      child: Text(widget.steps[_i], key: ValueKey(_i), style: const TextStyle(fontSize: 16, height: 1.7, fontWeight: FontWeight.w600, color: Color(0xFF10233A))),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(children: [
-                      for (var k = 0; k < widget.steps.length; k++)
-                        AnimatedContainer(duration: const Duration(milliseconds: 200), margin: const EdgeInsetsDirectional.only(end: 5), width: k == _i ? 18 : 7, height: 7, decoration: BoxDecoration(color: k == _i ? const Color(0xFF2B8CF0) : const Color(0xFFDCE8F5), borderRadius: BorderRadius.circular(4))),
-                      const Spacer(),
-                      TextButton(onPressed: _next, child: Text(last ? 'تمام' : 'التالي')),
-                    ]),
-                  ]),
-                ),
-              ),
-              const SizedBox(height: 6),
-              QareebMascot(controller: _mc, size: 150, tips: widget.steps),
-            ]),
-          ),
+          child: QareebMascot(controller: _mc, size: 230, guide: widget.steps, onFinish: () => Navigator.pop(context)),
         ),
       ),
     );
