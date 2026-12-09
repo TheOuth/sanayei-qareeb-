@@ -104,13 +104,26 @@
   $('#hf').onchange = function () { st.headFont = this.value; save(); fprev(); draw(); };
   $('#bf').onchange = function () { st.bodyFont = this.value; save(); draw(); };
   $('#dsize').onchange = function () { st.size = this.value; save(); ui(); draw(); };
+  // داخل تطبيق الأندرويد: الحفظ في المعرض والمشاركة عبر جسر Flutter
+  function bridge() { return window.flutter_inappwebview && window.flutter_inappwebview.callHandler ? window.flutter_inappwebview : null; }
+  function toast(t) { var e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { e.hidden = true; }, 2600); }
+  function fname() { var d = cur(); return 'qareeb-' + (st.aud === 'c' ? 'zaboon' : 'muqaddim') + '-' + d.n.replace(/\s+/g, '-') + '-' + S.SIZES[st.size].w + 'x' + S.SIZES[st.size].h + '.png'; }
+  function act(handler, okMsg) {
+    var br = bridge(); if (!br) return false;
+    br.callHandler(handler, cv.toDataURL('image/png'), fname()).then(function (r) { toast(r === 'ok' ? okMsg : 'تعذّر: ' + r); }).catch(function (e) { toast('تعذّر: ' + e); });
+    return true;
+  }
   $('#dl').onclick = function () {
+    if (act('saveImage', 'تم الحفظ في المعرض ✓')) return;
     cv.toBlob(function (b) {
-      var a = document.createElement('a'), d = cur();
-      a.href = URL.createObjectURL(b); a.download = 'qareeb-' + (st.aud === 'c' ? 'zaboon' : 'muqaddim') + '-' + d.n.replace(/\s+/g, '-') + '-' + S.SIZES[st.size].w + 'x' + S.SIZES[st.size].h + '.png';
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = fname();
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
     }, 'image/png');
   };
+  $('#sh').onclick = function () { act('shareImage', 'تمت المشاركة'); };
+  window.addEventListener('flutterInAppWebViewPlatformReady', function () { $('#sh').hidden = false; });
+  if (bridge()) $('#sh').hidden = false;
 
   fillTpl(); loadTpl(true); draw();
   window.SQS.debug = { st: st, draw: draw };

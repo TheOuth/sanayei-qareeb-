@@ -1,0 +1,34 @@
+name: qareeb_studio
+description: ستوديو قريب
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_inappwebview: ^6.1.5
+  gal: ^2.3.0
+  path_provider: ^2.1.4
+  share_plus: ^10.0.2
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.1
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/icon.png
+  adaptive_icon_background: assets/icon-bg.png
+  adaptive_icon_foreground: assets/icon-fg.png
+
+flutter:
+  assets:
+    - assets/web/
+    - assets/web/js/
+    - assets/web/assets/
+    - assets/web/assets/3d/
+    - assets/web/fonts/
