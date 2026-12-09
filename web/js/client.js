@@ -329,7 +329,7 @@
     }
     function barActions() {
       var n = document.createElement('span'); n.style.cssText = 'display:flex';
-      if (p.username != null) { var s = document.createElement('button'); s.type = 'button'; s.className = 'bt'; s.setAttribute('aria-label', 'مشاركة'); s.innerHTML = icon('share', 22); s.onclick = function () { var t = p.name + ' على قريب\n' + SQ.cfg.siteUrl + '/' + p.username; U.share({ text: t }); }; n.appendChild(s); }
+      if (p.username != null) { var s = document.createElement('button'); s.type = 'button'; s.className = 'bt'; s.setAttribute('aria-label', 'مشاركة'); s.innerHTML = icon('share', 22); s.onclick = function () { var t = p.name + ' على قريب\n' + SQ.profileLink(p.username); U.share({ text: t }); }; n.appendChild(s); }
       var f = document.createElement('button'); f.type = 'button'; f.className = 'bt'; f.setAttribute('aria-label', 'إبلاغ'); f.innerHTML = icon('flag', 22); f.onclick = report; n.appendChild(f);
       return n;
     }

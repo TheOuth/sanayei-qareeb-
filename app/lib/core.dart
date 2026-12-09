@@ -45,6 +45,8 @@ class Config {
   static const apiUrl = String.fromEnvironment('API_URL', defaultValue: 'https://pwqtvixjkpvyajqmfqpa.supabase.co');
   static const apiKey = String.fromEnvironment('API_KEY', defaultValue: 'sb_publishable_sFHW2864oPilfQvjs3txaA__QjKY0sG');
   static const siteUrl = 'https://saqapp.net/garib';
+  /// رابط ملف مقدم الخدمة (يعمل دائمًا حتى لو لم يدعم الخادم الروابط النظيفة)
+  static String profileLink(Object? u) => '$siteUrl/?u=$u';
   static const commissionNote = 5000;
 }
 

@@ -224,7 +224,7 @@
       });
     }
     var MISS = { photo: 'الصورة', bio: 'الوصف (20 حرفًا)', hood: 'الحي', price: 'أدنى سعر', price_max: 'أعلى سعر', experience: 'سنوات الخبرة', password: 'كلمة السر', email: 'تأكيد البريد (من تعديل الملف)' };
-    function link() { return SQ.cfg.siteUrl + '/' + String(me.username == null ? '' : me.username); }
+    function link() { return SQ.profileLink(String(me.username == null ? '' : me.username)); }
     function draw() {
       if (err) { el.innerHTML = U.errorRetry(err); return; }
       var status = String(me.status == null ? '' : me.status);
