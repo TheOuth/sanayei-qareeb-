@@ -309,7 +309,11 @@ class _Socials extends StatelessWidget {
           _btn('X', const CustomPaint(size: Size(22, 22), painter: _GlyphPainter('x')), 'https://x.com/$user', app: 'twitter://user?screen_name=$user', color: const Color(0xFF111111)),
         ]),
         const SizedBox(height: 6),
-        const Text('@$user', textDirection: TextDirection.ltr, style: TextStyle(color: C.blue, fontWeight: FontWeight.w700, fontSize: 13)),
+        InkWell(
+          onTap: () => openSocial('https://saqapp.net/garib', null),
+          borderRadius: BorderRadius.circular(8),
+          child: const Padding(padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4), child: Text('موقع قريب', style: TextStyle(color: C.blue, fontWeight: FontWeight.w800, fontSize: 13.5))),
+        ),
       ]),
     );
   }

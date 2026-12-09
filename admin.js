@@ -10,7 +10,7 @@
   try { code = sessionStorage.getItem('sq_admin') || ''; } catch (e) {}
   document.body.classList.add('admin');
 
-  var TABS = [['overview', 'نظرة عامة'], ['providers', 'مقدمو الخدمة'], ['reviews', 'التقييمات'], ['names', 'الأسماء المحجوزة'], ['requests', 'الطلبات'], ['stalled', 'معلّقة'], ['counter', 'عداد الخدمات'], ['inactive', 'غير النشطة'], ['confirmed', 'المؤكدة'], ['payments', 'الدفعيات'], ['services', 'الخدمات'], ['custom', 'خدمات مقترحة'], ['bans', 'الحظر'], ['reports', 'البلاغات'], ['namechg', 'طلبات تغيير الاسم'], ['promo', 'إشعار مسابقة'], ['issues', 'مشاكل التطبيق'], ['settings', 'الإعدادات']];
+  var TABS = [['overview', 'نظرة عامة'], ['providers', 'مقدمو الخدمة'], ['badges', 'الشارات'], ['reviews', 'التقييمات'], ['names', 'الأسماء المحجوزة'], ['requests', 'الطلبات'], ['stalled', 'معلّقة'], ['counter', 'عداد الخدمات'], ['inactive', 'غير النشطة'], ['confirmed', 'المؤكدة'], ['payments', 'الدفعيات'], ['services', 'الخدمات'], ['custom', 'خدمات مقترحة'], ['bans', 'الحظر'], ['reports', 'البلاغات'], ['namechg', 'طلبات تغيير الاسم'], ['promo', 'إشعار مسابقة'], ['issues', 'مشاكل التطبيق'], ['settings', 'الإعدادات']];
   /* الخدمات: كل خدمة جديدة تُضاف هنا بقسمها وتبويباتها المستقلة (ثم دوال العرض في render) */
   var SERVICES = [
     { id: 'sabil', name: 'سبيل', sub: 'المنصة والحسابات', home: 's_overview', tabs: [['s_overview', 'نظرة عامة'], ['s_accounts', 'الحسابات']] },
@@ -128,7 +128,7 @@
     try { ov = await db.adminOverview(code); } catch (e) { if (guard(e)) return; ov = null; }
     try { if (ov) ov.totals = await db.adminTotals(code); } catch (e) {}
     try { cn = await db.adminCounts(code); } catch (e) { cn = { badges: 0, custom: 0 }; }
-    ({ overview: viewOverview, custom: viewCustom, providers: viewProviders, requests: viewRequests, confirmed: viewConfirmed, payments: viewPayments, services: viewServices, reports: viewReports, namechg: viewNameChg, promo: viewPromo, issues: viewIssues, settings: viewSettings, bans: viewBans, reviews: viewReviews, names: viewNames, stalled: viewStalled, counter: viewCounter, inactive: viewInactive })[tab]();
+    ({ overview: viewOverview, custom: viewCustom, badges: viewBadges, providers: viewProviders, requests: viewRequests, confirmed: viewConfirmed, payments: viewPayments, services: viewServices, reports: viewReports, namechg: viewNameChg, promo: viewPromo, issues: viewIssues, settings: viewSettings, bans: viewBans, reviews: viewReviews, names: viewNames, stalled: viewStalled, counter: viewCounter, inactive: viewInactive })[tab]();
   }
 
 
@@ -444,7 +444,7 @@
     var r = null;
     try { var rows = await db.adminBadges(code, 'all', p.phone); r = (rows || []).filter(function (x) { return x.id === p.id; })[0] || null; } catch (e) {}
     box = document.getElementById('mg_badge'); if (!box) return;
-    if (!r) { box.textContent = 'تعذر تحميل بيانات الشارة'; return; }
+    if (!r) { box.textContent = (p.status === 'approved' || p.status === 'suspended') ? 'تعذر تحميل بيانات الشارة' : 'الشارات تُمنح بعد اعتماد الحساب'; return; }
     box.className = '';
     box.innerHTML = '<p class="note">الحالية: <b>' + TIER_NAMES[r.tier || ''] + '</b> · أعمال مؤكدة ' + r.jobs + ' · اكتمال الملف ' + r.pct + '% · الرمادية: ' + GRAY[r.gray_status] + (r.manual ? ' · منح يدوي: ' + TIER_NAMES[r.manual] + (r.reason ? ' (' + esc(r.reason) + ')' : '') : '') + '</p>' +
       (r.gray_status === 'pending' ? '<div class="btnrow"><button class="btn primary" data-bg="ok">✔ اعتماد الرمادية</button><button class="btn danger" data-bg="no">✖ رفض</button></div>' : '') +

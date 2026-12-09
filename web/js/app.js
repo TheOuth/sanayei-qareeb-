@@ -95,6 +95,7 @@
     });
   }
   probeClean();
+  SQ.profileLink = function (u) { return cleanOK ? SQ.cfg.siteUrl + '/' + u : SQ.cfg.siteUrl + '/?u=' + encodeURIComponent(u); };
   function userUrl(u) {
     if (cleanOK) return baseDir() + u + cleanSearch();
     var q = new URLSearchParams(location.search); q.set('u', u); return baseDir() + '?' + q.toString();
@@ -176,7 +177,7 @@
       '<a class="soc-a" href="https://www.instagram.com/' + SOC + '" target="_blank" rel="noopener"><i class="soc" style="background:linear-gradient(45deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5)"><svg ' + G + '><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.6" cy="6.4" r="1.1" fill="#fff" stroke="none"/></svg></i><span>إنستغرام</span></a>' +
       '<a class="soc-a" href="https://www.tiktok.com/@' + SOC + '" target="_blank" rel="noopener"><i class="soc" style="background:#111"><svg ' + G + '><path d="M9 18V5l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="15" r="3"/></svg></i><span>تيك توك</span></a>' +
       '<a class="soc-a" href="https://x.com/' + SOC + '" target="_blank" rel="noopener"><i class="soc" style="background:#111"><svg ' + G + '><path d="M3 2.6l18 18.8" stroke-width="3"/><path d="M21 2.6L3 21.4" stroke-width="2"/></svg></i><span>X</span></a>' +
-      '</div><div class="soc-u" dir="ltr">@' + SOC + '</div></div>';
+      '</div><div class="soc-u">قريب</div></div>';
   }
   function doneCounter() {
     var c = SQ.meta.cfg, n = +c.done_count || 0;

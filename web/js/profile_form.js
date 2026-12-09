@@ -234,7 +234,7 @@
       }
 
       /* ---- رابط الملف واسم المستخدم ---- */
-      function link() { return SQ.cfg.siteUrl + '/' + user; }
+      function link() { return SQ.profileLink(user); }
       function drawBox() {
         $('#pfBox', el).innerHTML = '<div class="pf-bx"><b>رابط ملفك واسم المستخدم</b><div class="pf-lk"><div class="u">@' + esc(user) + '</div><div class="l">' + esc(link()) + '</div></div>' +
           '<div class="pf-two"><button type="button" class="btn btn-o" id="pfCopy" style="min-height:44px">' + icon('copy', 18) + 'نسخ</button><button type="button" class="btn" id="pfShare" style="min-height:44px">' + icon('share', 18, '#fff') + 'مشاركة</button></div>' +
