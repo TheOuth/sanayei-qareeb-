@@ -73,7 +73,7 @@
     if (m) { var qs = new URLSearchParams(m[2]); var u = qs.get('u'); if (u && /^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(u)) { qs.delete('u'); uq = { u: u, id: decodeURIComponent(m[1]), q: qs.toString() }; } }
     if (uq) { /* رابط الصنايعي باسم المستخدم مباشرة بلا المرور بـ #/p/المعرّف */
       UM[uq.u.toLowerCase()] = { id: uq.id, q: uq.q };
-      try { history.pushState(null, '', baseDir() + uq.u + cleanSearch()); } catch (e) { /* ignore */ }
+      try { history.pushState(null, '', userUrl(uq.u)); } catch (e) { /* ignore */ }
       route(); return;
     }
     if (location.hash === '#' + path) route(); else location.hash = '#' + path;
@@ -86,15 +86,29 @@
   /* رابط ملف الصنايعي يظهر في شريط العنوان باسم المستخدم: /garib/اسم (بدل #/p/المعرّف) */
   var UM = {};
   function baseDir() { return location.pathname.replace(/[^/]*$/, ''); }
+  /* الرابط النظيف /garib/اسم يحتاج دعم الخادم عند التحديث؛ نختبره مرة ونحفظ النتيجة، وإن لم يُدعم نستخدم ?u=اسم الذي يعمل دائمًا */
+  var cleanOK = (function () { try { var c = JSON.parse(localStorage.getItem('sq_clean') || 'null'); return c && Date.now() - c.t < 864e5 ? c.v : null; } catch (e) { return null; } })();
+  function probeClean() {
+    if (cleanOK !== null || !window.fetch) return;
+    fetch(baseDir() + 'qprobe' + Date.now().toString(36), { cache: 'no-store' }).then(function (r) { return r.status === 200; }).catch(function () { return false; }).then(function (v) {
+      cleanOK = v; try { localStorage.setItem('sq_clean', JSON.stringify({ v: v, t: Date.now() })); } catch (e) { /* ignore */ }
+    });
+  }
+  probeClean();
+  function userUrl(u) {
+    if (cleanOK) return baseDir() + u + cleanSearch();
+    var q = new URLSearchParams(location.search); q.set('u', u); return baseDir() + '?' + q.toString();
+  }
   function cleanSearch() { var q = new URLSearchParams(location.search); q.delete('u'); var t = q.toString(); return t ? '?' + t : ''; }
   SQ.showUsername = function (username, id, q) {
     if (!username || !/^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(username)) return;
     UM[username.toLowerCase()] = { id: String(id), q: q || '' };
-    try { history.replaceState(null, '', baseDir() + username + cleanSearch()); } catch (e) { /* ignore */ }
+    try { history.replaceState(null, '', userUrl(username)); } catch (e) { /* ignore */ }
   };
   function userPathId() {
-    var last = location.pathname.split('/').filter(Boolean).pop() || '';
-    return !location.hash && UM[last.toLowerCase()] ? UM[last.toLowerCase()] : null;
+    if (location.hash) return null;
+    var last = (location.pathname.split('/').filter(Boolean).pop() || '').toLowerCase(), u = (new URLSearchParams(location.search).get('u') || '').toLowerCase();
+    return UM[last] || (u && UM[u]) || null;
   }
   function parse() {
     var uid = userPathId();
