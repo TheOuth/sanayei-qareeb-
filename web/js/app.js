@@ -169,14 +169,14 @@
     o = o || {}; var on = key === cur.nav;
     return '<button type="button" class="dr-i' + (on ? ' on' : '') + '" data-dk="' + key + '"><span class="dr-ic">' + U.icon(icon, 20, on ? '#fff' : '#2B8CF0') + '</span><span class="grow"><b>' + esc(title) + '</b>' + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + '</span>' + (o.badge ? '<span class="bd">' + o.badge + '</span>' : '') + '</button>';
   }
-  var SOC = 'SanayeiSD';
+  function soc(k) { var v = String((SQ.meta && SQ.meta.cfg && SQ.meta.cfg['soc_' + k]) || '').replace(/^@/, ''); return /^[A-Za-z0-9._]{1,40}$/.test(v) ? v : 'SanayeiSD'; }
   function socials() {
     var G = 'width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"';
     return '<div class="socials-w"><div class="soc-t">تابعنا على مواقع التواصل</div><div class="socials">' +
-      '<a class="soc-a" href="https://www.facebook.com/' + SOC + '" target="_blank" rel="noopener"><i class="soc" style="background:#1877F2;font-size:28px;font-weight:900">f</i><span>فيسبوك</span></a>' +
-      '<a class="soc-a" href="https://www.instagram.com/' + SOC + '" target="_blank" rel="noopener"><i class="soc" style="background:linear-gradient(45deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5)"><svg ' + G + '><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.6" cy="6.4" r="1.1" fill="#fff" stroke="none"/></svg></i><span>إنستغرام</span></a>' +
-      '<a class="soc-a" href="https://www.tiktok.com/@' + SOC + '" target="_blank" rel="noopener"><i class="soc" style="background:#111"><svg ' + G + '><path d="M9 18V5l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="15" r="3"/></svg></i><span>تيك توك</span></a>' +
-      '<a class="soc-a" href="https://x.com/' + SOC + '" target="_blank" rel="noopener"><i class="soc" style="background:#111"><svg ' + G + '><path d="M3 2.6l18 18.8" stroke-width="3"/><path d="M21 2.6L3 21.4" stroke-width="2"/></svg></i><span>X</span></a>' +
+      '<a class="soc-a" href="https://www.facebook.com/' + soc('fb') + '" target="_blank" rel="noopener"><i class="soc" style="background:#1877F2;font-size:28px;font-weight:900">f</i><span>فيسبوك</span></a>' +
+      '<a class="soc-a" href="https://www.instagram.com/' + soc('ig') + '" target="_blank" rel="noopener"><i class="soc" style="background:linear-gradient(45deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5)"><svg ' + G + '><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.6" cy="6.4" r="1.1" fill="#fff" stroke="none"/></svg></i><span>إنستغرام</span></a>' +
+      '<a class="soc-a" href="https://www.tiktok.com/@' + soc('tt') + '" target="_blank" rel="noopener"><i class="soc" style="background:#111"><svg ' + G + '><path d="M9 18V5l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="15" r="3"/></svg></i><span>تيك توك</span></a>' +
+      '<a class="soc-a" href="https://x.com/' + soc('x') + '" target="_blank" rel="noopener"><i class="soc" style="background:#111"><svg ' + G + '><path d="M3 2.6l18 18.8" stroke-width="3"/><path d="M21 2.6L3 21.4" stroke-width="2"/></svg></i><span>X</span></a>' +
       '</div><div class="soc-u">قريب</div></div>';
   }
   function doneCounter() {

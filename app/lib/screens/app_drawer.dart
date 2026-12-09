@@ -274,7 +274,10 @@ class AppDrawer extends StatelessWidget {
 /// حسابات التطبيق على مواقع التواصل (اسم المستخدم موحّد)
 class _Socials extends StatelessWidget {
   const _Socials();
-  static const user = 'SanayeiSD';
+  static String _u(String k) {
+    final v = (Meta.cfg['soc_$k'] ?? '').toString().replaceFirst('@', '');
+    return RegExp(r'^[A-Za-z0-9._]{1,40}$').hasMatch(v) ? v : 'SanayeiSD';
+  }
 
   Widget _btn(String label, Widget icon, String url, {String? app, Color? color, Gradient? gradient}) => InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -302,11 +305,11 @@ class _Socials extends StatelessWidget {
         const Text('تابعنا على مواقع التواصل', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: C.mute)),
         const SizedBox(height: 8),
         Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-          _btn('فيسبوك', const Text('f', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900, height: 1.05)), 'https://www.facebook.com/$user', app: 'fb://facewebmodal/f?href=https://www.facebook.com/$user', color: const Color(0xFF1877F2)),
-          _btn('إنستغرام', const CustomPaint(size: Size(24, 24), painter: _GlyphPainter('ig')), 'https://www.instagram.com/$user', app: 'instagram://user?username=$user',
+          _btn('فيسبوك', const Text('f', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900, height: 1.05)), 'https://www.facebook.com/${_u('fb')}', app: 'fb://facewebmodal/f?href=https://www.facebook.com/${_u('fb')}', color: const Color(0xFF1877F2)),
+          _btn('إنستغرام', const CustomPaint(size: Size(24, 24), painter: _GlyphPainter('ig')), 'https://www.instagram.com/${_u('ig')}', app: 'instagram://user?username=${_u('ig')}',
               gradient: const LinearGradient(begin: Alignment.bottomLeft, end: Alignment.topRight, colors: [Color(0xFFFEDA75), Color(0xFFFA7E1E), Color(0xFFD62976), Color(0xFF962FBF), Color(0xFF4F5BD5)])),
-          _btn('تيك توك', const Icon(Icons.music_note_rounded, color: Colors.white, size: 25), 'https://www.tiktok.com/@$user', app: 'https://www.tiktok.com/@$user' /* رابط https يفتحه تطبيق تيك توك مباشرة؛ مخطط snssdk يحتاج رقم الحساب لا اسمه */, color: const Color(0xFF111111)),
-          _btn('X', const CustomPaint(size: Size(22, 22), painter: _GlyphPainter('x')), 'https://x.com/$user', app: 'twitter://user?screen_name=$user', color: const Color(0xFF111111)),
+          _btn('تيك توك', const Icon(Icons.music_note_rounded, color: Colors.white, size: 25), 'https://www.tiktok.com/@${_u('tt')}', app: 'https://www.tiktok.com/@${_u('tt')}', color: const Color(0xFF111111)),
+          _btn('X', const CustomPaint(size: Size(22, 22), painter: _GlyphPainter('x')), 'https://x.com/${_u('x')}', app: 'twitter://user?screen_name=${_u('x')}', color: const Color(0xFF111111)),
         ]),
         const SizedBox(height: 6),
         InkWell(
