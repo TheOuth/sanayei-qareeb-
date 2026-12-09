@@ -1,9 +1,9 @@
 (function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); }, S = window.SQS, LS = 'sqs_v1';
-  var st = { aud: 'c', idx: 0, size: 'p', headFont: 'baloo', bodyFont: 'tajawal', theme: 'blue', icons: true, showLogo: true, photoMode: 'card', kash: 0, social: ['fb', 'ig', 'x', 'tt'], site: 'saqapp.net/garib', label: 'قريب', playText: 'متوفر على Google Play', fields: {} };
+  var st = { aud: 'c', idx: 0, size: 'p', headFont: 'baloo', bodyFont: 'tajawal', theme: 'blue', icons: true, iconSet: '3d', custom: {}, showLogo: true, photoMode: 'card', kash: 0, social: ['fb', 'ig', 'x', 'tt'], site: 'saqapp.net/garib', label: 'قريب', playText: 'متوفر على Google Play', fields: {} };
   try { Object.assign(st, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) { }
-  var photo = null, busy = $('#busy'), cv = $('#cv'), timer = 0;
+  var photo = null, customImg = null, busy = $('#busy'), cv = $('#cv'), timer = 0;
   function save() { try { localStorage.setItem(LS, JSON.stringify(st)); } catch (e) { } }
   function list() { return S.DATA.map(function (d, i) { return { d: d, i: i }; }).filter(function (x) { return x.d.a === st.aud; }); }
   function cur() { return S.DATA[st.idx]; }
@@ -30,7 +30,11 @@
     Object.keys(IDS).forEach(function (k) { $('#' + IDS[k]).value = f[k] != null ? f[k] : d[k]; });
     [0, 1, 2].forEach(function (i) { var key = 'c' + i; $('#' + key).value = f[key] != null ? f[key] : (d.chips[i] || ''); });
     if (!f.theme) f.theme = d.theme; st.theme = f.theme;
-    ui();
+    loadCustom(); ui();
+  }
+  function loadCustom() {
+    var u = st.custom[cur().n + cur().a]; customImg = null;
+    if (u) { var im = new Image(); im.onload = function () { customImg = im; ui(); draw(); }; im.src = u; }
   }
   function ui() {
     $('#size').value = st.size; $('#hf').value = st.headFont; $('#bf').value = st.bodyFont;
@@ -40,13 +44,13 @@
     document.querySelectorAll('[data-s]').forEach(function (b) { b.checked = st.social.indexOf(b.dataset.s) > -1; });
     document.querySelectorAll('#themes button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === st.theme); });
     document.querySelectorAll('#aud button').forEach(function (b) { b.classList.toggle('on', b.dataset.a === st.aud); });
-    $('#rmPhoto').hidden = !photo;
+    $('#rmPhoto').hidden = !photo; $('#iset').value = st.iconSet; $('#rmIcon').hidden = !customImg;
   }
   function data() {
     var d = cur(), g = function (k) { return $('#' + k).value; };
     return {
       layout: d.layout, theme: st.theme, size: st.size, icon: d.icon, sat1: d.sat1, sat2: d.sat2, head: g('head'), sub: g('sub'), cta: g('cta'), ghost: g('ghost'),
-      chips: [g('c0'), g('c1'), g('c2')], kash: st.kash, icons: st.icons, showLogo: st.showLogo, photo: photo, photoMode: st.photoMode,
+      chips: [g('c0'), g('c1'), g('c2')], kash: st.kash, icons: st.icons, iconSet: st.iconSet, customImg: customImg, showLogo: st.showLogo, photo: photo, photoMode: st.photoMode,
       site: st.site, label: st.label, playText: st.playText, social: st.social, headFont: st.headFont, bodyFont: st.bodyFont
     };
   }
@@ -79,6 +83,17 @@
     var f = this.files[0]; if (!f) return; var u = URL.createObjectURL(f), im = new Image();
     im.onload = function () { photo = im; ui(); draw(); }; im.src = u;
   };
+  $('#iset').onchange = function () { st.iconSet = this.value; save(); draw(); };
+  $('#iconImg').onchange = function () {
+    var f = this.files[0]; if (!f) return; var u = URL.createObjectURL(f), im = new Image();
+    im.onload = function () {
+      var k = Math.min(1, 640 / Math.max(im.width, im.height)), t = document.createElement('canvas'); t.width = Math.round(im.width * k); t.height = Math.round(im.height * k);
+      t.getContext('2d').drawImage(im, 0, 0, t.width, t.height);
+      try { st.custom[cur().n + cur().a] = t.toDataURL('image/png'); save(); } catch (e) { }
+      customImg = t; ui(); draw();
+    }; im.src = u;
+  };
+  $('#rmIcon').onclick = function () { delete st.custom[cur().n + cur().a]; customImg = null; $('#iconImg').value = ''; save(); ui(); draw(); };
   $('#rmPhoto').onclick = function () { photo = null; $('#photo').value = ''; ui(); draw(); };
   $('#gear').onclick = function () { $('#sheet').hidden = false; $('#dsize').value = st.size; fprev(); };
   $('#x').onclick = function () { $('#sheet').hidden = true; };

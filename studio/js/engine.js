@@ -83,7 +83,18 @@
 
   // ---------------------------------------------------------------- الأيقونات
   var P2D = {};
+  var M3 = { wrench: 'wrench', bolt: 'high-voltage', snow: 'snowflake', sun: 'sun', hammer: 'hammer', roller: 'paintbrush', drop: 'droplet', car: 'automobile', phone: 'mobile-phone', truck: 'delivery-truck', broom: 'broom', scissors: 'scissors', key: 'key', plug: 'electric-plug', gear: 'gear', house: 'house', users: 'busts-in-silhouette', star: 'star', check: 'check-mark-button', pin: 'round-pushpin', shield: 'locked', clock: 'alarm-clock', call: 'telephone-receiver', bulb: 'light-bulb', cap: 'graduation-cap', fan: 'snowflake', battery: 'battery', screwdriver: 'screwdriver', toolbox: 'toolbox', wallet: 'money-bag', megaphone: 'megaphone', handshake: 'handshake', rocket: 'rocket', gift: 'wrapped-gift', chat: 'memo', magnify: 'magnifying-glass-tilted-left', user: 'busts-in-silhouette', trend: 'chart-increasing', coins: 'coin', tag: 'bullseye', sparkle: 'sparkles' };
+  var CUR = { set: '3d', custom: null, imgs: {} };
   function icon(c, key, x, y, s, main, layer, layerA) {
+    var im = key === '__c' ? CUR.custom : (CUR.set === '3d' ? CUR.imgs[key] : null);
+    if (im) {
+      var k = Math.min(s / im.width, s / im.height), w = im.width * k, h = im.height * k;
+      c.save(); c.shadowColor = 'rgba(3,15,55,.32)'; c.shadowBlur = s * .1; c.shadowOffsetY = s * .04;
+      c.drawImage(im, x + (s - w) / 2, y + (s - h) / 2, w, h); c.restore(); return;
+    }
+    lineIcon(c, key === '__c' ? 'star' : key, x, y, s, main, layer, layerA);
+  }
+  function lineIcon(c, key, x, y, s, main, layer, layerA) {
     var ic = (window.ICONS || {})[key]; if (!ic) return;
     var k = ic.p.map(function (p) { return p[0]; }).join('|');
     var vb = ic.vb.split(' ').map(Number), sc = s / vb[2];
@@ -368,9 +379,9 @@
     // أقمار صغيرة على الحلقات
     if (D.icons) [[-0.7, D.sat1], [0.25, D.sat2]].forEach(function (a, k) {
       var ang = a[0] * Math.PI, rad = R0 * (k ? .93 : .72), px = cx + Math.cos(ang) * rad * 1.0, py = cy + Math.sin(ang) * rad;
-      var s = R0 * .2; c.save(); c.shadowColor = 'rgba(3,15,55,.4)'; c.shadowBlur = s * .5; c.shadowOffsetY = s * .12;
-      c.fillStyle = D.th.acc; c.beginPath(); c.arc(px, py, s * .62, 0, 7); c.fill(); c.restore();
-      icon(c, a[1], px - s * .36, py - s * .36, s * .72, D.th.ink, D.th.ink, .35);
+      var s = R0 * .3; c.save(); c.shadowColor = 'rgba(3,15,55,.4)'; c.shadowBlur = s * .5; c.shadowOffsetY = s * .12;
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(px, py, s * .62, 0, 7); c.fill(); c.restore();
+      icon(c, a[1], px - s * .42, py - s * .42, s * .84, D.th.ink, D.th.ink, .35);
     });
     footer(c, L, D, 'clear', R.play);
   };
@@ -424,7 +435,12 @@
     var c = cv.getContext('2d'), L = layout(W, H);
     D.F = { head: fam(D.headFont), body: fam(D.bodyFont) };
     D.th = Object.assign({}, THEMES[D.theme] || THEMES.blue);
-    return Promise.all([loadFont(D.headFont), loadFont(D.bodyFont), img('assets/logo.png'), img('assets/play.png')]).then(function (r) {
+    CUR.set = D.iconSet || '3d'; CUR.custom = D.customImg || null; CUR.imgs = {};
+    if (CUR.custom) D.icon = '__c';
+    var need = [D.icon, D.sat1, D.sat2].filter(function (k) { return M3[k]; });
+    return Promise.all(need.map(function (k) { return img('assets/3d/' + M3[k] + '.png').then(function (i) { CUR.imgs[k] = i; }); })).then(function () {
+      return Promise.all([loadFont(D.headFont), loadFont(D.bodyFont), img('assets/logo.png'), img('assets/play.png')]);
+    }).then(function (r) {
       (T[D.layout] || T.glass)(c, L, D, { logo: r[2], play: r[3] });
     });
   };
