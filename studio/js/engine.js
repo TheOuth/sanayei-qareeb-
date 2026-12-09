@@ -438,6 +438,63 @@
     footer(c, L, D, 'band', R.play);
   };
 
+  // 4) الثلاثي: ثلاث بطاقات زجاجية متدرجة، الأيقونة الرئيسية في الوسط
+  T.trio = function (c, L, D, R) {
+    background(c, L.W, L.H, D.th, { gx: .7, gy: .4 });
+    logo(c, L, D, R.logo);
+    var hb = head(c, L, D); cta(c, L, D, null, hb);
+    var H = L.hero, F = D.F, cx = H.x + H.w / 2, cy = H.y + H.h / 2;
+    var big = Math.min(H.w * .46, H.h * .86), sm = big * .62;
+    var gap = Math.min(H.w * .03, big * .08), tot = big + 2 * sm + 2 * gap;
+    if (tot > H.w) { var k = H.w / tot; big *= k; sm *= k; gap *= k; }
+    var x0 = cx + (big + 2 * sm + 2 * gap) / 2;                     // RTL: يبدأ من اليمين
+    var xs = [x0 - sm, x0 - sm - gap - big, x0 - 2 * sm - 2 * gap - big];
+    var items = [[xs[0], cy - sm / 2 - big * .1, sm, D.sat1, 1], [xs[1], cy - big / 2, big, D.icon, 0], [xs[2], cy - sm / 2 + big * .1, sm, D.sat2, 2]];
+    items.forEach(function (a) {
+      glass(c, a[0], a[1], a[2], a[2], a[2] * .2, a[4] ? .18 : .26);
+      if (!a[4] && D.photo && D.photoMode === 'card') cover(c, D.photo, a[0] + a[2] * .04, a[1] + a[2] * .04, a[2] * .92, a[2] * .92, a[2] * .16);
+      else if (D.icons) icon(c, a[3], a[0] + a[2] * .14, a[1] + a[2] * .14, a[2] * .72, '#fff', '#fff', .3);
+    });
+    var tags = D.chips.filter(Boolean), fs = Math.round(big * .13);
+    if (tags.length) {
+      var ws = tags.map(function (t) { return pillW(c, t, F.head, fs, 800, fs * .8); }), tt = ws.reduce(function (a, b) { return a + b; }, 0) + (tags.length - 1) * fs * .5;
+      var x = cx + tt / 2, ty = Math.min(cy + big / 2 + fs * .6, L.cta.y - fs * 2.6);
+      tags.forEach(function (t, i) { x -= ws[i]; pill(c, x, ty, ws[i], fs * 1.9, D.th.acc, t, D.th.ink, F.head, fs, 800); x -= fs * .5; });
+    }
+    footer(c, L, D, 'band', R.play);
+  };
+
+  // 5) القوس: قوس كبير يحتضن الأيقونة، مع وسوم جانبية
+  T.arch = function (c, L, D, R) {
+    background(c, L.W, L.H, D.th, { gx: .5, gy: .55 });
+    logo(c, L, D, R.logo);
+    var hb = head(c, L, D); cta(c, L, D, null, hb);
+    var H = L.hero, F = D.F, aw = Math.min(H.w * .56, H.h * .72), ah = Math.min(H.h * .98, aw * 1.3), cx = H.x + H.w / 2 + (L.k === 'l' ? 0 : H.w * .08), ax = cx - aw / 2, ay = H.y + (H.h - ah) / 2;
+    c.save(); c.beginPath(); c.moveTo(ax, ay + ah); c.lineTo(ax, ay + aw / 2); c.arc(cx, ay + aw / 2, aw / 2, Math.PI, 0); c.lineTo(ax + aw, ay + ah); c.closePath();
+    var g = c.createLinearGradient(0, ay, 0, ay + ah); g.addColorStop(0, 'rgba(255,255,255,.34)'); g.addColorStop(1, 'rgba(255,255,255,.06)');
+    c.fillStyle = g; c.fill(); c.lineWidth = Math.max(2, aw * .012); c.strokeStyle = 'rgba(255,255,255,.7)'; c.stroke();
+    if (D.photo && D.photoMode === 'card') { c.clip(); var im = D.photo, sc = Math.max(aw / im.width, ah / im.height); c.drawImage(im, cx - im.width * sc / 2, ay + ah / 2 - im.height * sc / 2, im.width * sc, im.height * sc); }
+    c.restore();
+    if (!(D.photo && D.photoMode === 'card') && D.icons) {
+      var s = aw * .72, sy = ay + ah * .5 - s / 2;
+      var gl = c.createRadialGradient(cx, sy + s / 2, 0, cx, sy + s / 2, s * .8); gl.addColorStop(0, hexA(D.th.acc, .4)); gl.addColorStop(1, hexA(D.th.acc, 0));
+      c.fillStyle = gl; c.fillRect(ax - s * .3, ay, aw + s * .6, ah);
+      icon(c, D.icon, cx - s / 2, sy, s, '#fff', '#fff', .3);
+    }
+    if (D.icons) [[D.sat1, ax - aw * .16, ay + ah * .5], [D.sat2, ax + aw * .72, ay + ah * .08]].forEach(function (a) {
+      var q = aw * .3; c.save(); c.fillStyle = '#fff'; c.shadowColor = 'rgba(3,15,55,.4)'; c.shadowBlur = q * .4; c.shadowOffsetY = q * .1;
+      c.beginPath(); c.arc(a[1] + q / 2, a[2] + q / 2, q * .56, 0, 7); c.fill(); c.restore(); icon(c, a[0], a[1] + q * .1, a[2] + q * .1, q * .8, D.th.c1, D.th.acc, .75);
+    });
+    var tags = D.chips.filter(Boolean).slice(0, 3), fs = Math.round(aw * .07);
+    if (tags.length) {
+      var ws = tags.map(function (t) { return pillW(c, t, F.head, fs, 800, fs * .8); }), tt = ws.reduce(function (q, w) { return q + w; }, 0) + (tags.length - 1) * fs * .4;
+      while (tags.length > 1 && tt > aw * 1.3) { tags.pop(); ws.pop(); tt = ws.reduce(function (q, w) { return q + w; }, 0) + (tags.length - 1) * fs * .4; }
+      var x = cx + tt / 2, py = ay + ah - fs * 1.1;
+      tags.forEach(function (t, i) { x -= ws[i]; pill(c, x, py, ws[i], fs * 1.9, D.th.acc, t, D.th.ink, F.head, fs, 800); x -= fs * .4; });
+    }
+    footer(c, L, D, 'band', R.play);
+  };
+
   // ---------------------------------------------------------------- الواجهة العامة
   SQS.FONTS = FONTS; SQS.THEMES = THEMES; SQS.SIZES = SIZES; SQS.TEMPLATES = T; SQS.loadFont = loadFont;
   SQS.render = function (cv, D) {
@@ -447,8 +504,8 @@
     D.th = Object.assign({}, THEMES[D.theme] || THEMES.blue);
     CUR.set = D.iconSet || '3d'; CUR.custom = D.customImg || null; CUR.imgs = {};
     if (CUR.custom) D.icon = '__c';
-    var need = [D.icon, D.sat1, D.sat2].filter(function (k) { return M3[k]; });
-    return Promise.all(need.map(function (k) { return img('assets/3d/' + M3[k] + '.png').then(function (i) { CUR.imgs[k] = i; }); })).then(function () {
+    var need = [D.icon, D.sat1, D.sat2].filter(function (k) { return k && k !== '__c'; });
+    return Promise.all(need.map(function (k) { return img('assets/3d/' + (M3[k] || k) + '.png').then(function (i) { CUR.imgs[k] = i; }); })).then(function () {
       return Promise.all([loadFont(D.headFont), loadFont(D.bodyFont), img('assets/logo.png'), img('assets/play.png')]);
     }).then(function (r) {
       (T[D.layout] || T.glass)(c, L, D, { logo: r[2], play: r[3] });
