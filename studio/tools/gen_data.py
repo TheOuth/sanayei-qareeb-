@@ -60,7 +60,7 @@ R = [
 ('خدمات منزلية','فنّي صيانة عامة','house','toolbox','star','كل شيء في بيتك\n*يتصلّح* بمكالمة','فنّي صيانة عامة لكل أعطال المنزل',['كهرباء','سباكة','نجارة'],'صيانة'),
 ('تدريب رياضي','مدرّب رياضي','trophy','star','alarm-clock','جسمك *يستاهل*\nمدرّب خاص','مدرّبون رياضيون قريبون منك',['لياقة','منزلي','برنامج'],'تدريب'),
 ]
-LAY = ['glass','rings','ghost','trio','arch']
+LAY = ['glass','photo','rings','cards','ghost','trio','hub','arch']
 TH  = ['blue','navy','sky','teal','green','purple','orange','red','blue','dark']
 PH = [
  ('هل أنت *{n}*؟\nالزبائن يبحثون عنك','سجّل مجانًا في قريب وخلّي الزبائن القريبين منك يتواصلوا معاك',['مجاني','بدون عمولة','زبائن قريبين']),
@@ -70,12 +70,45 @@ PH = [
  ('زبائنك *قريبين*\nمنك أكتر مما تتخيّل','سجّل كـ{n} في دقيقتين وابدأ باستقبال الطلبات',['دقيقتان','مجاني']),
  ('ابدأ *اليوم*\nبدون رسوم ولا عمولة','التسجيل في قريب مجاني لكل {n} يريد زبائن أكثر',['مجاني','تقييمات','تواصل مباشر']),
 ]
+ITEMS = {
+ 'سباكة':['تسليك','تركيب خلاطات','تسريبات','سخانات','مواسير','خزانات'],
+ 'كهرباء':['تمديدات','قواطع','إنارة','أعطال','لوحات','مراوح'],
+ 'تكييف وتبريد':['تركيب','صيانة','تعبئة غاز','تنظيف','نقل','قطع غيار'],
+ 'طاقة شمسية':['ألواح','بطاريات','إنفرتر','صيانة','تركيب','استشارة'],
+ 'نجارة':['أبواب','مطابخ','غرف نوم','إصلاح','تفصيل','دهان خشب'],
+ 'نقاشة ودهان':['دهان داخلي','دهان خارجي','جبس','ورق جدران','معجون','ديكور'],
+ 'صيانة موبايلات':['شاشات','بطاريات','شحن','سوفتوير','كاميرا','ماء'],
+ 'صيانة كمبيوتر':['ويندوز','تنظيف','شاشة','رام','شبكات','بيانات'],
+ 'نظافة منزلية':['شقق','فلل','سجاد','مطابخ','حمامات','بعد البناء'],
+ 'ميكانيكا سيارات':['فحص','محرك','فرامل','زيوت','تعليق','كهرباء'],
+ 'تدريس خصوصي':['رياضيات','إنجليزي','علوم','عربي','قرآن','حاسوب'],
+ 'تصوير':['أفراح','منتجات','فعاليات','بورتريه','فيديو','مونتاج'],
+ 'خدمات منزلية':['كهرباء','سباكة','نجارة','دهان','تكييف','نظافة'],
+ 'توصيل':['طرود','وجبات','مستندات','أثاث','داخل المدينة','سريع'],
+}
+CROWS = ['اختر خدمة {n}','تواصل مع أقرب مقدّم','اتفق على السعر مباشرة','نفّذ العمل وقيّم التجربة']
+PROWS = ['حمّل التطبيق وسجّل مجانًا','أضف خدماتك وصورك','استقبل الطلبات القريبة','ابنِ سمعتك بالتقييمات']
+def pick(i,key):
+    L=LAY[i%8] if key=='c' else LAY[(i+3)%8]
+    return L
 out=[]
 for i,(n,noun,ic,s1,s2,h,sub,chips,gh) in enumerate(R):
-    out.append(dict(a='c',n=n,icon=ic,sat1=s1,sat2=s2,layout=LAY[i%5],theme=TH[i%10],head=h,sub=sub,ghost=gh,chips=chips,cta='حمّل تطبيق قريب'))
+    lay=pick(i,'c'); ch=chips
+    if n in ITEMS and i%2==0: lay='hub'
+    if lay=='hub':
+        if n in ITEMS: ch=ITEMS[n]
+        else: lay='glass'
+    if lay=='cards': ch=[t.format(n=n) for t in CROWS]
+    out.append(dict(a='c',n=n,icon=ic,sat1=s1,sat2=s2,layout=lay,theme=TH[i%10],head=h,sub=sub,ghost=gh,chips=ch,cta='حمّل تطبيق قريب'))
 for i,(n,noun,ic,s1,s2,h,sub,chips,gh) in enumerate(R):
     hp,sp,cp=PH[i%6]
-    out.append(dict(a='p',n=noun,icon=ic,sat1=s1,sat2=s2,layout=LAY[(i+2)%5],theme=TH[(i*3+4)%10],head=hp.format(n=noun),sub=sp.format(n=noun),ghost=gh,chips=cp,cta='سجّل مجانًا الآن'))
+    lay=pick(i,'p'); ch=cp
+    if n in ITEMS and i%2==1: lay='hub'
+    if lay=='hub':
+        if n in ITEMS: ch=ITEMS[n]
+        else: lay='glass'
+    if lay=='cards': ch=PROWS
+    out.append(dict(a='p',n=noun,icon=ic,sat1=s1,sat2=s2,layout=lay,theme=TH[(i*3+4)%10],head=hp.format(n=noun),sub=sp.format(n=noun),ghost=gh,chips=ch,cta='سجّل مجانًا الآن'))
 js='/* قوالب ستوديو قريب (مولَّدة بـ tools/gen_data.py). a: c = للزبائن، p = لاستقطاب مقدّمي الخدمة. النص: *كلمة* = لون التمييز */\nwindow.SQS = window.SQS || {};\nSQS.DATA = '+json.dumps(out,ensure_ascii=False,indent=0)+';\n'
 open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'js','data.js'),'w',encoding='utf8').write(js)
 print(len(R),len(out))

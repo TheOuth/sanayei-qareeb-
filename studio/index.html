@@ -28,6 +28,7 @@
     <label>السطر الداعم<textarea id="sub" rows="2"></textarea></label>
     <label>زر الدعوة<input id="cta"></label>
     <div class="row3"><label>وسم 1<input id="c0"></label><label>وسم 2<input id="c1"></label><label>وسم 3<input id="c2"></label></div>
+    <div class="row3" id="more" hidden><label>وسم 4<input id="c3"></label><label>وسم 5<input id="c4"></label><label>وسم 6<input id="c5"></label></div>
     <label>الكلمة العملاقة (قالب الكلمة)<input id="ghost"></label>
     <label>تمطيط حروف الكلمة الملوّنة <b id="kv">0</b><input id="kash" type="range" min="0" max="4" step="1" value="0"></label>
   </section>
@@ -47,7 +48,15 @@
     <label>أيقونة بديلة لهذه المهنة<input type="file" id="iconImg" accept="image/*"></label>
     <button id="rmIcon" class="ghost" hidden>إزالة الأيقونة البديلة</button>
     <label>صورة اختيارية<input type="file" id="photo" accept="image/*"></label>
-    <label>مكان الصورة<select id="pmode"><option value="card">داخل بطاقة</option><option value="bg">خلفية (في قالب الكلمة)</option></select></label>
+    <label>مكان الصورة<select id="pmode"><option value="card">داخل بطاقة</option><option value="bg">خلفية كاملة</option></select></label>
+    <div id="pctl" hidden>
+      <label>تكبير الصورة <b id="zv">100</b>%<input id="pz" type="range" min="100" max="300" step="5" value="100"></label>
+      <label>إزاحة أفقية<input id="px" type="range" min="-100" max="100" step="1" value="0"></label>
+      <label>إزاحة رأسية<input id="py" type="range" min="-100" max="100" step="1" value="0"></label>
+      <label id="dimw">تعتيم الخلفية <b id="dv">60</b>%<input id="pd" type="range" min="0" max="90" step="5" value="60"></label>
+      <p class="hint">يمكنك أيضًا سحب الصورة بإصبعك على المعاينة، وتكبيرها بعجلة الفأرة.</p>
+      <button id="pReset" class="ghost" type="button">إعادة ضبط الموضع</button>
+    </div>
     <button id="rmPhoto" class="ghost" hidden>إزالة الصورة</button>
   </section>
 </main>
