@@ -1,0 +1,101 @@
+name: build-studio
+on:
+  workflow_dispatch:
+  push:
+    paths: ['studio/**', 'studio_app/**', '.github/workflows/build-studio.yml']
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Bundle studio web files into the app
+        run: |
+          rm -rf studio_app/assets/web && mkdir -p studio_app/assets/web
+          cp -r studio/index.html studio/studio.css studio/js studio/assets studio/fonts studio_app/assets/web/
+          # داخل التطبيق لا نحتاج service worker (الملفات محلية) ولا manifest
+          sed -i '/serviceWorker/d; /rel="manifest"/d' studio_app/assets/web/index.html
+          find studio_app/assets/web -type d
+      - name: Generate Android scaffolding
+        run: |
+          flutter create --platforms=android --org sd.sanayei --project-name qareeb_studio /tmp/gen
+          rm -rf studio_app/android && cp -r /tmp/gen/android studio_app/android
+      - name: Patch manifest, signing
+        working-directory: studio_app
+        env:
+          SQ_KEYSTORE_B64: ${{ secrets.SQ_KEYSTORE_B64 }}
+          SQ_STORE_PASS: ${{ secrets.SQ_STORE_PASS }}
+          SQ_KEY_ALIAS: ${{ secrets.SQ_KEY_ALIAS }}
+          SQ_KEY_PASS: ${{ secrets.SQ_KEY_PASS }}
+        run: |
+          python3 - <<'PY'
+          import re
+          p='android/app/src/main/AndroidManifest.xml'
+          s=open(p,encoding='utf8').read()
+          s=re.sub(r'android:label="[^"]*"','android:label="ستوديو قريب"',s,count=1)
+          perms='''<uses-permission android:name="android.permission.INTERNET"/>
+              <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29"/>
+              <queries>
+                  <intent><action android:name="android.intent.action.PICK"/><data android:mimeType="image/*"/></intent>
+              </queries>
+              '''
+          s=s.replace('<application',perms+'<application',1)
+          # الخادم المحلي يعمل على http://localhost
+          s=s.replace('<application','<application android:usesCleartextTraffic="true"',1)
+          open(p,'w',encoding='utf8').write(s)
+          print(s)
+          PY
+          cat >> android/build.gradle.kts <<'KTS'
+
+          subprojects {
+              tasks.configureEach {
+                  if (name.startsWith("lintVital") || name.startsWith("lintAnalyze") || name.startsWith("lintReport")) { enabled = false }
+              }
+          }
+          KTS
+          if [ -z "$SQ_KEYSTORE_B64" ] || [ -z "$SQ_STORE_PASS" ] || [ -z "$SQ_KEY_ALIAS" ] || [ -z "$SQ_KEY_PASS" ]; then echo '::error::أسرار التوقيع ناقصة'; exit 1; fi
+          echo "$SQ_KEYSTORE_B64" | base64 -d > android/app/release.keystore
+          cat >> android/app/build.gradle.kts <<'KTS'
+
+          android {
+              signingConfigs {
+                  create("sq") {
+                      storeFile = file("release.keystore")
+                      storePassword = System.getenv("SQ_STORE_PASS")
+                      keyAlias = System.getenv("SQ_KEY_ALIAS")
+                      keyPassword = System.getenv("SQ_KEY_PASS")
+                  }
+              }
+              buildTypes {
+                  getByName("release") { signingConfig = signingConfigs.getByName("sq") }
+              }
+          }
+          KTS
+      - name: Deps, icons, analyze
+        working-directory: studio_app
+        run: |
+          flutter pub get
+          dart run flutter_launcher_icons
+          flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: Build APK
+        working-directory: studio_app
+        env:
+          SQ_STORE_PASS: ${{ secrets.SQ_STORE_PASS }}
+          SQ_KEY_ALIAS: ${{ secrets.SQ_KEY_ALIAS }}
+          SQ_KEY_PASS: ${{ secrets.SQ_KEY_PASS }}
+        run: flutter build apk --release --split-per-abi --build-number=${{ github.run_number }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qareeb-studio-apk
+          path: studio_app/build/app/outputs/flutter-apk/*.apk
+      - name: Publish release (main only)
+        if: github.ref == 'refs/heads/main'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp studio_app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk qareeb-studio.apk
+          gh release create "studio-${{ github.run_number }}" qareeb-studio.apk --title "ستوديو قريب #${{ github.run_number }}" --notes "تطبيق ستوديو قريب لصناعة الصور الترويجية."
