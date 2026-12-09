@@ -84,7 +84,7 @@
   // ---------------------------------------------------------------- الأيقونات
   var P2D = {};
   var M3 = { wrench: 'wrench', bolt: 'high-voltage', snow: 'snowflake', sun: 'sun', hammer: 'hammer', roller: 'paintbrush', drop: 'droplet', car: 'automobile', phone: 'mobile-phone', truck: 'delivery-truck', broom: 'broom', scissors: 'scissors', key: 'key', plug: 'electric-plug', gear: 'gear', house: 'house', users: 'busts-in-silhouette', star: 'star', check: 'check-mark-button', pin: 'round-pushpin', shield: 'locked', clock: 'alarm-clock', call: 'telephone-receiver', bulb: 'light-bulb', cap: 'graduation-cap', fan: 'snowflake', battery: 'battery', screwdriver: 'screwdriver', toolbox: 'toolbox', wallet: 'money-bag', megaphone: 'megaphone', handshake: 'handshake', rocket: 'rocket', gift: 'wrapped-gift', chat: 'memo', magnify: 'magnifying-glass-tilted-left', user: 'busts-in-silhouette', trend: 'chart-increasing', coins: 'coin', tag: 'bullseye', sparkle: 'sparkles' };
-  var CUR = { set: '3d', custom: null, imgs: {} };
+  var CUR = { set: '3d', custom: null, imgs: {}, D: null, pos: { x: 0, y: 0, z: 1 } };
   function icon(c, key, x, y, s, main, layer, layerA) {
     var im = key === '__c' ? CUR.custom : (CUR.set === '3d' ? CUR.imgs[key] : null);
     if (im) {
@@ -206,6 +206,7 @@
     r2.addColorStop(0, hexA(th.acc, .20)); r2.addColorStop(1, hexA(th.acc, 0));
     c.fillStyle = r2; c.fillRect(0, 0, W, H);
     c.fillStyle = c.createPattern(noise(), 'repeat'); c.globalAlpha = .5; c.fillRect(0, 0, W, H); c.globalAlpha = 1;
+    if (CUR.D && CUR.D.photo && CUR.D.photoMode === 'bg') photoBg(c, W, H);
   }
   function glass(c, x, y, w, h, r, a) {
     a = a == null ? .2 : a;
@@ -218,10 +219,31 @@
     s.addColorStop(0, 'rgba(255,255,255,.75)'); s.addColorStop(.5, 'rgba(255,255,255,.12)'); s.addColorStop(1, 'rgba(255,255,255,.35)');
     c.lineWidth = Math.max(2, Math.min(w, h) * .012); c.strokeStyle = s; rr(c, x, y, w, h, r); c.stroke();
   }
+  /* موضع الصورة داخل الإطار: تكبير z وإزاحة x,y (من -1 إلى 1) */
+  function placeImg(im, x, y, w, h) {
+    var p = CUR.pos || { x: 0, y: 0, z: 1 }, z = Math.max(1, +p.z || 1), k = Math.max(w / im.width, h / im.height) * z, iw = im.width * k, ih = im.height * k;
+    var ox = x + (w - iw) / 2 - (+p.x || 0) * (iw - w) / 2, oy = y + (h - ih) / 2 - (+p.y || 0) * (ih - h) / 2;
+    return [ox, oy, iw, ih];
+  }
   function cover(c, im, x, y, w, h, r) {
     c.save(); rr(c, x, y, w, h, r); c.clip();
-    var s = Math.max(w / im.width, h / im.height), iw = im.width * s, ih = im.height * s;
-    c.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); c.restore();
+    var q = placeImg(im, x, y, w, h); c.drawImage(im, q[0], q[1], q[2], q[3]); c.restore();
+  }
+  /* صورة الخلفية الكاملة (فوق الشريط السفلي) مع تعتيم بلون القالب */
+  function photoBg(c, W, H) {
+    var D = CUR.D, L = layout(W, H), th = D.th, dim = D.dim == null ? .6 : D.dim;
+    cover(c, D.photo, 0, 0, W, L.fy, 0);
+    var g = c.createLinearGradient(0, 0, 0, L.fy);
+    g.addColorStop(0, hexA(th.c2, Math.min(.95, dim + .3))); g.addColorStop(.5, hexA(th.c1, dim * .35)); g.addColorStop(1, hexA(th.c2, Math.min(.95, dim + .25)));
+    c.fillStyle = g; c.fillRect(0, 0, W, L.fy);
+  }
+  /* خطوط مائلة في الزاوية العليا (لمسة من الإعلانات المرجعية) */
+  function stripes(c, L, D) {
+    var w = L.W * .26, h = L.W * .075, x0 = L.W - w, n = 4;
+    c.save(); c.beginPath(); c.rect(x0, 0, w, h); c.clip();
+    c.fillStyle = 'rgba(255,255,255,.92)';
+    for (var i = 0; i < n; i++) { var x = x0 + i * w * .17; c.beginPath(); c.moveTo(x + h, 0); c.lineTo(x + h + w * .09, 0); c.lineTo(x + w * .09, h); c.lineTo(x, h); c.closePath(); c.fill(); }
+    c.restore();
   }
   function pill(c, x, y, w, h, fill, text, color, fm, size, weight) {
     c.save();
@@ -383,8 +405,7 @@
     c.fillStyle = '#fff'; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill(); c.restore();
     if (D.photo && D.photoMode === 'card') {
       c.save(); c.beginPath(); c.arc(cx, cy, r * .94, 0, 7); c.clip();
-      var im = D.photo, sc = Math.max(r * 1.88 / im.width, r * 1.88 / im.height);
-      c.drawImage(im, cx - im.width * sc / 2, cy - im.height * sc / 2, im.width * sc, im.height * sc); c.restore();
+      var q = placeImg(D.photo, cx - r * .94, cy - r * .94, r * 1.88, r * 1.88); c.drawImage(D.photo, q[0], q[1], q[2], q[3]); c.restore();
     } else if (D.icons) icon(c, D.icon, cx - r * .62, cy - r * .62, r * 1.24, D.th.c1, D.th.acc, .75);
     // أقمار صغيرة على الحلقات
     if (D.icons) [[-0.7, D.sat1], [0.25, D.sat2]].forEach(function (a, k) {
@@ -400,11 +421,6 @@
   T.ghost = function (c, L, D, R) {
     background(c, L.W, L.H, D.th, { gx: .25, gy: .7 });
     var H = L.hero, F = D.F;
-    if (D.photo && D.photoMode === 'bg') {
-      cover(c, D.photo, 0, 0, L.W, L.fy, 0);
-      var g = c.createLinearGradient(0, 0, 0, L.fy); g.addColorStop(0, hexA(D.th.c2, .88)); g.addColorStop(.55, hexA(D.th.c1, .5)); g.addColorStop(1, hexA(D.th.c2, .85));
-      c.fillStyle = g; c.fillRect(0, 0, L.W, L.fy);
-    }
     // الكلمة العملاقة
     var word = D.ghost || '', gs = L.W * (L.k === 'l' ? .5 : .62), gw = L.k === 'l' ? H.w * 1.05 : L.W * .96;
     c.save(); c.font = '800 ' + gs + 'px ' + F.head; c.direction = 'rtl'; c.textAlign = 'center';
@@ -473,7 +489,7 @@
     c.save(); c.beginPath(); c.moveTo(ax, ay + ah); c.lineTo(ax, ay + aw / 2); c.arc(cx, ay + aw / 2, aw / 2, Math.PI, 0); c.lineTo(ax + aw, ay + ah); c.closePath();
     var g = c.createLinearGradient(0, ay, 0, ay + ah); g.addColorStop(0, 'rgba(255,255,255,.34)'); g.addColorStop(1, 'rgba(255,255,255,.06)');
     c.fillStyle = g; c.fill(); c.lineWidth = Math.max(2, aw * .012); c.strokeStyle = 'rgba(255,255,255,.7)'; c.stroke();
-    if (D.photo && D.photoMode === 'card') { c.clip(); var im = D.photo, sc = Math.max(aw / im.width, ah / im.height); c.drawImage(im, cx - im.width * sc / 2, ay + ah / 2 - im.height * sc / 2, im.width * sc, im.height * sc); }
+    if (D.photo && D.photoMode === 'card') { c.clip(); var q = placeImg(D.photo, ax, ay, aw, ah); c.drawImage(D.photo, q[0], q[1], q[2], q[3]); }
     c.restore();
     if (!(D.photo && D.photoMode === 'card') && D.icons) {
       var s = aw * .72, sy = ay + ah * .5 - s / 2;
@@ -495,6 +511,87 @@
     footer(c, L, D, 'band', R.play);
   };
 
+  function wrapLines(c, text, maxW, maxLines) {
+    var words = String(text || '').split(/\s+/).filter(Boolean), lines = [], cur = '';
+    words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (c.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
+    if (cur) lines.push(cur);
+    return lines.slice(0, maxLines || 3);
+  }
+
+  // 6) سينمائي: صورة (أو أيقونة بإضاءة) بملء الإطار مع عنوان قوي وخطوط الزاوية
+  T.photo = function (c, L, D, R) {
+    background(c, L.W, L.H, D.th, { gx: .3, gy: .6 });
+    var H = L.hero, F = D.F;
+    if (!D.photo && D.icons) {
+      var s = Math.min(H.w * .62, H.h * .78), cx = H.x + H.w * .5, cy = H.y + H.h * .42;
+      var gl = c.createRadialGradient(cx, cy, 0, cx, cy, s * .75); gl.addColorStop(0, hexA(D.th.acc, .45)); gl.addColorStop(1, hexA(D.th.acc, 0));
+      c.fillStyle = gl; c.fillRect(0, 0, L.W, L.fy);
+      icon(c, D.icon, cx - s / 2, cy - s / 2, s, '#fff', '#fff', .3);
+      [[D.sat1, cx - s * .78, cy - s * .55], [D.sat2, cx + s * .5, cy - s * .12]].forEach(function (a) {
+        var q = s * .3; glass(c, a[1], a[2], q, q, q * .3, .22); icon(c, a[0], a[1] + q * .16, a[2] + q * .16, q * .68, '#fff', '#fff', .3);
+      });
+    }
+    stripes(c, L, D); logo(c, L, D, R.logo);
+    var hb = head(c, L, D); cta(c, L, D, null, hb);
+    var tags = D.chips.filter(Boolean).slice(0, 3), fs = Math.round(L.W * (L.k === 'l' ? .026 : .034));
+    if (tags.length) {
+      var ws = tags.map(function (t) { return pillW(c, t, F.head, fs, 800, fs * .8); }), tt = ws.reduce(function (q, w) { return q + w; }, 0) + (tags.length - 1) * fs * .5;
+      var x = (L.k === 'l' ? H.x + H.w / 2 : L.W - L.m) + (L.k === 'l' ? tt / 2 : 0), ty = L.cta.y - fs * 3.2;
+      tags.forEach(function (t, i) { x -= ws[i]; pill(c, x, ty, ws[i], fs * 1.9, D.th.acc, t, D.th.ink, F.head, fs, 800); x -= fs * .5; });
+    }
+    footer(c, L, D, 'band', R.play);
+  };
+
+  // 7) المحور: أيقونة مركزية تحيط بها ست خدمات في دوائر رفيعة
+  T.hub = function (c, L, D, R) {
+    background(c, L.W, L.H, D.th, { gx: .5, gy: .5 });
+    logo(c, L, D, R.logo);
+    var hb = head(c, L, D); cta(c, L, D, null, hb);
+    var H = L.hero, F = D.F, cx = H.x + H.w / 2, cy = H.y + H.h / 2, nr = Math.min(H.w, H.h) * .155, rx = H.w / 2 - nr * 1.05, ry = H.h / 2 - nr * 1.05;
+    var items = D.chips.filter(Boolean).slice(0, 6), ang = [-90, -30, 30, 90, 150, 210];
+    var pts = items.map(function (t, i) { var a = ang[i] * Math.PI / 180; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, t]; });
+    // خطوط الوصل
+    pts.forEach(function (p) {
+      var dx = p[0] - cx, dy = p[1] - cy, d = Math.sqrt(dx * dx + dy * dy), ux = dx / d, uy = dy / d, s0 = nr * 1.5, s1 = d - nr;
+      c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = Math.max(2, L.W * .0026); c.beginPath(); c.moveTo(cx + ux * s0, cy + uy * s0); c.lineTo(cx + ux * s1, cy + uy * s1); c.stroke();
+      c.save(); c.shadowColor = D.th.acc; c.shadowBlur = nr * .3; c.fillStyle = D.th.acc; c.beginPath(); c.arc(cx + ux * s1, cy + uy * s1, nr * .08, 0, 7); c.fill(); c.restore();
+    });
+    // المركز
+    var cs = nr * 2.5; glass(c, cx - cs / 2, cy - cs / 2, cs, cs, cs * .26, .26);
+    if (D.photo && D.photoMode === 'card') cover(c, D.photo, cx - cs / 2 + cs * .04, cy - cs / 2 + cs * .04, cs * .92, cs * .92, cs * .22);
+    else if (D.icons) icon(c, D.icon, cx - cs * .36, cy - cs * .36, cs * .72, '#fff', '#fff', .3);
+    // الدوائر
+    var fs = Math.round(nr * .33);
+    pts.forEach(function (p) {
+      c.save(); c.shadowColor = 'rgba(4,18,60,.3)'; c.shadowBlur = nr * .3; c.fillStyle = 'rgba(255,255,255,.12)'; c.beginPath(); c.arc(p[0], p[1], nr, 0, 7); c.fill(); c.restore();
+      c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = Math.max(2.5, L.W * .003); c.beginPath(); c.arc(p[0], p[1], nr, 0, 7); c.stroke();
+      c.font = '800 ' + fs + 'px ' + F.head; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = '#fff';
+      var ln = wrapLines(c, p[2], nr * 1.55, 3), y0 = p[1] - (ln.length - 1) * fs * .62 + fs * .3;
+      ln.forEach(function (t, i) { c.fillText(t, p[0], y0 + i * fs * 1.25); });
+    });
+    footer(c, L, D, 'band', R.play);
+  };
+
+  // 8) البطاقات: أسطر زجاجية متتالية (خطوات أو مزايا) بأيقونة لكل سطر
+  T.cards = function (c, L, D, R) {
+    background(c, L.W, L.H, D.th, { gx: .75, gy: .35 });
+    logo(c, L, D, R.logo);
+    var hb = head(c, L, D); cta(c, L, D, null, hb);
+    var H = L.hero, F = D.F, rows = D.chips.filter(Boolean).slice(0, 4), n = rows.length || 1, gap = H.h * .035;
+    var rh = Math.min((H.h - gap * (n - 1)) / n, L.W * .2), tot = rh * n + gap * (n - 1), y0 = H.y + (H.h - tot) / 2, keys = [D.icon, D.sat1, D.sat2, 'check'];
+    rows.forEach(function (t, i) {
+      var off = (i % 2 ? -1 : 1) * H.w * .015, x = H.x + off, w = H.w - Math.abs(off) * 2, y = y0 + i * (rh + gap);
+      glass(c, x, y, w, rh, rh * .3, .2);
+      var q = rh * .66, ix = x + w - rh * .17 - q;
+      c.save(); c.fillStyle = 'rgba(255,255,255,.96)'; c.shadowColor = 'rgba(3,15,55,.3)'; c.shadowBlur = q * .2; c.beginPath(); c.arc(ix + q / 2, y + rh / 2, q / 2, 0, 7); c.fill(); c.restore();
+      if (D.icons) icon(c, keys[i], ix + q * .14, y + rh / 2 - q * .36, q * .72, D.th.c1, D.th.acc, .75);
+      var fs = Math.round(rh * .3), tw = ix - x - rh * .3; c.font = '800 ' + fs + 'px ' + F.head; c.direction = 'rtl';
+      while (c.measureText(t).width > tw && fs > 14) { fs -= 2; c.font = '800 ' + fs + 'px ' + F.head; }
+      c.textAlign = 'right'; c.textBaseline = 'alphabetic'; c.fillStyle = '#fff'; c.fillText(t, ix - rh * .2, y + rh / 2 + fs * .32);
+    });
+    footer(c, L, D, 'band', R.play);
+  };
+
   // ---------------------------------------------------------------- الواجهة العامة
   SQS.FONTS = FONTS; SQS.THEMES = THEMES; SQS.SIZES = SIZES; SQS.TEMPLATES = T; SQS.loadFont = loadFont;
   SQS.render = function (cv, D) {
@@ -502,9 +599,11 @@
     var c = cv.getContext('2d'), L = layout(W, H);
     D.F = { head: fam(D.headFont), body: fam(D.bodyFont) };
     D.th = Object.assign({}, THEMES[D.theme] || THEMES.blue);
+    CUR.D = D; CUR.pos = D.pos || { x: 0, y: 0, z: 1 };
+    if ((D.layout === 'photo' || D.layout === 'cards') && D.photo) D.photoMode = 'bg';
     CUR.set = D.iconSet || '3d'; CUR.custom = D.customImg || null; CUR.imgs = {};
     if (CUR.custom) D.icon = '__c';
-    var need = [D.icon, D.sat1, D.sat2].filter(function (k) { return k && k !== '__c'; });
+    var need = [D.icon, D.sat1, D.sat2, 'check'].filter(function (k) { return k && k !== '__c'; });
     return Promise.all(need.map(function (k) { return img('assets/3d/' + (M3[k] || k) + '.png').then(function (i) { CUR.imgs[k] = i; }); })).then(function () {
       return Promise.all([loadFont(D.headFont), loadFont(D.bodyFont), img('assets/logo.png'), img('assets/play.png')]);
     }).then(function (r) {
