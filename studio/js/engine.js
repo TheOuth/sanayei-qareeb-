@@ -305,14 +305,24 @@
       c.fillStyle = g; c.fillRect(0, y, W, Math.max(5, h * .05));
     }
     var cy = y + h / 2 + (band ? h * .02 : 0), m = L.m * .8;
-    // اليمين: أيقونة بلاي + الرابط
-    var ps = h * .5;
+    // اليمين: أيقونة بلاي + نص «متوفر على Google Play» بمساحة أوسع
+    var ps = h * .54;
     if (play) c.drawImage(play, W - m - ps, cy - ps / 2, ps, ps);
-    c.font = '800 ' + Math.round(h * .27) + 'px ' + F.head; c.direction = 'ltr'; c.textAlign = 'right'; c.textBaseline = 'alphabetic';
-    c.fillStyle = ink; c.fillText(D.site || '', W - m - ps - h * .14, cy + h * .09);
     if (D.playText) {
-      c.font = '500 ' + Math.round(h * .15) + 'px ' + F.body; c.direction = 'rtl'; c.globalAlpha = .75;
-      c.fillText(D.playText, W - m - ps - h * .14, cy - h * .15); c.globalAlpha = 1;
+      var pl = String(D.playText).replace(/\s+(Google)/, '\n$1').split('\n'), pf = Math.round(h * (pl.length > 1 ? .19 : .21));
+      c.font = '700 ' + pf + 'px ' + F.head; c.direction = 'rtl'; c.textAlign = 'right'; c.textBaseline = 'alphabetic'; c.fillStyle = ink;
+      pl.forEach(function (t, i) { c.fillText(t, W - m - ps - h * .14, cy + pf * .35 + (i - (pl.length - 1) / 2) * pf * 1.25); });
+    }
+    // الوسط: أيقونة الويب + الرابط
+    var sf = Math.round(h * .25), gs = h * .3;
+    c.font = '800 ' + sf + 'px ' + F.head; c.direction = 'ltr'; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    var sw = c.measureText(D.site || '').width, gx = W / 2 - (sw + gs + h * .12) / 2, gcy = cy;
+    if (D.site) {
+      c.strokeStyle = band ? th.c1 : '#fff'; c.lineWidth = Math.max(2, gs * .09);
+      c.beginPath(); c.arc(gx + gs / 2, gcy, gs / 2, 0, 7); c.stroke();
+      c.beginPath(); c.ellipse(gx + gs / 2, gcy, gs * .2, gs / 2, 0, 0, 7); c.stroke();
+      c.beginPath(); c.moveTo(gx, gcy); c.lineTo(gx + gs, gcy); c.stroke();
+      c.fillStyle = ink; c.fillText(D.site, gx + gs + h * .12, gcy + sf * .35);
     }
     // اليسار: كلمة قريب فوق أيقونات التواصل
     var ds = h * .34, gap = h * .09, keys = ['fb', 'ig', 'x', 'tt', 'wa'].filter(function (k) { return D.social.indexOf(k) > -1; });
