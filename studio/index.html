@@ -12,64 +12,95 @@
 <link rel="stylesheet" href="studio.css">
 </head>
 <body>
-<header class="top"><img src="assets/logo.png" alt=""><h1>ستوديو قريب</h1><button id="gear" class="ic" aria-label="الإعدادات">⚙️</button></header>
-<main>
-  <section class="stage"><canvas id="cv"></canvas><div id="busy" class="busy">جارٍ الرسم…</div></section>
+<header class="top"><img src="assets/logo.png" alt=""><h1>ستوديو قريب</h1><button id="gear" class="ic" aria-label="الإعدادات">⚙</button></header>
 
-  <section class="card">
-    <div class="seg" id="aud"><button data-a="c" class="on">للزبائن</button><button data-a="p">لمقدّمي الخدمة</button></div>
-    <label>القالب<select id="tpl"></select></label>
-    <label>المقاس<select id="size"></select></label>
-  </section>
-
-  <section class="card">
-    <h2>النصوص <small>كلها قابلة للتعديل — ضع نجمتين حول الكلمة الملوّنة: *قريب*</small></h2>
-    <label>العنوان<textarea id="head" rows="2"></textarea></label>
-    <label>السطر الداعم<textarea id="sub" rows="2"></textarea></label>
-    <label>زر الدعوة<input id="cta"></label>
-    <div class="row3"><label>وسم 1<input id="c0"></label><label>وسم 2<input id="c1"></label><label>وسم 3<input id="c2"></label></div>
-    <div class="row3" id="more" hidden><label>وسم 4<input id="c3"></label><label>وسم 5<input id="c4"></label><label>وسم 6<input id="c5"></label></div>
-    <label>الكلمة العملاقة (قالب الكلمة)<input id="ghost"></label>
-    <label>تمطيط حروف الكلمة الملوّنة <b id="kv">0</b><input id="kash" type="range" min="0" max="4" step="1" value="0"></label>
-  </section>
-
-  <section class="card">
-    <h2>الشريط السفلي</h2>
-    <label>رابط الموقع<input id="site" dir="ltr"></label>
-    <div class="row2"><label>الكلمة فوق أيقونات التواصل<input id="label"></label><label>نص جوجل بلاي (اختياري)<input id="playText"></label></div>
-    <div class="chk" id="soc"></div>
-  </section>
-
-  <section class="card">
-    <h2>الشكل</h2>
-    <div class="sw" id="themes"></div>
-    <div class="chk"><label><input type="checkbox" id="icons"> الأيقونات</label><label><input type="checkbox" id="logo"> شعار قريب</label></div>
-    <label>نوع الأيقونات<select id="iset"><option value="3d">ثلاثية الأبعاد</option><option value="line">خطّية بسيطة</option></select></label>
-    <label>أيقونة بديلة لهذه المهنة<input type="file" id="iconImg" accept="image/*"></label>
-    <button id="rmIcon" class="ghost" hidden>إزالة الأيقونة البديلة</button>
-    <label>صورة اختيارية<input type="file" id="photo" accept="image/*"></label>
-    <label>مكان الصورة<select id="pmode"><option value="card">داخل بطاقة</option><option value="bg">خلفية كاملة</option></select></label>
-    <div id="pctl" hidden>
-      <label>تكبير الصورة <b id="zv">100</b>%<input id="pz" type="range" min="100" max="300" step="5" value="100"></label>
-      <label>إزاحة أفقية<input id="px" type="range" min="-100" max="100" step="1" value="0"></label>
-      <label>إزاحة رأسية<input id="py" type="range" min="-100" max="100" step="1" value="0"></label>
-      <label id="dimw">تعتيم الخلفية <b id="dv">60</b>%<input id="pd" type="range" min="0" max="90" step="5" value="60"></label>
-      <p class="hint">يمكنك أيضًا سحب الصورة بإصبعك على المعاينة، وتكبيرها بعجلة الفأرة.</p>
-      <button id="pReset" class="ghost" type="button">إعادة ضبط الموضع</button>
+<div class="shell">
+  <section class="preview">
+    <div class="stage"><canvas id="cv"></canvas><div id="sel" class="sel" hidden></div><div id="busy" class="busy">جارٍ الرسم…</div></div>
+    <div class="selbar">
+      <span id="selHint" class="selhint">اسحب أي نص على المعاينة لتحريكه</span>
+      <span id="selCtl" class="selctl" hidden><b id="selName"></b>
+        <button id="sMinus" type="button" aria-label="تصغير">A−</button><button id="sPlus" type="button" aria-label="تكبير">A+</button><button id="sReset" type="button" aria-label="إعادة">↺</button><button id="sDone" type="button" aria-label="تم">✓</button></span>
     </div>
-    <button id="rmPhoto" class="ghost" hidden>إزالة الصورة</button>
   </section>
-</main>
-<div class="bar"><button id="dl" class="go">تحميل الصورة PNG</button><button id="sh" class="go alt" hidden>مشاركة</button></div><div id="toast" class="toast" hidden></div>
+
+  <section class="controls">
+    <nav class="tabs" id="tabs">
+      <button data-t="tpl" class="on"><i>▦</i>القالب</button>
+      <button data-t="txt"><i>✎</i>النصوص</button>
+      <button data-t="img"><i>▣</i>الصورة</button>
+      <button data-t="look"><i>◐</i>الألوان</button>
+      <button data-t="ftr"><i>≡</i>الشريط</button>
+    </nav>
+
+    <div class="pane" data-p="tpl">
+      <div class="seg" id="aud"><button data-a="c" class="on">للزبائن</button><button data-a="p">لمقدّمي الخدمة</button></div>
+      <label>القالب <small id="tplCount"></small>
+        <div class="pick"><button id="prev" type="button" aria-label="السابق">›</button><select id="tpl"></select><button id="next" type="button" aria-label="التالي">‹</button><button id="rand" type="button" aria-label="عشوائي">⚄</button></div>
+      </label>
+      <div class="lbl">المقاس</div>
+      <div class="seg" id="sizes"></div>
+      <button id="resetTpl" class="link" type="button">إرجاع نصوص هذا القالب كما كانت</button>
+    </div>
+
+    <div class="pane" data-p="txt" hidden>
+      <p class="hint">للكلمة الملوّنة ضع حولها نجمتين: <b dir="ltr">*قريب*</b></p>
+      <label>العنوان<textarea id="head" rows="2"></textarea></label>
+      <label>السطر الداعم<textarea id="sub" rows="2"></textarea></label>
+      <label>زر الدعوة<input id="cta"></label>
+      <div id="chipBox" class="grid2"></div>
+      <label id="ghostW">الكلمة الكبيرة في الخلفية<input id="ghost"></label>
+      <label>تمطيط حروف الكلمة الملوّنة <b id="kv">0</b><input id="kash" type="range" min="0" max="4" step="1" value="0"></label>
+      <p class="hint">لتحريك أي نص: اسحبه على المعاينة بإصبعك، ولتكبيره أو تصغيره اضغط A+ أو A−.</p>
+    </div>
+
+    <div class="pane" data-p="img" hidden>
+      <div class="lbl">صورة الخلفية أو البطاقة</div>
+      <label class="upl"><input type="file" id="photo" accept="image/*"><span>＋ اختر صورة من الجهاز</span></label>
+      <div id="pctl" hidden>
+        <div class="seg" id="pmodeSeg"><button data-m="card" class="on">داخل بطاقة</button><button data-m="bg">خلفية كاملة</button></div>
+        <label>تكبير <b id="zv">100</b>%<input id="pz" type="range" min="100" max="300" step="5" value="100"></label>
+        <label>يمين / يسار<input id="px" type="range" min="-100" max="100" step="1" value="0"></label>
+        <label>أعلى / أسفل<input id="py" type="range" min="-100" max="100" step="1" value="0"></label>
+        <label id="dimw">تعتيم الخلفية <b id="dv">60</b>%<input id="pd" type="range" min="0" max="90" step="5" value="60"></label>
+        <p class="hint">اسحب الصورة على المعاينة (في المكان الفارغ) لتحريكها.</p>
+        <div class="row2"><button id="pReset" class="btn2" type="button">إعادة الموضع</button><button id="rmPhoto" class="btn2 danger" type="button">إزالة الصورة</button></div>
+      </div>
+      <div class="lbl">الأيقونات</div>
+      <div class="seg" id="iconSeg"><button data-i="3d" class="on">ثلاثية الأبعاد</button><button data-i="line">خطّية</button><button data-i="off">بدون</button></div>
+      <label class="upl"><input type="file" id="iconImg" accept="image/*"><span>＋ أيقونة بديلة لهذا القالب</span></label>
+      <button id="rmIcon" class="btn2 danger" type="button" hidden>إزالة الأيقونة البديلة</button>
+    </div>
+
+    <div class="pane" data-p="look" hidden>
+      <div class="lbl">لون القالب</div>
+      <div class="sw" id="themes"></div>
+      <div class="lbl">الشعار</div>
+      <div class="chk"><label><input type="checkbox" id="logo"> شعار قريب</label><label><input type="checkbox" id="brandOn"> الاسم بجانبه</label></div>
+      <label>الاسم بجانب الشعار<input id="brand"></label>
+    </div>
+
+    <div class="pane" data-p="ftr" hidden>
+      <label>رابط الموقع<input id="site" dir="ltr"></label>
+      <label>الكلمة فوق أيقونات التواصل<input id="label"></label>
+      <label>نص جوجل بلاي<input id="playText"></label>
+      <div class="lbl">وسائل التواصل الظاهرة</div>
+      <div class="chk" id="soc"></div>
+      <p class="hint">هذه الإعدادات تنطبق على كل القوالب وتُحفظ في الجهاز.</p>
+    </div>
+  </section>
+</div>
+
+<div class="bar"><button id="dl" class="go">تحميل الصورة</button><button id="sh" class="go alt" hidden>مشاركة</button></div>
+<div id="toast" class="toast" hidden></div>
 
 <div id="sheet" class="sheet" hidden>
-  <div class="panel">
+  <div class="sheetp">
     <h2>الإعدادات <button class="ic" id="x">✕</button></h2>
     <label>خط العناوين<select id="hf"></select></label>
     <label>خط النصوص<select id="bf"></select></label>
     <div id="fprev" class="fprev">تسريب مويه؟ <span>قريب</span> يلحقك</div>
-    <label>المقاس الافتراضي<select id="dsize"></select></label>
-    <p class="hint">الخطوط والاختيارات تُحفظ على هذا الجهاز وتُستخدم في كل القوالب.</p>
+    <p class="hint">الخطوط تُحفظ على هذا الجهاز وتُستخدم في كل القوالب.</p>
   </div>
 </div>
 <script src="js/icons.js"></script>

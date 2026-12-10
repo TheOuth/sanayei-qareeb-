@@ -47,9 +47,9 @@
 
   // ---------------------------------------------------------------- مقاسات فيسبوك
   var SIZES = {
-    p: { w: 1080, h: 1350, n: 'عمودي 4:5 — 1080×1350 (يظهر كاملًا في الفيسبوك)' },
-    s: { w: 1080, h: 1080, n: 'مربع 1:1 — 1080×1080' },
-    l: { w: 1200, h: 630, n: 'أفقي — 1200×630' }
+    p: { w: 1080, h: 1350, n: 'عمودي 4:5', d: '1080×1350' },
+    s: { w: 1080, h: 1080, n: 'مربع 1:1', d: '1080×1080' },
+    l: { w: 1200, h: 630, n: 'أفقي', d: '1200×630' }
   };
 
   // ---------------------------------------------------------------- أدوات عامة
@@ -84,6 +84,13 @@
   // ---------------------------------------------------------------- الأيقونات
   var P2D = {};
   var M3 = { wrench: 'wrench', bolt: 'high-voltage', snow: 'snowflake', sun: 'sun', hammer: 'hammer', roller: 'paintbrush', drop: 'droplet', car: 'automobile', phone: 'mobile-phone', truck: 'delivery-truck', broom: 'broom', scissors: 'scissors', key: 'key', plug: 'electric-plug', gear: 'gear', house: 'house', users: 'busts-in-silhouette', star: 'star', check: 'check-mark-button', pin: 'round-pushpin', shield: 'locked', clock: 'alarm-clock', call: 'telephone-receiver', bulb: 'light-bulb', cap: 'graduation-cap', fan: 'snowflake', battery: 'battery', screwdriver: 'screwdriver', toolbox: 'toolbox', wallet: 'money-bag', megaphone: 'megaphone', handshake: 'handshake', rocket: 'rocket', gift: 'wrapped-gift', chat: 'memo', magnify: 'magnifying-glass-tilted-left', user: 'busts-in-silhouette', trend: 'chart-increasing', coins: 'coin', tag: 'bullseye', sparkle: 'sparkles' };
+  var HITS = [];
+  /* تحريك العناصر: D.off[id] = {x,y,s} (x وy كنسبة من العرض/الارتفاع، s مقياس) */
+  function applyOff(c, id, bb) {
+    var D = CUR.D, o = (D.off && D.off[id]) || {}, s = o.s || 1, dx = (o.x || 0) * CUR.W, dy = (o.y || 0) * CUR.H, cx = bb.x + bb.w / 2, cy = bb.y + bb.h / 2;
+    c.translate(dx, dy); c.translate(cx, cy); c.scale(s, s); c.translate(-cx, -cy);
+    HITS.push({ id: id, x: cx + dx - bb.w * s / 2, y: cy + dy - bb.h * s / 2, w: bb.w * s, h: bb.h * s });
+  }
   var CUR = { set: '3d', custom: null, imgs: {}, D: null, pos: { x: 0, y: 0, z: 1 } };
   function icon(c, key, x, y, s, main, layer, layerA) {
     var im = key === '__c' ? CUR.custom : (CUR.set === '3d' ? CUR.imgs[key] : null);
@@ -284,20 +291,19 @@
   function head(c, L, D, align) {
     var h = L.head, F = D.F;
     align = align || h.align;
-    var r1 = textBlock(c, D.head, {
+    var ho = {
       x: h.x, y: h.y, w: h.w, align: align, size: L.headSize * (D.headScale || 1), min: 40, maxLines: L.k === 'l' ? 4 : 3, lh: 1.12,
       color: '#fff', acc: D.th.acc, fam: F.head, weight: D.headWeight || 800, kash: D.kash, shadow: 'rgba(3,15,55,.35)',
       maxH: L.k === 'l' ? L.fy * .46 : L.head.h * .68, balance: align === 'center'
-    });
-    var y = h.y + r1.h + L.W * .018;
-    var sub;
+    };
+    c.save(); var m0 = textBlock(c, D.head, Object.assign({}, ho, { color: 'transparent', shadow: null })); c.restore();
+    c.save(); applyOff(c, 'head', { x: h.x, y: h.y, w: h.w, h: m0.h }); textBlock(c, D.head, ho); c.restore();
+    var y = h.y + m0.h + L.W * .018;
     if (D.sub) {
       var sw = h.w * (align === 'center' ? .88 : .94), sx = align === 'center' ? h.x + (h.w - sw) / 2 : align === 'right' ? h.x + h.w - sw : h.x;
-      textBlock(c, D.sub, {
-        x: sx, y: y, w: sw, align: align, size: L.subSize, min: 18, maxLines: L.k === 'l' ? 2 : 3, lh: 1.5,
-        color: 'rgba(255,255,255,.92)', fam: F.body, weight: 500, acc: D.th.acc, balance: true
-      });
-      sub = textBlock(c, D.sub, { x: 0, y: -999, w: sw, align: 'right', size: L.subSize, min: 18, maxLines: L.k === 'l' ? 2 : 3, lh: 1.5, color: 'transparent', fam: F.body, weight: 500, balance: true });
+      var so = { x: sx, y: y, w: sw, align: align, size: L.subSize, min: 18, maxLines: L.k === 'l' ? 2 : 3, lh: 1.5, color: 'rgba(255,255,255,.92)', fam: F.body, weight: 500, acc: D.th.acc, balance: true };
+      var sub = textBlock(c, D.sub, { x: 0, y: -999, w: sw, align: 'right', size: L.subSize, min: 18, maxLines: L.k === 'l' ? 2 : 3, lh: 1.5, color: 'transparent', fam: F.body, weight: 500, balance: true });
+      c.save(); applyOff(c, 'sub', { x: sx, y: y, w: sw, h: sub.h }); textBlock(c, D.sub, so); c.restore();
       y += sub.h;
     }
     return y;
@@ -308,13 +314,18 @@
     var F = D.F, size = Math.round(L.ctaH * .46), w = pillW(c, D.cta, F.head, size, 800, L.ctaH * .6), a = L.cta;
     var x = align === 'center' ? a.x + (a.w - w) / 2 : a.x + a.w - w;
     if (L.k === 'l') x = a.x + a.w - w;
-    pill(c, x, a.y, w, L.ctaH, D.th.acc, D.cta, D.th.ink, F.head, size, 800);
+    c.save(); applyOff(c, 'cta', { x: x, y: a.y, w: w, h: L.ctaH }); pill(c, x, a.y, w, L.ctaH, D.th.acc, D.cta, D.th.ink, F.head, size, 800); c.restore();
   }
   function logo(c, L, D, im) {
     if (!D.showLogo || !im) return;
-    var s = L.logo; c.save();
+    var s = L.logo, x = L.m * .75, y = L.m * .6; c.save();
     c.shadowColor = 'rgba(4,18,60,.35)'; c.shadowBlur = s * .3; c.shadowOffsetY = s * .1;
-    rr(c, L.m * .75, L.m * .6, s, s, s * .24); c.clip(); c.drawImage(im, L.m * .75, L.m * .6, s, s); c.restore();
+    rr(c, x, y, s, s, s * .24); c.clip(); c.drawImage(im, x, y, s, s); c.restore();
+    if (D.brand) {
+      c.save(); c.font = '800 ' + Math.round(s * .56) + 'px ' + D.F.head; c.direction = 'rtl'; c.textAlign = 'left'; c.textBaseline = 'middle';
+      c.fillStyle = '#fff'; c.shadowColor = 'rgba(4,18,60,.45)'; c.shadowBlur = s * .22; c.shadowOffsetY = s * .05;
+      c.fillText(D.brand, x + s + s * .2, y + s * .52); c.restore();
+    }
   }
   // الشريط السفلي: الرابط + أيقونة جوجل بلاي يمينًا، وكلمة «قريب» فوق أيقونات التواصل يسارًا
   function footer(c, L, D, mode, play) {
@@ -327,35 +338,37 @@
       c.fillStyle = g; c.fillRect(0, y, W, Math.max(5, h * .05));
     }
     var cy = y + h / 2 + (band ? h * .02 : 0), m = L.m * .8;
-    // اليمين: أيقونة بلاي + نص «متوفر على Google Play» بمساحة أوسع
+    c.textBaseline = 'middle';
+    // اليمين: أيقونة بلاي + نص «متوفر على Google Play»، كلها على محور أفقي واحد
     var ps = h * .54;
     if (play) c.drawImage(play, W - m - ps, cy - ps / 2, ps, ps);
     if (D.playText) {
-      var pl = String(D.playText).replace(/\s+(Google)/, '\n$1').split('\n'), pf = Math.round(h * (pl.length > 1 ? .19 : .21));
-      c.font = '700 ' + pf + 'px ' + F.head; c.direction = 'rtl'; c.textAlign = 'right'; c.textBaseline = 'alphabetic'; c.fillStyle = ink;
-      pl.forEach(function (t, i) { c.fillText(t, W - m - ps - h * .14, cy + pf * .35 + (i - (pl.length - 1) / 2) * pf * 1.25); });
+      var pl = String(D.playText).replace(/\s+(Google)/, '\n$1').split('\n'), pf = Math.round(h * (pl.length > 1 ? .19 : .21)), lh = pf * 1.22;
+      c.font = '700 ' + pf + 'px ' + F.head; c.direction = 'rtl'; c.textAlign = 'right'; c.fillStyle = ink;
+      pl.forEach(function (t, i) { c.fillText(t, W - m - ps - h * .14, cy + (i - (pl.length - 1) / 2) * lh); });
     }
     // الوسط: أيقونة الويب + الرابط
     var sf = Math.round(h * .25), gs = h * .3;
-    c.font = '800 ' + sf + 'px ' + F.head; c.direction = 'ltr'; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-    var sw = c.measureText(D.site || '').width, gx = W / 2 - (sw + gs + h * .12) / 2, gcy = cy;
+    c.font = '800 ' + sf + 'px ' + F.head; c.direction = 'ltr'; c.textAlign = 'left';
+    var sw = c.measureText(D.site || '').width, gx = W / 2 - (sw + gs + h * .12) / 2;
     if (D.site) {
       c.strokeStyle = band ? th.c1 : '#fff'; c.lineWidth = Math.max(2, gs * .09);
-      c.beginPath(); c.arc(gx + gs / 2, gcy, gs / 2, 0, 7); c.stroke();
-      c.beginPath(); c.ellipse(gx + gs / 2, gcy, gs * .2, gs / 2, 0, 0, 7); c.stroke();
-      c.beginPath(); c.moveTo(gx, gcy); c.lineTo(gx + gs, gcy); c.stroke();
-      c.fillStyle = ink; c.fillText(D.site, gx + gs + h * .12, gcy + sf * .35);
+      c.beginPath(); c.arc(gx + gs / 2, cy, gs / 2, 0, 7); c.stroke();
+      c.beginPath(); c.ellipse(gx + gs / 2, cy, gs * .2, gs / 2, 0, 0, 7); c.stroke();
+      c.beginPath(); c.moveTo(gx, cy); c.lineTo(gx + gs, cy); c.stroke();
+      c.fillStyle = ink; c.fillText(D.site, gx + gs + h * .12, cy + sf * .04);
     }
-    // اليسار: كلمة قريب فوق أيقونات التواصل
-    var ds = h * .34, gap = h * .09, keys = ['fb', 'ig', 'x', 'tt', 'wa'].filter(function (k) { return D.social.indexOf(k) > -1; });
-    var total = keys.length * ds + (keys.length - 1) * gap, x0 = m;
-    c.font = '800 ' + Math.round(h * .22) + 'px ' + F.head; c.direction = 'rtl'; c.textAlign = 'left'; c.fillStyle = ink;
-    c.fillText(D.label || '', x0, cy - h * .06);
+    // اليسار: كلمة قريب فوق أيقونات التواصل، الكتلة كلها متوسّطة عموديًا
+    var ds = h * .32, gap = h * .09, lf = Math.round(h * .2), lg = h * .07, keys = ['fb', 'ig', 'x', 'tt', 'wa'].filter(function (k) { return D.social.indexOf(k) > -1; });
+    var bh = (D.label ? lf + lg : 0) + ds, top = cy - bh / 2, x0 = m;
+    if (D.label) { c.font = '800 ' + lf + 'px ' + F.head; c.direction = 'rtl'; c.textAlign = 'left'; c.fillStyle = ink; c.fillText(D.label, x0, top + lf / 2); }
+    var iy = top + (D.label ? lf + lg : 0) + ds / 2;
     keys.forEach(function (k, i) {
       var cx0 = x0 + i * (ds + gap);
-      c.fillStyle = band ? th.c1 : 'rgba(255,255,255,.95)'; c.beginPath(); c.arc(cx0 + ds / 2, cy + h * .22, ds / 2, 0, 7); c.fill();
-      icon(c, k, cx0 + ds * .24, cy + h * .22 - ds / 2 + ds * .24, ds * .52, band ? '#fff' : th.c2);
+      c.fillStyle = band ? th.c1 : 'rgba(255,255,255,.95)'; c.beginPath(); c.arc(cx0 + ds / 2, iy, ds / 2, 0, 7); c.fill();
+      icon(c, k, cx0 + ds * .24, iy - ds * .26, ds * .52, band ? '#fff' : th.c2);
     });
+    c.textBaseline = 'alphabetic';
   }
 
   // ---------------------------------------------------------------- القوالب
@@ -426,7 +439,7 @@
     c.save(); c.font = '800 ' + gs + 'px ' + F.head; c.direction = 'rtl'; c.textAlign = 'center';
     var mw = c.measureText(word).width; gs *= gw / mw;
     c.font = '800 ' + gs + 'px ' + F.head; c.fillStyle = 'rgba(255,255,255,.12)';
-    c.translate(0, 0); c.fillText(word, L.k === 'l' ? H.x + H.w / 2 : L.W / 2, H.y + H.h * .62 + gs * .2); c.restore();
+    var gx = L.k === 'l' ? H.x + H.w / 2 : L.W / 2, gy = H.y + H.h * .62 + gs * .2; applyOff(c, 'ghost', { x: gx - gw / 2, y: gy - gs * .8, w: gw, h: gs * 1.1 }); c.fillText(word, gx, gy); c.restore();
     logo(c, L, D, R.logo);
     var hb = head(c, L, D); cta(c, L, D, null, hb);
     var cx = H.x + H.w / 2, cy = H.y + H.h * .48, s = Math.min(H.w * .66, H.h * .8);
@@ -594,12 +607,13 @@
 
   // ---------------------------------------------------------------- الواجهة العامة
   SQS.FONTS = FONTS; SQS.THEMES = THEMES; SQS.SIZES = SIZES; SQS.TEMPLATES = T; SQS.loadFont = loadFont;
+  SQS.hits = function () { return HITS.slice(); };
   SQS.render = function (cv, D) {
     var S = SIZES[D.size] || SIZES.p, W = S.w, H = S.h; cv.width = W; cv.height = H;
     var c = cv.getContext('2d'), L = layout(W, H);
     D.F = { head: fam(D.headFont), body: fam(D.bodyFont) };
     D.th = Object.assign({}, THEMES[D.theme] || THEMES.blue);
-    CUR.D = D; CUR.pos = D.pos || { x: 0, y: 0, z: 1 };
+    CUR.W = W; CUR.H = H; HITS.length = 0; CUR.D = D; CUR.pos = D.pos || { x: 0, y: 0, z: 1 };
     if ((D.layout === 'photo' || D.layout === 'cards') && D.photo) D.photoMode = 'bg';
     CUR.set = D.iconSet || '3d'; CUR.custom = D.customImg || null; CUR.imgs = {};
     if (CUR.custom) D.icon = '__c';
