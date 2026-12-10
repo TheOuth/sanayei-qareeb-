@@ -88,11 +88,17 @@
   /* تحريك العناصر: D.off[id] = {x,y,s} (x وy كنسبة من العرض/الارتفاع، s مقياس) */
   function applyOff(c, id, bb) {
     var D = CUR.D, o = (D.off && D.off[id]) || {}, s = o.s || 1, dx = (o.x || 0) * CUR.W, dy = (o.y || 0) * CUR.H, cx = bb.x + bb.w / 2, cy = bb.y + bb.h / 2;
-    c.translate(dx, dy); c.translate(cx, cy); c.scale(s, s); c.translate(-cx, -cy);
-    HITS.push({ id: id, x: cx + dx - bb.w * s / 2, y: cy + dy - bb.h * s / 2, w: bb.w * s, h: bb.h * s });
+    c.translate(dx, dy); c.translate(cx, cy); if (o.r) c.rotate(o.r * Math.PI / 180); c.scale(s, s); c.translate(-cx, -cy);
+    if (o.h) c.globalAlpha = 0; else if (o.a != null && o.a < 1) c.globalAlpha *= o.a;
+    HITS.push({ id: id, x: cx + dx - bb.w * s / 2, y: cy + dy - bb.h * s / 2, w: bb.w * s, h: bb.h * s, hid: !!o.h });
   }
   var CUR = { set: '3d', custom: null, imgs: {}, D: null, pos: { x: 0, y: 0, z: 1 } };
   function icon(c, key, x, y, s, main, layer, layerA) {
+    var D = CUR.D, id = !D ? null : (key === D.icon || key === '__c') ? 'icon' : key === D.sat1 ? 'sat1' : key === D.sat2 ? 'sat2' : null;
+    if (!id) return icon0(c, key, x, y, s, main, layer, layerA);
+    c.save(); applyOff(c, id, { x: x, y: y, w: s, h: s }); icon0(c, key, x, y, s, main, layer, layerA); c.restore();
+  }
+  function icon0(c, key, x, y, s, main, layer, layerA) {
     var im = key === '__c' ? CUR.custom : (CUR.set === '3d' ? CUR.imgs[key] : null);
     if (im) {
       var k = Math.min(s / im.width, s / im.height), w = im.width * k, h = im.height * k;
@@ -319,6 +325,7 @@
   function logo(c, L, D, im) {
     if (!D.showLogo || !im) return;
     var s = L.logo, x = L.m * .75, y = L.m * .6; c.save();
+    applyOff(c, 'logo', { x: x, y: y, w: s * (D.brand ? 3.2 : 1), h: s });
     c.shadowColor = 'rgba(4,18,60,.35)'; c.shadowBlur = s * .3; c.shadowOffsetY = s * .1;
     rr(c, x, y, s, s, s * .24); c.clip(); c.drawImage(im, x, y, s, s); c.restore();
     if (D.brand) {

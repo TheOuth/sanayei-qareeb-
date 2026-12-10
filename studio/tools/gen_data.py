@@ -124,6 +124,9 @@ C_VAR = [
  ('ثلاث خطوات\nو*{n}* عندك', 'من الطلب إلى التنفيذ بكل سهولة عبر تطبيق قريب', None),
  ('اختر الأفضل\nفي *{n}*', 'اطّلع على تقييمات الزبائن والشارات واختر الأنسب لك', ['تقييمات','شارات','ملفات حقيقية']),
  ('{n} في أي وقت؟\n*قريب* يوفّرها', 'مقدّمو خدمة جاهزون بالقرب منك، اطلب الآن', ['الآن','قريب','بسهولة']),
+ ('{n} مستعجل؟\n*قريب* يلحقك', 'أقرب مقدّم خدمة متاح الآن في منطقتك', ['متاح الآن','سريع','قريب']),
+ ('وفّر وقتك\nفي طلب *{n}*', 'لا اتصالات كثيرة ولا بحث طويل، اختر وتواصل مباشرة', ['وقت أقل','اختيار أسهل','تواصل مباشر']),
+ ('*{n}* بثقة\nوبدون قلق', 'ملفات حقيقية وشارات وتقييمات تساعدك تختار صح', ['ملفات حقيقية','شارات','تقييمات']),
 ]
 P_VAR = [
  None,  # الصيغة الأولى من القائمة PH
@@ -131,6 +134,9 @@ P_VAR = [
  ('انضم كـ*{n}*\nفي ثلاث خطوات', 'سجّل في قريب وابدأ باستقبال الطلبات القريبة منك', None),
  ('ابنِ *سمعتك*\nكـ{n} بالتقييمات', 'كل عمل ناجح يرفع تقييمك ويقرّبك من الشارات', ['تقييمات','شارات','ثقة']),
  ('زبائن {n}\n*يبحثون عنك*', 'كن أول من يظهر لهم عند البحث في منطقتك', ['ظهور','قرب','طلبات']),
+ ('طلبات *{n}*\nتنتظرك', 'فعّل ملفك في قريب وتلقَّ الطلبات القريبة منك', ['طلبات','قريبة','فعّل ملفك']),
+ ('اعرض *أعمالك*\nكـ{n}', 'أضف صورك ووصف خدماتك ودع عملك يتحدث عنك', ['صور','وصف','أعمال']),
+ ('اعمل *بوقتك*\nكـ{n}', 'تحدد أوقاتك ومنطقتك وخدماتك بنفسك', ['وقتك','منطقتك','خدماتك']),
 ]
 PH = [
  ('هل أنت *{n}*؟\nالزبائن يبحثون عنك','سجّل في قريب وخلّي الزبائن القريبين منك يتواصلوا معاك',['ملفك','زبائن قريبين','تقييمات']),
@@ -149,29 +155,29 @@ def lay_for(k, n, aud):
     return L
 k = 0
 for i,(n,noun,ic,s1,s2,h,sub,chips,gh) in enumerate(R):
-    for v in range(5):
+    for v in range(8):
         if v == 0: hd, sb, ch = h, sub, chips
         else:
             hd, sb, ch = C_VAR[v]; hd = hd.format(n=n); sb = sb.format(n=n)
             if ch is None: ch = [t.format(n=n) for t in CROWS]
-        lay = lay_for(i*5+v, n, 'c')
+        lay = lay_for(i*8+v, n, 'c')
         if v == 2: lay = 'cards'
         if lay == 'hub': ch = ITEMS[n]
         if lay == 'cards' and v != 2: lay = 'glass'
         if lay == 'cards' and v == 2: ch = [t.format(n=n) for t in CROWS]
-        out.append(dict(a='c',g=n,n=n+' · '+['المشكلة','بضغطة زر','الخطوات','الأفضل','في أي وقت'][v],icon=ic,sat1=s1,sat2=s2,layout=lay,theme=TH[(i+v*3)%10],head=hd,sub=sb,ghost=gh,chips=ch,cta='حمّل تطبيق قريب'))
+        out.append(dict(a='c',g=n,n=n+' · '+['المشكلة','بضغطة زر','الخطوات','الأفضل','في أي وقت','مستعجل','وفّر وقتك','بثقة'][v],icon=ic,sat1=s1,sat2=s2,layout=lay,theme=TH[(i+v*3)%10],head=hd,sub=sb,ghost=gh,chips=ch,cta='حمّل تطبيق قريب'))
 for i,(n,noun,ic,s1,s2,h,sub,chips,gh) in enumerate(R):
-    for v in range(5):
+    for v in range(8):
         if v == 0: hd, sb, ch = PH[i%6]; hd = hd.format(n=noun); sb = sb.format(n=noun)
         else:
             hd, sb, ch = P_VAR[v]; hd = hd.format(n=noun); sb = sb.format(n=noun)
             if ch is None: ch = PROWS
-        lay = lay_for(i*5+v+3, n, 'p')
+        lay = lay_for(i*8+v+3, n, 'p')
         if v == 2: lay = 'cards'
         if lay == 'hub': ch = ITEMS[n]
         if lay == 'cards' and v != 2: lay = 'trio'
         if lay == 'cards' and v == 2: ch = PROWS
-        out.append(dict(a='p',g=noun,n=noun+' · '+['دعوة','الدخل','الخطوات','السمعة','الزبائن'][v],icon=ic,sat1=s1,sat2=s2,layout=lay,theme=TH[(i*3+4+v*2)%10],head=hd,sub=sb,ghost=gh,chips=ch,cta='سجّل الآن في قريب'))
+        out.append(dict(a='p',g=noun,n=noun+' · '+['دعوة','الدخل','الخطوات','السمعة','الزبائن','طلبات','أعمالك','وقتك'][v],icon=ic,sat1=s1,sat2=s2,layout=lay,theme=TH[(i*3+4+v*2)%10],head=hd,sub=sb,ghost=gh,chips=ch,cta='سجّل الآن في قريب'))
 # قوالب عامة بلا مهنة
 GC = [
  ('عن قريب','أي خدمة تحتاجها\n*قريب* منك','مقدّمو الخدمة الأقرب إليك، تتواصل معهم مباشرة','house','star','handshake','arch',['سباكة','كهرباء','نجارة']),

@@ -19,7 +19,8 @@ with sync_playwright() as p:
             d = pg.evaluate("document.querySelector('#cv').toDataURL('image/png')")
             open(f'{OUT}/t{i}{sz}.png','wb').write(base64.b64decode(d.split(',')[1]))
     pg.screenshot(path=f'{OUT}/ui.png')
-    for t in ['txt','img','look','ftr']:
+    pg.evaluate('SQS.debug.go(0)'); pg.click('#tabs button[data-t=tpl]'); pg.wait_for_timeout(300); pg.screenshot(path=f'{OUT}/ui_tpl.png')
+    for t in ['txt','img','look']:
         pg.click(f'#tabs button[data-t={t}]'); pg.wait_for_timeout(200); pg.screenshot(path=f'{OUT}/ui_{t}.png')
     # اختبار السحب
     pg.click('#tabs button[data-t=tpl]'); pg.evaluate("SQS.debug.go(0)"); pg.wait_for_timeout(600)
@@ -31,5 +32,9 @@ with sync_playwright() as p:
     h2 = pg.evaluate("SQS.hits().filter(h=>h.id=='head')[0]")
     print('drag dy canvas px:', h2['y']-hit['y'])
     pg.screenshot(path=f'{OUT}/ui_drag.png')
+    pg.click('#tabs button[data-t=els]'); pg.click('#elList button[data-e=icon]'); pg.fill('#eR','-20'); pg.dispatch_event('#eR','input'); pg.click('.dpad button[data-d=u]'); pg.click('#elList button[data-e=cta]'); pg.click('#eHide'); pg.wait_for_timeout(500)
+    pg.screenshot(path=f'{OUT}/ui_els.png')
+    pg.click('#gear'); pg.wait_for_timeout(400); pg.screenshot(path=f'{OUT}/ui_set.png', full_page=False)
+    pg.click('#back')
     print('ERR', errs)
     b.close()

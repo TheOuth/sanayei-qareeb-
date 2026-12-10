@@ -1,5 +1,5 @@
 // يخزّن الملفات للعمل بدون إنترنت. غيّر رقم النسخة عند أي تحديث.
-var V = 'sqs-v3', ROOT = ['./', 'index.html', 'studio.css', 'js/engine.js', 'js/data.js', 'js/icons.js', 'js/app.js', 'manifest.webmanifest', 'assets/logo.png', 'assets/play.png'];
+var V = 'sqs-v4', ROOT = ['./', 'index.html', 'studio.css', 'js/engine.js', 'js/data.js', 'js/icons.js', 'js/app.js', 'manifest.webmanifest', 'assets/logo.png', 'assets/play.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(V).then(function (c) { return c.addAll(ROOT); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return x !== V; }).map(function (x) { return caches.delete(x); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {
