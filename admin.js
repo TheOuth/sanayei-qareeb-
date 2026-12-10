@@ -610,7 +610,7 @@
     var res;
     try { res = await db.adminProviders(code, { q: f.q || '', status: f.status || '', service: f.service || '', city: f.city || '', limit: 1000, offset: 0 }); } catch (e) { return fail(e); }
     var head = ['الاسم', 'الهاتف', 'الواتساب', 'الخدمات', 'الولاية', 'المدينة', 'الحي', 'الحالة', 'الخبرة', 'سعر الكشف', 'التقييم', 'عدد التقييمات', 'ناجحة', 'فاشلة', 'طلبات الأسبوع', 'إجمالي الطلبات', 'تاريخ التسجيل', 'ملاحظة'];
-    var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+    var q = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
     var lines = [head.map(q).join(',')].concat(res.items.map(function (p) {
       return [p.name, p.phone, p.whatsapp, U.svcNames(p.services), SQ.stateName(p.state_id), SQ.cityName(p.city_id), p.hood, (STATUS[p.status] || [p.status])[0], p.experience, p.price, p.rating == null ? '' : p.rating, p.rating_n, p.ok, p.fail, p.requests_week, p.requests_total, fmtDate(p.created), p.admin_note].map(q).join(',');
     }));

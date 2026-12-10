@@ -134,7 +134,7 @@
   U.avatar = function (photo, name, size) {
     var s = size || 56, p = String(photo || ''), ini = esc((String(name || '').trim().charAt(0)) || '?');
     var style = 'width:' + s + 'px;height:' + s + 'px;font-size:' + Math.round(s * .42) + 'px';
-    if (/^data:image/.test(p) || /^https?:/.test(p)) return '<span class="av" style="' + style + '"><span class="av-i">' + ini + '</span><img src="' + esc(p) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>';
+    if (/^data:image\/(png|jpe?g|webp|gif);base64,/.test(p) || /^https:\/\//.test(p)) return '<span class="av" style="' + style + '"><span class="av-i">' + ini + '</span><img src="' + esc(p) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>';
     return '<span class="av" style="' + style + '"><span class="av-i">' + ini + '</span></span>';
   };
   U._p = {};

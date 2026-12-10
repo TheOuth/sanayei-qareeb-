@@ -10,3 +10,20 @@ ErrorDocument 404 /404.html
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
+
+# رؤوس الأمان (تعمل مع Apache؛ إن كان الخادم nginx فقط انظر SECURITY.md)
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "geolocation=(self), camera=(), microphone=(), payment=()"
+  Header always set Strict-Transport-Security "max-age=31536000"
+</IfModule>
+# لا فهرسة للمجلدات، ومنع الوصول للملفات المخفية وملفات SQL والنسخ الاحتياطية
+Options -Indexes
+<FilesMatch "(^\.(?!well-known)|\.(sql|bak|old|orig|log|md|txt)$)">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^robots\.txt$">
+  Require all granted
+</FilesMatch>

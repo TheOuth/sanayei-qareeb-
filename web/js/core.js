@@ -238,7 +238,7 @@
   M.load = function () {
     return Promise.all([fetch('data/geo.json').then(function (r) { return r.json(); }), fetch('data/meta.json').then(function (r) { return r.json(); })]).then(function (a) {
       M.states = a[0];
-      M.cats = a[1].categories; M.keywords = a[1].keywords || {};
+      M.cats = a[1].categories; M.cats.forEach(function (c) { if (!/^#[0-9A-Fa-f]{6}$/.test(String(c.color || ''))) c.color = '#2E92F5'; }); M.keywords = a[1].keywords || {};
       setServices(a[1].services, true);
       var c = S.cacheGet('services'); if (c) setServices(c);
       var cc = S.cacheGet('cfg'); if (cc) M.cfg = cc;
