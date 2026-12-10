@@ -111,15 +111,15 @@
     var ic = (window.ICONS || {})[key]; if (!ic) return;
     var k = ic.p.map(function (p) { return p[0]; }).join('|');
     var vb = ic.vb.split(' ').map(Number), sc = s / vb[2];
-    c.save(); c.translate(x, y); c.scale(sc, sc);
+    var baseA = c.globalAlpha; c.save(); c.translate(x, y); c.scale(sc, sc);
     ic.p.forEach(function (p, i) {
       var path = P2D[key + i] || (P2D[key + i] = new Path2D(p[0]));
       var isLayer = p[1] < 1;
-      c.globalAlpha = isLayer ? (layerA == null ? .35 : layerA) : 1;
+      c.globalAlpha = baseA * (isLayer ? (layerA == null ? .35 : layerA) : 1);
       c.fillStyle = isLayer ? (layer || main) : main;
       c.fill(path);
     });
-    c.restore(); c.globalAlpha = 1;
+    c.restore();
   }
 
   // ---------------------------------------------------------------- النص العربي
@@ -190,19 +190,21 @@
       if ((!tooW && !tooH) || size <= (o.min || 20)) break;
       size -= 2;
     }
+    if (o.measure) return { h: lines.length * lh, size: size, lines: lines.length };
     c.textBaseline = 'alphabetic'; c.textAlign = 'right';
+    var baseA = c.globalAlpha;
     c.save();
     if (o.shadow) { c.shadowColor = o.shadow; c.shadowBlur = size * .25; c.shadowOffsetY = size * .08; }
     var y = o.y + size * .86;
     lines.forEach(function (l) {
       var xr = o.align === 'center' ? o.x + o.w / 2 + l.w / 2 : o.align === 'left' ? o.x + l.w : o.x + o.w;
       l.t.forEach(function (t) {
-        c.fillStyle = t.a ? (o.acc || o.color) : o.color; c.globalAlpha = o.alpha == null ? 1 : o.alpha;
+        c.fillStyle = t.a ? (o.acc || o.color) : o.color; c.globalAlpha = baseA * (o.alpha == null ? 1 : o.alpha);
         c.fillText(t.w, xr, y); xr -= t.m + ((l.t[l.t.indexOf(t) + 1] || {}).g ? 0 : sp);
       });
       y += lh;
     });
-    c.restore(); c.globalAlpha = 1;
+    c.restore();
     return { h: lines.length * lh, size: size, lines: lines.length };
   }
 
@@ -298,17 +300,17 @@
     var h = L.head, F = D.F;
     align = align || h.align;
     var ho = {
-      x: h.x, y: h.y, w: h.w, align: align, size: L.headSize * (D.headScale || 1), min: 40, maxLines: L.k === 'l' ? 4 : 3, lh: 1.12,
-      color: '#fff', acc: D.th.acc, fam: F.head, weight: D.headWeight || 800, kash: D.kash, shadow: 'rgba(3,15,55,.35)',
+      x: h.x, y: h.y, w: h.w, align: align, size: L.headSize * (D.headScale || 1), min: 40, maxLines: L.k === 'l' ? 4 : 3, lh: 1.26,
+      color: D.tc || '#fff', acc: D.hl || D.th.acc, fam: F.head, weight: D.headWeight || 800, kash: D.kash, shadow: 'rgba(3,15,55,.35)',
       maxH: L.k === 'l' ? L.fy * .46 : L.head.h * .68, balance: align === 'center'
     };
-    c.save(); var m0 = textBlock(c, D.head, Object.assign({}, ho, { color: 'transparent', shadow: null })); c.restore();
+    c.save(); var m0 = textBlock(c, D.head, Object.assign({}, ho, { measure: true, shadow: null })); c.restore();
     c.save(); applyOff(c, 'head', { x: h.x, y: h.y, w: h.w, h: m0.h }); textBlock(c, D.head, ho); c.restore();
     var y = h.y + m0.h + L.W * .018;
     if (D.sub) {
       var sw = h.w * (align === 'center' ? .88 : .94), sx = align === 'center' ? h.x + (h.w - sw) / 2 : align === 'right' ? h.x + h.w - sw : h.x;
-      var so = { x: sx, y: y, w: sw, align: align, size: L.subSize, min: 18, maxLines: L.k === 'l' ? 2 : 3, lh: 1.5, color: 'rgba(255,255,255,.92)', fam: F.body, weight: 500, acc: D.th.acc, balance: true };
-      var sub = textBlock(c, D.sub, { x: 0, y: -999, w: sw, align: 'right', size: L.subSize, min: 18, maxLines: L.k === 'l' ? 2 : 3, lh: 1.5, color: 'transparent', fam: F.body, weight: 500, balance: true });
+      var so = { x: sx, y: y, w: sw, align: align, size: L.subSize, min: 18, maxLines: L.k === 'l' ? 2 : 3, lh: 1.5, color: D.sc || 'rgba(255,255,255,.92)', fam: F.body, weight: 500, acc: D.hl || D.th.acc, balance: true };
+      var sub = textBlock(c, D.sub, { x: 0, y: -999, w: sw, align: 'right', size: L.subSize, min: 18, maxLines: L.k === 'l' ? 2 : 3, lh: 1.5, measure: true, fam: F.body, weight: 500, balance: true });
       c.save(); applyOff(c, 'sub', { x: sx, y: y, w: sw, h: sub.h }); textBlock(c, D.sub, so); c.restore();
       y += sub.h;
     }
@@ -320,7 +322,7 @@
     var F = D.F, size = Math.round(L.ctaH * .46), w = pillW(c, D.cta, F.head, size, 800, L.ctaH * .6), a = L.cta;
     var x = align === 'center' ? a.x + (a.w - w) / 2 : a.x + a.w - w;
     if (L.k === 'l') x = a.x + a.w - w;
-    c.save(); applyOff(c, 'cta', { x: x, y: a.y, w: w, h: L.ctaH }); pill(c, x, a.y, w, L.ctaH, D.th.acc, D.cta, D.th.ink, F.head, size, 800); c.restore();
+    c.save(); applyOff(c, 'cta', { x: x, y: a.y, w: w, h: L.ctaH }); pill(c, x, a.y, w, L.ctaH, (D.hl || D.th.acc), D.cta, D.th.ink, F.head, size, 800); c.restore();
   }
   function logo(c, L, D, im) {
     if (!D.showLogo || !im) return;
@@ -401,7 +403,7 @@
       if (D.icons) icon(c, a[2], a[0] + sm * .2, a[1] + sm * .14, sm * .6, '#fff', '#fff', .3);
       if (a[3]) {
         var fs = Math.round(sm * .17), w = pillW(c, a[3], F.head, fs, 800, sm * .12);
-        pill(c, a[0] + (sm - w) / 2, a[1] + sm - fs * .9, w, fs * 1.9, D.th.acc, a[3], D.th.ink, F.head, fs, 800);
+        pill(c, a[0] + (sm - w) / 2, a[1] + sm - fs * .9, w, fs * 1.9, (D.hl || D.th.acc), a[3], D.th.ink, F.head, fs, 800);
       }
     });
     footer(c, L, D, 'band', R.play);
@@ -495,7 +497,7 @@
     if (tags.length) {
       var ws = tags.map(function (t) { return pillW(c, t, F.head, fs, 800, fs * .8); }), tt = ws.reduce(function (a, b) { return a + b; }, 0) + (tags.length - 1) * fs * .5;
       var x = cx + tt / 2, ty = Math.min(cy + big / 2 + fs * .6, L.cta.y - fs * 2.6);
-      tags.forEach(function (t, i) { x -= ws[i]; pill(c, x, ty, ws[i], fs * 1.9, D.th.acc, t, D.th.ink, F.head, fs, 800); x -= fs * .5; });
+      tags.forEach(function (t, i) { x -= ws[i]; pill(c, x, ty, ws[i], fs * 1.9, (D.hl || D.th.acc), t, D.th.ink, F.head, fs, 800); x -= fs * .5; });
     }
     footer(c, L, D, 'band', R.play);
   };
@@ -526,7 +528,7 @@
       var ws = tags.map(function (t) { return pillW(c, t, F.head, fs, 800, fs * .8); }), tt = ws.reduce(function (q, w) { return q + w; }, 0) + (tags.length - 1) * fs * .4;
       while (tags.length > 1 && tt > aw * 1.3) { tags.pop(); ws.pop(); tt = ws.reduce(function (q, w) { return q + w; }, 0) + (tags.length - 1) * fs * .4; }
       var x = cx + tt / 2, py = ay + ah - fs * 1.1;
-      tags.forEach(function (t, i) { x -= ws[i]; pill(c, x, py, ws[i], fs * 1.9, D.th.acc, t, D.th.ink, F.head, fs, 800); x -= fs * .4; });
+      tags.forEach(function (t, i) { x -= ws[i]; pill(c, x, py, ws[i], fs * 1.9, (D.hl || D.th.acc), t, D.th.ink, F.head, fs, 800); x -= fs * .4; });
     }
     footer(c, L, D, 'band', R.play);
   };
@@ -557,7 +559,7 @@
     if (tags.length) {
       var ws = tags.map(function (t) { return pillW(c, t, F.head, fs, 800, fs * .8); }), tt = ws.reduce(function (q, w) { return q + w; }, 0) + (tags.length - 1) * fs * .5;
       var x = (L.k === 'l' ? H.x + H.w / 2 : L.W - L.m) + (L.k === 'l' ? tt / 2 : 0), ty = L.cta.y - fs * 3.2;
-      tags.forEach(function (t, i) { x -= ws[i]; pill(c, x, ty, ws[i], fs * 1.9, D.th.acc, t, D.th.ink, F.head, fs, 800); x -= fs * .5; });
+      tags.forEach(function (t, i) { x -= ws[i]; pill(c, x, ty, ws[i], fs * 1.9, (D.hl || D.th.acc), t, D.th.ink, F.head, fs, 800); x -= fs * .5; });
     }
     footer(c, L, D, 'band', R.play);
   };

@@ -19,7 +19,7 @@
   <section class="preview">
     <div class="stage"><canvas id="cv"></canvas><div id="sel" class="sel" hidden></div><div id="busy" class="busy">جارٍ الرسم…</div></div>
     <div class="selbar">
-      <span id="selHint" class="selhint">اسحب أي عنصر على المعاينة لتحريكه</span>
+      <span id="selHint" class="selhint">اسحب أي عنصر لتحريكه</span><button id="full" type="button" class="fullb">⛶ معاينة كاملة</button>
       <span id="selCtl" class="selctl" hidden><b id="selName"></b>
         <button id="sMinus" type="button" aria-label="تصغير">A−</button><button id="sPlus" type="button" aria-label="تكبير">A+</button><button id="sReset" type="button" aria-label="إعادة">↺</button><button id="sDone" type="button" aria-label="تم">✓</button></span>
     </div>
@@ -47,12 +47,17 @@
     </div>
 
     <div class="pane" data-p="txt" hidden>
-      <p class="hint">للكلمة الملوّنة ضع حولها نجمتين: <b dir="ltr">*قريب*</b></p>
       <label>العنوان<textarea id="head" rows="2"></textarea></label>
+      <div class="wl">اضغط على كلمة لتلوينها 👇</div><div id="hW" class="words"></div>
       <label>السطر الداعم<textarea id="sub" rows="2"></textarea></label>
+      <div id="sW" class="words"></div>
       <label>زر الدعوة<input id="cta"></label>
       <div id="chipBox" class="grid2"></div>
       <label id="ghostW">الكلمة الكبيرة في الخلفية<input id="ghost"></label>
+      <div class="lbl">الألوان</div>
+      <div class="colrow"><span>الكلمة المميزة والأزرار</span><div id="hlSw" class="cs"></div></div>
+      <div class="colrow"><span>لون العنوان</span><div id="tcSw" class="cs"></div></div>
+      <div class="colrow"><span>لون السطر الداعم</span><div id="scSw" class="cs"></div></div>
     </div>
 
     <div class="pane" data-p="els" hidden>
@@ -135,6 +140,7 @@
     <p class="about">ستوديو قريب · الإصدار 3 · <span id="tcount"></span></p>
   </div>
 </div>
+<div id="fullv" class="fullv" hidden><img id="fullImg" alt=""><button id="fullX" class="ic" type="button">✕</button></div>
 <div id="toast" class="toast" hidden></div>
 <script src="js/icons.js"></script>
 <script src="js/engine.js"></script>
