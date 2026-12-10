@@ -569,7 +569,7 @@
       var b = e.target.closest('[data-act]');
       if (b) {
         var r = find(b.getAttribute('data-i')), a = b.getAttribute('data-act'); if (!r) return;
-        if (a === 'cancel') cancel(r); else if (a === 'call') location.href = 'tel:' + r.phone; else if (a === 'wa') wa(r); else if (a === 'rate') rate(r);
+        if (a === 'cancel') cancel(r); else if (a === 'call') location.href = 'tel:' + String(r.phone || '').replace(/[^\d+]/g, ''); else if (a === 'wa') wa(r); else if (a === 'rate') rate(r);
         return;
       }
       if (c.hasAttribute('data-dash')) ctx.go('/dash'); else ctx.go('/p/' + encodeURIComponent(c.getAttribute('data-p')));
