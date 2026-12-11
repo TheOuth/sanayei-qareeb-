@@ -294,18 +294,19 @@
     L.ctaH = Math.round(Math.min(W, 1080) * (asp > 1.5 ? .085 : .078));
     if (asp > 1.5) {
       L.k = 'l';
-      L.head = { x: W * .47, y: m * .9, w: W * .53 - m, align: 'right' };
+      L.head = { x: W * .47, y: m * .5 + Math.round(W * .042 * 1.24) + m * .15, w: W * .53 - m, align: 'right' };
       L.hero = { x: m, y: m * .8, w: W * .42 - m, h: L.fy - m * 1.6 };
       L.cta = { x: W * .47, y: L.fy - m * .55 - L.ctaH, w: W * .53 - m };
-      L.headSize = 64; L.subSize = 27; L.logo = Math.round(W * .06);
+      L.headSize = 58; L.subSize = 26; L.logo = Math.round(W * .042);
     } else {
       L.k = asp < .9 ? 'p' : 's';
       var hz = H * .335;
-      L.head = { x: m, y: m * 1.5, w: W - m * 2, h: hz - m, align: 'right' };
+      var hy = m * .55 + Math.round(W * .07 * 1.24) + m * .4;
+      L.head = { x: m, y: hy, w: W - m * 2, h: hz + m * .5 - hy, align: 'right' };
       var y0 = H * (L.k === 'p' ? .385 : .385);
       L.cta = { x: m, y: L.fy - m * .6 - L.ctaH, w: W - m * 2 };
       L.hero = { x: m, y: y0, w: W - m * 2, h: L.cta.y - y0 - m * .4 };
-      L.headSize = L.k === 'p' ? 116 : 96; L.subSize = L.k === 'p' ? 40 : 34; L.logo = Math.round(W * .085);
+      L.headSize = L.k === 'p' ? 116 : 96; L.subSize = L.k === 'p' ? 40 : 34; L.logo = Math.round(W * .07);
     }
     return L;
   }
@@ -316,7 +317,7 @@
     align = align || h.align;
     var ho = {
       x: h.x, y: h.y, w: h.w, align: align, size: L.headSize * (D.headScale || 1), min: 40, maxLines: L.k === 'l' ? 4 : 3, lh: 1.26,
-      color: D.tc || '#fff', acc: D.hl || D.th.acc, fam: F.head, weight: D.headWeight || 800, kash: D.kash, shadow: 'rgba(3,15,55,.35)',
+      color: D.tc || '#fff', acc: D.hl || D.th.acc, fam: F.head, weight: D.headWeight || 800, kash: D.kash, shadow: D.flat ? null : 'rgba(3,15,55,.35)',
       maxH: L.k === 'l' ? L.fy * .46 : L.head.h * .68, balance: align === 'center'
     };
     c.save(); var m0 = textBlock(c, D.head, Object.assign({}, ho, { measure: true, shadow: null })); c.restore();
@@ -339,17 +340,23 @@
     if (L.k === 'l') x = a.x + a.w - w;
     c.save(); applyOff(c, 'cta', { x: x, y: a.y, w: w, h: L.ctaH }); pill(c, x, a.y, w, L.ctaH, (D.hl || D.th.acc), D.cta, D.th.ink, F.head, size, 800); c.restore();
   }
+  // شعار المنصة: كبسولة زجاجية، الأيقونة يميناً والاسم على يسارها
   function logo(c, L, D, im) {
     if (!D.showLogo || !im) return;
-    var s = L.logo, x = L.m * .75, y = L.m * .6, bw = 0;
-    if (D.brand) { c.save(); c.font = '800 ' + Math.round(s * .56) + 'px ' + D.F.head; bw = c.measureText(D.brand).width + s * .2; c.restore(); }
-    grp(c, 'logo', { x: x, y: y, w: s + bw, h: s }, function () {
-      c.save(); c.shadowColor = 'rgba(4,18,60,.35)'; c.shadowBlur = s * .3; c.shadowOffsetY = s * .1;
-      rr(c, x, y, s, s, s * .24); c.clip(); c.drawImage(im, x, y, s, s); c.restore();
+    var s = L.logo, ph = Math.round(s * 1.24), pad = (ph - s) / 2, fs = Math.round(s * .52), tw = 0, gap = s * .26;
+    if (D.brand) { c.save(); c.font = '900 ' + fs + 'px ' + D.F.head; tw = c.measureText(D.brand).width; c.restore(); }
+    var pw = Math.round(pad * .95 + s + pad * .8 + (tw ? gap + tw + pad * .5 : 0)), x = L.W - L.m * .75 - pw, y = L.m * .55;
+    grp(c, 'logo', { x: x, y: y, w: pw, h: ph }, function () {
+      c.save(); c.shadowColor = 'rgba(4,18,60,.30)'; c.shadowBlur = s * .4; c.shadowOffsetY = s * .12;
+      rr(c, x, y, pw, ph, ph / 2); c.fillStyle = 'rgba(255,255,255,.17)'; c.fill(); c.restore();
+      c.save(); rr(c, x, y, pw, ph, ph / 2); c.lineWidth = Math.max(1.5, s * .028); c.strokeStyle = 'rgba(255,255,255,.42)'; c.stroke(); c.restore();
+      var ix = x + pw - pad * .8 - s, iy = y + pad;
+      c.save(); c.shadowColor = 'rgba(4,18,60,.3)'; c.shadowBlur = s * .18; c.shadowOffsetY = s * .05;
+      rr(c, ix, iy, s, s, s * .28); c.clip(); c.drawImage(im, ix, iy, s, s); c.restore();
       if (D.brand) {
-        c.save(); c.font = '800 ' + Math.round(s * .56) + 'px ' + D.F.head; c.direction = 'rtl'; c.textAlign = 'left'; c.textBaseline = 'middle';
-        c.fillStyle = '#fff'; c.shadowColor = 'rgba(4,18,60,.45)'; c.shadowBlur = s * .22; c.shadowOffsetY = s * .05;
-        c.fillText(D.brand, x + s + s * .2, y + s * .52); c.restore();
+        c.save(); c.font = '900 ' + fs + 'px ' + D.F.head; c.direction = 'rtl'; c.textAlign = 'right'; c.textBaseline = 'middle';
+        c.fillStyle = '#fff'; c.shadowColor = 'rgba(4,18,60,.4)'; c.shadowBlur = s * .16; c.shadowOffsetY = s * .04;
+        c.fillText(D.brand, ix - gap, y + ph * .52); c.restore();
       }
     });
   }
@@ -666,6 +673,180 @@
   };
 
   // ---------------------------------------------------------------- الواجهة العامة
+  // ================================================================ تصاميم جديدة (v6)
+  function mixc(a, b, t) {
+    var A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16), r = [];
+    [16, 8, 0].forEach(function (s) { r.push(Math.round(((A >> s) & 255) * (1 - t) + ((B >> s) & 255) * t)); });
+    return '#' + r.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
+  }
+  function lightD(D) { var ink = D.th.ink; return Object.assign({}, D, { tc: D.tc || ink, sc: D.sc || hexA(ink, .8), hl: D.hl || mixc(D.th.c1, '#000000', .12), flat: true }); }
+  function paper(c, L, D) {
+    var W = L.W, H = L.H, th = D.th, g = c.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, mixc('#FFFFFF', th.c1, .1)); g.addColorStop(1, mixc('#FFFFFF', th.c1, .22)); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.fillStyle = hexA(th.c1, .1); c.beginPath(); c.arc(W * .95, H * .1, W * .42, 0, 7); c.fill();
+    c.fillStyle = hexA(th.acc, .2); c.beginPath(); c.arc(W * .02, H * .62, W * .3, 0, 7); c.fill();
+    c.fillStyle = hexA(th.ink, .09); var st = Math.round(W * .036);
+    for (var yy = st; yy < H; yy += st) for (var xx = st; xx < W; xx += st) { c.beginPath(); c.arc(xx, yy, W * .0022, 0, 7); c.fill(); }
+    if (CUR.D && CUR.D.photo && CUR.D.photoMode === 'bg') photoBg(c, W, H);
+  }
+  function hardShadow(c, fn, d, col) { c.save(); c.translate(d, d); c.fillStyle = col; c.strokeStyle = col; fn(); c.restore(); }
+  function stickerChip(c, x, y, text, D, F, fs, rot, id, fill) {
+    var w = pillW(c, text, F.head, fs, 900, fs * .7), h = fs * 1.9;
+    grp(c, id, { x: x, y: y, w: w, h: h }, function () {
+      c.save(); c.translate(x + w / 2, y + h / 2); c.rotate(rot); c.translate(-w / 2, -h / 2);
+      hardShadow(c, function () { rr(c, 0, 0, w, h, h * .32); c.fill(); }, h * .1, D.th.ink);
+      rr(c, 0, 0, w, h, h * .32); c.fillStyle = fill; c.fill(); c.lineWidth = Math.max(2, h * .07); c.strokeStyle = D.th.ink; c.stroke();
+      c.font = '900 ' + fs + 'px ' + F.head; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = D.th.ink; c.fillText(text, w / 2, h / 2 + fs * .32); c.restore();
+    });
+    return w;
+  }
+
+  // 9) ملصق: ورق فاتح وملصقات مائلة بحواف سميكة وظل صلب
+  T.sticker = function (c, L, D, R) {
+    var th = D.th, F = D.F, D2 = lightD(D);
+    paper(c, L, D2); logo(c, L, D, R.logo);
+    var hb = head(c, L, D2, 'right'); cta(c, L, D, null, hb);
+    var H = L.hero, s = Math.min(H.w * .56, H.h * .68), cx = H.x + H.w / 2, cy = H.y + H.h * .4, x = cx - s / 2, y = cy - s / 2;
+    var lw = Math.max(3, s * .035);
+    grp(c, 'icon', { x: x, y: y, w: s, h: s }, function () {
+      c.save(); c.translate(cx, cy); c.rotate(-.1); c.translate(-cx, -cy);
+      hardShadow(c, function () { rr(c, x, y, s, s, s * .24); c.fill(); }, s * .045, th.ink);
+      rr(c, x, y, s, s, s * .24); c.fillStyle = th.c1; c.fill(); c.lineWidth = lw * 1.4; c.strokeStyle = '#fff'; c.stroke();
+      rr(c, x - lw * 1.4, y - lw * 1.4, s + lw * 2.8, s + lw * 2.8, s * .26); c.lineWidth = lw * .8; c.strokeStyle = th.ink; c.stroke();
+      if (D.photo && D.photoMode === 'card') cover(c, D.photo, x + s * .05, y + s * .05, s * .9, s * .9, s * .2);
+      else if (D.icons) ico(c, 'icon', D.icon, x + s * .15, y + s * .15, s * .7, '#fff', '#fff', .3);
+      c.restore();
+    });
+    var q = s * .36;
+    [[x - q * .5, y - q * .15, D.sat1, -.2, th.acc], [x + s - q * .55, y + s - q * .7, D.sat2, .18, '#fff']].forEach(function (a, i) {
+      grp(c, 'sat' + (i + 1), { x: a[0], y: a[1], w: q, h: q }, function () {
+        c.save(); c.translate(a[0] + q / 2, a[1] + q / 2); c.rotate(a[3]); c.translate(-q / 2, -q / 2);
+        hardShadow(c, function () { rr(c, 0, 0, q, q, q * .3); c.fill(); }, q * .08, th.ink);
+        rr(c, 0, 0, q, q, q * .3); c.fillStyle = a[4]; c.fill(); c.lineWidth = Math.max(2.5, q * .06); c.strokeStyle = th.ink; c.stroke(); c.restore();
+        if (D.icons) ico(c, 'sat' + (i + 1), a[2], a[0] + q * .16, a[1] + q * .16, q * .68, th.ink, th.ink, .3);
+      });
+    });
+    var tags = chipItems(D, 3), fs = Math.round(L.W * .03), ty = y + s + fs * 1.1, tx = H.x + H.w;
+    var tw0 = tags.reduce(function (a, tg) { return a + pillW(c, tg.t, F.head, fs, 900, fs * .7) + fs * .5; }, 0); if (tw0 > H.w) fs = Math.max(10, Math.floor(fs * H.w / tw0));
+    tags.forEach(function (tg, i) { var w = pillW(c, tg.t, F.head, fs, 900, fs * .7); tx -= w + fs * .5; stickerChip(c, tx, ty + (i % 2 ? fs * .5 : 0), tg.t, D, F, fs, (i % 2 ? .05 : -.05), 'chip' + tg.i, i === 0 ? th.acc : '#fff'); });
+    footer(c, L, D, 'band', R.play);
+  };
+
+  // 10) انقسام: مقسوم بخط قطري بلونين وعنصر رئيسي يعبر الخط
+  T.split = function (c, L, D, R) {
+    var th = D.th, F = D.F, W = L.W, H0 = L.H, yl = L.fy;
+    var g1 = c.createLinearGradient(0, 0, W, yl * .6); g1.addColorStop(0, mixc(th.c2, '#000000', .12)); g1.addColorStop(1, th.c2);
+    c.fillStyle = g1; c.fillRect(0, 0, W, H0);
+    var sy1 = yl * .5, sy2 = yl * .4, g2 = c.createLinearGradient(0, sy2, W, yl); g2.addColorStop(0, th.c1); g2.addColorStop(1, mixc(th.c1, '#FFFFFF', .22));
+    c.fillStyle = g2; c.beginPath(); c.moveTo(0, sy1); c.lineTo(W, sy2); c.lineTo(W, H0); c.lineTo(0, H0); c.closePath(); c.fill();
+    c.strokeStyle = th.acc; c.lineWidth = Math.max(5, W * .008); c.beginPath(); c.moveTo(0, sy1); c.lineTo(W, sy2); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.07)'; for (var i = 0; i < 5; i++) { c.beginPath(); c.arc(W * (.1 + i * .22), yl * (.12 + (i % 2) * .08), W * .05, 0, 7); c.fill(); }
+    c.fillStyle = c.createPattern(noise(), 'repeat'); c.globalAlpha = .4; c.fillRect(0, 0, W, H0); c.globalAlpha = 1;
+    if (D.photo && D.photoMode === 'bg') photoBg(c, W, H0);
+    logo(c, L, D, R.logo);
+    var hb = head(c, L, D, 'right');
+    var H = L.hero, s = Math.min(H.w * .6, H.h * .78), cx = W / 2, cy = Math.max(H.y + s / 2, (sy1 + sy2) / 2 + s * .38);
+    grp(c, 'icon', { x: cx - s / 2, y: cy - s / 2, w: s, h: s }, function () {
+      c.save(); c.shadowColor = 'rgba(3,15,55,.4)'; c.shadowBlur = s * .18; c.shadowOffsetY = s * .07;
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(cx, cy, s / 2, 0, 7); c.fill(); c.restore();
+      c.strokeStyle = th.acc; c.lineWidth = s * .045; c.beginPath(); c.arc(cx, cy, s / 2 - s * .02, 0, 7); c.stroke();
+      if (D.photo && D.photoMode === 'card') { c.save(); c.beginPath(); c.arc(cx, cy, s * .46, 0, 7); c.clip(); cover(c, D.photo, cx - s * .46, cy - s * .46, s * .92, s * .92, 0); c.restore(); }
+      else if (D.icons) ico(c, 'icon', D.icon, cx - s * .33, cy - s * .33, s * .66, th.c1, th.c2, .35);
+    });
+    var tags = chipItems(D, 3), fs = Math.round(W * .03), n = tags.length, ws = tags.map(function (t) { return pillW(c, t.t, F.head, fs, 800, fs * .8); }), gap = fs * .6;
+    var tot = ws.reduce(function (a, b) { return a + b; }, 0) + gap * (n - 1), x = cx + tot / 2, ty = cy + s / 2 + fs * .9;
+    tags.forEach(function (tg, i) { x -= ws[i]; var px = x; grp(c, 'chip' + tg.i, { x: px, y: ty, w: ws[i], h: fs * 1.9 }, function () { pill(c, px, ty, ws[i], fs * 1.9, '#fff', tg.t, th.ink, F.head, fs, 800); }); x -= gap; });
+    cta(c, L, D, 'center', hb);
+    footer(c, L, D, 'band', R.play);
+  };
+
+  // 11) أشعة: شمس مشعّة من العنصر الرئيسي وأيقونات مدارية
+  T.burst = function (c, L, D, R) {
+    var th = D.th, F = D.F, W = L.W, H0 = L.H, H = L.hero, s = Math.min(H.w * .52, H.h * .66), cx = H.x + H.w / 2, cy = H.y + H.h * .5;
+    c.fillStyle = th.c2; c.fillRect(0, 0, W, H0);
+    var n = 28, R2 = Math.hypot(W, H0);
+    grp(c, 'rings', { x: cx - s * 1.4, y: cy - s * 1.4, w: s * 2.8, h: s * 2.8, nohit: true }, function () {
+      for (var i = 0; i < n; i += 2) { var a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2; c.fillStyle = hexA(th.c1, .55); c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a0) * R2, cy + Math.sin(a0) * R2); c.lineTo(cx + Math.cos(a1) * R2, cy + Math.sin(a1) * R2); c.closePath(); c.fill(); }
+      var rg = c.createRadialGradient(cx, cy, 0, cx, cy, W * .7); rg.addColorStop(0, hexA(th.acc, .55)); rg.addColorStop(.5, hexA(th.acc, .08)); rg.addColorStop(1, hexA(th.c2, .6)); c.fillStyle = rg; c.fillRect(0, 0, W, H0);
+    });
+    c.fillStyle = c.createPattern(noise(), 'repeat'); c.globalAlpha = .4; c.fillRect(0, 0, W, H0); c.globalAlpha = 1;
+    if (D.photo && D.photoMode === 'bg') photoBg(c, W, H0);
+    logo(c, L, D, R.logo);
+    var hb = head(c, L, D, 'center');
+    grp(c, 'icon', { x: cx - s / 2, y: cy - s / 2, w: s, h: s }, function () {
+      c.save(); c.shadowColor = 'rgba(3,15,55,.45)'; c.shadowBlur = s * .2; c.shadowOffsetY = s * .06; c.fillStyle = '#fff'; c.beginPath(); c.arc(cx, cy, s / 2, 0, 7); c.fill(); c.restore();
+      c.lineWidth = s * .05; c.strokeStyle = th.acc; c.beginPath(); c.arc(cx, cy, s / 2 - s * .03, 0, 7); c.stroke();
+      if (D.photo && D.photoMode === 'card') { c.save(); c.beginPath(); c.arc(cx, cy, s * .45, 0, 7); c.clip(); cover(c, D.photo, cx - s * .45, cy - s * .45, s * .9, s * .9, 0); c.restore(); }
+      else if (D.icons) ico(c, 'icon', D.icon, cx - s * .33, cy - s * .33, s * .66, th.c1, th.c2, .35);
+    });
+    var tags = chipItems(D, 4), r = s * .72, fs = Math.round(s * .085), q = s * .36;
+    tags.forEach(function (tg, i) {
+      var a = -Math.PI / 2 + (i + .5) * (Math.PI * 2 / Math.max(tags.length, 1)) + Math.PI / 4, px = cx + Math.cos(a) * r * 1.05, py = cy + Math.sin(a) * r * .95, w = pillW(c, tg.t, F.head, fs, 900, fs * .75);
+      grp(c, 'chip' + tg.i, { x: px - w / 2, y: py - fs, w: w, h: fs * 2 }, function () { pill(c, px - w / 2, py - fs, w, fs * 2, th.acc, tg.t, th.ink, F.head, fs, 900); });
+    });
+    cta(c, L, D, 'center', hb);
+    footer(c, L, D, 'band', R.play);
+  };
+
+  // 12) جوال: هاتف بشاشة تعرض إشعارات الخدمة
+  T.phone = function (c, L, D, R) {
+    var th = D.th, F = D.F, W = L.W;
+    background(c, W, L.H, th, { gx: .2, gy: .3 }); logo(c, L, D, R.logo);
+    var hb = head(c, L, D, 'right'); cta(c, L, D, null, hb);
+    var H = L.hero, ph = Math.min(H.h * 1.02, H.w * 1.5), pw = ph * .52, cx = H.x + H.w / 2, x = cx - pw / 2, y = H.y + (H.h - ph) / 2 + ph * .02, r = pw * .14;
+    grp(c, 'icon', { x: x, y: y, w: pw, h: ph }, function () {
+      c.save(); c.translate(cx, y + ph / 2); c.rotate(-.05); c.translate(-cx, -(y + ph / 2));
+      c.save(); c.shadowColor = 'rgba(3,15,55,.5)'; c.shadowBlur = pw * .18; c.shadowOffsetY = pw * .06; rr(c, x, y, pw, ph, r); c.fillStyle = '#0B1330'; c.fill(); c.restore();
+      var b = pw * .035; rr(c, x + b, y + b, pw - b * 2, ph - b * 2, r * .8); c.fillStyle = '#fff'; c.fill();
+      c.save(); rr(c, x + b, y + b, pw - b * 2, ph - b * 2, r * .8); c.clip();
+      var hg = c.createLinearGradient(x, y, x + pw, y + ph * .3); hg.addColorStop(0, th.c1); hg.addColorStop(1, th.c2); c.fillStyle = hg; c.fillRect(x, y, pw, ph * .3);
+      if (D.photo && D.photoMode === 'card') cover(c, D.photo, x + b, y + ph * .3, pw - b * 2, ph * .7 - b, 0);
+      c.fillStyle = '#EEF3FB'; c.fillRect(x + b, y + ph * .3, pw - b * 2, ph);
+      if (D.icons && !(D.photo && D.photoMode === 'card')) { var q2 = pw * .46; ico(c, 'icon', D.icon, x + (pw - q2) / 2, y + ph * .3 - q2 * .42, q2, '#fff', '#fff', .3); }
+      c.restore();
+      c.fillStyle = '#0B1330'; rr(c, cx - pw * .17, y + b * 1.6, pw * .34, pw * .06, pw * .03); c.fill();
+      c.restore();
+    });
+    var tags = chipItems(D, 3), fs = Math.round(pw * .085), rh = fs * 2.7, y0 = y + ph * .5;
+    tags.forEach(function (tg, i) {
+      var w = pw * .84, hx = cx - w / 2, hy = y0 + i * (rh + fs * .8), sh = (i % 2 ? -1 : 1) * pw * .09;
+      grp(c, 'chip' + tg.i, { x: hx + sh, y: hy, w: w, h: rh }, function () {
+        c.save(); c.translate(sh, 0); c.shadowColor = 'rgba(3,15,55,.25)'; c.shadowBlur = fs * .9; c.shadowOffsetY = fs * .3; rr(c, hx, hy, w, rh, rh * .3); c.fillStyle = '#fff'; c.fill(); c.restore();
+        c.save(); c.translate(sh, 0); var d = rh * .5; c.fillStyle = [th.c1, th.acc, th.c2][i % 3]; c.beginPath(); c.arc(hx + w - d * .95, hy + rh / 2, d / 2, 0, 7); c.fill();
+        c.font = '900 ' + Math.round(d * .55) + 'px ' + F.head; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = i % 3 === 1 ? th.ink : '#fff'; c.fillText('✓', hx + w - d * .95, hy + rh / 2 + d * .04);
+        c.font = '800 ' + fs + 'px ' + F.head; c.direction = 'rtl'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillStyle = '#0A2A5E'; c.fillText(tg.t, hx + w - d * 1.5, hy + rh / 2 + fs * .05); c.restore();
+      });
+    });
+    footer(c, L, D, 'band', R.play);
+  };
+
+  // 13) ملصق كبير: كلمة عملاقة بخط مفرّغ وعنصر ضخم مقصوص من الزاوية
+  T.poster = function (c, L, D, R) {
+    var th = D.th, F = D.F, W = L.W, H0 = L.H;
+    var g = c.createLinearGradient(0, 0, W, H0); g.addColorStop(0, th.c1); g.addColorStop(1, th.c2); c.fillStyle = g; c.fillRect(0, 0, W, H0);
+    var word = D.ghost || D.head.replace(/[*\n].*$/, '') || 'قريب', fs = Math.round(W * .36);
+    grp(c, 'rings', { x: 0, y: 0, w: W, h: L.fy, nohit: true }, function () {
+      c.save(); c.beginPath(); c.rect(0, 0, W, L.fy); c.clip(); c.translate(W / 2, L.fy * .5); c.rotate(-.12);
+      c.font = '900 ' + fs + 'px ' + F.head; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = Math.max(3, W * .004); c.strokeStyle = hexA('#ffffff', .3);
+      for (var i = -2; i <= 2; i++) { c.fillStyle = i === 0 ? hexA(th.acc, .22) : 'rgba(255,255,255,0)'; if (i === 0) c.fillText(word, (i % 2) * W * .12, i * fs * .9); c.strokeText(word, (i % 2) * W * .12, i * fs * .9); }
+      c.restore();
+    });
+    c.fillStyle = c.createPattern(noise(), 'repeat'); c.globalAlpha = .4; c.fillRect(0, 0, W, H0); c.globalAlpha = 1;
+    if (D.photo && D.photoMode === 'bg') photoBg(c, W, H0);
+    logo(c, L, D, R.logo);
+    var hb = head(c, L, D, 'right'); cta(c, L, D, null, hb);
+    var H = L.hero, s = Math.min(H.w * .95, H.h * 1.05), x = H.x - s * .12, y = H.y + (H.h - s) / 2 + s * .06;
+    grp(c, 'icon', { x: x, y: y, w: s, h: s }, function () {
+      c.save(); c.translate(x + s / 2, y + s / 2); c.rotate(-.12); c.translate(-s / 2, -s / 2);
+      if (D.photo && D.photoMode === 'card') { c.shadowColor = 'rgba(3,15,55,.45)'; c.shadowBlur = s * .1; c.shadowOffsetY = s * .04; cover(c, D.photo, s * .1, s * .1, s * .8, s * .8, s * .12); }
+      else if (D.icons) { c.save(); c.globalAlpha = .98; ico(c, 'icon', D.icon, s * .05, s * .05, s * .9, '#fff', '#fff', .3); c.restore(); }
+      c.restore();
+    });
+    var tags = chipItems(D, 3), fs2 = Math.round(W * .03), tx = H.x + H.w * .02, ty = H.y + H.h - fs2 * 2.4;
+    tags.forEach(function (tg, i) { var w = pillW(c, tg.t, F.head, fs2, 900, fs2 * .75); grp(c, 'chip' + tg.i, { x: tx, y: ty - i * fs2 * 2.4, w: w, h: fs2 * 1.9 }, function () { pill(c, tx, ty - i * fs2 * 2.4, w, fs2 * 1.9, '#fff', tg.t, th.ink, F.head, fs2, 900); }); });
+    footer(c, L, D, 'band', R.play);
+  };
+
   SQS.FONTS = FONTS; SQS.THEMES = THEMES; SQS.SIZES = SIZES; SQS.TEMPLATES = T; SQS.loadFont = loadFont;
   SQS.hits = function () { return HITS.slice(); };
   SQS.render = function (cv, D) {

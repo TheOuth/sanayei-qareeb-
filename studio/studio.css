@@ -149,3 +149,13 @@ textarea{resize:none}
 #main.sheeted{padding-bottom:48vh}
 .sh-b>label:not(.upl):not(.chk1){display:flex;align-items:center;gap:8px;flex-wrap:nowrap}.sh-b>label b{min-width:34px}.sh-b>label input[type=range]{flex:1;min-width:0}
 .sh-b>label input:not([type=range]):not([type=file]){flex:1}
+/* v6 */
+.wbar .wbtns{display:flex;gap:8px;width:100%;margin-top:4px}.wbar .wbtns button{flex:1;padding:9px;font-size:14px}
+.wbar .wbtns .okb{background:var(--blue);color:#fff;border-color:var(--blue)}
+.nrd{float:left;color:var(--mute);font-weight:400;font-size:12px;direction:ltr}
+.nudge{display:grid;gap:8px}
+.nudge .pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-areas:". u ." "l c r" ". d .";gap:6px;justify-content:center;direction:ltr}
+.nudge .pad button{height:46px;border:1.5px solid var(--hair);background:#fff;border-radius:12px;font-size:17px;color:var(--ink);touch-action:none;user-select:none}
+.nudge .pad button:active{background:var(--blue);color:#fff}
+.nudge [data-d=u]{grid-area:u}.nudge [data-d=l]{grid-area:l}.nudge [data-d=c]{grid-area:c}.nudge [data-d=r]{grid-area:r}.nudge [data-d=d]{grid-area:d}
+.wbar[hidden]{display:none}
