@@ -503,6 +503,61 @@ class ProviderGridCard extends StatelessWidget {
   }
 }
 
+/// بطاقة مقدم الخدمة المختصرة: 4 في الصف (الصورة، نقطة التوفر، الاسم، الشارة، الخدمة، التقييم، المسافة)
+class ProviderMini extends StatelessWidget {
+  final Map p;
+  final VoidCallback onTap;
+  const ProviderMini({super.key, required this.p, required this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    final svc = (p['services'] as List?) ?? const [];
+    final first = svc.isEmpty ? '' : Meta.serviceName(svc.first.toString());
+    final more = svc.length > 1 ? ' +${svc.length - 1}' : '';
+    final d = p['distance_km'];
+    final avail = p['available'] == true;
+    final r = p['rating'] as num?;
+    final n = (p['rating_n'] ?? 0) as int;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(4, 8, 4, 6),
+          child: Column(mainAxisAlignment: MainAxisAlignment.start, children: [
+            Stack(clipBehavior: Clip.none, children: [
+              Avatar(photo: p['photo'], name: p['name'] ?? '', size: 54),
+              Positioned(
+                bottom: 0, left: 0,
+                child: Container(width: 13, height: 13, decoration: BoxDecoration(color: avail ? C.green : Colors.grey, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2))),
+              ),
+            ]),
+            const SizedBox(height: 5),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Flexible(child: Text(shortName((p['name'] ?? '').toString()), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700))),
+              const SizedBox(width: 2),
+              TierBadge(p: p, size: 13),
+            ]),
+            const SizedBox(height: 2),
+            Text('$first$more', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(color: C.mute, fontSize: 10.5)),
+            const Spacer(),
+            if (r != null && n > 0)
+              Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.star_rounded, size: 13, color: C.gold),
+                const SizedBox(width: 2),
+                Text(r.toStringAsFixed(1), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
+              ])
+            else
+              const SizedBox(height: 14),
+            const SizedBox(height: 2),
+            Text(d != null ? '$d كم' : '', maxLines: 1, style: const TextStyle(fontSize: 10.5, color: C.mute)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
 class Empty extends StatelessWidget {
   final String text;
   final IconData icon;

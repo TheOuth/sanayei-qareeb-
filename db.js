@@ -595,6 +595,8 @@
     },
     adminGetSettings: async function (code) { this.admin(code); return this.appConfig(); },
     adminSaveStoreSettings: async function (code) { this.admin(code); return true; },
+    adminGetAds: async function (code) { this.admin(code); return {}; },
+    adminSaveAds: async function (code) { this.admin(code); return true; },
     adminSaveSettings: async function (code, o) {
       this.admin(code); this.d.settings.support_whatsapp = o.support_whatsapp || ''; this.d.settings.support_email = o.support_email || ''; this.d.settings.commission_pct = Math.max(0, Math.min(30, +o.commission_pct || 0)); this.d.settings.commission_fixed = Math.max(0, Math.min(100000, +o.commission_fixed || 0)); ['min_build','latest_build','update_url','update_msg','price_floor','price_cap'].forEach(function (k) { if (k in o) this.d.settings[k] = o[k]; }, this); save(this.d); return true;
     },
@@ -722,6 +724,8 @@
     adminGetSettings: function (code) { return SB.rpc('admin_get_settings', { p_code: code }); },
     adminSaveSettings: function (code, o) { return SB.rpc('admin_save_settings', { p_code: code, p: o }); },
     adminSaveStoreSettings: function (code, o) { return SB.rpc('admin_save_store_settings', { p_code: code, p: o }); },
+    adminGetAds: function (code) { return SB.rpc('admin_get_ads', { p_code: code }); },
+    adminSaveAds: function (code, o) { return SB.rpc('admin_save_ads', { p_code: code, p: o }); },
     adminChangeCode: function (code, nw) { return SB.rpc('admin_change_code', { p_code: code, p_new: nw }); },
     adminCounts: function (code) { return SB.rpc('admin_counts', { p_code: code }); },
     adminBadges: function (code, filter, q) { return SB.rpc('admin_badges', { p_code: code, p_filter: filter || 'pending', p_q: q || null }); },

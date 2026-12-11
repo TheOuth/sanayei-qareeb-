@@ -34,7 +34,7 @@
   SQ.screens.about = function (el, params, ctx) {
     ctx.bar({ title: 'عن التطبيق' });
     var wa = waDigits(), mail = String(M.cfg.support_email || '');
-    var h = '<p style="margin:0 0 14px;line-height:1.6">قريب يوصلك بأقرب مقدم خدمة في منطقتك بالاتصال أو الواتساب مباشرة، مجانًا للزبائن.</p>';
+    var h = '<p style="margin:0 0 14px;line-height:1.6">زول قريب يوصلك بأقرب مقدم خدمة في منطقتك بالاتصال أو الواتساب مباشرة، مجانًا للزبائن.</p>';
     if (wa) h += '<div class="card nop"><a class="lt2" href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener">' + U.icon('chat', 24, '#1FA463') + '<span class="grow">الدعم على واتساب</span></a></div>';
     if (mail) h += '<div class="card nop"><a class="lt2" href="mailto:' + esc(mail) + '">' + U.icon('mail', 24, '#44546A') + '<span class="grow">' + esc(mail) + '</span></a></div>';
     h += '<div class="card nop"><button type="button" class="lt2" data-go="/legal/privacy">' + U.icon('shield', 24, '#44546A') + '<span class="grow">سياسة الخصوصية</span>' + U.icon('chevL', 24, '#44546A') + '</button></div>' +
@@ -45,7 +45,7 @@
 
   /* ================= كيف حصل على الشارة (صفحة مستقلة: لا تُفتح إلا من شارة في ملف مقدم الخدمة) ================= */
   SQ.screens.badgeHow = function (el, params, ctx) {
-    ctx.bar({ title: 'كيف حصل على الشارة', bell: false });
+    ctx.bar({ title: 'كيف أحصل على التوثيق؟', bell: false });
     var f = SQ.badgeFrom, p = f && String(f.id) === String(params.id) ? U._p[params.id] : null;
     if (!p) { SQ.replace('/'); return; }
     el.innerHTML = '<div class="bh">' + U.badgeHowHtml(p, !!f.own) + '</div><button type="button" class="btn btn-o mt12" id="bhBack">رجوع إلى الملف</button>';
@@ -57,7 +57,7 @@
     ctx.bar({ title: 'تحديث التطبيق' });
     var c = M.cfg, play = c.show_play === true && /^https:\/\/play\.google\.com\//.test(String(c.play_url || '')) ? String(c.play_url) : '';
     var apk = c.apk_on === true && /^https:\/\//.test(String(c.apk_url || '')) ? String(c.apk_url) : '';
-    var msg = String(c.update_msg || '') || 'حمّل أحدث نسخة من قريب لتحصل على أحدث الميزات والإصلاحات، وبياناتك محفوظة.';
+    var msg = String(c.update_msg || '') || 'حمّل أحدث نسخة من زول قريب لتحصل على أحدث الميزات والإصلاحات، وبياناتك محفوظة.';
     function btn(cls, href, ico, title, sub, on, dl) {
       return on ? '<a class="up-b ' + cls + '" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer"' + (dl ? ' download' : '') + '><span class="up-i">' + ico + '</span><span class="grow"><b>' + title + '</b><small>' + sub + '</small></span>' + U.icon('chevL', 20, '#fff') + '</a>'
         : '<div class="up-b off"><span class="up-i">' + ico + '</span><span class="grow"><b>' + title + '</b><small>غير متاح حالياً</small></span></div>';
@@ -71,7 +71,7 @@
 
   /* ================= الخصوصية والقوانين ================= */
   var PRIVACY = [
-    ['من نحن', ['قريب تطبيق يربط طالب الخدمة بأقرب مقدم خدمة في منطقته، ويتم التواصل بينهما بالاتصال أو الواتساب مباشرة. نحترم خصوصيتك، وهذه الصفحة توضح ما نجمعه ولماذا.']],
+    ['من نحن', ['زول قريب تطبيق يربط طالب الخدمة بأقرب مقدم خدمة في منطقته، ويتم التواصل بينهما بالاتصال أو الواتساب مباشرة. نحترم خصوصيتك، وهذه الصفحة توضح ما نجمعه ولماذا.']],
     ['البيانات التي نجمعها', [
       'من مقدم الخدمة: الاسم، الهاتف والواتساب، تاريخ الميلاد (للتحقق من العمر ومنع تكرار الحسابات المحظورة)، الولاية والمدينة والحي، الموقع التقريبي عند التسجيل، المهارات، سنوات الخبرة، السعر، النبذة، أوقات العمل، والصورة الشخصية.',
       'من طالب الخدمة: معرّف عشوائي مجهول محفوظ في جهازه (بلا اسم ولا هاتف)، وسجل الطلبات والتقييمات التي يرسلها. موقعه يُستخدم لحساب المسافة فقط.',
@@ -291,7 +291,7 @@
     var url = storeUrl(); if (!url || storeShowing) return;
     storeShowing = true;
     var h = U.dialog({
-      body: '<div class="sd-h"><b>حمّل تطبيق قريب</b><button type="button" data-sc aria-label="إغلاق">' + U.icon('x', 24, '#5B6F86') + '</button></div>' +
+      body: '<div class="sd-h"><b>حمّل تطبيق زول قريب</b><button type="button" data-sc aria-label="إغلاق">' + U.icon('x', 24, '#5B6F86') + '</button></div>' +
         '<p class="sd-p">أسرع وأسهل على هاتفك، مع إشعارات فورية بالطلبات.</p>' +
         '<div class="sd-r"><a class="sd-bt" href="' + esc(url) + '" target="_blank" rel="noopener">' + U.icon('store', 30, '#fff') + '<span class="grow"><small>حمّله الآن من</small><b>Google Play</b></span></a>' +
         '<div class="sd-q"><div class="bx" id="sdQr" style="width:134px;height:134px"></div><span>امسح الرمز بهاتفك</span></div></div>',

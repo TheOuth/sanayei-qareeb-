@@ -99,7 +99,7 @@
   function guardTrust(el) {
     el.addEventListener('click', function (e) {
       var t = e.target.closest ? e.target.closest('[data-trust]') : null; if (!t) return;
-      e.stopPropagation(); var p = U._p[t.getAttribute('data-trust')]; if (p) U.trustSheet(p);
+      e.stopPropagation();
     });
   }
   function goUrl(path, q, u) { var t = []; if (q) t.push('s=' + encodeURIComponent(q)); if (u) t.push('u=' + encodeURIComponent(u)); return '/p/' + encodeURIComponent(path) + (t.length ? '?' + t.join('&') : ''); }
@@ -143,7 +143,7 @@
       return h;
     }
     el.innerHTML = '<div class="hero"><div class="hero-r"><button type="button" class="hm" data-menu aria-label="القائمة">' + icon('menu', 24, '#fff') + '</button>' +
-      '<span class="hlogo"><img src="img/icon-192.png" width="34" height="34" alt=""></span><div class="htitle">قريب</div><div class="hacts" id="hAct">' + acts() + '</div></div>' +
+      '<span class="hlogo"><img src="img/icon-192.png" width="34" height="34" alt=""></span><div class="htitle">زول قريب</div><div class="hacts" id="hAct">' + acts() + '</div></div>' +
       '<div class="hh">اطلب الخدمة من أقرب مقدم خدمة ليك</div>' +
       '<div class="hs">' + icon('search', 24) + '<input type="text" id="hQ" placeholder="ابحث: سباك، كهربائي، تكييف…" autocomplete="off" enterkeyhint="search"><button type="button" class="hs-x" id="hQx" style="display:none" aria-label="مسح">' + icon('x', 22) + '</button><span class="hs-d"></span>' +
       '<button type="button" class="hs-l" data-loc>' + icon(loc && loc.gps === true ? 'gps' : 'pin', 24, '#2B8CF0') + '<small>اختيار موقعي</small></button></div></div>' +
@@ -219,7 +219,7 @@
     if (S.loggedIn && !S.meName) S.refreshMe();
     if (!skipInit) M.refresh().then(function () { if (!dead && tab === 0 && !query) renderBody(); });
     load(false);
-    if (SQ.hooks.missingUser) { var mu = SQ.hooks.missingUser; SQ.hooks.missingUser = null; U.toast('لا يوجد مقدم خدمة باسم @' + mu + ' في قريب'); }
+    if (SQ.hooks.missingUser) { var mu = SQ.hooks.missingUser; SQ.hooks.missingUser = null; U.toast('لا يوجد مقدم خدمة باسم @' + mu + ' في زول قريب'); }
     return function () { dead = true; clearInterval(poll); var i = S.listeners.indexOf(onTick); if (i >= 0) S.listeners.splice(i, 1); };
   };
 
@@ -248,7 +248,7 @@
           if (note) h += '<div style="margin-bottom:10px;color:var(--mute);font-size:13px">' + esc(note) + '</div>';
           h += items.map(function (p) { return U.providerCard(p, s.id); }).join('');
         }
-        el.innerHTML = h;
+        el.innerHTML = h + U.adSlot('svc'); U.adInit(el);
       }).catch(function (e) { if (!dead) el.innerHTML = U.errorRetry(e); });
     }
     on(el, 'click', '[data-loc]', function () { ctx.go('/location'); });
@@ -266,7 +266,7 @@
   SQ.screens.provider = function (el, params, ctx) {
     var id = params.id, p = null, err = null, myReq = null, sending = false, tab = 0, dead = false, reqT = null;
     ctx.bar({ title: 'مقدم الخدمة' }); ctx.flush(true);
-    el.innerHTML = '<div id="pBan"></div><div id="pBody">' + U.spinner() + '</div><div id="pBot"></div>';
+    el.innerHTML = '<div id="pBan"></div><div id="pBody">' + U.spinner() + '</div><div id="pBot"></div>' + U.adSlot('prov'); setTimeout(function () { U.adInit(el); }, 1500);
     guardTrust(el);
 
     function offTitle() { return p.off === 'hours' ? 'مقدم الخدمة خارج وقت عمله' : p.off === 'busy' ? 'مقدم الخدمة غير متاح حاليًا' : 'مقدم الخدمة غير متصل الآن'; }
@@ -315,12 +315,12 @@
     function report() {
       U.dialog({
         title: 'إبلاغ عن هذا المستخدم',
-        body: '<textarea id="rptT" rows="4" maxlength="300" placeholder="اكتب ملاحظاتك عن المشكلة"></textarea><div class="sm mute" id="rptC" style="text-align:end;margin-top:4px">0/300</div>',
-        onOpen: function (ov) { var t = $('#rptT', ov), c = $('#rptC', ov); t.addEventListener('input', function () { c.textContent = t.value.length + '/300'; }); },
+        body: '<textarea id="rptT" rows="4" maxlength="300" placeholder="اكتب ملاحظاتك عن المشكلة"></textarea><div class="sm mute" id="rptC" style="text-align:end;margin-top:4px">0/300</div><div id="rptE" style="color:#D64545;font-size:12.5px;font-weight:700;margin-top:4px" hidden>اكتب سبب البلاغ (3 أحرف على الأقل)</div>',
+        onOpen: function (ov) { var t = $('#rptT', ov), c = $('#rptC', ov); t.addEventListener('input', function () { c.textContent = t.value.length + '/300'; $('#rptE', ov).hidden = true; }); },
         actions: [{ label: 'إلغاء' }, {
           label: 'إرسال', primary: true, cb: function (h) {
             var v = $('#rptT', h.el).value.trim();
-            if (v.length < 3) { U.toast('اكتب سبب البلاغ'); return; }
+            if (v.length < 3) { $('#rptE', h.el).hidden = false; return false; }
             SQ.rpc('report_provider', { p_id: id, p_anon: S.anon, p_reason: v, p_acc: S.aid, p_acc_token: S.atoken, p_pid: S.pid, p_ptoken: S.token })
               .then(function () { U.toast('وصلنا بلاغك، شكرًا'); }).catch(function (e) { U.toast(SQ.errMsg(e)); });
           }
@@ -329,7 +329,7 @@
     }
     function barActions() {
       var n = document.createElement('span'); n.style.cssText = 'display:flex';
-      if (p.username != null) { var s = document.createElement('button'); s.type = 'button'; s.className = 'bt'; s.setAttribute('aria-label', 'مشاركة'); s.innerHTML = icon('share', 22); s.onclick = function () { var t = p.name + ' على قريب\n' + SQ.profileLink(p.username); U.share({ text: t }); }; n.appendChild(s); }
+      if (p.username != null) { var s = document.createElement('button'); s.type = 'button'; s.className = 'bt'; s.setAttribute('aria-label', 'مشاركة'); s.innerHTML = icon('share', 22); s.onclick = function () { var t = p.name + ' على زول قريب\n' + SQ.profileLink(p.username); U.share({ text: t }); }; n.appendChild(s); }
       var f = document.createElement('button'); f.type = 'button'; f.className = 'bt'; f.setAttribute('aria-label', 'إبلاغ'); f.innerHTML = icon('flag', 22); f.onclick = report; n.appendChild(f);
       return n;
     }
@@ -533,7 +533,7 @@
     function cancel(r) { SQ.rpc('cancel_request', { p_request: r.id, p_anon: S.anon }).then(load, function (e) { U.toast(SQ.errMsg(e)); }); }
     function wa(r) {
       var d = String(r.whatsapp != null ? r.whatsapp : r.phone).replace(/\D/g, '');
-      SQ.openUrl('https://wa.me/' + d + '?text=' + encodeURIComponent('السلام عليكم، قبلت طلبي في تطبيق قريب لخدمة ' + M.serviceName(String(r.service || ''))));
+      SQ.openUrl('https://wa.me/' + d + '?text=' + encodeURIComponent('السلام عليكم، قبلت طلبي في تطبيق زول قريب لخدمة ' + M.serviceName(String(r.service || ''))));
     }
     function rate(r) {
       var outcome = 'done', stars = 0, comment = '';

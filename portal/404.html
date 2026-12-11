@@ -12,10 +12,8 @@
 (function () {
   var p = location.pathname;
   if (/^\/(garib|sanayei)(\/|$)/i.test(p)) {
-    var m = p.match(/^\/(?:garib|sanayei)\/([^\/]+)\/?$/i);
     document.documentElement.className = 'go';
-    if (m && /^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(m[1])) location.replace('/garib/?u=' + encodeURIComponent(m[1]));
-    else location.replace('/garib/');
+    location.replace(p.replace(/^\/(?:garib|sanayei)\/?/i, '/garib/#/'));
   }
 })();
 </script>

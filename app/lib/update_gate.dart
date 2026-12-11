@@ -59,7 +59,7 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
 
   bool get _playOn => Meta.cfg['show_play'] == true && (Meta.cfg['play_url'] ?? '').toString().startsWith('https://play.google.com/');
   bool get _apkOn => Meta.cfg['apk_on'] == true && (Meta.cfg['apk_url'] ?? '').toString().startsWith('https://');
-  String get _pageUrl => '${Config.siteUrl}/#/update';
+  String get _pageUrl => '${Config.siteUrl}/update';
   Future<void> _openPlay() => launchUrl(Uri.parse((Meta.cfg['play_url'] ?? '').toString()), mode: LaunchMode.externalApplication);
   Future<void> _openSite() => launchUrl(Uri.parse(_pageUrl), mode: LaunchMode.externalApplication);
   // زر التنبيه الخفيف: صفحة التحديث في الموقع إن توفرت، وإلا رابط التحديث القديم

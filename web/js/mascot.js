@@ -1,4 +1,4 @@
-/* «دبّوس قريب» v2: شخصية كرتونية بأسلوب بيكسار (SVG + حركة بنوابض فيزيائية 60fps، بلا مكتبات)
+/* «دبّوس زول قريب» v2: شخصية كرتونية بأسلوب بيكسار (SVG + حركة بنوابض فيزيائية 60fps، بلا مكتبات)
    - جسم لامع بتدرجات وإضاءة وحافة ضوء، عينان كبيرتان بحدقة وانعكاسين، حاجبان وخدّان
    - Squash & Stretch، تنفّس، رمش بتوقّع، حركات عين صغيرة، رأس يلتفت مع النظر
    - تتبع الكتابة، تغطي عينيها بيديها عند كلمة السر وتنظر من بين أصابعها عند إظهارها
@@ -258,7 +258,7 @@
   SQ._Sp = Sp; SQ._RM = RM;
 
   var TIPS = [
-    'أهلًا! أنا «قريب» 👋 رفيقك هنا',
+    'أهلًا! أنا «زول قريب» 👋 رفيقك هنا',
     'ابحث عن أي خدمة وشوف مقدّمي الخدمة القريبين منك 📍',
     'شوف التقييمات قبل ما تختار مقدّم الخدمة ⭐',
     'ما تشارك كلمة السر مع أحد، حتى معي 🙈',
@@ -283,7 +283,7 @@
       o = o || {}; clearTimeout(bt); clearTimeout(bh); bub.textContent = '';
       var b = document.createElement('div'); b.className = 'bb ' + (o.type || ''); var a1 = document.createElement('span'), a2 = document.createElement('i');
       b.appendChild(a1); b.appendChild(a2); bub.appendChild(b); requestAnimationFrame(function () { b.classList.add('on'); });
-      var n = 0; (function tick() { n = Math.min(txt.length, n + 1); a1.textContent = txt.slice(0, n); a2.textContent = txt.slice(n); if (n < txt.length) bt = setTimeout(tick, RM ? 0 : 22); })();
+      a1.textContent = txt; a2.textContent = '';
       if (!o.sticky) bh = setTimeout(function () { b.classList.remove('on'); }, (o.ms || 2200) + txt.length * 35);
     }
     function confetti() {

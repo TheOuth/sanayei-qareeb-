@@ -1,5 +1,5 @@
 /* قريب (الويب الخفيف): نموذج التسجيل كمقدم خدمة — U.profileForm(el, {isRegister, fromAccount, header(html), onSubmit(body)->Promise}).
-   منقول من profile_form.dart (وضع التسجيل). يعرض «روبوت قريب» أعلى النموذج ويتفاعل مع قوة كلمة السر. */
+   منقول من profile_form.dart (وضع التسجيل). يعرض «روبوت زول قريب» أعلى النموذج ويتفاعل مع قوة كلمة السر. */
 (function () {
   'use strict';
   var SQ = window.SQ, U = SQ.ui, S = SQ.store, M = SQ.meta, esc = SQ.esc, icon = U.icon, $ = U.$, on = U.on;

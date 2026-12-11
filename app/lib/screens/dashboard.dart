@@ -457,7 +457,7 @@ class _EditScreenState extends State<_EditScreen> {
           const SizedBox(width: 8),
           Expanded(
             child: FilledButton.icon(
-              onPressed: () => Share.share('${widget.me['name']} على قريب\n$_link'),
+              onPressed: () => Share.share('${widget.me['name']} على زول قريب\n$_link'),
               icon: const Icon(Icons.share_rounded, size: 18),
               label: const Text('مشاركة'),
             ),

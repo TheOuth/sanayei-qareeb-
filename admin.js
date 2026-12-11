@@ -1107,6 +1107,7 @@
   async function viewSettings() {
     var cfg = {};
     try { cfg = await db.adminGetSettings(code); } catch (e) { return fail(e); }
+    var ads = {}; try { ads = await db.adminGetAds(code); } catch (e) {}
     var closedSet = String(cfg.closed_states || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
     shell('<div class="agrid"><div class="card"><b>بيانات الدعم</b><p class="note">تظهر لمقدم الخدمةة والزبائن في زر "تواصل مع الدعم".</p>' +
       '<label class="field"><span>واتساب الدعم (بصيغة دولية بدون +)</span><input id="c_wa" class="ltr" inputmode="tel" placeholder="249912345678" value="' + esc(cfg.support_whatsapp || '') + '"></label>' +
@@ -1133,6 +1134,11 @@
       '<button class="btn primary mt" id="st_save" style="width:100%">حفظ الولايات</button></div>' +
       '<div class="card"><b>عدد الخدمات المنفذة</b><p class="note">يظهر في القائمة الجانبية تحت وسائل التواصل (التطبيق والموقع). الرقم حقيقي دائمًا: الطلبات التي أكّدها مقدم الخدمة كمكتملة. لا يُعدَّل يدويًا.</p><div class="kv"><span>الرقم الحقيقي الآن</span><b>' + esc(String(cfg.admin_done_real == null ? 0 : cfg.admin_done_real)) + '</b></div><label class="chk"><input type="checkbox" id="dc_on"' + (cfg.admin_show_done ? ' checked' : '') + '> إظهار العدد للمستخدمين</label><button class="btn primary" id="dc_save" style="width:100%">حفظ</button></div>' +
       '<div class="card"><b>روابط التواصل الاجتماعي</b><p class="note">اكتب اسم المستخدم فقط (بدون @ ولا رابط). تتغير الأيقونات في التطبيق والموقع فورًا.</p>' + [['fb', 'فيسبوك'], ['ig', 'إنستغرام'], ['tt', 'تيك توك'], ['x', 'X (تويتر)']].map(function (x) { return '<label class="field"><span>' + x[1] + '</span><input id="so_' + x[0] + '" class="ltr" maxlength="40" autocapitalize="off" value="' + esc(cfg['soc_' + x[0]] || '') + '"></label>'; }).join('') + '<button class="btn primary" id="so_save" style="width:100%">حفظ الروابط</button></div>' +
+      '<div class="card"><b>إعلانات الموقع (Google AdSense)</b><p class="note">تظهر في الموقع فقط وليس في التطبيق، وبعيدًا عن الأزرار وصفحات الطلب والدفع والمحادثة. مقفلة افتراضيًا.</p>' +
+      '<label class="field"><span>معرّف الناشر (ca-pub-...)</span><input id="ad_c" class="ltr" maxlength="40" value="' + esc(ads.client || '') + '"></label>' +
+      '<label class="field"><span>معرّف وحدة الإعلان (أرقام)</span><input id="ad_s" class="ltr" inputmode="numeric" maxlength="20" value="' + esc(ads.slot || '') + '"></label>' +
+      '<label class="chk"><input type="checkbox" id="ad_on"' + (ads.on ? ' checked' : '') + '> إظهار الإعلانات في الموقع</label>' +
+      '<button class="btn primary mt" id="ad_save" style="width:100%">حفظ الإعلانات</button></div>' +
       '<div class="card"><b>تنزيل التطبيق من المتجر</b><p class="note">تظهر في الموقع نافذة صغيرة (زر Google Play ورمز QR لمن يتصفح من الحاسوب) وعنصر «حمّل التطبيق» في القائمة. ضع رابط التطبيق بعد نشره في المتجر. لا يُرفع أي ملف من هنا.</p><label class="field"><span>رابط التطبيق في Google Play</span><input id="sp_url" class="ltr" maxlength="300" placeholder="https://play.google.com/store/apps/details?id=..." value="' + esc(cfg.admin_play_url || '') + '"></label><label class="chk"><input type="checkbox" id="sp_on"' + (cfg.admin_show_play ? ' checked' : '') + '> إظهار نافذة التنزيل في الموقع</label><button class="btn primary" id="sp_save" style="width:100%">حفظ</button></div>' +
       '<div class="card"><b>تحديث التطبيق</b><p class="note">رقم النسخة يظهر في صفحة «عن التطبيق». «الحد الأدنى» أي نسخة أقل منه تُمنع من العمل حتى تتحدث (استخدمه للتحديثات الحرجة فقط). «الأحدث» يعرض تنبيهًا يمكن تجاوزه.</p><div class="row2"><label class="field"><span>الحد الأدنى الإجباري</span><input id="u_min" class="ltr" inputmode="numeric" value="' + esc(String(cfg.min_build || 0)) + '"></label><label class="field"><span>أحدث نسخة</span><input id="u_last" class="ltr" inputmode="numeric" value="' + esc(String(cfg.latest_build || 0)) + '"></label></div><label class="field"><span>رابط التحديث (https)</span><input id="u_url" class="ltr" value="' + esc(cfg.update_url || '') + '" placeholder="https://github.com/TheOuth/sanayei-qareeb-/releases/latest/download/sanayei-qareeb-native.apk"></label><label class="field"><span>رسالة للمستخدم (اختياري)</span><input id="u_msg" maxlength="300" value="' + esc(cfg.update_msg || '') + '"></label><button class="btn primary" id="u_save" style="width:100%">حفظ إعدادات التحديث</button></div>' +
       '<div class="card"><b>ملف التطبيق على الموقع (APK)</b><p class="note">يظهر في صفحة «تحديث التطبيق» بالموقع وفي رسالة التحديث الإجبارية. ارفع ملف التطبيق من هنا مباشرة، أو ضع رابطًا جاهزًا. إن لم يكن الخيار جاهزًا (مثل متجر Google قبل النشر) أوقفه فيظهر «غير متاح حالياً».</p>' +
@@ -1234,6 +1240,11 @@
       ['fb', 'ig', 'tt', 'x'].forEach(function (k) { var v = document.getElementById('so_' + k).value.trim().replace(/^@/, ''); if (v && !/^[A-Za-z0-9._]{1,40}$/.test(v)) bad = true; o['soc_' + k] = v; });
       if (bad) return toast('اسم المستخدم: حروف إنجليزية وأرقام ونقطة وشرطة سفلية فقط');
       try { await db.adminSaveStoreSettings(code, o); toast('تم حفظ الروابط'); viewSettings(); } catch (e) { fail(e); }
+    });
+    on('ad_save', 'click', async function () {
+      var c = document.getElementById('ad_c').value.trim(), s = document.getElementById('ad_s').value.trim(), o = document.getElementById('ad_on').checked;
+      if (o && (!/^ca-pub-\d{8,20}$/.test(c) || !/^\d{5,20}$/.test(s))) return toast('اكتب معرّف الناشر ومعرّف الوحدة بشكل صحيح');
+      try { await db.adminSaveAds(code, { client: c, slot: s, on: o }); toast(o ? 'الإعلانات ظاهرة الآن في الموقع' : 'تم الحفظ والإعلانات مخفية'); viewSettings(); } catch (e) { fail(e); }
     });
     on('sp_save', 'click', async function () {
       var u = document.getElementById('sp_url').value.trim(), on_ = document.getElementById('sp_on').checked;

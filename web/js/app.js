@@ -54,7 +54,7 @@
   SQ.bar = function (o) {
     o = o || {};
     barEl.classList.toggle('hide', !!o.hide);
-    titleEl.textContent = o.title == null ? 'قريب' : o.title;
+    titleEl.textContent = o.title == null ? 'زول قريب' : o.title;
     backEl.style.visibility = (o.back === false || (o.back == null && cur.path === '/')) ? 'hidden' : 'visible';
     actEl.innerHTML = '';
     if (o.actions) { if (typeof o.actions === 'string') actEl.innerHTML = o.actions; else actEl.appendChild(o.actions); }
@@ -68,59 +68,52 @@
     b.innerHTML = U.icon(n > 0 ? 'bell' : 'bell', 24) + (n > 0 ? '<span class="badge">' + (n > 99 ? '99+' : n) + '</span>' : '');
   }
 
-  /* ---------- التنقل ---------- */
+  /* ---------- التنقل: روابط حقيقية (History API) ---------- */
   var stack = [];
+  var BASE = (/^(.*?\/garib\/)/i.exec(location.pathname) || [null, location.pathname.replace(/[^/]*$/, '')])[1];
+  var RESERVED = {}; 'service p requests location login register forgot delete-account banned welcome dash me edit commission notifications notification name-change about update badge legal report admin classic index img js css'.split(' ').forEach(function (k) { RESERVED[k] = 1; });
+  var UNAME = /^[A-Za-z][A-Za-z0-9_]{2,19}$/;
+  var UM = {};
+  function relPath() { var r = location.pathname.slice(BASE.length).replace(/^\/+|\/+$/g, ''); return r === 'index.html' ? '' : r; }
+  function isUser(seg) { return UNAME.test(seg) && !RESERVED[seg.toLowerCase()]; }
+  /* روابط قديمة: #/path ثم ?u=اسم تتحول لرابط حقيقي مرة واحدة */
+  (function legacy() {
+    try {
+      var h = location.hash;
+      if (h && h.length > 2 && h.charAt(1) === '/') history.replaceState(null, '', BASE + h.slice(2) + (h.indexOf('?') < 0 ? location.search : ''));
+      else if (h) history.replaceState(null, '', location.pathname + location.search);
+    } catch (e) { /* ignore */ }
+  })();
   SQ.go = function (path) {
-    var m = /^\/p\/([^?]+)\?(.*)$/.exec(path), uq = null;
-    if (m) { var qs = new URLSearchParams(m[2]); var u = qs.get('u'); if (u && /^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(u)) { qs.delete('u'); uq = { u: u, id: decodeURIComponent(m[1]), q: qs.toString() }; } }
-    if (uq) { /* رابط الصنايعي باسم المستخدم مباشرة بلا المرور بـ #/p/المعرّف */
-      UM[uq.u.toLowerCase()] = { id: uq.id, q: uq.q };
-      try { history.pushState(null, '', userUrl(uq.u)); } catch (e) { /* ignore */ }
-      route(); return;
-    }
-    if (location.hash === '#' + path) route(); else location.hash = '#' + path;
+    var m = /^\/p\/([^?]+)\?(.*)$/.exec(path);
+    if (m) { var qs = new URLSearchParams(m[2]); var u = qs.get('u'); if (u && isUser(u)) { qs.delete('u'); var q = qs.toString(); UM[u.toLowerCase()] = { id: decodeURIComponent(m[1]) }; path = '/' + u + (q ? '?' + q : ''); } }
+    try { sessionStorage.setItem('sq_nav', '1'); } catch (e) { /* ignore */ }
+    var url = BASE + path.replace(/^\//, '');
+    if (url === location.pathname + location.search) { route(); return; }
+    history.pushState(null, '', url); route();
   };
-  SQ.replace = function (path) { history.replaceState(null, '', '#' + path); route(); };
-  SQ.back = function () { if (stack.length > 1) history.back(); else SQ.replace('/'); };
+  SQ.replace = function (path) { history.replaceState(null, '', BASE + path.replace(/^\//, '')); route(); };
+  SQ.back = function () {
+    var ok = stack.length > 1; try { ok = ok || sessionStorage.getItem('sq_nav') === '1'; } catch (e) { /* ignore */ }
+    if (ok && history.length > 1) history.back(); else SQ.replace('/');
+  };
   SQ.refresh = function () { route(); };
   SQ.cur = function () { return cur; };
   var seq = 0, cleanup = null;
-  /* رابط ملف الصنايعي يظهر في شريط العنوان باسم المستخدم: /garib/اسم (بدل #/p/المعرّف) */
-  var UM = {};
-  function baseDir() { return location.pathname.replace(/[^/]*$/, ''); }
-  /* الرابط النظيف /garib/اسم يحتاج دعم الخادم عند التحديث؛ نختبره مرة ونحفظ النتيجة، وإن لم يُدعم نستخدم ?u=اسم الذي يعمل دائمًا */
-  var cleanOK = (function () { try { var c = JSON.parse(localStorage.getItem('sq_clean') || 'null'); return c && Date.now() - c.t < 864e5 ? c.v : null; } catch (e) { return null; } })();
-  function probeClean() {
-    if (cleanOK !== null || !window.fetch) return;
-    fetch(baseDir() + 'qprobe' + Date.now().toString(36), { cache: 'no-store' }).then(function (r) { return r.status === 200; }).catch(function () { return false; }).then(function (v) {
-      cleanOK = v; try { localStorage.setItem('sq_clean', JSON.stringify({ v: v, t: Date.now() })); } catch (e) { /* ignore */ }
-    });
-  }
-  probeClean();
-  SQ.profileLink = function (u) { return cleanOK ? SQ.cfg.siteUrl + '/' + u : SQ.cfg.siteUrl + '/?u=' + encodeURIComponent(u); };
-  function userUrl(u) {
-    if (cleanOK) return baseDir() + u + cleanSearch();
-    var q = new URLSearchParams(location.search); q.set('u', u); return baseDir() + '?' + q.toString();
-  }
-  function cleanSearch() { var q = new URLSearchParams(location.search); q.delete('u'); var t = q.toString(); return t ? '?' + t : ''; }
-  SQ.showUsername = function (username, id, q) {
-    if (!username || !/^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(username)) return;
-    UM[username.toLowerCase()] = { id: String(id), q: q || '' };
-    try { history.replaceState(null, '', userUrl(username)); } catch (e) { /* ignore */ }
+  SQ.profileLink = function (u) { return SQ.cfg.siteUrl + '/' + u; };
+  SQ.showUsername = function (username, id) {
+    if (!username || !isUser(username)) return;
+    UM[username.toLowerCase()] = { id: String(id) };
+    try { var q = new URLSearchParams(location.search); q.delete('u'); var t = q.toString(); history.replaceState(null, '', BASE + username + (t ? '?' + t : '')); } catch (e) { /* ignore */ }
   };
-  function userPathId() {
-    if (location.hash) return null;
-    var last = (location.pathname.split('/').filter(Boolean).pop() || '').toLowerCase(), u = (new URLSearchParams(location.search).get('u') || '').toLowerCase();
-    return UM[last] || (u && UM[u]) || null;
-  }
   function parse() {
-    var uid = userPathId();
-    var h = uid ? '/p/' + uid.id + (uid.q ? '?' + uid.q : '') : (location.hash.replace(/^#/, '') || '/'); var q = {}, i = h.indexOf('?');
-    if (i >= 0) { h.substring(i + 1).split('&').forEach(function (kv) { var p = kv.split('='); if (p[0]) q[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || ''); }); h = h.substring(0, i); }
+    var rel = relPath(), q = {}, seg = rel.split('/')[0], h;
+    var uid = rel && rel.indexOf('/') < 0 && isUser(rel) ? UM[rel.toLowerCase()] : null;
+    h = uid ? '/p/' + uid.id : '/' + rel;
+    new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; });
     return { path: h, q: q };
   }
   var scrollMem = {};
-  try { history.scrollRestoration = 'manual'; } catch (e) { /* ignore */ }
   function route() {
     var p = parse(), id = ++seq, m = null, r = null;
     for (var i = 0; i < compiled.length; i++) { m = compiled[i].re.exec(p.path); if (m) { r = compiled[i]; break; } }
@@ -131,15 +124,11 @@
     if (isBack) stack.pop(); else if (stack[stack.length - 1] !== p.path) stack.push(p.path);
     var params = {}; r.keys.forEach(function (k, j) { params[k] = decodeURIComponent(m[j + 1]); }); for (var k in p.q) params[k] = p.q[k];
     cur = { nav: r.nav, path: p.path, name: r.name };
-    if (r.name === 'provider' && p.q.u && location.hash) {
-      var uq = Object.keys(p.q).filter(function (k) { return k !== 'u'; }).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(p.q[k]); }).join('&');
-      SQ.showUsername(p.q.u, params.id, uq);
-    }
-    if (location.hash && UM[(location.pathname.split('/').pop() || '').toLowerCase()]) { try { history.replaceState(null, '', baseDir() + location.search + location.hash); } catch (e) { /* ignore */ } }
+    if (r.name === 'provider' && p.q.u) SQ.showUsername(p.q.u, params.id);
     closeDrawer();
     if (cleanup) { try { cleanup(); } catch (e) { /* ignore */ } cleanup = null; }
     var view = $('#view'); view.className = ''; view.innerHTML = U.spinner();
-    SQ.bar({ title: 'قريب' });
+    SQ.bar({ title: 'زول قريب' });
     var restoreY = isBack && scrollMem[p.path] ? scrollMem[p.path] : 0;
     if (!restoreY) window.scrollTo(0, 0);
     loadScript(r.file).then(function () {
@@ -158,9 +147,9 @@
   }
   U.on(document, 'click', '[data-retry]', function () { route(); });
   U.on(document, 'click', '[data-go]', function (e, el) { e.preventDefault(); SQ.go(el.getAttribute('data-go')); });
-  U.on(document, 'click', '[data-trust]', function (e, el) { var p = U._p[el.getAttribute('data-trust')]; if (!p) return; e.stopPropagation(); loadScript('client').then(function () { if (U.trustSheet) U.trustSheet(p); }); });
-  window.addEventListener('hashchange', route);
-  window.addEventListener('popstate', function () { setTimeout(function () { if (parse().path !== cur.path) route(); }, 60); });
+  U.on(document, 'click', '[data-btip]', function (e, el) { e.stopPropagation(); var id = el.getAttribute('data-btip'); var own = !!(S.pid != null && String(S.pid) === String(id)); if (U.badgeTip) U.badgeTip(id, own); });
+  /* الرجوع/التقدّم: تحميل الصفحة من جديد كأي موقع عادي */
+  window.addEventListener('popstate', function () { location.reload(); });
 
   /* ---------- القائمة الجانبية ---------- */
   var dr = $('#drawer'), dov = $('#dr-ov');
@@ -179,17 +168,17 @@
       '<a class="soc-a" href="https://www.instagram.com/' + soc('ig') + '" target="_blank" rel="noopener"><i class="soc" style="background:linear-gradient(45deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5)"><svg ' + G + '><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.6" cy="6.4" r="1.1" fill="#fff" stroke="none"/></svg></i><span>إنستغرام</span></a>' +
       '<a class="soc-a" href="https://www.tiktok.com/@' + soc('tt') + '" target="_blank" rel="noopener"><i class="soc" style="background:#111"><svg ' + G + '><path d="M9 18V5l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="15" r="3"/></svg></i><span>تيك توك</span></a>' +
       '<a class="soc-a" href="https://x.com/' + soc('x') + '" target="_blank" rel="noopener"><i class="soc" style="background:#111"><svg ' + G + '><path d="M3 2.6l18 18.8" stroke-width="3"/><path d="M21 2.6L3 21.4" stroke-width="2"/></svg></i><span>X</span></a>' +
-      '</div><div class="soc-u">قريب</div></div>';
+      '</div><div class="soc-u">زول قريب</div></div>';
   }
   function doneCounter() {
     var c = SQ.meta.cfg, n = +c.done_count || 0;
     if (c.show_done_count !== true || n <= 0) return '';
-    return '<div class="donec">' + U.icon('verified', 20, '#1FA463') + '<span>' + n + ' خدمة نُفّذت عبر قريب</span></div>';
+    return '<div class="donec">' + U.icon('verified', 20, '#1FA463') + '<span>' + n + ' خدمة نُفّذت عبر زول قريب</span></div>';
   }
   function playItem() { var u = SQ.meta.cfg.show_play === true ? String(SQ.meta.cfg.play_url || '') : ''; return /^https:\/\/play\.google\.com\//.test(u) ? ditem('dl', 'download', 'حمّل التطبيق') : ''; }
   function renderDrawer() {
     var name = S.aName || S.meName || '';
-    var head = '<div class="dr-head"><div class="dr-top"><span class="dr-logo"><img src="img/icon-192.png" width="40" height="40" alt=""></span><b class="grow">قريب</b><button type="button" class="bt" data-dk="close" aria-label="إغلاق">' + U.icon('x', 22, '#fff') + '</button></div><div class="dr-tag">خدمتك أسهل وأقرب</div>' +
+    var head = '<div class="dr-head"><div class="dr-top"><span class="dr-logo"><img src="img/icon-192.png" width="40" height="40" alt=""></span><b class="grow">زول قريب</b><button type="button" class="bt" data-dk="close" aria-label="إغلاق">' + U.icon('x', 22, '#fff') + '</button></div><div class="dr-tag">خدمتك أسهل وأقرب</div>' +
       (S.hasAccount ? '<div class="dr-acc"><span class="dr-av">' + esc(name ? name.charAt(0) : '👤') + '</span><div class="grow"><b>' + esc(name || 'حسابي') + '</b><small>' + (S.loggedIn ? 'مقدم خدمة' : 'زبون') + '</small></div></div>' : '<div class="dr-sub">اطلب الخدمة من أقرب مقدم خدمة ليك</div>') + '</div>';
     var ri = S.reqInfo, body = '<div class="dr-cap">التصفح</div>' + ditem('home', 'home', 'الرئيسية') + ditem('requests', 'clock', 'طلباتي', { badge: ri[1] > 0 ? ri[1] : 0 }) + ditem('location', 'pin', 'تغيير موقعي');
     if (!S.hasAccount) body += '<div class="dr-cap">حسابي</div>' + ditem('login', 'login', 'تسجيل الدخول');
@@ -231,11 +220,10 @@
   /* ---------- البدء ---------- */
   function hideBoot() { var b = $('#boot'); if (b) { b.classList.add('gone'); setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 400); } }
   function deepLink() {
-    // saqapp.net/garib/اسم_المستخدم  أو  ?u=اسم
-    var seg = location.pathname.replace(/\/+$/, '').split('/').filter(Boolean), last = seg[seg.length - 1] || '';
-    var name = new URLSearchParams(location.search).get('u');
-    if (!name && /^[a-zA-Z][a-zA-Z0-9_]{2,19}$/.test(last) && last !== 'index' && seg.length >= 2 && seg[seg.length - 2] === 'garib') name = last;
-    if (!name || location.hash.length > 2) return Promise.resolve(false);
+    // saqapp.net/garib/اسم_المستخدم  (أو ?u=اسم قديم)
+    var rel = relPath(), name = new URLSearchParams(location.search).get('u');
+    if (!name && rel && rel.indexOf('/') < 0 && isUser(rel)) name = rel;
+    if (!name || !isUser(name)) return Promise.resolve(false);
     return SQ.rpc('provider_id_by_username', { p: name.toLowerCase() }).then(function (id) {
       if (id) { SQ.showUsername(name, id); return true; }
       SQ.hooks.missingUser = name; return false;
@@ -245,7 +233,7 @@
     SQ.meta.load().catch(function () { /* الاحتياطي: لا شيء */ }).then(function () {
       return deepLink();
     }).then(function (deep) {
-      if (!deep && !location.hash && !S.get('onb_done') && SQ.meta.states.length) { /* شاشة الترحيب الأولى */ }
+      if (!deep && !S.get('onb_done') && SQ.meta.states.length) { /* شاشة الترحيب الأولى */ }
       route(); hideBoot();
       SQ.meta.refresh().then(function () { if (cur.path === '/') route(); });
       SQ.presence(); S.refreshUnread(); S.refreshReqBadge();

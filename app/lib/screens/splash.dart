@@ -114,7 +114,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
               ),
             ),
             const SizedBox(height: 26),
-            rise(name, const Text('قريب', style: TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: .3))),
+            rise(name, const Text('زول قريب', style: TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: .3))),
             const SizedBox(height: 18),
             rise(tag1, Text('داير مقدم خدمة؟   انت مقدم خدمة؟', textAlign: TextAlign.center, style: TextStyle(color: Colors.white.withOpacity(.92), fontSize: 17, height: 1.6))),
             rise(tag2, const Text('انت في المكان المناسب', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFFFFD66B), fontSize: 19, fontWeight: FontWeight.w800, height: 1.8))),

@@ -139,10 +139,31 @@
   };
   U._p = {};
   U.reg = function (p) { if (p && p.id != null) U._p[p.id] = p; return p; };
-  U.tierBadge = function (p, size) {
+  /* ---------- مساحات الإعلانات (الموقع فقط، مقفلة افتراضيًا، لا تظهر في الطلب/الدفع/المحادثة) ---------- */
+  U.adSlot = function (name) { return '<div class="adslot" hidden data-ad="' + name + '"><span class="adl">إعلان</span><div class="adbox"></div></div>'; };
+  var adCfg = null;
+  U.adInit = function (root) {
+    var slots = U.$$ ? U.$$('.adslot', root) : [].slice.call((root || document).querySelectorAll('.adslot'));
+    if (!slots.length) return;
+    if (!adCfg) adCfg = SQ.rpc('ads_config').catch(function () { return null; });
+    adCfg.then(function (c) {
+      if (!c || c.on !== true || !/^ca-pub-\d+$/.test(c.client || '') || !/^\d+$/.test(c.slot || '')) return;
+      if (!document.getElementById('adsjs')) { var s = document.createElement('script'); s.id = 'adsjs'; s.async = true; s.crossOrigin = 'anonymous'; s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + c.client; document.head.appendChild(s); }
+      slots.forEach(function (el) {
+        if (!document.body.contains(el) || el.getAttribute('data-done')) return;
+        el.setAttribute('data-done', '1'); el.hidden = false;
+        var ins = document.createElement('ins'); ins.className = 'adsbygoogle'; ins.style.display = 'block';
+        ins.setAttribute('data-ad-client', c.client); ins.setAttribute('data-ad-slot', c.slot); ins.setAttribute('data-ad-format', 'auto'); ins.setAttribute('data-full-width-responsive', 'true');
+        el.querySelector('.adbox').appendChild(ins);
+        try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { el.hidden = true; return; }
+        new MutationObserver(function () { if (ins.getAttribute('data-ad-status') === 'unfilled') el.hidden = true; }).observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
+      });
+    });
+  };
+  U.tierBadge = function (p, size, tip) {
     var t = SQ.meta.tierOfProvider(p); if (!t) return '';
     U.reg(p); var s = size || 17;
-    return '<img class="tier" data-trust="' + esc(p.id) + '" src="img/badge-' + t + '.png" width="' + s + '" height="' + s + '" alt="شارة ' + SQ.meta.tierName(t) + '">';
+    return '<img class="tier"' + (tip ? ' data-btip="' + esc(p.id) + '" style="cursor:pointer"' : '') + ' src="img/badge-' + t + '.png" width="' + s + '" height="' + s + '" alt="شارة ' + SQ.meta.tierName(t) + '">';
   };
   U.stars = function (p) {
     var rating = p.rating, n = +p.rating_n || 0;
@@ -193,7 +214,7 @@
     '.spamtip{margin-top:8px;padding:10px;background:#FFF6E5;border-radius:12px;display:flex;gap:8px;font-size:12.5px;line-height:1.5;color:#7A5A12}' +
     '.joined{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;background:rgba(43,140,240,.08);border:1px solid rgba(43,140,240,.22);font-size:12px;font-weight:700;color:var(--navy)}' +
     '.msc{padding:12px 14px 14px;background:#fff;border:1px solid var(--hair);border-radius:16px}.msc-h{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px}.msc-h small{color:var(--mute);font-weight:700;font-size:13px}.msc-h .btn-t{margin-inline-start:auto;font-size:13px}.msc-w{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.msc-i{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:12px;font-weight:800;font-size:13.5px;border:1px solid}.msc-i span{font-size:18px}' +
-    '.bs{display:grid;justify-items:center;text-align:center;gap:6px;padding:4px 0 6px}.bs-i{width:76px;height:76px;border-radius:50%;background:var(--bg2,#F2F6FC);display:grid;place-items:center}.bs-t{font-size:18px}.bs-p{margin:0 0 8px;color:var(--mute);line-height:1.6;font-size:14px}.bs .btn{width:100%}' +
+    '.btip{display:inline-block;margin-top:2px;color:#2B8CF0;font-size:12.5px;font-weight:700;cursor:pointer}.bs{display:grid;justify-items:center;text-align:center;gap:6px;padding:4px 0 6px}.bs-i{width:76px;height:76px;border-radius:50%;background:var(--bg2,#F2F6FC);display:grid;place-items:center}.bs-t{font-size:18px}.bs-p{margin:0 0 8px;color:var(--mute);line-height:1.6;font-size:14px}.bs .btn{width:100%}' +
     '.bh-hero{display:grid;justify-items:center;gap:4px;padding:18px 0 6px;text-align:center}.bh-b{width:104px;height:104px;border-radius:50%;background:radial-gradient(circle,#fff,#EAF2FD);display:grid;place-items:center;box-shadow:0 6px 22px rgba(43,140,240,.18)}.bh-hero h2{margin:6px 0 0;font-size:21px}.bh-hero p{margin:0;color:var(--mute)}.bh-h{margin:0 0 10px;font-size:16px}.bh-bar{height:9px;border-radius:9px;background:var(--hair);margin:12px 0 6px;overflow:hidden}.bh-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#2E92F5,#1FA463)}' +
     '.pcards-t{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:14.5px;color:var(--navy);margin-bottom:10px}.pcards{display:flex;flex-wrap:wrap;gap:10px}.pcard{flex:1 1 calc(50% - 5px);min-width:0;display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;color:#fff;text-decoration:none;box-shadow:0 5px 12px rgba(0,0,0,.18)}.pcards.one .pcard{flex-basis:100%}.pcard-g{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}.pcard-t{flex:1;min-width:0}.pcard-t b{display:block;font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcard-t small{display:block;font-size:11px;font-weight:600;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}');
 
@@ -222,34 +243,35 @@
     }).join('');
     return '<div class="msc"><div class="msc-h">' + U.icon('tool', 18, '#2B8CF0') + 'خدماتك <small>' + ids.length + '</small>' + (withEdit ? '<button type="button" class="btn-t" data-go="/edit">تعديل</button>' : '') + '</div><div class="msc-w">' + chips + '</div></div>';
   };
-  /* نافذة صغيرة عند الضغط على الشارة: تعريف مختصر + زر «كيف حصل عليها» الذي يفتح صفحة مستقلة (لا تُفتح إلا من هنا) */
-  U.trustSheet = function (p, own) {
-    var M = SQ.meta, t = M.tierOfProvider(p), jobs = +p.jobs || 0;
-    var line = t ? (own ? 'حصلتَ على الشارة ' : 'حصل على الشارة ') + M.tierName(t) + (jobs ? ' بعد ' + jobs + ' عمل مؤكّد' : '') : (own ? 'لم تحصل على شارة بعد' : 'لا توجد شارة بعد');
-    var h = U.sheet('<div class="bs"><span class="bs-i">' + (t ? '<img src="img/badge-' + t + '.png" width="56" height="56" alt="">' : U.icon('verified', 40, '#9AA7B8')) + '</span>' +
-      '<b class="bs-t">' + esc(t ? 'شارة ' + M.tierName(t) : 'بدون شارة') + '</b><p class="bs-p">' + esc(line) + '</p>' +
-      '<button type="button" class="btn" data-bhow>' + esc(own ? 'كيف حصلتُ عليها' : 'كيف حصل عليها') + '</button></div>');
-    var ov = h && h.el; if (ov) ov.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-bhow]')) { h.close(); U._p[p.id] = p; SQ.badgeFrom = { id: String(p.id), own: !!own }; SQ.go('/badge/' + encodeURIComponent(p.id)); } });
-    return h;
+  /* الضغط على الشارة في ملف مقدم الخدمة: تلميحة زرقاء صغيرة 3 ثوانٍ «كيف أحصل على التوثيق؟» تفتح الصفحة المستقلة (لا تُفتح إلا من هنا) */
+  var _btT = 0;
+  U.badgeTip = function (id, own) {
+    var box = document.querySelector('.btip-box[data-for="' + id + '"]'); if (!box) return;
+    clearTimeout(_btT);
+    box.innerHTML = '<a class="btip" role="link" tabindex="0">كيف أحصل على التوثيق؟ ›</a>';
+    var a = box.firstChild;
+    a.addEventListener('click', function () { clearTimeout(_btT); box.innerHTML = ''; SQ.badgeFrom = { id: String(id), own: !!own }; SQ.go('/badge/' + encodeURIComponent(id)); });
+    _btT = setTimeout(function () { box.innerHTML = ''; }, 3000);
   };
   /* محتوى صفحة «كيف حصل على الشارة» */
   U.badgeHowHtml = function (p, own) {
-    var M = SQ.meta, jobs = +p.jobs || 0, t = M.tierOfProvider(p), gs = String(p.gray_status || ''), next = jobs >= 100 ? null : jobs >= 25 ? 100 : jobs >= 5 ? 25 : 5;
+    var M = SQ.meta, jobs = +p.jobs || 0, t = M.tierOfProvider(p), gs = String(p.gray_status || ''), ORD = ['', 'gray', 'green', 'blue', 'gold'], rk = ORD.indexOf(t), byJobs = ORD.indexOf(M.tierOf ? M.tierOf(jobs) : (jobs >= 100 ? 'gold' : jobs >= 25 ? 'blue' : jobs >= 5 ? 'green' : '')), granted = rk >= 2 && byJobs < rk, next = rk >= 4 ? null : rk >= 3 ? 100 : rk >= 2 ? 25 : 5, left = next == null ? 0 : Math.max(0, next - jobs);
     function chip(b, l) { return '<span class="row gap8"><img src="img/badge-' + b + '.png" width="22" height="22" alt=""><b>' + l + '</b></span>'; }
     function tr(a, b) { return '<tr><td style="width:36%">' + a + '</td><td>' + b + '</td></tr>'; }
     var pct = next == null ? 100 : Math.min(100, Math.round(jobs * 100 / next));
     var hero = '<div class="bh-hero"><span class="bh-b">' + (t ? '<img src="img/badge-' + t + '.png" width="84" height="84" alt="">' : U.icon('verified', 60, '#9AA7B8')) + '</span><h2>' + esc(t ? 'شارة ' + M.tierName(t) : 'بدون شارة') + '</h2><p>' + esc(SQ.shortName(p.name || '')) + '</p></div>';
-    var rows = tr('الأعمال المؤكدة', jobs + (next == null ? '' : '  (باقي ' + (next - jobs) + ' للشارة التالية)')) + tr('الشارة الحالية', t ? chip(t, 'شارة ' + M.tierName(t)) : '<span class="mute">لا توجد بعد</span>');
+    var rows = tr('الأعمال المؤكدة', jobs + (next == null ? '' : '  (باقي ' + left + ' للشارة التالية)')) + tr('الشارة الحالية', t ? chip(t, 'شارة ' + M.tierName(t)) : '<span class="mute">لا توجد بعد</span>');
     if (own && gs === 'pending') rows += tr('الملف', '<span style="color:#2B8CF0">مكتمل وبانتظار موافقة الإدارة على الشارة الرمادية</span>');
     if (own && gs === 'rejected') rows += tr('الملف', '<span style="color:#D64545">لم تُمنح الشارة الرمادية. راجع بياناتك وتواصل مع الدعم</span>');
+    if (granted) rows += tr('طريقة المنح', '<span style="color:#2B8CF0;font-weight:700">ممنوحة من الإدارة</span>');
     if (String(p.badge_reason || '')) rows += tr('سبب المنح', esc(p.badge_reason));
     var how = tr(chip('gray', 'رمادية'), 'اكتمال بيانات الملف (الصورة، الوصف، الحي، السعر، الخبرة) ومراجعة الإدارة لها.') + tr(chip('green', 'خضراء'), '5 معاملات ناجحة') + tr(chip('blue', 'زرقاء'), '25 معاملة ناجحة') + tr(chip('gold', 'ذهبية'), '100 معاملة ناجحة');
     return hero + '<div class="card"><h4 class="bh-h">' + esc(own ? 'كيف حصلتَ عليها' : 'كيف حصل عليها') + '</h4><table class="tbl">' + rows + '</table>' +
-      (next == null ? '' : '<div class="bh-bar"><i style="width:' + pct + '%"></i></div><small class="mute">التقدّم نحو الشارة التالية: ' + jobs + ' من ' + next + '</small>') + '</div>' +
+      (next == null ? '<p style="color:#1FA463;font-weight:700;margin:10px 0 0">وصلت لأعلى مستوى من الشارات</p>' : '<div class="bh-bar"><i style="width:' + pct + '%"></i></div><small class="mute">التقدّم نحو الشارة التالية: ' + jobs + ' من ' + next + '</small>') + '</div>' +
       '<div class="card"><h4 class="bh-h">مستويات الشارات</h4><table class="tbl">' + how + '</table><p class="mute sm" style="line-height:1.7;margin-top:10px">تُحسب المعاملة الناجحة عندما يقول العميل «تمت الخدمة» ويؤكدها مقدم الخدمة، ومن عملاء مختلفين.</p></div>';
   };
   /* بطاقات المنصات في إشعارات المسابقات: مستطيلة، والرابط مخفي خلف البطاقة */
-  var BR = { facebook: ['فيسبوك', 'linear-gradient(225deg,#1877F2,#0B5BD3)', 'صفحتنا على فيسبوك'], instagram: ['إنستغرام', 'linear-gradient(225deg,#F58529,#DD2A7B,#8134AF)', 'حسابنا على إنستغرام'], tiktok: ['تيك توك', 'linear-gradient(225deg,#25F4EE,#111,#FE2C55)', 'حسابنا على تيك توك'], x: ['X', 'linear-gradient(225deg,#1B1B1B,#000)', 'حسابنا على X'], youtube: ['يوتيوب', 'linear-gradient(225deg,#FF0000,#B80000)', 'قناتنا على يوتيوب'], telegram: ['تيليجرام', 'linear-gradient(225deg,#2AABEE,#1C93D6)', 'قناتنا على تيليجرام'], whatsapp: ['واتساب', 'linear-gradient(225deg,#25D366,#128C7E)', 'تواصل عبر واتساب'], play: ['Google Play', 'linear-gradient(225deg,#00C26E,#0A7AFF)', 'حمّل من متجر Google'], site: ['الموقع الإلكتروني', 'linear-gradient(225deg,#2E92F5,#0A3B94)', 'افتح موقع قريب'], apk: ['تحميل التطبيق', 'linear-gradient(225deg,#FF9F1C,#E4572E)', 'حزمة التثبيت من الموقع'], link: ['رابط', 'linear-gradient(225deg,#5B6F8C,#2B3C57)', 'اضغط للفتح'] };
+  var BR = { facebook: ['فيسبوك', 'linear-gradient(225deg,#1877F2,#0B5BD3)', 'صفحتنا على فيسبوك'], instagram: ['إنستغرام', 'linear-gradient(225deg,#F58529,#DD2A7B,#8134AF)', 'حسابنا على إنستغرام'], tiktok: ['تيك توك', 'linear-gradient(225deg,#25F4EE,#111,#FE2C55)', 'حسابنا على تيك توك'], x: ['X', 'linear-gradient(225deg,#1B1B1B,#000)', 'حسابنا على X'], youtube: ['يوتيوب', 'linear-gradient(225deg,#FF0000,#B80000)', 'قناتنا على يوتيوب'], telegram: ['تيليجرام', 'linear-gradient(225deg,#2AABEE,#1C93D6)', 'قناتنا على تيليجرام'], whatsapp: ['واتساب', 'linear-gradient(225deg,#25D366,#128C7E)', 'تواصل عبر واتساب'], play: ['Google Play', 'linear-gradient(225deg,#00C26E,#0A7AFF)', 'حمّل من متجر Google'], site: ['الموقع الإلكتروني', 'linear-gradient(225deg,#2E92F5,#0A3B94)', 'افتح موقع زول قريب'], apk: ['تحميل التطبيق', 'linear-gradient(225deg,#FF9F1C,#E4572E)', 'حزمة التثبيت من الموقع'], link: ['رابط', 'linear-gradient(225deg,#5B6F8C,#2B3C57)', 'اضغط للفتح'] };
   IC.store = '<path d="M3 3l17 9-17 9V3z"/><path d="M3 3l11 9M3 21l11-9"/>'; IC.globe = '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>';
   var BG = { facebook: '<b style="font-size:27px;font-weight:900;line-height:1">f</b>', instagram: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"><rect x="1.5" y="1.5" width="21" height="21" rx="7"/><circle cx="12" cy="12" r="5"/><circle cx="18" cy="6" r="1.2" fill="#fff" stroke="none"/></svg>', tiktok: U.icon('music', 23, '#fff'), x: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-linecap="round"><path d="M3 2.5l18 19" stroke-width="3"/><path d="M21 2.5L3 21.5" stroke-width="2"/></svg>', youtube: '<svg width="24" height="24" viewBox="0 0 24 24"><rect x="0" y="4" width="24" height="16" rx="5" fill="#fff"/><path d="M10 8.5l5 3.5-5 3.5z" fill="#D00000"/></svg>', telegram: U.icon('send', 21, '#fff'), whatsapp: U.icon('chat', 21, '#fff'), play: U.icon('store', 23, '#fff'), site: U.icon('globe', 23, '#fff'), apk: U.icon('download', 23, '#fff'), link: U.icon('external', 22, '#fff') };
   U.promoLinksOf = function (raw) {

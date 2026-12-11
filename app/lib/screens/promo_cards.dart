@@ -22,7 +22,7 @@ const _brands = <String, _Brand>{
   'telegram': _Brand('تيليجرام', [Color(0xFF2AABEE), Color(0xFF1C93D6)], 'قناتنا على تيليجرام'),
   'whatsapp': _Brand('واتساب', [Color(0xFF25D366), Color(0xFF128C7E)], 'تواصل عبر واتساب'),
   'play': _Brand('Google Play', [Color(0xFF00C26E), Color(0xFF0A7AFF)], 'حمّل من متجر Google'),
-  'site': _Brand('الموقع الإلكتروني', [Color(0xFF2E92F5), Color(0xFF0A3B94)], 'افتح موقع قريب'),
+  'site': _Brand('الموقع الإلكتروني', [Color(0xFF2E92F5), Color(0xFF0A3B94)], 'افتح موقع زول قريب'),
   'apk': _Brand('تحميل التطبيق', [Color(0xFFFF9F1C), Color(0xFFE4572E)], 'حزمة التثبيت من الموقع'),
   'link': _Brand('رابط', [Color(0xFF5B6F8C), Color(0xFF2B3C57)], 'اضغط للفتح'),
 };

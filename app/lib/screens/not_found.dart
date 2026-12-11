@@ -21,7 +21,7 @@ class UserNotFoundScreen extends StatelessWidget {
               const SizedBox(height: 18),
               const Text('المستخدم غير موجود', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
               const SizedBox(height: 10),
-              Text('لا يوجد مقدم خدمة باسم @$name في قريب. تأكد من كتابة الاسم صحيحًا، أو ابحث عن مقدم خدمة من الصفحة الرئيسية.',
+              Text('لا يوجد مقدم خدمة باسم @$name في زول قريب. تأكد من كتابة الاسم صحيحًا، أو ابحث عن مقدم خدمة من الصفحة الرئيسية.',
                   textAlign: TextAlign.center, style: const TextStyle(color: C.mute, height: 1.7)),
               const SizedBox(height: 22),
               FilledButton.icon(
