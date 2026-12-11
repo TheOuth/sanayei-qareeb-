@@ -135,7 +135,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           context: context,
           builder: (_) => AlertDialog(
             title: const Text('الخروج من التطبيق'),
-            content: const Text('هل تريد الخروج من قريب؟'),
+            content: const Text('هل تريد الخروج من زول قريب؟'),
             actions: [
               TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('البقاء')),
               FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('خروج')),
@@ -227,10 +227,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: list.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 10, crossAxisSpacing: 10, mainAxisExtent: 214),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, mainAxisSpacing: 8, crossAxisSpacing: 8, mainAxisExtent: 142),
             itemBuilder: (_, i) {
               final p = list![i] as Map;
-              return ProviderGridCard(p: p, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProviderScreen(id: p['id']))));
+              return ProviderMini(p: p, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProviderScreen(id: p['id']))));
             },
           ),
           const SizedBox(height: 8),
@@ -277,7 +277,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             child: ClipRRect(borderRadius: BorderRadius.circular(10), child: Reinvert(child: Image.asset('assets/icon.png', width: 34, height: 34))),
           ),
           const SizedBox(width: 10),
-          const Expanded(child: Text('قريب', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700))),
+          const Expanded(child: Text('زول قريب', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700))),
           if (!Store.loggedIn) _reqBtn(),
           if (Store.loggedIn) const BellBtn(light: true),
           if (Store.loggedIn)
@@ -401,7 +401,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         sliver: SliverGrid.builder(
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: .95),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, mainAxisSpacing: 8, crossAxisSpacing: 8, childAspectRatio: .8),
           itemCount: items.length,
           itemBuilder: (_, i) {
             return _svcTile(items[i], col);
@@ -418,15 +418,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       child: Stack(children: [
         Positioned.fill(child: Container(
           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.hair)),
-          padding: const EdgeInsets.all(6),
+          padding: const EdgeInsets.all(4),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Container(
-              width: 44, height: 44, alignment: Alignment.center,
+              width: 40, height: 40, alignment: Alignment.center,
               decoration: BoxDecoration(color: col.withOpacity(.12), shape: BoxShape.circle),
-              child: Text(s.icon, style: const TextStyle(fontSize: 22)),
+              child: Text(s.icon, style: const TextStyle(fontSize: 20)),
             ),
             const SizedBox(height: 6),
-            Text(s.name, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+            Text(s.name, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
           ]),
         )),
         if (badge && s.tag.isNotEmpty)
@@ -454,7 +454,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         sliver: SliverGrid.builder(
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: .95),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, mainAxisSpacing: 8, crossAxisSpacing: 8, childAspectRatio: .8),
           itemCount: items.length,
           itemBuilder: (_, i) => _svcTile(items[i], Color(Meta.cats.firstWhere((c) => c.id == items[i].cat, orElse: () => Meta.cats.last).color), badge: true),
         ),

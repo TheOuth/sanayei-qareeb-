@@ -229,9 +229,10 @@
       if (err) { el.innerHTML = U.errorRetry(err); return; }
       var status = String(me.status == null ? '' : me.status);
       if (status === 'banned') { showBan(el); return; }
-      var jobs = +me.jobs || 0, tier = M.tierOfProvider(me), next = jobs >= 100 ? null : jobs >= 25 ? 100 : jobs >= 5 ? 25 : 5, gs = String(me.gray_status == null ? '' : me.gray_status);
+      if (me.id == null) me.id = S.pid;
+      var jobs = +me.jobs || 0, tier = M.tierOfProvider(me), rk0 = ['', 'gray', 'green', 'blue', 'gold'].indexOf(tier), next = rk0 >= 4 ? null : rk0 >= 3 ? 100 : rk0 >= 2 ? 25 : 5, gs = String(me.gray_status == null ? '' : me.gray_status);
       var pct = +me.pct || 0, missing = Array.isArray(me.missing) ? me.missing : [], user = String(me.username == null ? '' : me.username), lk = link();
-      var h = '<div class="pv-c pv-p" style="padding:16px"><div class="row" style="gap:12px">' + U.avatar(me.photo, me.name || '', 74) + '<div class="grow"><div class="row" style="gap:6px"><b style="font-size:18px;font-weight:800;min-width:0;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + esc(me.name || '') + '</b>' + U.tierBadge(me, 18) + '</div>' +
+      var h = '<div class="pv-c pv-p" style="padding:16px"><div class="row" style="gap:12px">' + U.avatar(me.photo, me.name || '', 74) + '<div class="grow"><div class="row" style="gap:6px"><b style="font-size:18px;font-weight:800;min-width:0;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + esc(me.name || '') + '</b>' + U.tierBadge(me, 18, true) + '</div>' + (tier ? '<div class="btip-box" data-for="' + esc(me.id) + '"></div>' : '') +
         (user ? '<div class="ltr" style="color:#2B8CF0;font-weight:600;font-size:13px;direction:ltr;text-align:start">@' + esc(user) + '</div>' : '') + '<div style="margin-top:2px">' + U.seenLabel({ seen_s: 0 }) + '</div><div style="margin-top:6px">' + U.joinedChip(me) + '</div></div></div>' +
         '<button type="button" class="btn mt12" data-go="/edit" style="min-height:46px">' + icon('edit', 18, '#fff') + 'تعديل الملف</button>' +
         (status === 'approved' ? '<button type="button" class="btn btn-o mt8" data-go="/p/' + esc(S.pid) + '" style="min-height:44px">' + icon('eye', 18) + 'شاهد ملفك كما يراه الزبون</button>' : '') + '</div><div style="height:10px"></div>';
@@ -256,9 +257,9 @@
       var v = !(me && me.flag === true); b.classList.toggle('on', v);
       SQ.rpc('set_available', { p_id: S.pid, p_token: S.token, p_value: v }).then(function () { if (live(el)) loadMe(); }).catch(function (er) { U.toast(SQ.errMsg(er)); if (live(el)) draw(); });
     });
-    on(el, 'click', '#pvTrust', function () { if (me) U.trustSheet(me, true); });
+    on(el, 'click', '#pvTrust', function () { if (me) { var id = me.id == null ? S.pid : me.id; U._p[id] = me; SQ.badgeFrom = { id: String(id), own: true }; SQ.go('/badge/' + encodeURIComponent(id)); } });
     on(el, 'click', '#pvCopy', function () { copyText(link(), 'تم نسخ الرابط'); });
-    on(el, 'click', '#pvShare', function () { U.share({ text: String(me.name) + ' على قريب\n' + link() }); });
+    on(el, 'click', '#pvShare', function () { U.share({ text: String(me.name) + ' على زول قريب\n' + link() }); });
     loadMe();
   };
 
@@ -311,7 +312,7 @@
     on(el, 'click', '[data-cp]', function (e, b) { copyText(b.getAttribute('data-cp'), 'تم نسخ ' + b.getAttribute('data-w')); });
     on(el, 'click', '#pvWa', function () {
       var due = Array.isArray(d.due) ? d.due : [], total = +d.total || 0, wa = waNumber(d.whatsapp); if (!wa) return;
-      var msg = 'السلام عليكم، أنا ' + (S.meName || 'مقدم خدمة') + '. أرسلت عمولة ' + n(total) + ' جنيه عن ' + due.length + ' ' + (due.length === 1 ? 'خدمة مكتملة' : 'خدمات مكتملة') + ' في تطبيق قريب، وهذا إشعار التحويل.';
+      var msg = 'السلام عليكم، أنا ' + (S.meName || 'مقدم خدمة') + '. أرسلت عمولة ' + n(total) + ' جنيه عن ' + due.length + ' ' + (due.length === 1 ? 'خدمة مكتملة' : 'خدمات مكتملة') + ' في تطبيق زول قريب، وهذا إشعار التحويل.';
       SQ.openUrl('https://wa.me/' + wa + '?text=' + encodeURIComponent(msg));
     });
     loadC();

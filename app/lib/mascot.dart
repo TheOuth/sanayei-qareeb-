@@ -7,7 +7,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'prefs.dart';
 
-/// «روبوت قريب»: شخصية تفاعلية مرسومة بالكامل بالكود (بدون صور أو مكتبات).
+/// «روبوت زول قريب»: شخصية تفاعلية مرسومة بالكامل بالكود (بدون صور أو مكتبات).
 /// تُستخدم في شاشات الدخول واستعادة كلمة السر. التحكم عبر [MascotController].
 class MascotController {
   _QMascotState? _s;
@@ -104,7 +104,7 @@ class _Repaint extends ChangeNotifier {
 const Color _cyan = Color(0xFF00BEFF);
 const Color _amber = Color(0xFFFFB020);
 const List<String> _tips = [
-  'أهلًا! أنا «قريب» 👋 رفيقك هنا',
+  'أهلًا! أنا «زول قريب» 👋 رفيقك هنا',
   'ابحث عن أي خدمة وشوف مقدّمي الخدمة القريبين منك 📍',
   'شوف التقييمات قبل ما تختار مقدّم الخدمة ⭐',
   'ما تشارك كلمة السر مع أحد، حتى معي 🙈',

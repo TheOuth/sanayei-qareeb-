@@ -228,7 +228,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
           if (p != null && p.isNotEmpty && p['username'] != null)
             IconButton(
               icon: const Icon(Icons.share_rounded),
-              onPressed: () => Share.share('${p['name']} على قريب\n${Config.profileLink(p['username'])}'),
+              onPressed: () => Share.share('${p['name']} على زول قريب\n${Config.profileLink(p['username'])}'),
             ),
           if (p != null && p.isNotEmpty) IconButton(icon: const Icon(Icons.flag_outlined), onPressed: _report),
         ],
@@ -267,7 +267,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
     return '${d.year}/${d.month.toString().padLeft(2, '0')}/${d.day.toString().padLeft(2, '0')}';
   }
 
-  Widget _ring(int? pct, Color col, {double size = 54}) => SizedBox(
+  Widget _ring(int? pct, Color col, {double size = 44}) => SizedBox(
         width: size,
         height: size,
         child: Stack(alignment: Alignment.center, children: [
@@ -278,11 +278,11 @@ class _ProviderScreenState extends State<ProviderScreen> {
 
   Widget _statTile(Widget top, String label, String sub) => Expanded(
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.hair)),
+          padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.hair)),
           child: Column(children: [
-            SizedBox(height: 54, child: Center(child: top)),
-            const SizedBox(height: 6),
+            SizedBox(height: 46, child: Center(child: top)),
+            const SizedBox(height: 4),
             Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
             Text(sub, textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(color: C.mute, fontSize: 11, height: 1.3)),
           ]),
@@ -339,24 +339,36 @@ class _ProviderScreenState extends State<ProviderScreen> {
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Avatar(photo: p['photo'], name: p['name'] ?? '', size: 78),
+              Avatar(photo: p['photo'], name: p['name'] ?? '', size: 68),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   NameWithBadge(p: p, size: 24, style: const TextStyle(fontSize: 18.5, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 4),
+                  Text(((p['services'] as List?) ?? const []).map((e) => Meta.serviceName(e.toString())).take(4).join('، '), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF3B4A5A), fontSize: 13, fontWeight: FontWeight.w600, height: 1.35)),
                   const SizedBox(height: 6),
-                  SeenLabel(p: p, size: 12),
-                  const SizedBox(height: 6),
-                  JoinedChip(p: p),
-                  const SizedBox(height: 8),
-                  _infoRow(Icons.schedule_rounded, avail ? 'متاح الآن' : (p['off'] == 'hours' ? 'خارج وقت العمل' : 'غير متاح الآن'), avail ? C.green : C.mute),
-                  _infoRow(Icons.place_rounded, place + (p['distance_km'] != null ? ' · ${p['distance_km']} كم' : ''), C.blue),
-                  if (p['is_new'] == true) _infoRow(Icons.fiber_new_rounded, 'مستخدم جديد', C.green),
+                  Wrap(spacing: 10, runSpacing: 3, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    Row(mainAxisSize: MainAxisSize.min, children: [
+                      Container(width: 8, height: 8, decoration: BoxDecoration(color: avail ? C.green : Colors.grey, shape: BoxShape.circle)),
+                      const SizedBox(width: 4),
+                      Text(avail ? 'متاح' : (p['off'] == 'hours' ? 'خارج الدوام' : 'غير متاح'), style: TextStyle(fontSize: 11.5, color: avail ? C.green : C.mute, fontWeight: FontWeight.w700)),
+                    ]),
+                    Text(place + (p['distance_km'] != null ? ' · ${p['distance_km']} كم' : ''), style: const TextStyle(fontSize: 11.5, color: C.mute, fontWeight: FontWeight.w600)),
+                    if (p['is_new'] == true) const Text('جديد', style: TextStyle(fontSize: 11.5, color: C.green, fontWeight: FontWeight.w700)),
+                  ]),
                 ]),
               ),
             ]),
           ),
         ),
+        const SizedBox(height: 8),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _statTile(Text('$jobs', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: C.green)), 'خدمات مكتملة', jobs == 0 ? 'لم يكمل بعد' : 'مؤكدة من الطرفين'),
+          const SizedBox(width: 8),
+          _statTile(_ring(ratePct, rc(ratePct)), 'التقييم', rating != null ? 'من $rn تقييم' : (rn > 0 ? '$rn من 3 تقييمات لعرض النسبة' : 'بلا تقييمات بعد')),
+          const SizedBox(width: 8),
+          _statTile(_ring(replyPct, rc(replyPct)), 'سرعة الرد', replyPct != null ? 'يردّ خلال 15 دقيقة' : 'تظهر بعد 3 طلبات'),
+        ]),
         if ((p['bio'] ?? '').toString().isNotEmpty) ...[
           const SizedBox(height: 8),
           Container(
@@ -390,14 +402,6 @@ class _ProviderScreenState extends State<ProviderScreen> {
             ]),
           ),
         ],
-        const SizedBox(height: 12),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _statTile(Text('$jobs', style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: C.green)), 'خدمات مكتملة', jobs == 0 ? 'لم يكمل بعد' : 'مؤكدة من الطرفين'),
-          const SizedBox(width: 8),
-          _statTile(_ring(ratePct, rc(ratePct)), 'التقييم', rating != null ? 'من $rn تقييم' : (rn > 0 ? '$rn من 3 تقييمات لعرض النسبة' : 'بلا تقييمات بعد')),
-          const SizedBox(width: 8),
-          _statTile(_ring(replyPct, rc(replyPct)), 'سرعة الرد', replyPct != null ? 'يردّ خلال 15 دقيقة' : 'تظهر بعد 3 طلبات'),
-        ]),
         const SizedBox(height: 14),
         _tabs(rn),
         const SizedBox(height: 12),
@@ -504,6 +508,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
         child: Padding(
           padding: const EdgeInsets.all(8),
           child: Column(children: [
+            Padding(padding: const EdgeInsets.fromLTRB(8, 4, 8, 6), child: Align(alignment: Alignment.centerRight, child: Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [SeenLabel(p: p, size: 12), JoinedChip(p: p)]))),
             _kv('الحالة', p['available'] == true ? 'متاح الآن' : (p['off'] == 'hours' ? 'خارج وقت العمل' : 'غير متاح الآن')),
             _kv('المنطقة', '${Meta.cityName((p['city_id'] ?? '').toString())}${(p['hood'] ?? '').toString().isEmpty ? '' : ' - ${p['hood']}'}'),
             if (p['distance_km'] != null) _kv('المسافة', '${p['distance_km']} كم'),

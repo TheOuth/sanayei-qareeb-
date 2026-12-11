@@ -318,7 +318,7 @@
       on(el, 'click', '#pfChk', checkCode);
       on(el, 'click', '#pfRen', rename);
       on(el, 'click', '#pfCopy', function () { U.copy(link()).then(function () { U.toast('تم نسخ الرابط'); }); });
-      on(el, 'click', '#pfShare', function () { U.share({ text: val(me.name) + ' على قريب\n' + link() }); });
+      on(el, 'click', '#pfShare', function () { U.share({ text: val(me.name) + ' على زول قريب\n' + link() }); });
       on(el, 'click', '#pfSave', submit);
       el.addEventListener('change', function (e) {
         var id = e.target.id;

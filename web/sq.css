@@ -145,3 +145,8 @@ html.noguide #gd{display:none!important}
 .dr-sw .tg{margin-inline-start:auto;width:44px;height:26px;border-radius:13px;background:var(--hair);position:relative;transition:.25s}
 .dr-sw .tg:after{content:'';position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.25s}
 .dr-sw.on .tg{background:var(--blue)}.dr-sw.on .tg:after{right:21px}
+
+.adslot{margin:14px 16px;min-height:110px;text-align:center;contain:layout}
+.adslot[hidden]{display:none}
+.adslot .adl{display:block;font-size:10px;color:var(--mute,#8a94a6);margin-bottom:3px}
+.adslot .adbox{min-height:90px;overflow:hidden;border-radius:10px}

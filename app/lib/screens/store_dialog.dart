@@ -58,7 +58,7 @@ class _Body extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Row(children: [
-              const Expanded(child: Text('حمّل تطبيق قريب', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18))),
+              const Expanded(child: Text('حمّل تطبيق زول قريب', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18))),
               InkWell(onTap: () => Navigator.of(context).pop(), borderRadius: BorderRadius.circular(20), child: const Padding(padding: EdgeInsets.all(4), child: Icon(Icons.close_rounded, color: C.mute))),
             ]),
             const SizedBox(height: 6),

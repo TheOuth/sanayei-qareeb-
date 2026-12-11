@@ -1,4 +1,4 @@
-/* مساعد الصفحة: زر روبوت عائم. تظهر «محتاج مساعدة؟» ثانيتين عند فتح كل صفحة، والشرح لا يظهر إلا عند الضغط.
+/* مساعد الصفحة: زر روبوت عائم. لا تظهر أي فقاعة تلقائيًا، والشرح لا يظهر إلا عند الضغط.
    SQ.guideRoute(name) تُستدعى من app.js بعد رسم كل شاشة. */
 (function () {
   var SQ = window.SQ, U = SQ.ui, esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -19,7 +19,7 @@
     notifications: ['الرسائل', 'رسائل الإدارة والتنبيهات المهمة لحسابك.', ['اضغط على أي رسالة لقراءتها كاملة.'], ['اقرأها أولًا بأول فقد تحتوي على عمولة أو تنبيه.']],
     notificationDetail: ['الرسالة', 'هذه رسالة كاملة من الإدارة.', ['اقرأ التفاصيل وافعل ما فيها إن طُلب منك.'], ['لأي استفسار تواصل مع الدعم من «عن التطبيق».']],
     nameChange: ['طلب تغيير الاسم', 'الاسم لا يُغيّر مباشرة، بل بطلب تراجعه الإدارة.', ['اكتب الاسم الجديد الصحيح (رباعي).', 'أرسل الطلب وانتظر الموافقة.'], ['استخدم اسمك الحقيقي لتكسب ثقة الزبائن.']],
-    about: ['عن التطبيق', 'تعرّف على قريب وتواصل مع الدعم.', ['اقرأ الخصوصية والقوانين.', 'تواصل مع الدعم على الواتساب.'], ['وجدت مشكلة؟ استخدم «الإبلاغ عن مشكلة».']],
+    about: ['عن التطبيق', 'تعرّف على زول قريب وتواصل مع الدعم.', ['اقرأ الخصوصية والقوانين.', 'تواصل مع الدعم على الواتساب.'], ['وجدت مشكلة؟ استخدم «الإبلاغ عن مشكلة».']],
     legal: ['الخصوصية والقوانين', 'هنا ما نجمعه من بيانات ولماذا، وقوانين الاستخدام.', ['اقرأ الأقسام بالترتيب.'], ['نحترم خصوصيتك ولا نحتفظ بصور الهويات.']],
     report: ['الإبلاغ عن مشكلة', 'ساعدنا نحسّن الخدمة ونحميك.', ['اختر نوع المشكلة واكتب التفاصيل.', 'أضف ما يوضحها ثم أرسل.'], ['كلما كان الوصف أدق كان حلّها أسرع.']]
   };
@@ -41,13 +41,13 @@
   function build() {
     if (el) return el;
     el = document.createElement('div'); el.id = 'gd'; el.hidden = true;
-    el.innerHTML = '<div class="hi">محتاج مساعدة؟</div><button type="button" class="fab" aria-label="مساعدة الصفحة">' + HEAD.replace(/%s/g, 42) + '</button><div class="pn" role="dialog" aria-label="مساعدة الصفحة"></div>';
+    el.innerHTML = '<button type="button" class="fab" aria-label="مساعدة الصفحة">' + HEAD.replace(/%s/g, 42) + '</button><div class="pn" role="dialog" aria-label="مساعدة الصفحة"></div>';
     document.body.appendChild(el);
     el.querySelector('.fab').addEventListener('click', function () { open(true); });
     el.querySelector('.pn').addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.mn')) open(false); });
     return el;
   }
-  function open(on) { build(); el.classList.toggle('open', on); el.querySelector('.hi').classList.remove('on'); clearTimeout(hiT); }
+  function open(on) { build(); el.classList.toggle('open', on); clearTimeout(hiT); }
   function list(h, a) { return a && a.length ? '<h5>' + h + '</h5><ul>' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : ''; }
   SQ.guideRoute = function (name) {
     cur = name; build(); clearTimeout(hiT);
@@ -55,8 +55,6 @@
     if (!d || NO[name]) { el.hidden = true; el.classList.remove('open'); return; }
     el.hidden = false; el.classList.remove('open');
     el.querySelector('.pn').innerHTML = '<div class="hd">' + HEAD.replace(/%s/g, 34) + '<h4>' + esc(d[0]) + '</h4><button type="button" class="mn" aria-label="تصغير">–</button></div><p>' + esc(d[1]) + '</p>' + list('الخطوات', d[2]) + list('نصائح', d[3]);
-    var hi = el.querySelector('.hi'); hi.classList.remove('on');
-    hiT = setTimeout(function () { hi.classList.add('on'); hiT = setTimeout(function () { hi.classList.remove('on'); }, 2000); }, 500);
   };
   SQ.guideOpen = function () { if (el && !el.hidden) open(true); };
   SQ.guidePages = P;

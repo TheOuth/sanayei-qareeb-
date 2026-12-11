@@ -183,7 +183,7 @@ class _CommissionScreenState extends State<CommissionScreen> {
         onPressed: wa.isEmpty
             ? null
             : () {
-                final msg = 'السلام عليكم، أنا ${Store.meName.isEmpty ? 'مقدم خدمة' : Store.meName}. أرسلت عمولة ${_n(total)} جنيه عن ${due.length} ${due.length == 1 ? 'خدمة مكتملة' : 'خدمات مكتملة'} في تطبيق قريب، وهذا إشعار التحويل.';
+                final msg = 'السلام عليكم، أنا ${Store.meName.isEmpty ? 'مقدم خدمة' : Store.meName}. أرسلت عمولة ${_n(total)} جنيه عن ${due.length} ${due.length == 1 ? 'خدمة مكتملة' : 'خدمات مكتملة'} في تطبيق زول قريب، وهذا إشعار التحويل.';
                 openUrl('https://wa.me/$wa?text=${Uri.encodeComponent(msg)}');
               },
         icon: const Icon(Icons.chat_rounded),

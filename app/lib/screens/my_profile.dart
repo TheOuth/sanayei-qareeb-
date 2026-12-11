@@ -76,6 +76,30 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         ]),
       );
 
+  Widget _tile(IconData ic, String title, String sub, VoidCallback onTap, {Color color = C.blue, double? bar}) {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 9),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(ic, size: 22, color: color),
+            const SizedBox(height: 3),
+            Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 1),
+            Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: color, fontWeight: FontWeight.w600)),
+            if (bar != null) ...[
+              const SizedBox(height: 5),
+              LinearProgressIndicator(value: bar.clamp(0, 1).toDouble(), minHeight: 4, color: color, borderRadius: BorderRadius.circular(3)),
+            ],
+          ]),
+        ),
+      ),
+    );
+  }
+
   Widget _body(Map me) {
     final status = (me['status'] ?? '').toString();
     final jobs = (me['jobs'] ?? 0) as int;
@@ -89,123 +113,92 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
     final link = Config.profileLink(user);
     return ListView(padding: const EdgeInsets.all(16), children: [
       Card(
+        margin: EdgeInsets.zero,
         child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-              Avatar(photo: me['photo'], name: me['name'] ?? '', size: 74),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  NameWithBadge(p: me, own: true, size: 22, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                  if (user.isNotEmpty) Text('@$user', textDirection: TextDirection.ltr, style: const TextStyle(color: C.blue, fontWeight: FontWeight.w600, fontSize: 13)),
-                  const SizedBox(height: 2),
-                  const SeenLabel(p: {'seen_s': 0}, size: 12),
-                  const SizedBox(height: 6),
-                  JoinedChip(p: me),
+          padding: const EdgeInsets.all(12),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            Avatar(photo: me['photo'], name: me['name'] ?? '', size: 62),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                NameWithBadge(p: me, own: true, size: 20, maxLines: 1, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800)),
+                if (user.isNotEmpty) Text('@$user', textDirection: TextDirection.ltr, style: const TextStyle(color: C.blue, fontWeight: FontWeight.w600, fontSize: 12.5)),
+                const SizedBox(height: 5),
+                Row(children: [
+                  Flexible(child: JoinedChip(p: me)),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    height: 28,
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 10), minimumSize: const Size(0, 28), textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700), visualDensity: VisualDensity.compact),
+                      onPressed: () async {
+                        await openEditProfile(context);
+                        _load();
+                      },
+                      icon: const Icon(Icons.edit_rounded, size: 14),
+                      label: const Text('تعديل الملف'),
+                    ),
+                  ),
                 ]),
-              ),
-            ]),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46)),
-              onPressed: () async {
-                await openEditProfile(context);
-                _load();
-              },
-              icon: const Icon(Icons.edit_rounded, size: 18),
-              label: const Text('تعديل الملف'),
+              ]),
             ),
-            if (status == 'approved') ...[
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
-                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProviderScreen(id: Store.pid!))),
-                icon: const Icon(Icons.visibility_rounded, size: 18),
-                label: const Text('شاهد ملفك كما يراه الزبون'),
-              ),
-            ],
           ]),
         ),
       ),
-      const SizedBox(height: 10),
+      const SizedBox(height: 8),
+      if (status == 'approved')
+        Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Expanded(child: _tile(Icons.visibility_rounded, 'شاهد ملفك', 'كما يراه الزبون', () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProviderScreen(id: Store.pid!))))),
+          const SizedBox(width: 8),
+          Expanded(child: _tile(pct >= 100 ? Icons.check_circle_rounded : Icons.donut_large_rounded, 'اكتمال الملف', '$pct%', () {
+            toast(context, pct >= 100 ? 'ملفك مكتمل. الملفات المكتملة تظهر أعلى في القوائم.' : 'ينقصك: ${missing.map((k) => const {'photo': 'الصورة', 'bio': 'الوصف (20 حرفًا)', 'hood': 'الحي', 'price': 'أدنى سعر', 'price_max': 'أعلى سعر', 'experience': 'الخبرة'}[k] ?? k).join('، ')}');
+          }, color: pct >= 100 ? C.green : C.blue, bar: pct / 100)),
+          const SizedBox(width: 8),
+          Expanded(child: _tile(me['available'] == true ? Icons.toggle_on_rounded : Icons.toggle_off_rounded, 'أنا متاح الآن', me['available'] == true ? 'ظاهر للزبائن' : (me['flag'] == true ? 'خارج الدوام' : 'مخفي'), () => _toggle(me['flag'] != true), color: me['flag'] == true ? C.green : C.mute)),
+        ]),
       if (status == 'pending')
         Card(color: const Color(0xFFE3F0FD), child: const Padding(padding: EdgeInsets.all(14), child: Text('حسابك قيد المراجعة. سنتواصل معك على الواتساب للتحقق ثم يظهر ملفك للزبائن.', style: TextStyle(height: 1.5)))),
       if (status != 'pending' && status != 'approved')
         Card(color: const Color(0xFFFFE3E3), child: Padding(padding: const EdgeInsets.all(14), child: Text('حسابك غير مفعّل حاليًا. تواصل مع الدعم.'))),
       if (me['birth_date'] == null)
         Card(color: const Color(0xFFFFF4D6), child: const Padding(padding: EdgeInsets.all(12), child: Text('أضف تاريخ ميلادك الحقيقي من "تعديل الملف" (مطلوب 18+).'))),
-      Card(
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              const Text('اكتمال الملف', style: TextStyle(fontWeight: FontWeight.w800)),
-              const Spacer(),
-              Text('$pct%', style: TextStyle(fontWeight: FontWeight.w800, color: pct >= 100 ? C.green : C.blue)),
-            ]),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(value: (pct / 100).clamp(0, 1).toDouble(), minHeight: 8, borderRadius: BorderRadius.circular(6), color: pct >= 100 ? C.green : C.blue),
-            if (pct < 100 && missing.isNotEmpty)
-              _tip(Icons.lightbulb_outline_rounded, 'ينقصك: ${missing.map((k) => const {'photo': 'الصورة', 'bio': 'الوصف (20 حرفًا)', 'hood': 'الحي', 'price': 'أدنى سعر', 'price_max': 'أعلى سعر', 'experience': 'سنوات الخبرة', 'password': 'كلمة السر', 'email': 'تأكيد البريد (من تعديل الملف)'}[k] ?? k).join('، ')}', c: const Color(0xFFB45309))
-            else
-              _tip(Icons.check_circle_outline_rounded, 'ملفك مكتمل. الملفات المكتملة تظهر أعلى في القوائم.', c: C.green),
-          ]),
-        ),
-      ),
       if (status == 'approved') ...[
-        const SizedBox(height: 4),
+        const SizedBox(height: 8),
         Card(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
-            child: Column(children: [
-              SwitchListTile(
-                value: me['flag'] == true,
-                onChanged: _toggle,
-                title: const Text('أنا متاح الآن', style: TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: Text(me['available'] == true ? 'ملفك ظاهر للزبائن' : (me['flag'] == true ? 'خارج ساعات العمل (${t12(me['from'])} - ${t12(me['to'])})' : 'غير ظاهر في القوائم')),
-              ),
-              Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: _tip(Icons.lightbulb_outline_rounded, 'أوقفه عندما تكون مشغولًا حتى لا تصلك طلبات لا تستطيع تلبيتها. ساعات العمل تُعدَّل من «تعديل الملف».')),
-            ]),
-          ),
-        ),
-        const SizedBox(height: 4),
-        Card(
+          margin: EdgeInsets.zero,
           child: InkWell(
             borderRadius: BorderRadius.circular(16),
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => BadgeHowScreen(p: me, own: true))),
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  if (tier.isNotEmpty) Reinvert(child: Image.asset('assets/badges/badge-$tier.png', width: 30, height: 30)),
+                  if (tier.isNotEmpty) Reinvert(child: Image.asset('assets/badges/badge-$tier.png', width: 22, height: 22)) else const Icon(Icons.verified_outlined, size: 22, color: C.mute),
                   const SizedBox(width: 8),
-                  Expanded(child: Text(tier.isEmpty ? 'لم تحصل على شارة بعد' : 'شارة ${Meta.tierName(tier)}', style: const TextStyle(fontWeight: FontWeight.w800))),
-                  Text('$jobs خدمة مكتملة'),
-                  const SizedBox(width: 4),
-                  const Icon(Icons.info_outline_rounded, size: 18, color: C.blue),
+                  Expanded(child: Text(tier.isEmpty ? 'لم تحصل على شارة بعد' : (next == null ? 'وصلت لأعلى شارة' : 'باقي ${next - jobs < 0 ? 0 : next - jobs} خدمة للشارة التالية'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13))),
+                  Text('$jobs مكتملة', style: const TextStyle(fontSize: 12, color: C.mute)),
+                  const SizedBox(width: 2),
+                  const Icon(Icons.chevron_left_rounded, size: 20, color: C.blue),
                 ]),
-                if (gs == 'pending') _tip(Icons.hourglass_top_rounded, 'ملفك مكتمل ✓ وينتظر موافقة الإدارة على الشارة الرمادية.', c: C.blue),
-                if (gs == 'none' && pct < 100) _tip(Icons.lightbulb_outline_rounded, 'أكمل ملفك 100% لتُراجَع للحصول على الشارة الرمادية.'),
                 if (next != null) ...[
-                  const SizedBox(height: 10),
-                  LinearProgressIndicator(value: (jobs / next).clamp(0, 1).toDouble(), minHeight: 8, borderRadius: BorderRadius.circular(6)),
-                  const SizedBox(height: 4),
-                  Text('باقي ${next - jobs < 0 ? 0 : next - jobs} خدمة للشارة التالية', style: const TextStyle(color: C.mute, fontSize: 12)),
+                  const SizedBox(height: 7),
+                  LinearProgressIndicator(value: (jobs / next).clamp(0, 1).toDouble(), minHeight: 5, borderRadius: BorderRadius.circular(4)),
                 ],
-                _tip(Icons.touch_app_rounded, 'اضغط لمعرفة كيف تحصل على كل شارة. تُحتسب الخدمة عندما يؤكدها الزبون وتؤكدها أنت.'),
+                if (gs == 'pending') Padding(padding: const EdgeInsets.only(top: 6), child: Text('ملفك مكتمل ✓ وينتظر موافقة الإدارة على الشارة الرمادية.', style: const TextStyle(color: C.blue, fontSize: 12))),
+                if (gs == 'none' && pct < 100) Padding(padding: const EdgeInsets.only(top: 6), child: Text('أكمل ملفك 100% لتُراجَع للحصول على الشارة الرمادية.', style: const TextStyle(color: C.mute, fontSize: 12))),
               ]),
             ),
           ),
         ),
       ],
-      const SizedBox(height: 4),
+      const SizedBox(height: 8),
       Card(
+        margin: EdgeInsets.zero,
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('رابط ملفك', style: TextStyle(fontWeight: FontWeight.w800)),
-            const SizedBox(height: 8),
+            const Text('رابط ملفك', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
+            const SizedBox(height: 6),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(10),
@@ -225,9 +218,8 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              Expanded(child: FilledButton.icon(onPressed: () => Share.share('${me['name']} على قريب\n$link'), icon: const Icon(Icons.share_rounded, size: 18), label: const Text('مشاركة'))),
+              Expanded(child: FilledButton.icon(onPressed: () => Share.share('${me['name']} على زول قريب\n$link'), icon: const Icon(Icons.share_rounded, size: 18), label: const Text('مشاركة'))),
             ]),
-            _tip(Icons.lightbulb_outline_rounded, 'شارك رابطك مع زبائنك ليطلبوك مباشرة.'),
           ]),
         ),
       ),

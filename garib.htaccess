@@ -1,11 +1,13 @@
 # روابط نظيفة لملفات الصنايعية: saqapp.net/garib/اسم_المستخدم (تبقى داخل خدمة قريب)
 RewriteEngine On
 RewriteBase /garib/
+# أي مسار غير موجود كملف أو مجلد يفتح التطبيق (روابط حقيقية: /garib/me ، /garib/service/x ، /garib/اسم)
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^([a-zA-Z][a-zA-Z0-9_]{2,19})/$ /garib/$1 [R=301,L]
+RewriteRule ^(.+)/$ /garib/$1 [R=301,L]
+RewriteCond %{REQUEST_URI} !^/garib/classic/
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^([a-zA-Z][a-zA-Z0-9_]{2,19})$ /garib/index.html [L]
+RewriteRule ^.*$ /garib/index.html [L]
 
 # احتياطي: إن لم تعمل إعادة الكتابة تتولى صفحة 404 تحويل الرابط داخل الخدمة نفسها
 ErrorDocument 404 /404.html
