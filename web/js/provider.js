@@ -231,7 +231,7 @@
       if (status === 'banned') { showBan(el); return; }
       var jobs = +me.jobs || 0, tier = M.tierOfProvider(me), next = jobs >= 100 ? null : jobs >= 25 ? 100 : jobs >= 5 ? 25 : 5, gs = String(me.gray_status == null ? '' : me.gray_status);
       var pct = +me.pct || 0, missing = Array.isArray(me.missing) ? me.missing : [], user = String(me.username == null ? '' : me.username), lk = link();
-      var h = '<div class="pv-c pv-p" style="padding:16px"><div class="row" style="gap:12px">' + U.avatar(me.photo, me.name || '', 74) + '<div class="grow"><div class="row" style="gap:6px"><b style="font-size:18px;font-weight:800;min-width:0;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + esc(me.name || '') + '</b>' + U.tierBadge(me, 22) + '</div>' +
+      var h = '<div class="pv-c pv-p" style="padding:16px"><div class="row" style="gap:12px">' + U.avatar(me.photo, me.name || '', 74) + '<div class="grow"><div class="row" style="gap:6px"><b style="font-size:18px;font-weight:800;min-width:0;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + esc(me.name || '') + '</b>' + U.tierBadge(me, 18) + '</div>' +
         (user ? '<div class="ltr" style="color:#2B8CF0;font-weight:600;font-size:13px;direction:ltr;text-align:start">@' + esc(user) + '</div>' : '') + '<div style="margin-top:2px">' + U.seenLabel({ seen_s: 0 }) + '</div><div style="margin-top:6px">' + U.joinedChip(me) + '</div></div></div>' +
         '<button type="button" class="btn mt12" data-go="/edit" style="min-height:46px">' + icon('edit', 18, '#fff') + 'تعديل الملف</button>' +
         (status === 'approved' ? '<button type="button" class="btn btn-o mt8" data-go="/p/' + esc(S.pid) + '" style="min-height:44px">' + icon('eye', 18) + 'شاهد ملفك كما يراه الزبون</button>' : '') + '</div><div style="height:10px"></div>';
@@ -442,8 +442,8 @@
       var title = String(n.title == null ? '' : n.title), body = String(n.body == null ? '' : n.body), kindFull = String(n.kind == null ? '' : n.kind), kind = baseKind(kindFull), promo = kind === 'promo';
       var d = new Date(+n.ts), p2 = function (v) { return (v < 10 ? '0' : '') + v; };
       var when = d.getFullYear() + '/' + p2(d.getMonth() + 1) + '/' + p2(d.getDate()) + '  ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
-      var cards = promo ? U.promoLinksOf(n.links) : [], links = [];
-      if (!promo) (body.match(URL_RE) || []).forEach(function (u) { u = u.replace(/[).,،؛]+$/, ''); if (/^https:\/\//i.test(u) && links.indexOf(u) < 0) links.push(u); });
+      var cards = U.promoLinksOf(n.links), links = [];
+      if (!promo && !cards.length) (body.match(URL_RE) || []).forEach(function (u) { u = u.replace(/[).,،؛]+$/, ''); if (/^https:\/\//i.test(u) && links.indexOf(u) < 0) links.push(u); });
       var upUrl = String(M.cfg.update_url == null ? '' : M.cfg.update_url), upOk = /^https:\/\//i.test(upUrl), t = nTarget(kindFull);
       var h = '<div class="pv-dt"><h2>' + esc(title) + '</h2><small>' + when + '</small>' + (body ? '<hr><p>' + esc(body) + '</p>' : '') + '</div>';
       if (cards.length) h += '<div style="height:18px"></div>' + U.promoCards(cards);

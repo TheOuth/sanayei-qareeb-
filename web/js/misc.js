@@ -21,6 +21,8 @@
     '.rp-f .chips{gap:6px;margin:-6px 0 14px}.rp-f .chip{padding:5px 12px;font-size:12px}.rp-f .btn{min-height:52px;margin-top:4px}.rp-f select{appearance:auto}' +
     '.dlg.pp{padding:0;overflow:hidden;max-width:420px;border-radius:22px;box-shadow:0 12px 30px rgba(0,0,0,.25);display:flex;flex-direction:column}' +
     '.pp-h{display:flex;align-items:center;gap:12px;padding:18px 18px 16px;background:linear-gradient(to bottom left,var(--blue),var(--navy));color:#fff}.pp-h .ic0{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}.pp-h b{flex:1;font-size:17px;font-weight:800;line-height:1.4}.pp-h button{border:0;background:none;padding:4px;cursor:pointer;display:grid}' +
+    '.up{display:grid;gap:12px;padding:6px 0}.up-h{text-align:center;display:grid;justify-items:center;gap:6px;padding:10px 6px}.up-ic{width:68px;height:68px;border-radius:20px;background:linear-gradient(135deg,#2E92F5,#0A3B94);display:grid;place-items:center;box-shadow:0 8px 20px rgba(10,59,148,.25)}.up-h h2{margin:6px 0 0;font-size:21px}.up-h p{margin:0;color:var(--mute);line-height:1.7;font-size:14px}' +
+    '.up-b{display:flex;align-items:center;gap:12px;padding:16px;border-radius:18px;color:#fff;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.14)}.up-b b{display:block;font-size:16px;line-height:1.5}.up-b small{opacity:.85;font-size:12.5px}.up-b.play{background:linear-gradient(225deg,#00C26E,#0A7AFF)}.up-b.apk{background:linear-gradient(225deg,#FF9F1C,#E4572E)}.up-b.off{background:#E6ECF4;color:#7A8AA3;box-shadow:none}.up-i{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}.up-b.off .up-i{background:#D5DEEA}.up-or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px}.up-or:before,.up-or:after{content:"";flex:1;height:1px;background:var(--hair)}.up-n{margin:0;color:var(--mute);font-size:12.5px;line-height:1.7;text-align:center}' +
     '.pp-b{padding:18px;overflow:auto;font-size:15px;line-height:1.9}.pp-b .tx{white-space:pre-wrap}.pp-b .tx+.pcards-t{margin-top:18px}' +
     '.dlg.sd{max-width:460px;border-radius:22px}.sd-h{display:flex;align-items:center;gap:8px}.sd-h b{flex:1;font-size:18px;font-weight:800}.sd-h button{border:0;background:none;padding:4px;cursor:pointer;display:grid}.sd-p{margin:6px 0 18px;color:var(--mute);line-height:1.6;font-size:13.5px}' +
     '.sd-r{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center}.sd-bt{flex:1 1 230px;display:flex;align-items:center;gap:12px;height:62px;padding:0 16px;background:#111;border:1.2px solid #A6A6A6;border-radius:14px;color:#fff;text-decoration:none}.sd-bt small{display:block;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.85);line-height:1.4}.sd-bt b{display:block;font-size:21px;font-weight:800;line-height:1.1;direction:ltr;text-align:start}' +
@@ -39,6 +41,32 @@
       '<div class="card nop"><button type="button" class="lt2" data-go="/legal/terms">' + U.icon('gavel', 24, '#44546A') + '<span class="grow">قوانين التطبيق</span>' + U.icon('chevL', 24, '#44546A') + '</button></div>' +
       '<div style="height:20px"></div><div class="mute" style="text-align:center;font-size:12px">الإصدار 1.0.0 (' + esc(SQ.ver || '1') + ')</div>';
     el.innerHTML = h;
+  };
+
+  /* ================= كيف حصل على الشارة (صفحة مستقلة: لا تُفتح إلا من شارة في ملف مقدم الخدمة) ================= */
+  SQ.screens.badgeHow = function (el, params, ctx) {
+    ctx.bar({ title: 'كيف حصل على الشارة', bell: false });
+    var f = SQ.badgeFrom, p = f && String(f.id) === String(params.id) ? U._p[params.id] : null;
+    if (!p) { SQ.replace('/'); return; }
+    el.innerHTML = '<div class="bh">' + U.badgeHowHtml(p, !!f.own) + '</div><button type="button" class="btn btn-o mt12" id="bhBack">رجوع إلى الملف</button>';
+    var b = el.querySelector('#bhBack'); if (b) b.addEventListener('click', function () { SQ.back(); });
+  };
+
+  /* ================= صفحة تحديث التطبيق: قوقل بلاي + ملف التثبيت من الموقع ================= */
+  SQ.screens.updatePage = function (el, params, ctx) {
+    ctx.bar({ title: 'تحديث التطبيق' });
+    var c = M.cfg, play = c.show_play === true && /^https:\/\/play\.google\.com\//.test(String(c.play_url || '')) ? String(c.play_url) : '';
+    var apk = c.apk_on === true && /^https:\/\//.test(String(c.apk_url || '')) ? String(c.apk_url) : '';
+    var msg = String(c.update_msg || '') || 'حمّل أحدث نسخة من قريب لتحصل على أحدث الميزات والإصلاحات، وبياناتك محفوظة.';
+    function btn(cls, href, ico, title, sub, on, dl) {
+      return on ? '<a class="up-b ' + cls + '" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer"' + (dl ? ' download' : '') + '><span class="up-i">' + ico + '</span><span class="grow"><b>' + title + '</b><small>' + sub + '</small></span>' + U.icon('chevL', 20, '#fff') + '</a>'
+        : '<div class="up-b off"><span class="up-i">' + ico + '</span><span class="grow"><b>' + title + '</b><small>غير متاح حالياً</small></span></div>';
+    }
+    el.innerHTML = '<div class="up"><div class="up-h"><span class="up-ic">' + U.icon('download', 32, '#fff') + '</span><h2>تحديث التطبيق</h2><p>' + esc(msg) + '</p></div>' +
+      btn('play', play, U.icon('store', 26, '#fff'), 'تحديث من متجر Google', 'Google Play', !!play, false) +
+      '<div class="up-or"><span>أو</span></div>' +
+      btn('apk', apk, U.icon('download', 26, '#fff'), 'تحميل حزمة التثبيت مباشرة من الموقع الإلكتروني', 'ملف APK', !!apk, true) +
+      (apk ? '<p class="up-n">بعد التنزيل افتح الملف واسمح بالتثبيت من هذا المصدر إن طُلب منك، وسيتحدّث التطبيق مع بقاء بياناتك.</p>' : '') + '</div>';
   };
 
   /* ================= الخصوصية والقوانين ================= */

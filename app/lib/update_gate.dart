@@ -57,7 +57,48 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
     return u.isNotEmpty ? u : 'https://github.com/TheOuth/sanayei-qareeb-/releases/latest/download/sanayei-qareeb-native.apk';
   }
 
-  Future<void> _open() => launchUrl(Uri.parse(_url), mode: LaunchMode.externalApplication);
+  bool get _playOn => Meta.cfg['show_play'] == true && (Meta.cfg['play_url'] ?? '').toString().startsWith('https://play.google.com/');
+  bool get _apkOn => Meta.cfg['apk_on'] == true && (Meta.cfg['apk_url'] ?? '').toString().startsWith('https://');
+  String get _pageUrl => '${Config.siteUrl}/#/update';
+  Future<void> _openPlay() => launchUrl(Uri.parse((Meta.cfg['play_url'] ?? '').toString()), mode: LaunchMode.externalApplication);
+  Future<void> _openSite() => launchUrl(Uri.parse(_pageUrl), mode: LaunchMode.externalApplication);
+  // زر التنبيه الخفيف: صفحة التحديث في الموقع إن توفرت، وإلا رابط التحديث القديم
+  Future<void> _open() => (_apkOn || _playOn) ? _openSite() : launchUrl(Uri.parse(_url), mode: LaunchMode.externalApplication);
+
+  Widget _bigBtn({required bool on, required VoidCallback onTap, required IconData icon, required String title, required String sub, required List<Color> colors}) {
+    return Opacity(
+      opacity: on ? 1 : .55,
+      child: Material(
+        color: Colors.transparent,
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: on ? colors : const [Color(0xFFB8C4D6), Color(0xFF97A5BA)]),
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: on ? [BoxShadow(color: colors.first.withOpacity(.32), blurRadius: 14, offset: const Offset(0, 6))] : null,
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: on ? onTap : null,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+              child: Row(children: [
+                Container(width: 46, height: 46, decoration: BoxDecoration(color: Colors.white.withOpacity(.22), borderRadius: BorderRadius.circular(14)), child: Icon(icon, color: Colors.white, size: 27)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15.5, height: 1.45)),
+                    const SizedBox(height: 2),
+                    Text(on ? sub : 'غير متاح حالياً', style: TextStyle(color: Colors.white.withOpacity(.9), fontSize: 12, fontWeight: FontWeight.w600)),
+                  ]),
+                ),
+                if (on) const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 16),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   bool get _forced => AppVersion.build > 0 && _n('min_build') > AppVersion.build;
   bool get _soft {
@@ -79,17 +120,31 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
           child: Material(
             color: Colors.white,
             child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(28),
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Reinvert(child: Image.asset('assets/icon.png', width: 96, height: 96)),
-                  const SizedBox(height: 20),
-                  const Text('يلزم تحديث التطبيق', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: C.navy)),
-                  const SizedBox(height: 10),
-                  Text(msg.isNotEmpty ? msg : 'هذه النسخة قديمة ولم تعد مدعومة. حمّل النسخة الجديدة لتواصل استخدام التطبيق، وبياناتك محفوظة.', textAlign: TextAlign.center, style: const TextStyle(height: 1.7, color: C.mute)),
-                  const SizedBox(height: 24),
-                  FilledButton.icon(style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)), onPressed: _open, icon: const Icon(Icons.system_update_rounded), label: const Text('تحديث الآن')),
-                ]),
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Container(
+                      width: 92, height: 92,
+                      decoration: BoxDecoration(color: const Color(0xFFEAF2FD), borderRadius: BorderRadius.circular(28)),
+                      child: Center(child: Reinvert(child: Image.asset('assets/icon.png', width: 62, height: 62))),
+                    ),
+                    const SizedBox(height: 18),
+                    const Text('يلزم تحديث التطبيق', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: C.navy)),
+                    const SizedBox(height: 8),
+                    Text(msg.isNotEmpty ? msg : 'هذه النسخة قديمة ولم تعد مدعومة. حمّل النسخة الجديدة لتواصل استخدام التطبيق، وبياناتك محفوظة.', textAlign: TextAlign.center, style: const TextStyle(height: 1.8, color: C.mute)),
+                    const SizedBox(height: 24),
+                    _bigBtn(on: _playOn, onTap: _openPlay, icon: Icons.play_arrow_rounded, title: 'تحديث من متجر Google', sub: 'Google Play', colors: const [Color(0xFF00C26E), Color(0xFF0A7AFF)]),
+                    const SizedBox(height: 12),
+                    Row(children: const [
+                      Expanded(child: Divider(color: C.hair)),
+                      Padding(padding: EdgeInsets.symmetric(horizontal: 10), child: Text('أو', style: TextStyle(color: C.mute, fontSize: 13))),
+                      Expanded(child: Divider(color: C.hair)),
+                    ]),
+                    const SizedBox(height: 12),
+                    _bigBtn(on: _apkOn, onTap: _openSite, icon: Icons.download_rounded, title: 'تحميل حزمة التثبيت مباشرة من الموقع الإلكتروني', sub: 'يفتح صفحة التحديث في الموقع', colors: const [Color(0xFFFF9F1C), Color(0xFFE4572E)]),
+                  ]),
+                ),
               ),
             ),
           ),
