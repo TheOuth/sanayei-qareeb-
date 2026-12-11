@@ -21,6 +21,10 @@ const _brands = <String, _Brand>{
   'youtube': _Brand('يوتيوب', [Color(0xFFFF0000), Color(0xFFB80000)], 'قناتنا على يوتيوب'),
   'telegram': _Brand('تيليجرام', [Color(0xFF2AABEE), Color(0xFF1C93D6)], 'قناتنا على تيليجرام'),
   'whatsapp': _Brand('واتساب', [Color(0xFF25D366), Color(0xFF128C7E)], 'تواصل عبر واتساب'),
+  'play': _Brand('Google Play', [Color(0xFF00C26E), Color(0xFF0A7AFF)], 'حمّل من متجر Google'),
+  'site': _Brand('الموقع الإلكتروني', [Color(0xFF2E92F5), Color(0xFF0A3B94)], 'افتح موقع قريب'),
+  'apk': _Brand('تحميل التطبيق', [Color(0xFFFF9F1C), Color(0xFFE4572E)], 'حزمة التثبيت من الموقع'),
+  'link': _Brand('رابط', [Color(0xFF5B6F8C), Color(0xFF2B3C57)], 'اضغط للفتح'),
 };
 
 /// يقرأ الروابط من حقل links (قائمة أو نص JSON) ويتجاهل أي عنصر غير صالح
@@ -121,6 +125,14 @@ class _PromoCard extends StatelessWidget {
         return const Icon(Icons.send_rounded, color: Colors.white, size: 21);
       case 'whatsapp':
         return const Icon(Icons.chat_rounded, color: Colors.white, size: 21);
+      case 'play':
+        return const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 27);
+      case 'site':
+        return const Icon(Icons.language_rounded, color: Colors.white, size: 23);
+      case 'apk':
+        return const Icon(Icons.download_rounded, color: Colors.white, size: 23);
+      case 'link':
+        return const Icon(Icons.open_in_new_rounded, color: Colors.white, size: 21);
       default:
         return CustomPaint(size: const Size(22, 22), painter: _PromoGlyph(p));
     }

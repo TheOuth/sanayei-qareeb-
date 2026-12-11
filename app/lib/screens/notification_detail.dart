@@ -27,8 +27,8 @@ class NotificationDetailScreen extends StatelessWidget {
     final body = (n['body'] ?? '').toString();
     final kind = (n['kind'] ?? '').toString().split(':')[0];
     final promo = kind == 'promo';
-    final cards = promo ? promoLinksOf(n['links']) : <Map<String, String>>[];
-    final links = promo ? <String>[] : urlRe.allMatches(body).map((m) => m.group(0)!.replaceAll(RegExp(r'[).,،؛]+$'), '')).toSet().toList();
+    final cards = promoLinksOf(n['links']);
+    final links = (promo || cards.isNotEmpty) ? <String>[] : urlRe.allMatches(body).map((m) => m.group(0)!.replaceAll(RegExp(r'[).,،؛]+$'), '')).toSet().toList();
     final upUrl = (Meta.cfg['update_url'] ?? '').toString();
     return Scaffold(
       floatingActionButton: const GuideFab('الرسالة'), floatingActionButtonLocation: GuideFab.loc, appBar: bar('الرسالة', bell: false, menu: false),

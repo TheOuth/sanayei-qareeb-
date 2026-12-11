@@ -116,7 +116,7 @@
   U.providerGridCard = function (p) {
     U.reg(p); var d = p.distance_km, av = p.available === true;
     return '<div class="gc" role="link" data-go="' + esc(goUrl(p.id, null, p.username)) + '"><div class="gc-av">' + U.avatar(p.photo, p.name || '', 64) + '<i class="gc-d' + (av ? ' on' : '') + '"></i></div>' + U.seenLabel(p) +
-      '<div class="gc-n"><b>' + esc(SQ.shortName(p.name)) + '</b>' + U.tierBadge(p, 18) + '</div><div class="gc-s">' + esc(svcNames(p, 2)) + '</div><div class="gc-r">' + U.stars(p) + '</div>' +
+      '<div class="gc-n"><b>' + esc(SQ.shortName(p.name)) + '</b>' + U.tierBadge(p, 16) + '</div><div class="gc-s">' + esc(svcNames(p, 2)) + '</div><div class="gc-r">' + U.stars(p) + '</div>' +
       (p.reply_pct != null ? '<div class="gc-q">' + U.reply(p, 30) + '</div>' : '') + '<div class="gc-t' + (av ? ' on' : '') + '">' + (av ? (d != null ? 'متاح · ' + esc(d) + ' كم' : 'متاح') : (p.off === 'hours' ? 'خارج وقت العمل' : 'غير متاح الآن')) + '</div></div>';
   };
 
@@ -431,7 +431,7 @@
       function row(ic, t, c) { return '<div class="pi" style="color:' + c + '">' + icon(ic, 15, c) + '<span class="grow">' + esc(t) + '</span></div>'; }
       var av = p.available === true;
       U.reg(p);
-      var h = '<div class="pv"><div class="card"><div class="row" style="align-items:flex-start;gap:12px">' + U.avatar(p.photo, p.name || '', 78) + '<div class="grow"><div class="row" style="gap:6px"><b style="font-size:18.5px;font-weight:800;line-height:1.4">' + esc(p.name || '') + '</b>' + U.tierBadge(p, 24) + '</div>' +
+      var h = '<div class="pv"><div class="card"><div class="row" style="align-items:flex-start;gap:12px">' + U.avatar(p.photo, p.name || '', 78) + '<div class="grow"><div class="row" style="gap:6px"><b style="font-size:18.5px;font-weight:800;line-height:1.4">' + esc(p.name || '') + '</b>' + U.tierBadge(p, 20) + '</div>' +
         (tier ? '<a data-trust="' + esc(p.id) + '" style="display:block;margin-top:2px;color:var(--blue);font-size:12.5px;font-weight:700;cursor:pointer">شارة ' + M.tierName(tier) + '  ›</a>' : '') +
         '<div style="margin-top:6px">' + U.seenLabel(p) + '</div><div style="margin-top:6px">' + U.joinedChip(p) + '</div><div style="margin-top:8px">' +
         row('clock', availText(), av ? '#1FA463' : '#5B6F86') + row('pin', place() + (p.distance_km != null ? ' · ' + p.distance_km + ' كم' : ''), '#2B8CF0') + (p.is_new === true ? row('fiberNew', 'مستخدم جديد', '#1FA463') : '') + '</div></div></div></div>';

@@ -600,6 +600,9 @@
     },
     adminSendNotification: async function (code) { this.admin(code); return true; },
     adminSendPromo: async function (code) { this.admin(code); return true; },
+    adminSendBroadcast: async function (code) { this.admin(code); return true; },
+    adminSaveUpdateSettings: async function (code) { this.admin(code); return true; },
+    adminApkUpload: async function (code) { this.admin(code); throw new Error('mock'); },
     adminPromos: async function (code) { this.admin(code); return []; },
     adminPromoStop: async function (code) { this.admin(code); return true; },
     adminStalled: async function (code) { this.admin(code); return []; },
@@ -756,6 +759,24 @@
     adminReservedRemove: function (code, name) { return SB.rpc('admin_reserved_remove', { p_code: code, p_name: name }); },
     adminReservedAssign: function (code, name, pid) { return SB.rpc('admin_reserved_assign', { p_code: code, p_name: name, p_provider: pid }); },
     adminSendNotification: function (code, id, title, body, kind) { return SB.rpc('admin_send_notification', { p_code: code, p_id: id, p_title: title, p_body: body, p_kind: kind || null }); },
+    adminSendBroadcast: function (code, title, body, links, kind) { return SB.rpc('admin_send_broadcast', { p_code: code, p_title: title, p_body: body || '', p_links: links || [], p_kind: kind || null }); },
+    adminSaveUpdateSettings: function (code, o) { return SB.rpc('admin_save_update_settings', { p_code: code, p: o }); },
+    /* رفع ملف التطبيق: الدالة الطرفية تتحقق من كود الإدارة وتعطي رابط رفع موقّعًا، ثم يُرفع الملف مباشرة إلى التخزين */
+    adminApkUpload: async function (code, file, onPct) {
+      var h = { 'Content-Type': 'application/json', apikey: C.supabaseKey };
+      if (/^eyJ/.test(C.supabaseKey)) h.Authorization = 'Bearer ' + C.supabaseKey;
+      var r = await fetch(C.supabaseUrl.replace(/\/$/, '') + '/functions/v1/admin-apk-upload', { method: 'POST', headers: h, body: JSON.stringify({ code: code }) });
+      var j = await r.json().catch(function () { return {}; });
+      if (!r.ok || !j.signedUrl) throw new Error(j.error || 'sign_failed');
+      await new Promise(function (res, rej) {
+        var x = new XMLHttpRequest(); x.open('PUT', j.signedUrl); x.setRequestHeader('x-upsert', 'true');
+        var fd = new FormData(); fd.append('cacheControl', '3600'); fd.append('', new Blob([file], { type: 'application/vnd.android.package-archive' }), 'qareeb.apk');
+        x.upload.onprogress = function (e) { if (e.lengthComputable && onPct) onPct(Math.round(e.loaded * 100 / e.total)); };
+        x.onload = function () { x.status >= 200 && x.status < 300 ? res() : rej(new Error('upload_' + x.status)); }; x.onerror = function () { rej(new Error('network')); };
+        x.send(fd);
+      });
+      return j.publicUrl + '?v=' + Date.now().toString(36);
+    },
     adminSendPromo: function (code, title, body, links, hours) { return SB.rpc('admin_send_promo', { p_code: code, p_title: title, p_body: body || '', p_links: links || [], p_popup_hours: hours || 0 }); },
     adminPromos: function (code) { return SB.rpc('admin_promos', { p_code: code }); },
     adminPromoStop: function (code, id) { return SB.rpc('admin_promo_stop', { p_code: code, p_id: id }); }

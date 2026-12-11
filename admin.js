@@ -900,7 +900,11 @@
     ['x', 'X', 'linear-gradient(135deg,#1b1b1b,#000)', 'https://x.com/...'],
     ['youtube', 'يوتيوب', 'linear-gradient(135deg,#FF0000,#B80000)', 'https://www.youtube.com/...'],
     ['telegram', 'تيليجرام', 'linear-gradient(135deg,#2AABEE,#1C93D6)', 'https://t.me/...'],
-    ['whatsapp', 'واتساب', 'linear-gradient(135deg,#25D366,#128C7E)', 'https://wa.me/... أو https://chat.whatsapp.com/...']
+    ['whatsapp', 'واتساب', 'linear-gradient(135deg,#25D366,#128C7E)', 'https://wa.me/... أو https://chat.whatsapp.com/...'],
+    ['play', 'Google Play', 'linear-gradient(135deg,#00C26E,#0A7AFF)', 'https://play.google.com/store/apps/details?id=...'],
+    ['site', 'الموقع الإلكتروني', 'linear-gradient(135deg,#2E92F5,#0A3B94)', 'https://saqapp.net/garib/'],
+    ['apk', 'تحميل التطبيق (صفحة التحديث)', 'linear-gradient(135deg,#FF9F1C,#E4572E)', 'https://saqapp.net/garib/#/update'],
+    ['link', 'رابط آخر', 'linear-gradient(135deg,#5B6F8C,#2B3C57)', 'https://...']
   ];
   function promoMem(k, v) { try { if (v === undefined) return localStorage.getItem('sq_promo_' + k) || ''; localStorage.setItem('sq_promo_' + k, v); } catch (e) { return ''; } }
   async function viewPromo() {
@@ -1131,7 +1135,21 @@
       '<div class="card"><b>روابط التواصل الاجتماعي</b><p class="note">اكتب اسم المستخدم فقط (بدون @ ولا رابط). تتغير الأيقونات في التطبيق والموقع فورًا.</p>' + [['fb', 'فيسبوك'], ['ig', 'إنستغرام'], ['tt', 'تيك توك'], ['x', 'X (تويتر)']].map(function (x) { return '<label class="field"><span>' + x[1] + '</span><input id="so_' + x[0] + '" class="ltr" maxlength="40" autocapitalize="off" value="' + esc(cfg['soc_' + x[0]] || '') + '"></label>'; }).join('') + '<button class="btn primary" id="so_save" style="width:100%">حفظ الروابط</button></div>' +
       '<div class="card"><b>تنزيل التطبيق من المتجر</b><p class="note">تظهر في الموقع نافذة صغيرة (زر Google Play ورمز QR لمن يتصفح من الحاسوب) وعنصر «حمّل التطبيق» في القائمة. ضع رابط التطبيق بعد نشره في المتجر. لا يُرفع أي ملف من هنا.</p><label class="field"><span>رابط التطبيق في Google Play</span><input id="sp_url" class="ltr" maxlength="300" placeholder="https://play.google.com/store/apps/details?id=..." value="' + esc(cfg.admin_play_url || '') + '"></label><label class="chk"><input type="checkbox" id="sp_on"' + (cfg.admin_show_play ? ' checked' : '') + '> إظهار نافذة التنزيل في الموقع</label><button class="btn primary" id="sp_save" style="width:100%">حفظ</button></div>' +
       '<div class="card"><b>تحديث التطبيق</b><p class="note">رقم النسخة يظهر في صفحة «عن التطبيق». «الحد الأدنى» أي نسخة أقل منه تُمنع من العمل حتى تتحدث (استخدمه للتحديثات الحرجة فقط). «الأحدث» يعرض تنبيهًا يمكن تجاوزه.</p><div class="row2"><label class="field"><span>الحد الأدنى الإجباري</span><input id="u_min" class="ltr" inputmode="numeric" value="' + esc(String(cfg.min_build || 0)) + '"></label><label class="field"><span>أحدث نسخة</span><input id="u_last" class="ltr" inputmode="numeric" value="' + esc(String(cfg.latest_build || 0)) + '"></label></div><label class="field"><span>رابط التحديث (https)</span><input id="u_url" class="ltr" value="' + esc(cfg.update_url || '') + '" placeholder="https://github.com/TheOuth/sanayei-qareeb-/releases/latest/download/sanayei-qareeb-native.apk"></label><label class="field"><span>رسالة للمستخدم (اختياري)</span><input id="u_msg" maxlength="300" value="' + esc(cfg.update_msg || '') + '"></label><button class="btn primary" id="u_save" style="width:100%">حفظ إعدادات التحديث</button></div>' +
-      '<div class="card"><b>إشعار لجميع مقدمي الخدمة</b><p class="note">يصل إلى جرس الرسائل في تطبيق كل مقدم خدمة (تحديث جديد، تنبيه، إعلان).</p><label class="field"><span>العنوان</span><input id="bc_t" maxlength="100"></label><label class="field"><span>النص</span><textarea id="bc_b" rows="3" maxlength="500"></textarea></label><label class="chk"><input type="checkbox" id="bc_up"> رسالة تحديث: يظهر فيها زر «تحديث الآن» يفتح رابط التحديث المحفوظ في الإعدادات</label><button class="btn primary" id="bc_send" style="width:100%">🔔 إرسال للجميع</button></div>' +
+      '<div class="card"><b>ملف التطبيق على الموقع (APK)</b><p class="note">يظهر في صفحة «تحديث التطبيق» بالموقع وفي رسالة التحديث الإجبارية. ارفع ملف التطبيق من هنا مباشرة، أو ضع رابطًا جاهزًا. إن لم يكن الخيار جاهزًا (مثل متجر Google قبل النشر) أوقفه فيظهر «غير متاح حالياً».</p>' +
+      '<div class="kv"><span>الملف الحالي</span><b class="ltr" style="word-break:break-all;font-size:12px">' + esc(cfg.admin_apk_url || 'لا يوجد') + '</b></div>' +
+      '<label class="field"><span>رفع ملف جديد (.apk)</span><input type="file" id="apk_file" accept=".apk,application/vnd.android.package-archive"></label><div id="apk_pct" class="note" style="display:none"></div>' +
+      '<label class="field"><span>أو رابط مباشر للملف</span><input id="apk_url" class="ltr" maxlength="300" value="' + esc(cfg.admin_apk_url || '') + '" placeholder="https://..."></label>' +
+      '<label class="chk"><input type="checkbox" id="apk_on"' + (cfg.admin_apk_on ? ' checked' : '') + '> إتاحة التحميل من الموقع</label>' +
+      '<label class="chk"><input type="checkbox" id="pl_on"' + (cfg.admin_show_play ? ' checked' : '') + '> إتاحة التحديث من متجر Google (يلزم رابط المتجر في البطاقة أعلاه)</label>' +
+      '<button class="btn primary" id="apk_save" style="width:100%">حفظ خيارات التحديث</button></div>' +
+'<div class="card"><b>إشعار لجميع مقدمي الخدمة</b><p class="note">يصل إلى جرس الرسائل في تطبيق كل مقدم خدمة (تحديث جديد، تنبيه، إعلان). يمكنك إضافة أزرار روابط تُفتح بالضغط مباشرة.</p><label class="field"><span>العنوان</span><input id="bc_t" maxlength="100"></label><label class="field"><span>النص (بدون روابط)</span><textarea id="bc_b" rows="3" maxlength="500"></textarea></label>' +
+      '<b style="display:block;margin:8px 0 4px">أزرار الروابط (اختياري)</b>' +
+      '<label class="chk"><input type="checkbox" id="bc_play"> زر Google Play</label>' +
+      '<label class="chk"><input type="checkbox" id="bc_apk"> زر «تحميل التطبيق» (صفحة التحديث في الموقع)</label>' +
+      '<label class="chk"><input type="checkbox" id="bc_site"> زر الموقع الإلكتروني</label>' +
+      '<label class="field"><span>رابط آخر (اختياري)</span><input id="bc_url" class="ltr" maxlength="300" placeholder="https://..."></label><label class="field"><span>كلمة تظهر على الزر</span><input id="bc_lbl" maxlength="40" placeholder="مثال: اقرأ التفاصيل"></label>' +
+      '<label class="chk"><input type="checkbox" id="bc_up"> رسالة تحديث (تظهر بتصنيف «تحديث»)</label><button class="btn primary" id="bc_send" style="width:100%">🔔 إرسال للجميع</button></div>' +
+
       '<div class="card"><div class="rhead"><b>سجل النشاط</b><button class="mini" id="au_hide" style="display:none;width:auto;padding:0 12px" title="تصغير">▲ تصغير</button></div><p class="note">آخر تغييرات الحالة والتوثيق وحذف الحسابات.</p><button class="btn ghost" id="au_show" style="width:100%">عرض السجل</button><div id="au_list"></div></div>' +
       '<div class="card"><b>تغيير رمز المدير</b>' + U.pwHtml('k_new', 'الرمز الجديد', '8 أحرف على الأقل، لا تشاركه') + U.pwHtml('k_new2', 'أعد كتابته') + '<button class="btn primary" id="k_save" style="width:100%">تغيير الرمز</button></div>' +
       '<div class="card"><b>نسخة احتياطية</b><p class="note">نزّل بيانات كل مقدمي الخدمة في ملف يفتح في Excel. أنصح بفعل ذلك أسبوعيا.</p><button class="btn ghost" id="c_csv" style="width:100%">⬇ تنزيل كل مقدمي الخدمة (CSV)</button></div>' +
@@ -1175,10 +1193,29 @@
     on('au_hide', 'click', function () { document.getElementById('au_list').innerHTML = ''; document.getElementById('au_hide').style.display = 'none'; var sh = document.getElementById('au_show'); sh.style.display = ''; sh.textContent = 'عرض السجل'; });
     lockCards([['c_save', 'c_fx'], 'p_save', 'm_save', 'pm_save', 'lg_save', 'st_save', 'u_save', 'k_save']);
     on('bc_send', 'click', async function () {
-      var t = document.getElementById('bc_t').value.trim(), b = document.getElementById('bc_b').value.trim();
+      var t = document.getElementById('bc_t').value.trim(), b = document.getElementById('bc_b').value.trim(), links = [];
       if (!t) return toast('اكتب عنوانا للإشعار');
+      var lbl = document.getElementById('bc_lbl').value.trim(), url = document.getElementById('bc_url').value.trim(), site = 'https://saqapp.net/garib/';
+      if (document.getElementById('bc_play').checked) { if (!/^https:\/\/play\.google\.com\//.test(cfg.admin_play_url || '')) return toast('ضع رابط Google Play أولًا في بطاقة «تنزيل التطبيق من المتجر»'); links.push({ p: 'play', u: cfg.admin_play_url, l: '' }); }
+      if (document.getElementById('bc_apk').checked) links.push({ p: 'apk', u: site + '#/update', l: '' });
+      if (document.getElementById('bc_site').checked) links.push({ p: 'site', u: site, l: '' });
+      if (url) { if (!/^https:\/\//i.test(url)) return toast('الرابط يجب أن يبدأ بـ https://'); links.push({ p: 'link', u: url, l: lbl }); }
+      if (/(https?:\/\/|www\.)/i.test(t + ' ' + b)) return toast('لا تكتب الروابط داخل النص، استخدم أزرار الروابط');
       if (!confirm('إرسال هذا الإشعار لجميع مقدمي الخدمة؟')) return;
-      try { await db.adminSendNotification(code, null, t, b, document.getElementById('bc_up').checked ? 'update' : null); document.getElementById('bc_t').value = ''; document.getElementById('bc_up').checked = false; document.getElementById('bc_b').value = ''; toast('تم الإرسال للجميع'); } catch (e) { toast('تعذر الإرسال'); }
+      try { await db.adminSendBroadcast(code, t, b, links, document.getElementById('bc_up').checked ? 'update' : null); ['bc_t', 'bc_b', 'bc_url', 'bc_lbl'].forEach(function (i) { document.getElementById(i).value = ''; }); ['bc_up', 'bc_play', 'bc_apk', 'bc_site'].forEach(function (i) { document.getElementById(i).checked = false; }); toast('أُرسل الإشعار للجميع'); } catch (e) { fail(e); }
+    });
+    on('apk_file', 'change', async function () {
+      var f = this.files[0]; if (!f) return;
+      if (!/\.apk$/i.test(f.name)) return toast('اختر ملف بامتداد .apk');
+      if (f.size > 60 * 1024 * 1024) return toast('الملف أكبر من 60 ميغابايت');
+      var pc = document.getElementById('apk_pct'); pc.style.display = 'block'; pc.textContent = 'جاري الرفع... 0%';
+      try { var u = await db.adminApkUpload(code, f, function (n) { pc.textContent = 'جاري الرفع... ' + n + '%'; }); document.getElementById('apk_url').value = u; pc.textContent = 'تم الرفع ✓ اضغط «حفظ خيارات التحديث» لاعتماده'; } catch (e) { pc.textContent = 'تعذر الرفع: ' + (e && e.message || ''); }
+    });
+    on('apk_save', 'click', async function () {
+      var u = document.getElementById('apk_url').value.trim(), on_ = document.getElementById('apk_on').checked, pl = document.getElementById('pl_on').checked;
+      if (on_ && !u) return toast('ارفع الملف أو ضع الرابط أولًا');
+      if (pl && !/^https:\/\/play\.google\.com\//.test(cfg.admin_play_url || '')) return toast('ضع رابط Google Play وسجّله أولًا في بطاقة المتجر');
+      try { await db.adminSaveUpdateSettings(code, { apk_url: u, apk_on: on_ }); await db.adminSaveStoreSettings(code, { show_play: pl }); toast('تم الحفظ'); viewSettings(); } catch (e) { fail(e); }
     });
     on('c_save', 'click', async function () {
       try { await db.adminSaveSettings(code, { support_whatsapp: document.getElementById('c_wa').value.replace(/\D/g, ''), support_email: document.getElementById('c_em').value.trim(), commission_pct: document.getElementById('c_pc').value, commission_fixed: document.getElementById('c_fx').value }); toast('تم الحفظ'); viewSettings(); } catch (e) { fail(e); }
