@@ -208,6 +208,10 @@ GP = [
 ]
 for i,(nm,hd,sb,ic,s1,s2,lay,ch) in enumerate(GP):
     out.append(dict(a='p',g='عام',n=nm,icon=ic,sat1=s1,sat2=s2,layout=lay,theme=TH[(i*3+4)%10],head=hd,sub=sb,ghost=nm,chips=ch,cta='سجّل الآن في قريب'))
+NEW=['sticker','split','burst','phone','poster']
+for _i,_o in enumerate(out):
+    if _o['layout'] in ('glass','ghost','trio','arch','rings') and _i%3!=2:
+        _o['layout']=NEW[(_i//3+_i)%5]
 js='/* قوالب ستوديو قريب (مولَّدة بـ tools/gen_data.py). a: c = للزبائن، p = لاستقطاب مقدّمي الخدمة، g = المجموعة. النص: *كلمة* = لون التمييز */\nwindow.SQS = window.SQS || {};\nSQS.DATA = '+json.dumps(out,ensure_ascii=False)+';\n'
 open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'js','data.js'),'w',encoding='utf8').write(js)
 print(len(R),len(out))

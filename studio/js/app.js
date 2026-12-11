@@ -67,10 +67,10 @@
   function txt(k) { var f = F(), d = cur(); var raw = f[k] != null ? f[k] : d[k]; return String(raw).replace(/\*/g, ''); }
   function fl(k) { var f = F(); return f[k + 'F'] || flagsOf(cur()[k]); }
   var PAL = ['#FFFFFF', '#FFD23F', '#FFB020', '#FF7A1A', '#FF4D4D', '#FF5CA8', '#B15CFF', '#3EA6FF', '#2BD9C5', '#5BE37A', '#0A2A5E', '#000000'];
-  var WS = {};
+  var WS = {}, WO = {};
   // واجهة نص + كلمات: اضغط كلمة ثم اختر لونها (لكل كلمة لون مستقل)
   function wordsUI(k, host, rows) {
-    host.innerHTML = '<textarea rows="' + (rows || 2) + '"></textarea><div class="wl">اضغط على أي كلمة لتلوينها 👇</div><div class="words"></div><div class="wbar" hidden></div>';
+    host.innerHTML = '<textarea rows="' + (rows || 2) + '"></textarea><div class="wl">اضغط على كلمة لتلوينها</div><div class="words"></div><div class="wbar" hidden></div>';
     var ta = host.querySelector('textarea'), wd = host.querySelector('.words'), bar = host.querySelector('.wbar');
     ta.value = txt(k);
     function cl() { return F()[k + 'C'] || []; }
@@ -80,19 +80,19 @@
       bar.hidden = si == null || si >= w.length;
       if (!bar.hidden) {
         var cc = c[si] || '';
-        bar.innerHTML = '<button type="button" data-a="acc" class="' + (f[si] && !cc ? 'on' : '') + '">✦ مميّزة</button>' + PAL.map(function (x) { return '<button type="button" data-c="' + x + '" class="sw1' + (cc === x ? ' on' : '') + '" style="background:' + x + '"></button>'; }).join('') +
-          '<label class="cc"><input type="color" value="' + (cc || '#FFD23F') + '"></label><button type="button" data-a="none">بدون</button><button type="button" data-a="all">كل الكلمات</button>';
+        bar.innerHTML = PAL.map(function (x) { return '<button type="button" data-c="' + x + '" class="sw1' + (cc === x ? ' on' : '') + '" style="background:' + x + '"></button>'; }).join('') +
+          '<label class="cc"><input type="color" value="' + (cc || '#FFD23F') + '"></label><button type="button" data-a="none">بدون لون</button><div class="wbtns"><button type="button" data-a="ok" class="okb">تم</button><button type="button" data-a="cancel">إلغاء</button></div>';
       }
     }
     function setC(i, col) { var c = cl().slice(); while (c.length <= i) c.push(''); c[i] = col; F()[k + 'C'] = c; save(); }
     ta.oninput = function () { var n = wordsOf(this.value).length; F()[k + 'F'] = fl(k).slice(0, n); if (F()[k + 'C']) F()[k + 'C'] = F()[k + 'C'].slice(0, n); put(k, this.value); if (WS[k] >= n) WS[k] = null; paint(); draw(); };
-    wd.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var i = +b.dataset.i; WS[k] = WS[k] === i ? null : i; paint(); };
+    wd.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var i = +b.dataset.i; WS[k] = i; WO[k] = { c: cl()[i] || '', f: !!fl(k)[i] }; paint(); };
     bar.onclick = function (e) {
       var b = e.target.closest('button'); if (!b) return; var i = WS[k], a = b.dataset.a;
-      if (b.dataset.c) { setC(i, b.dataset.c); }
-      else if (a === 'acc') { var f = fl(k).slice(); f[i] = !(f[i] && !cl()[i]); F()[k + 'F'] = f; setC(i, ''); save(); }
+      if (b.dataset.c) setC(i, b.dataset.c);
       else if (a === 'none') { setC(i, ''); var f2 = fl(k).slice(); f2[i] = false; F()[k + 'F'] = f2; save(); }
-      else if (a === 'all') { var col = cl()[i] || ''; var n = wordsOf(ta.value).length, arr = []; for (var j = 0; j < n; j++) arr.push(col); F()[k + 'C'] = arr; save(); }
+      else if (a === 'cancel') { var o = WO[k] || {}; setC(i, o.c || ''); var f3 = fl(k).slice(); f3[i] = !!o.f; F()[k + 'F'] = f3; save(); WS[k] = null; }
+      else if (a === 'ok') { WS[k] = null; }
       paint(); draw(true);
     };
     bar.addEventListener('input', function (e) { if (e.target.type === 'color') { setC(WS[k], e.target.value); draw(); var b = wd.querySelector('[data-i="' + WS[k] + '"]'); if (b) { b.style.background = b.style.borderColor = e.target.value; } } });
@@ -278,6 +278,7 @@
     h += '<label>الحجم <b id="vS">100</b>%<input id="eS" type="range" min="30" max="300" step="5"></label>' +
       '<label>الدوران <b id="vR">0</b>°<input id="eR" type="range" min="-180" max="180" step="1"></label>' +
       '<label>الشفافية <b id="vA">100</b>%<input id="eA" type="range" min="10" max="100" step="5"></label>';
+    h += '<div class="lbl">تحريك دقيق <span id="nrd" class="nrd"></span></div><div class="nudge"><div class="seg" id="nstep"><button type="button" data-n="1">1 بكسل</button><button type="button" data-n="4">4</button><button type="button" data-n="16">16</button></div><div class="pad"><button type="button" data-d="u">▲</button><button type="button" data-d="l">◀</button><button type="button" data-d="c" title="إرجاع">●</button><button type="button" data-d="r">▶</button><button type="button" data-d="d">▼</button></div></div>';
     h += '<label class="chk1" id="shBackW"><input type="checkbox" id="shBack"> النص خلف الصورة المرفقة</label>';
     h += '<div class="row2"><button id="eReset" class="btn2" type="button">إرجاع العنصر</button><button id="shDone" class="btn2 ok" type="button">تم</button></div></div>';
     sh.innerHTML = h; sh.hidden = false; $('#main').classList.add('sheeted');
@@ -285,6 +286,17 @@
     else if (k) { var inp = $('#shIn'), d = cur(), f = F(); inp.value = k.charAt(0) === 'c' && k.length === 2 ? (f[k] != null ? f[k] : (d.chips[+k.slice(1)] || '')) : (f[k] != null ? f[k] : d[k]); inp.oninput = function () { put(k, this.value); draw(); }; }
     $('#shBackW').hidden = !photo;
     fillSheetCtl();
+    (function () {
+      var step = st.nstep || 4, tm = 0, iv = 0;
+      function mk() { $$('#nstep button').forEach(function (b) { b.classList.toggle('on', +b.dataset.n === step); }); }
+      function rd() { var o = offv(id); $('#nrd').textContent = 'س ' + Math.round((o.x || 0) * cv.width) + ' · ص ' + Math.round((o.y || 0) * cv.height); }
+      function mv(d) { var o = off(id); if (d === 'c') { o.x = 0; o.y = 0; } else { var kx = step / cv.width, ky = step / cv.height; if (d === 'u') o.y -= ky; else if (d === 'd') o.y += ky; else if (d === 'l') o.x -= kx; else o.x += kx; } save(); draw(true); rd(); }
+      mk(); rd();
+      $('#nstep').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; step = +b.dataset.n; st.nstep = step; save(); mk(); };
+      var pad = $('.nudge .pad');
+      pad.addEventListener('pointerdown', function (e) { var b = e.target.closest('button'); if (!b) return; e.preventDefault(); var d = b.dataset.d; mv(d); if (d === 'c') return; clearTimeout(tm); clearInterval(iv); tm = setTimeout(function () { iv = setInterval(function () { mv(d); }, 45); }, 380); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) { pad.addEventListener(n, function () { clearTimeout(tm); clearInterval(iv); }); });
+    })();
     $('#shX').onclick = $('#shDone').onclick = function () { closeSheet(); buildTexts(); buildChips(); };
     $('#shShow').onchange = function () { off(id).h = !this.checked; save(); draw(true); };
     ['eS', 'eR', 'eA'].forEach(function (i) { $('#' + i).oninput = function () { var o = off(id); o.s = $('#eS').value / 100; o.r = +$('#eR').value; o.a = $('#eA').value / 100; $('#vS').textContent = $('#eS').value; $('#vR').textContent = $('#eR').value; $('#vA').textContent = $('#eA').value; save(); draw(true); }; });
