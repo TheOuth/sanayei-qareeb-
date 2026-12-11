@@ -80,7 +80,8 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
     final status = (me['status'] ?? '').toString();
     final jobs = (me['jobs'] ?? 0) as int;
     final tier = Meta.tierOfProvider(me);
-    final next = jobs >= 100 ? null : (jobs >= 25 ? 100 : (jobs >= 5 ? 25 : 5));
+    final rk = const ['', 'gray', 'green', 'blue', 'gold'].indexOf(tier);
+    final next = rk >= 4 ? null : (rk >= 3 ? 100 : (rk >= 2 ? 25 : 5));
     final gs = (me['gray_status'] ?? '').toString();
     final pct = (me['pct'] ?? 0) as int;
     final missing = (me['missing'] as List?) ?? [];
@@ -96,11 +97,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Flexible(child: Text(me['name'] ?? '', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
-                    const SizedBox(width: 6),
-                    TierBadge(p: me, size: 22),
-                  ]),
+                  NameWithBadge(p: me, own: true, size: 22, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
                   if (user.isNotEmpty) Text('@$user', textDirection: TextDirection.ltr, style: const TextStyle(color: C.blue, fontWeight: FontWeight.w600, fontSize: 13)),
                   const SizedBox(height: 2),
                   const SeenLabel(p: {'seen_s': 0}, size: 12),
@@ -176,7 +173,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         Card(
           child: InkWell(
             borderRadius: BorderRadius.circular(16),
-            onTap: () => trustSheet(context, me, own: true),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => BadgeHowScreen(p: me, own: true))),
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -194,7 +191,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                   const SizedBox(height: 10),
                   LinearProgressIndicator(value: (jobs / next).clamp(0, 1).toDouble(), minHeight: 8, borderRadius: BorderRadius.circular(6)),
                   const SizedBox(height: 4),
-                  Text('باقي ${next - jobs} خدمة للشارة التالية', style: const TextStyle(color: C.mute, fontSize: 12)),
+                  Text('باقي ${next - jobs < 0 ? 0 : next - jobs} خدمة للشارة التالية', style: const TextStyle(color: C.mute, fontSize: 12)),
                 ],
                 _tip(Icons.touch_app_rounded, 'اضغط لمعرفة كيف تحصل على كل شارة. تُحتسب الخدمة عندما يؤكدها الزبون وتؤكدها أنت.'),
               ]),

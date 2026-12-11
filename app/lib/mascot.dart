@@ -172,7 +172,7 @@ class _QMascotState extends State<QareebMascot> with SingleTickerProviderStateMi
     final g = widget.guide!;
     final last = _gi >= g.length - 1;
     _gForce = true;
-    _sayHold('${g[_gi]}\n\n${last ? 'اضغط عليّ للإغلاق ✓' : '${_gi + 1} من ${g.length} · اضغط عليّ للتالي 👆'}');
+    _sayHold('${g[_gi]}\n\n${last ? 'اضغط عليّ للإغلاق ✓' : 'اضغط عليّ للتالي 👆'}');
     _gForce = false;
   }
 
@@ -647,15 +647,9 @@ class _QMascotState extends State<QareebMascot> with SingleTickerProviderStateMi
       _typed = '';
       _bRest = txt;
     });
-    var n = 0;
-    _bt = Timer.periodic(Duration(milliseconds: _rm ? 1 : 22), (t) {
-      if (_dead) return t.cancel();
-      n = math.min(txt.length, n + 1);
-      setState(() {
-        _typed = txt.substring(0, n);
-        _bRest = txt.substring(n);
-      });
-      if (n >= txt.length) t.cancel();
+    setState(() {
+      _typed = txt;
+      _bRest = '';
     });
     _bh = Timer(Duration(milliseconds: ms + txt.length * 35), () {
       if (!_dead) setState(() => _bOn = false);
