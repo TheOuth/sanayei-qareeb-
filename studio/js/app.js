@@ -6,7 +6,11 @@
   if (st.icons === false) { st.iconSet = 'off'; delete st.icons; }
   var photo = null, customImg = null, pos = { x: 0, y: 0, z: 1 }, dim = 0.6, busy = $('#busy'), cv = $('#cv'), timer = 0, sel = null, hits = [];
   var NCHIP = { glass: 2, rings: 0, ghost: 3, trio: 3, arch: 3, photo: 3, hub: 6, cards: 4 };
-  var NAMES = { head: 'العنوان', sub: 'السطر الداعم', cta: 'الزر', ghost: 'الكلمة الكبيرة', logo: 'الشعار', icon: 'الأيقونة الرئيسية', sat1: 'أيقونة جانبية 1', sat2: 'أيقونة جانبية 2' };
+  var NAMES = { head: 'العنوان', sub: 'السطر الداعم', cta: 'الزر', ghost: 'الكلمة الكبيرة', logo: 'الشعار واسم الخدمة', footer: 'الشريط السفلي', icon: 'الأيقونة الرئيسية', sat1: 'أيقونة جانبية 1', sat2: 'أيقونة جانبية 2', rings: 'الدوائر الخلفية', stripes: 'الخطوط الجانبية' };
+  function nameOf(id) { var m = /^(chip|node|row)(\d+)$/.exec(id); if (m) return ({ chip: 'شارة ', node: 'دائرة ', row: 'سطر ' })[m[1]] + (+m[2] + 1); return NAMES[id] || id; }
+  function textKey(id) { if (id === 'head' || id === 'sub' || id === 'cta' || id === 'ghost') return id; var m = /^(chip|node|row)(\d+)$/.exec(id); return m ? 'c' + m[2] : null; }
+  function iconable(id) { return id === 'icon' || /^(sat\d|node\d+|row\d+)$/.test(id); }
+  var CI = {};
   function save() { try { localStorage.setItem(LS, JSON.stringify(st)); } catch (e) { } }
   function cur() { return S.DATA[st.idx]; }
   function F() { return st.fields[st.idx] = st.fields[st.idx] || {}; }
@@ -45,25 +49,58 @@
     return out;
   }
   function wordsOf(clean) { var out = []; String(clean || '').split('\n').forEach(function (ln) { ln.split(/\s+/).filter(Boolean).forEach(function (w) { out.push(w); }); }); return out; }
-  function compose(clean, fl) {
+  function compose(clean, fl, cl) {
     var k = 0;
     return String(clean || '').split('\n').map(function (ln) {
       var toks = ln.split(/\s+/).filter(Boolean), o = [], run = false;
-      toks.forEach(function (w) { var on = !!(fl && fl[k++]); if (on && !run) { o.push('*' + w); run = true; } else if (!on && run) { o[o.length - 1] += '*'; o.push(w); run = false; } else o.push(w); });
+      toks.forEach(function (w) {
+        var c = cl && cl[k], on = !c && !!(fl && fl[k]); k++;
+        if (c) { if (run) { o[o.length - 1] += '*'; run = false; } o.push('{#' + c.slice(1) + '|' + w + '}'); }
+        else if (on && !run) { o.push('*' + w); run = true; }
+        else if (!on && run) { o[o.length - 1] += '*'; o.push(w); run = false; }
+        else o.push(w);
+      });
       if (run) o[o.length - 1] += '*';
       return o.join(' ');
     }).join('\n');
   }
   function txt(k) { var f = F(), d = cur(); var raw = f[k] != null ? f[k] : d[k]; return String(raw).replace(/\*/g, ''); }
   function fl(k) { var f = F(); return f[k + 'F'] || flagsOf(cur()[k]); }
-  function buildWords() {
-    [['head', 'hW'], ['sub', 'sW']].forEach(function (a) {
-      var w = wordsOf($('#' + a[0]).value), f = fl(a[0]);
-      $('#' + a[1]).innerHTML = w.map(function (x, i) { return '<button type="button" data-k="' + a[0] + '" data-i="' + i + '"' + (f[i] ? ' class="on"' : '') + '>' + x.replace(/</g, '&lt;') + '</button>'; }).join('');
-    });
-  }
-  ['hW', 'sW'].forEach(function (id) { $('#' + id).onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var k = b.dataset.k, i = +b.dataset.i, f = fl(k).slice(); f[i] = !f[i]; F()[k + 'F'] = f; save(); buildWords(); draw(true); }; });
   var PAL = ['#FFFFFF', '#FFD23F', '#FFB020', '#FF7A1A', '#FF4D4D', '#FF5CA8', '#B15CFF', '#3EA6FF', '#2BD9C5', '#5BE37A', '#0A2A5E', '#000000'];
+  var WS = {};
+  // واجهة نص + كلمات: اضغط كلمة ثم اختر لونها (لكل كلمة لون مستقل)
+  function wordsUI(k, host, rows) {
+    host.innerHTML = '<textarea rows="' + (rows || 2) + '"></textarea><div class="wl">اضغط على أي كلمة لتلوينها 👇</div><div class="words"></div><div class="wbar" hidden></div>';
+    var ta = host.querySelector('textarea'), wd = host.querySelector('.words'), bar = host.querySelector('.wbar');
+    ta.value = txt(k);
+    function cl() { return F()[k + 'C'] || []; }
+    function paint() {
+      var w = wordsOf(ta.value), f = fl(k), c = cl(), si = WS[k];
+      wd.innerHTML = w.map(function (x, i) { var col = c[i]; return '<button type="button" data-i="' + i + '" class="' + (f[i] && !col ? 'on ' : '') + (si === i ? 'sel' : '') + '"' + (col ? ' style="background:' + col + ';border-color:' + col + ';color:' + (lum(col) > .6 ? '#222' : '#fff') + '"' : '') + '>' + x.replace(/</g, '&lt;') + '</button>'; }).join('');
+      bar.hidden = si == null || si >= w.length;
+      if (!bar.hidden) {
+        var cc = c[si] || '';
+        bar.innerHTML = '<button type="button" data-a="acc" class="' + (f[si] && !cc ? 'on' : '') + '">✦ مميّزة</button>' + PAL.map(function (x) { return '<button type="button" data-c="' + x + '" class="sw1' + (cc === x ? ' on' : '') + '" style="background:' + x + '"></button>'; }).join('') +
+          '<label class="cc"><input type="color" value="' + (cc || '#FFD23F') + '"></label><button type="button" data-a="none">بدون</button><button type="button" data-a="all">كل الكلمات</button>';
+      }
+    }
+    function setC(i, col) { var c = cl().slice(); while (c.length <= i) c.push(''); c[i] = col; F()[k + 'C'] = c; save(); }
+    ta.oninput = function () { var n = wordsOf(this.value).length; F()[k + 'F'] = fl(k).slice(0, n); if (F()[k + 'C']) F()[k + 'C'] = F()[k + 'C'].slice(0, n); put(k, this.value); if (WS[k] >= n) WS[k] = null; paint(); draw(); };
+    wd.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var i = +b.dataset.i; WS[k] = WS[k] === i ? null : i; paint(); };
+    bar.onclick = function (e) {
+      var b = e.target.closest('button'); if (!b) return; var i = WS[k], a = b.dataset.a;
+      if (b.dataset.c) { setC(i, b.dataset.c); }
+      else if (a === 'acc') { var f = fl(k).slice(); f[i] = !(f[i] && !cl()[i]); F()[k + 'F'] = f; setC(i, ''); save(); }
+      else if (a === 'none') { setC(i, ''); var f2 = fl(k).slice(); f2[i] = false; F()[k + 'F'] = f2; save(); }
+      else if (a === 'all') { var col = cl()[i] || ''; var n = wordsOf(ta.value).length, arr = []; for (var j = 0; j < n; j++) arr.push(col); F()[k + 'C'] = arr; save(); }
+      paint(); draw(true);
+    };
+    bar.addEventListener('input', function (e) { if (e.target.type === 'color') { setC(WS[k], e.target.value); draw(); var b = wd.querySelector('[data-i="' + WS[k] + '"]'); if (b) { b.style.background = b.style.borderColor = e.target.value; } } });
+    bar.addEventListener('change', function (e) { if (e.target.type === 'color') paint(); });
+    paint();
+  }
+  function lum(h) { var n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; }
+  function buildTexts() { wordsUI('head', $('#headBox')); wordsUI('sub', $('#subBox')); }
   function swatches(id, key) {
     var box = $('#' + id), f = F(), cur_ = f[key] || '';
     box.innerHTML = '<button type="button" class="auto' + (!cur_ ? ' on' : '') + '" data-c="">تلقائي</button>' + PAL.map(function (c) { return '<button type="button" data-c="' + c + '" class="' + (cur_ === c ? 'on' : '') + '" style="background:' + c + '"></button>'; }).join('') + '<label class="cc' + (cur_ && PAL.indexOf(cur_) < 0 ? ' on' : '') + '"><input type="color" value="' + (cur_ || '#ffffff') + '"></label>';
@@ -76,11 +113,11 @@
   // ---------- تحميل القالب
   function loadTpl() {
     var d = cur(), f = F();
-    ['head', 'sub'].forEach(function (k) { $('#' + k).value = txt(k); });
+    WS = {};
     ['cta', 'ghost'].forEach(function (k) { $('#' + k).value = f[k] != null ? f[k] : d[k]; });
-    buildWords(); allSw();
+    buildTexts(); allSw();
     if (!f.theme) f.theme = d.theme; st.theme = f.theme;
-    buildChips(); sel = null; loadCustom(); ui();
+    buildChips(); sel = null; closeSheet(); loadCustom(); ui();
   }
   function buildChips() {
     var d = cur(), f = F(), n = NCHIP[d.layout] != null ? NCHIP[d.layout] : 3, h = '';
@@ -89,8 +126,8 @@
     $('#ghostW').hidden = d.layout !== 'ghost';
   }
   function loadCustom() {
-    var u = st.custom[cur().n + cur().a]; customImg = null;
-    if (u) { var im = new Image(); im.onload = function () { customImg = im; ui(); draw(); }; im.src = u; }
+    CI = {}; var c = F().cust || {};
+    Object.keys(c).forEach(function (id) { var im = new Image(); im.onload = function () { CI[id] = im; draw(); }; im.src = c[id]; });
   }
   function mark(sel_, attr, val) { $$(sel_).forEach(function (b) { b.classList.toggle('on', b.getAttribute(attr) === val); }); }
   function ui() {
@@ -105,17 +142,17 @@
     $('#pctl').hidden = !photo; $('#pz').value = Math.round(pos.z * 100); $('#zv').textContent = Math.round(pos.z * 100);
     $('#px').value = Math.round(pos.x * 100); $('#py').value = Math.round(pos.y * 100); $('#pd').value = Math.round(dim * 100); $('#dv').textContent = Math.round(dim * 100);
     $('#dimw').hidden = !(st.photoMode === 'bg' || ['photo', 'cards'].indexOf(cur().layout) > -1);
-    $('#rmIcon').hidden = !customImg; $('#brand').disabled = !st.brandOn;
+    $('#brand').disabled = !st.brandOn;
     $('#sel').hidden = true; cv.style.touchAction = 'none';
     updSel();
   }
   function data() {
-    var d = cur(), f = F(), g = function (k) { return (k === 'head' || k === 'sub') ? compose(txt(k), fl(k)) : (f[k] != null ? f[k] : d[k]); }, ch = [];
+    var d = cur(), f = F(), g = function (k) { return (k === 'head' || k === 'sub') ? compose(txt(k), fl(k), f[k + 'C']) : (f[k] != null ? f[k] : d[k]); }, ch = [];
     for (var i = 0; i < 6; i++) ch.push(f['c' + i] != null ? f['c' + i] : (d.chips[i] || ''));
     return {
       layout: d.layout, theme: st.theme, size: st.size, icon: d.icon, sat1: d.sat1, sat2: d.sat2, head: g('head'), sub: g('sub'), cta: g('cta'), ghost: g('ghost'), chips: ch,
       pos: pos, dim: dim, kash: st.kash, icons: st.iconSet !== 'off', iconSet: st.iconSet === 'off' ? 'line' : st.iconSet, customImg: customImg, showLogo: st.showLogo, brand: st.brandOn ? (st.brand || '') : '',
-      photo: photo, photoMode: st.photoMode, site: st.site, label: st.label, playText: st.playText, social: st.social, headFont: st.headFont, bodyFont: st.bodyFont, off: f.off || {}, hl: f.hl, tc: f.tc, sc: f.sc
+      photo: photo, photoMode: st.photoMode, site: st.site, label: st.label, playText: st.playText, social: st.social, headFont: st.headFont, bodyFont: st.bodyFont, off: f.off || {}, customs: CI, iconOv: f.iconOv || {}, backA: st.backA, hl: f.hl, tc: f.tc, sc: f.sc
     };
   }
   var buf = document.createElement('canvas'), drawId = 0;
@@ -134,7 +171,6 @@
   function put(k, v) { F()[k] = v; save(); }
 
   // ---------- النصوص
-  ['head', 'sub'].forEach(function (k) { $('#' + k).addEventListener('input', function () { var old = fl(k), nw = wordsOf(this.value).length; F()[k + 'F'] = old.slice(0, nw); put(k, this.value); buildWords(); draw(); }); });
   ['cta', 'ghost'].forEach(function (k) { $('#' + k).addEventListener('input', function () { put(k, this.value); draw(); }); });
   $('#chipBox').addEventListener('input', function (e) { var i = e.target.dataset.c; if (i != null) { put('c' + i, e.target.value); draw(); } });
   $('#resetTpl').onclick = function () { var f = F(); st.fields[st.idx] = {}; save(); loadTpl(); draw(); toast('رجعت النصوص كما كانت'); };
@@ -148,7 +184,7 @@
   $('#rand').onclick = function () { var L = list(); go(L[Math.floor(Math.random() * L.length)].i); };
   $('#aud').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; st.aud = b.dataset.a; fillTpl(); loadTpl(); save(); draw(); };
   ['#sizes', '#sizes2'].forEach(function (q) { $(q).onclick = function (e) { var b = e.target.closest('button'); if (!b) return; st.size = b.dataset.z; save(); ui(); draw(); }; });
-  $('#tabs').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; st.tab = b.dataset.t; save(); ui(); };
+  $('#tabs').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; st.tab = b.dataset.t; closeSheet(); if (st.tab === 'txt') { buildTexts(); buildChips(); } save(); ui(); };
 
   // ---------- الألوان والشعار
   $('#themes').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; st.theme = b.dataset.t; put('theme', st.theme); ui(); draw(); };
@@ -168,71 +204,115 @@
   };
   $('#pmodeSeg').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; st.photoMode = b.dataset.m; save(); ui(); draw(); };
   ['#iconSeg', '#iconSeg2'].forEach(function (q) { $(q).onclick = function (e) { var b = e.target.closest('button'); if (!b) return; st.iconSet = b.dataset.i; save(); ui(); draw(); }; });
-  $('#iconImg').onchange = function () {
-    var f = this.files[0]; if (!f) return; var im = new Image();
-    im.onload = function () {
-      var k = Math.min(1, 640 / Math.max(im.width, im.height)), t = document.createElement('canvas'); t.width = Math.round(im.width * k); t.height = Math.round(im.height * k);
-      t.getContext('2d').drawImage(im, 0, 0, t.width, t.height);
-      try { st.custom[cur().n + cur().a] = t.toDataURL('image/png'); save(); } catch (e) { }
-      customImg = t; ui(); draw();
-    }; im.src = URL.createObjectURL(f);
-  };
-  $('#rmIcon').onclick = function () { delete st.custom[cur().n + cur().a]; customImg = null; $('#iconImg').value = ''; save(); ui(); draw(); };
   function setPos() { pos.z = $('#pz').value / 100; pos.x = $('#px').value / 100; pos.y = $('#py').value / 100; dim = $('#pd').value / 100; $('#zv').textContent = $('#pz').value; $('#dv').textContent = $('#pd').value; draw(); }
   ['pz', 'px', 'py', 'pd'].forEach(function (id) { $('#' + id).oninput = setPos; });
   $('#pReset').onclick = function () { pos.x = 0; pos.y = 0; pos.z = 1; ui(); draw(); };
   $('#rmPhoto').onclick = function () { photo = null; $('#photo').value = ''; ui(); draw(); };
 
-  // ---------- تحريك العناصر على المعاينة
+  // ---------- تحريك العناصر وتحريرها
+  S.ICON_LIST = ["alarm-clock", "artist-palette", "automobile", "axe", "bank", "bathtub", "battery", "bed", "bellhop-bell", "books", "brick", "broom", "bucket", "bug", "bullseye", "bus", "busts-in-silhouette", "camera", "candle", "carpentry-saw", "chart-increasing", "check-mark-button", "clipboard", "coin", "compass", "couch-and-lamp", "credit-card", "crown", "delivery-truck", "desktop-computer", "door", "droplet", "electric-plug", "fire-extinguisher", "fuel-pump", "gear", "gem-stone", "graduation-cap", "hammer", "hammer-and-wrench", "handshake", "high-voltage", "house", "key", "ladder", "laptop", "light-bulb", "lipstick", "locked", "magnifying-glass-tilted-left", "megaphone", "memo", "mobile-phone", "money-bag", "motorcycle", "nut-and-bolt", "oil-drum", "open-book", "package", "paintbrush", "pick", "plunger", "potted-plant", "printer", "radio", "razor", "ring-buoy", "rocket", "round-pushpin", "satellite", "satellite-antenna", "school", "scissors", "screwdriver", "seedling", "sewing-needle", "shower", "snowflake", "soap", "sparkles", "sponge", "star", "sun", "taxi", "telephone-receiver", "television", "thread", "toilet", "toolbox", "trophy", "wheel", "window", "wood", "world-map", "wrapped-gift", "wrench"]; var ICONS3D = null, dtap = { t: 0, id: null };
+  function offv(id) { var o = (F().off || {})[id]; return o || {}; }
   function updSel() {
     var box = $('#sel'), h = null;
     hits.forEach(function (x) { if (x.id === sel) h = x; });
     elPanel();
-    if (!sel || !h) { box.hidden = true; $('#selCtl').hidden = true; $('#selHint').hidden = false; if (sel && !h) sel = null; return; }
+    if (!sel || !h || h.hid) { box.hidden = true; $('#selCtl').hidden = true; $('#selHint').hidden = false; return; }
     var k = cv.clientWidth / cv.width, p = 3;
     box.style.left = (cv.offsetLeft + h.x * k - p) + 'px'; box.style.top = (cv.offsetTop + h.y * k - p) + 'px';
     box.style.width = (h.w * k + p * 2) + 'px'; box.style.height = (h.h * k + p * 2) + 'px'; box.hidden = false;
-    $('#selCtl').hidden = false; $('#selHint').hidden = true; $('#selName').textContent = NAMES[sel] || sel;
+    $('#selCtl').hidden = false; $('#selHint').hidden = true; $('#selName').textContent = nameOf(sel);
   }
   function elPanel() {
-    var ids = hits.map(function (h) { return h.id; }), f = F(), o = f.off || {};
-    $('#elList').innerHTML = ids.map(function (id) { var m = o[id] && (o[id].x || o[id].y || (o[id].s && o[id].s !== 1) || o[id].r || o[id].h || (o[id].a != null && o[id].a < 1)); return '<button type="button" data-e="' + id + '" class="' + (id === sel ? 'on ' : '') + (m ? 'mod' : '') + '">' + (NAMES[id] || id) + '</button>'; }).join('');
-    var c = $('#elCtl'); c.hidden = !sel; if (!sel) return;
-    var v = off(sel); $('#eS').value = Math.round(v.s * 100); $('#vS').textContent = Math.round(v.s * 100); $('#eR').value = v.r || 0; $('#vR').textContent = v.r || 0;
-    var a = v.a != null ? Math.round(v.a * 100) : 100; $('#eA').value = a; $('#vA').textContent = a; $('#eHide').textContent = v.h ? 'إظهار العنصر' : 'إخفاء العنصر';
+    if (st.tab !== 'els') return;
+    var o = F().off || {};
+    $('#elList').innerHTML = hits.map(function (h) {
+      var v = o[h.id] || {}, m = v.x || v.y || (v.s && v.s !== 1) || v.r || v.back || (v.a != null && v.a < 1) || (F().cust || {})[h.id] || (F().iconOv || {})[h.id];
+      return '<div class="er' + (h.id === sel ? ' on' : '') + (v.h ? ' off' : '') + '"><label><input type="checkbox" data-v="' + h.id + '"' + (v.h ? '' : ' checked') + '><span>' + nameOf(h.id) + (m ? ' <em>•</em>' : '') + '</span></label>' + (h.nh ? '' : '<button type="button" data-e="' + h.id + '">تعديل ›</button>') + '</div>';
+    }).join('');
+    $('#backA').value = Math.round((st.backA == null ? 1 : st.backA) * 100); $('#vBA').textContent = $('#backA').value;
+    $('#backBox').hidden = !photo;
   }
   function pt(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * cv.width, y: (e.clientY - r.top) / r.height * cv.height }; }
-  function hitAt(p) { for (var i = hits.length - 1; i >= 0; i--) { var h = hits[i], m = cv.width * .015; if (h.hid) continue; if (p.x >= h.x - m && p.x <= h.x + h.w + m && p.y >= h.y - m && p.y <= h.y + h.h + m) return h.id; } return null; }
+  function hitAt(p) { for (var i = hits.length - 1; i >= 0; i--) { var h = hits[i], m = cv.width * .015; if (h.hid || h.nh) continue; if (p.x >= h.x - m && p.x <= h.x + h.w + m && p.y >= h.y - m && p.y <= h.y + h.h + m) return h.id; } return null; }
   function off(id) { var f = F(); f.off = f.off || {}; return f.off[id] = f.off[id] || { x: 0, y: 0, s: 1 }; }
   (function () {
     var drag = null;
     cv.addEventListener('pointerdown', function (e) {
-      var p = pt(e), id = hitAt(p);
-      if (id) { sel = id; var o = off(id); drag = { t: 'el', id: id, p: p, ox: o.x, oy: o.y }; updSel(); }
-      else if (photo) { drag = { t: 'ph', x: e.clientX, y: e.clientY }; sel = null; updSel(); }
+      var p = pt(e), id = hitAt(p), now = Date.now();
+      if (id) {
+        if (dtap.id === id && now - dtap.t < 380) { dtap = { t: 0, id: null }; sel = id; updSel(); openSheet(id); e.preventDefault(); return; }
+        dtap = { t: now, id: id }; sel = id; var o = off(id); drag = { t: 'el', id: id, p: p, ox: o.x, oy: o.y, mv: false }; updSel();
+      } else if (photo) { drag = { t: 'ph', x: e.clientX, y: e.clientY }; sel = null; updSel(); }
       else { sel = null; updSel(); return; }
       try { cv.setPointerCapture(e.pointerId); } catch (x) { } e.preventDefault();
     });
     cv.addEventListener('pointermove', function (e) {
       if (!drag) return;
-      if (drag.t === 'el') { var p = pt(e), o = off(drag.id); o.x = drag.ox + (p.x - drag.p.x) / cv.width; o.y = drag.oy + (p.y - drag.p.y) / cv.height; draw(true); }
-      else { var r = cv.getBoundingClientRect(); pos.x = Math.max(-1, Math.min(1, pos.x - (e.clientX - drag.x) / (r.width * .5))); pos.y = Math.max(-1, Math.min(1, pos.y - (e.clientY - drag.y) / (r.height * .5))); drag.x = e.clientX; drag.y = e.clientY; $('#px').value = Math.round(pos.x * 100); $('#py').value = Math.round(pos.y * 100); draw(true); }
+      if (drag.t === 'el') { var p = pt(e), o = off(drag.id), dx = p.x - drag.p.x, dy = p.y - drag.p.y; if (!drag.mv && Math.abs(dx) + Math.abs(dy) < cv.width * .01) return; drag.mv = true; dtap = { t: 0, id: null }; o.x = drag.ox + dx / cv.width; o.y = drag.oy + dy / cv.height; draw(true); }
+      else { var r = cv.getBoundingClientRect(); pos.x = Math.max(-1, Math.min(1, pos.x - (e.clientX - drag.x) / (r.width * .5))); pos.y = Math.max(-1, Math.min(1, pos.y - (e.clientY - drag.y) / (r.height * .5))); drag.x = e.clientX; drag.y = e.clientY; $('#px').value = Math.round(pos.x * 100); $('#py').value = Math.round(pos.y * 100); draw(); }
     });
     ['pointerup', 'pointercancel'].forEach(function (n) { cv.addEventListener(n, function () { if (drag && drag.t === 'el') save(); drag = null; }); });
     cv.addEventListener('wheel', function (e) { if (!photo) return; e.preventDefault(); pos.z = Math.max(1, Math.min(3, pos.z - e.deltaY * .002)); ui(); draw(); }, { passive: false });
   })();
-  function scale(m) { if (!sel) return; var o = off(sel); o.s = Math.max(.4, Math.min(2.5, o.s * m)); save(); draw(true); }
-  $('#elList').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; sel = b.dataset.e; updSel(); };
-  function setEl() { if (!sel) return; var o = off(sel); o.s = $('#eS').value / 100; o.r = +$('#eR').value; o.a = $('#eA').value / 100; save(); draw(true); }
-  ['eS', 'eR', 'eA'].forEach(function (id) { $('#' + id).oninput = setEl; });
-  $('.dpad').onclick = function (e) { var b = e.target.closest('button'); if (!b || !sel) return; var o = off(sel), d = b.dataset.d, k = .006; if (d === 'u') o.y -= k; else if (d === 'd') o.y += k; else if (d === 'l') o.x -= k; else if (d === 'r') o.x += k; else { o.x = 0; o.y = 0; } save(); draw(true); };
-  $('#eHide').onclick = function () { if (!sel) return; var o = off(sel); o.h = !o.h; save(); draw(true); };
-  $('#eReset').onclick = function () { if (!sel) return; var f = F(); if (f.off) delete f.off[sel]; save(); draw(true); };
-  $('#eResetAll').onclick = function () { F().off = {}; save(); draw(true); toast('رجعت العناصر لأماكنها'); };
+  function scale(m) { if (!sel) return; var o = off(sel); o.s = Math.max(.3, Math.min(3, (o.s || 1) * m)); save(); draw(true); if (!$('#esheet').hidden) fillSheetCtl(); }
+  $('#elList').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; sel = b.dataset.e; updSel(); openSheet(sel); };
+  $('#elList').onchange = function (e) { var c = e.target; if (!c.dataset.v) return; off(c.dataset.v).h = !c.checked; save(); draw(true); };
+  $('#elAll').onclick = function () { var o = F().off = F().off || {}; hits.forEach(function (h) { if (o[h.id]) o[h.id].h = false; }); save(); draw(true); };
+  $('#backA').oninput = function () { st.backA = this.value / 100; $('#vBA').textContent = this.value; save(); draw(); };
+  $('#eResetAll').onclick = function () { var f = F(); f.off = {}; delete f.cust; delete f.iconOv; CI = {}; save(); draw(true); toast('رجعت العناصر لأماكنها'); };
   $('#sPlus').onclick = function () { scale(1.1); }; $('#sMinus').onclick = function () { scale(1 / 1.1); };
   $('#sReset').onclick = function () { if (!sel) return; var f = F(); if (f.off) delete f.off[sel]; save(); draw(true); };
   $('#sDone').onclick = function () { sel = null; updSel(); };
+  $('#sEdit').onclick = function () { if (sel) openSheet(sel); };
   addEventListener('resize', updSel);
+
+  // ---------- نافذة تعديل العنصر (نقرتان على العنصر)
+  function closeSheet() { $('#esheet').hidden = true; $('#main').classList.remove('sheeted'); }
+  function openSheet(id) {
+    var sh = $('#esheet'), k = textKey(id), h = '';
+    sel = id; sh.dataset.id = id;
+    h += '<div class="sh-h"><b>' + nameOf(id) + '</b><label class="shv"><input type="checkbox" id="shShow"' + (offv(id).h ? '' : ' checked') + '> ظاهر</label><button type="button" id="shX" class="x">✕</button></div><div class="sh-b">';
+    if (k === 'head' || k === 'sub') h += '<div id="shTxt"></div>';
+    else if (k) h += '<label>النص<input id="shIn"></label>';
+    if (iconable(id)) h += '<div class="lbl">الأيقونة</div><div class="row2"><label class="upl"><input type="file" id="shImg" accept="image/*"><span>＋ استبدال بصورة</span></label><button type="button" id="shPick" class="btn2">اختيار أيقونة</button></div><div id="shGrid" class="igrid" hidden></div><button type="button" id="shIcoReset" class="link">إرجاع الأيقونة الأصلية</button>';
+    h += '<label>الحجم <b id="vS">100</b>%<input id="eS" type="range" min="30" max="300" step="5"></label>' +
+      '<label>الدوران <b id="vR">0</b>°<input id="eR" type="range" min="-180" max="180" step="1"></label>' +
+      '<label>الشفافية <b id="vA">100</b>%<input id="eA" type="range" min="10" max="100" step="5"></label>';
+    h += '<label class="chk1" id="shBackW"><input type="checkbox" id="shBack"> النص خلف الصورة المرفقة</label>';
+    h += '<div class="row2"><button id="eReset" class="btn2" type="button">إرجاع العنصر</button><button id="shDone" class="btn2 ok" type="button">تم</button></div></div>';
+    sh.innerHTML = h; sh.hidden = false; $('#main').classList.add('sheeted');
+    if (k === 'head' || k === 'sub') wordsUI(k, $('#shTxt'));
+    else if (k) { var inp = $('#shIn'), d = cur(), f = F(); inp.value = k.charAt(0) === 'c' && k.length === 2 ? (f[k] != null ? f[k] : (d.chips[+k.slice(1)] || '')) : (f[k] != null ? f[k] : d[k]); inp.oninput = function () { put(k, this.value); draw(); }; }
+    $('#shBackW').hidden = !photo;
+    fillSheetCtl();
+    $('#shX').onclick = $('#shDone').onclick = function () { closeSheet(); buildTexts(); buildChips(); };
+    $('#shShow').onchange = function () { off(id).h = !this.checked; save(); draw(true); };
+    ['eS', 'eR', 'eA'].forEach(function (i) { $('#' + i).oninput = function () { var o = off(id); o.s = $('#eS').value / 100; o.r = +$('#eR').value; o.a = $('#eA').value / 100; $('#vS').textContent = $('#eS').value; $('#vR').textContent = $('#eR').value; $('#vA').textContent = $('#eA').value; save(); draw(true); }; });
+    $('#shBack').onchange = function () { off(id).back = this.checked; save(); draw(true); };
+    $('#eReset').onclick = function () { var f = F(); if (f.off) delete f.off[id]; save(); draw(true); fillSheetCtl(); };
+    if (iconable(id)) {
+      $('#shImg').onchange = function () {
+        var fl_ = this.files[0]; if (!fl_) return; var im = new Image();
+        im.onload = function () {
+          var q = Math.min(1, 512 / Math.max(im.width, im.height)), t = document.createElement('canvas'); t.width = Math.round(im.width * q); t.height = Math.round(im.height * q);
+          t.getContext('2d').drawImage(im, 0, 0, t.width, t.height);
+          var f = F(); f.cust = f.cust || {}; try { f.cust[id] = t.toDataURL('image/png'); } catch (x) { } CI[id] = t; save(); draw(true); toast('تم استبدال الأيقونة');
+        }; im.src = URL.createObjectURL(fl_);
+      };
+      $('#shPick').onclick = function () {
+        var g = $('#shGrid'); g.hidden = !g.hidden; if (g.hidden) return;
+        if (!ICONS3D) ICONS3D = (S.ICON_LIST || []);
+        g.innerHTML = ICONS3D.map(function (n) { return '<button type="button" data-n="' + n + '"><img src="assets/3d/' + n + '.png" alt="" loading="lazy"></button>'; }).join('');
+      };
+      $('#shGrid').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var f = F(); f.iconOv = f.iconOv || {}; f.iconOv[id] = '@' + b.dataset.n; if (f.cust) delete f.cust[id]; delete CI[id]; save(); draw(true); };
+      $('#shIcoReset').onclick = function () { var f = F(); if (f.iconOv) delete f.iconOv[id]; if (f.cust) delete f.cust[id]; delete CI[id]; save(); draw(true); };
+    }
+  }
+  function fillSheetCtl() {
+    var id = $('#esheet').dataset.id, v = offv(id); if (!$('#eS')) return;
+    var s = Math.round((v.s || 1) * 100), a = v.a != null ? Math.round(v.a * 100) : 100;
+    $('#eS').value = s; $('#vS').textContent = s; $('#eR').value = v.r || 0; $('#vR').textContent = v.r || 0; $('#eA').value = a; $('#vA').textContent = a; $('#shBack').checked = !!v.back;
+  }
 
   // ---------- الإعدادات
   $('#gear').onclick = function () { $('#settings').hidden = false; $('#settings').scrollTop = 0; fprev(); };

@@ -21,7 +21,7 @@
     <div class="selbar">
       <span id="selHint" class="selhint">اسحب أي عنصر لتحريكه</span><button id="full" type="button" class="fullb">⛶ معاينة كاملة</button>
       <span id="selCtl" class="selctl" hidden><b id="selName"></b>
-        <button id="sMinus" type="button" aria-label="تصغير">A−</button><button id="sPlus" type="button" aria-label="تكبير">A+</button><button id="sReset" type="button" aria-label="إعادة">↺</button><button id="sDone" type="button" aria-label="تم">✓</button></span>
+        <button id="sMinus" type="button" aria-label="تصغير">A−</button><button id="sPlus" type="button" aria-label="تكبير">A+</button><button id="sEdit" type="button" aria-label="تعديل">✎</button><button id="sReset" type="button" aria-label="إعادة">↺</button><button id="sDone" type="button" aria-label="تم">✓</button></span>
     </div>
   </section>
 
@@ -47,10 +47,8 @@
     </div>
 
     <div class="pane" data-p="txt" hidden>
-      <label>العنوان<textarea id="head" rows="2"></textarea></label>
-      <div class="wl">اضغط على كلمة لتلوينها 👇</div><div id="hW" class="words"></div>
-      <label>السطر الداعم<textarea id="sub" rows="2"></textarea></label>
-      <div id="sW" class="words"></div>
+      <div class="lbl">العنوان</div><div id="headBox" class="wbox"></div>
+      <div class="lbl">السطر الداعم</div><div id="subBox" class="wbox"></div>
       <label>زر الدعوة<input id="cta"></label>
       <div id="chipBox" class="grid2"></div>
       <label id="ghostW">الكلمة الكبيرة في الخلفية<input id="ghost"></label>
@@ -61,18 +59,11 @@
     </div>
 
     <div class="pane" data-p="els" hidden>
-      <div class="lbl">اختر عنصراً ثم عدّله</div>
-      <div id="elList" class="chips"></div>
-      <div id="elCtl" hidden>
-        <label>الحجم <b id="vS">100</b>%<input id="eS" type="range" min="40" max="250" step="5"></label>
-        <label>الدوران <b id="vR">0</b>°<input id="eR" type="range" min="-45" max="45" step="1"></label>
-        <label>الشفافية <b id="vA">100</b>%<input id="eA" type="range" min="10" max="100" step="5"></label>
-        <div class="lbl">تحريك دقيق</div>
-        <div class="dpad"><span></span><button data-d="u" type="button">▲</button><span></span><button data-d="r" type="button">▶</button><button data-d="c" type="button">●</button><button data-d="l" type="button">◀</button><span></span><button data-d="d" type="button">▼</button><span></span></div>
-        <div class="row2"><button id="eHide" class="btn2" type="button">إخفاء العنصر</button><button id="eReset" class="btn2" type="button">إرجاع العنصر</button></div>
-      </div>
+      <div class="lbl">عناصر القالب <button id="elAll" type="button" class="link">إظهار الكل</button></div>
+      <p class="hint">علّم العناصر التي تريد ظهورها. اضغط «تعديل» أو انقر العنصر مرتين على المعاينة لتعديله.</p>
+      <div id="elList" class="elist"></div>
+      <div id="backBox" hidden><label>شفافية النص الذي خلف الصورة <b id="vBA">100</b>%<input id="backA" type="range" min="20" max="100" step="5" value="100"></label><p class="hint">لجعل نص خلف الصورة: افتح تعديل العنصر وعلّم «النص خلف الصورة».</p></div>
       <button id="eResetAll" class="link" type="button">إرجاع كل العناصر لأماكنها</button>
-      <p class="hint">يمكنك أيضاً سحب أي عنصر مباشرة على المعاينة.</p>
     </div>
 
     <div class="pane" data-p="img" hidden>
@@ -89,8 +80,7 @@
       </div>
       <div class="lbl">الأيقونات</div>
       <div class="seg" id="iconSeg"><button data-i="3d" class="on">ثلاثية الأبعاد</button><button data-i="line">خطّية</button><button data-i="off">بدون</button></div>
-      <label class="upl"><input type="file" id="iconImg" accept="image/*"><span>＋ أيقونة بديلة لهذا القالب</span></label>
-      <button id="rmIcon" class="btn2 danger" type="button" hidden>إزالة الأيقونة البديلة</button>
+      <p class="hint">لاستبدال أيقونة بصورة: انقر الأيقونة مرتين على المعاينة.</p>
     </div>
 
     <div class="pane" data-p="look" hidden>
@@ -137,9 +127,10 @@
       <button id="clrAll" class="btn2 danger" type="button">مسح كل شيء وإعادة الضبط</button>
       <p class="hint">تُحفظ الإعدادات وتعديلاتك على هذا الجهاز فقط.</p>
     </section>
-    <p class="about">ستوديو قريب · الإصدار 3 · <span id="tcount"></span></p>
+    <p class="about">ستوديو قريب · الإصدار 5 · <span id="tcount"></span></p>
   </div>
 </div>
+<div id="esheet" class="esheet" hidden></div>
 <div id="fullv" class="fullv" hidden><img id="fullImg" alt=""><button id="fullX" class="ic" type="button">✕</button></div>
 <div id="toast" class="toast" hidden></div>
 <script src="js/icons.js"></script>
