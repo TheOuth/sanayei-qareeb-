@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
@@ -206,52 +207,67 @@ class TierBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Meta.tierOfProvider(p);
     if (t.isEmpty) return const SizedBox.shrink();
-    return GestureDetector(
-      onTap: () => trustSheet(context, p),
-      child: Reinvert(child: Image.asset('assets/badges/badge-$t.png', width: size, height: size)),
-    );
+    return Reinvert(child: Image.asset('assets/badges/badge-$t.png', width: size, height: size));
   }
 }
 
-/// نافذة صغيرة عند الضغط على الشارة: تعريف مختصر + زر «كيف حصل عليها» يفتح صفحة مستقلة.
-void trustSheet(BuildContext context, Map p, {bool own = false}) {
-  final jobs = (p['jobs'] ?? 0) as int;
-  final t = Meta.tierOfProvider(p);
-  final line = t.isNotEmpty ? '${own ? 'حصلتَ' : 'حصل'} على الشارة ${Meta.tierName(t)}${jobs > 0 ? ' بعد $jobs عمل مؤكّد' : ''}' : (own ? 'لم تحصل على شارة بعد' : 'لا توجد شارة بعد');
-  showModalBottomSheet(
-    context: context,
-    backgroundColor: Colors.white,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
-    builder: (ctx) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Container(width: 40, height: 4, decoration: BoxDecoration(color: C.hair, borderRadius: BorderRadius.circular(4))),
-          const SizedBox(height: 16),
-          Container(
-            width: 76, height: 76,
-            decoration: const BoxDecoration(color: Color(0xFFF2F6FC), shape: BoxShape.circle),
-            child: Center(child: t.isNotEmpty ? Reinvert(child: Image.asset('assets/badges/badge-$t.png', width: 56, height: 56)) : const Icon(Icons.verified_outlined, size: 40, color: C.mute)),
-          ),
-          const SizedBox(height: 10),
-          Text(t.isNotEmpty ? 'شارة ${Meta.tierName(t)}' : 'بدون شارة', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 4),
-          Text(line, textAlign: TextAlign.center, style: const TextStyle(color: C.mute, height: 1.6)),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: () {
-                Navigator.pop(ctx);
-                Navigator.of(context).push(MaterialPageRoute(builder: (_) => BadgeHowScreen(p: p, own: own)));
-              },
-              child: Text(own ? 'كيف حصلتُ عليها' : 'كيف حصل عليها'),
-            ),
-          ),
-        ]),
+/// الاسم + الشارة: الضغط على الشارة يُظهر 3 ثوانٍ تلميحة «كيف أحصل على التوثيق؟» تفتح الصفحة المستقلة.
+class NameWithBadge extends StatefulWidget {
+  final Map p;
+  final TextStyle style;
+  final double size;
+  final bool own;
+  final int maxLines;
+  const NameWithBadge({super.key, required this.p, required this.style, this.size = 22, this.own = false, this.maxLines = 2});
+  @override
+  State<NameWithBadge> createState() => _NameWithBadgeState();
+}
+
+class _NameWithBadgeState extends State<NameWithBadge> {
+  bool _tip = false;
+  Timer? _t;
+  @override
+  void dispose() {
+    _t?.cancel();
+    super.dispose();
+  }
+
+  void _show() {
+    setState(() => _tip = true);
+    _t?.cancel();
+    _t = Timer(const Duration(seconds: 3), () {
+      if (mounted) setState(() => _tip = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = widget.p;
+    final t = Meta.tierOfProvider(p);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Flexible(child: Text((p['name'] ?? '').toString(), maxLines: widget.maxLines, overflow: TextOverflow.ellipsis, style: widget.style)),
+        if (t.isNotEmpty) ...[
+          const SizedBox(width: 6),
+          GestureDetector(onTap: _show, behavior: HitTestBehavior.opaque, child: Padding(padding: const EdgeInsets.all(3), child: TierBadge(p: p, size: widget.size))),
+        ],
+      ]),
+      AnimatedSize(
+        duration: const Duration(milliseconds: 150),
+        alignment: Alignment.topRight,
+        child: _tip
+            ? GestureDetector(
+                onTap: () {
+                  _t?.cancel();
+                  setState(() => _tip = false);
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => BadgeHowScreen(p: p, own: widget.own)));
+                },
+                child: const Padding(padding: EdgeInsets.only(top: 2), child: Text('كيف أحصل على التوثيق؟  ›', style: TextStyle(color: C.blue, fontSize: 12.5, fontWeight: FontWeight.w700))),
+              )
+            : const SizedBox(width: 0, height: 0),
       ),
-    ),
-  );
+    ]);
+  }
 }
 
 /// صفحة «كيف حصل على الشارة»: لا تُفتح إلا من شارة في ملف مقدم الخدمة، والرجوع منها يعيد إلى الملف.
@@ -264,7 +280,12 @@ class BadgeHowScreen extends StatelessWidget {
     final jobs = (p['jobs'] ?? 0) as int;
     final t = Meta.tierOfProvider(p);
     final gs = (p['gray_status'] ?? '').toString();
-    final next = jobs >= 100 ? null : (jobs >= 25 ? 100 : (jobs >= 5 ? 25 : 5));
+    const order = ['', 'gray', 'green', 'blue', 'gold'];
+    final rank = order.indexOf(t);
+    final byJobs = order.indexOf(Meta.tierOf(jobs));
+    final granted = rank >= 2 && byJobs < rank;
+    final next = rank >= 4 ? null : (rank >= 3 ? 100 : (rank >= 2 ? 25 : 5));
+    final left = next == null ? 0 : (next - jobs < 0 ? 0 : next - jobs);
     final pct = next == null ? 1.0 : (jobs / next).clamp(0.0, 1.0);
     TableRow tr(Widget a, Widget b) => TableRow(children: [Padding(padding: const EdgeInsets.all(10), child: a), Padding(padding: const EdgeInsets.all(10), child: b)]);
     Widget chip(String badge, String label) => Row(mainAxisSize: MainAxisSize.min, children: [
@@ -285,7 +306,7 @@ class BadgeHowScreen extends StatelessWidget {
     final border = TableBorder.all(color: C.hair, borderRadius: BorderRadius.circular(10));
     const cw = {0: FlexColumnWidth(1.1), 1: FlexColumnWidth(2)};
     return Scaffold(
-      appBar: AppBar(title: const Text('كيف حصل على الشارة')),
+      appBar: AppBar(title: const Text('كيف أحصل على التوثيق؟')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Center(
           child: Container(
@@ -300,10 +321,11 @@ class BadgeHowScreen extends StatelessWidget {
         const SizedBox(height: 16),
         card(own ? 'كيف حصلتَ عليها' : 'كيف حصل عليها', Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Table(border: border, columnWidths: cw, children: [
-            tr(const Text('الأعمال المؤكدة'), Text('$jobs${next == null ? '' : '  (باقي ${next - jobs} للشارة التالية)'}')),
+            tr(const Text('الأعمال المؤكدة'), Text('$jobs${next == null ? '' : '  (باقي $left للشارة التالية)'}')),
             tr(const Text('الشارة الحالية'), t.isEmpty ? const Text('لا توجد بعد', style: TextStyle(color: C.mute)) : chip(t, 'شارة ${Meta.tierName(t)}')),
             if (own && gs == 'pending') tr(const Text('الملف'), const Text('مكتمل وبانتظار موافقة الإدارة على الشارة الرمادية', style: TextStyle(color: C.blue))),
             if (own && gs == 'rejected') tr(const Text('الملف'), const Text('لم تُمنح الشارة الرمادية. راجع بياناتك وتواصل مع الدعم', style: TextStyle(color: C.red))),
+            if (granted) tr(const Text('طريقة المنح'), const Text('ممنوحة من الإدارة', style: TextStyle(color: C.blue, fontWeight: FontWeight.w700))),
             if ((p['badge_reason'] ?? '').toString().isNotEmpty) tr(const Text('سبب المنح'), Text(p['badge_reason'].toString())),
           ]),
           if (next != null) ...[
@@ -311,6 +333,9 @@ class BadgeHowScreen extends StatelessWidget {
             ClipRRect(borderRadius: BorderRadius.circular(9), child: LinearProgressIndicator(value: pct, minHeight: 9, backgroundColor: C.hair, color: C.blue)),
             const SizedBox(height: 6),
             Text('التقدّم نحو الشارة التالية: $jobs من $next', style: const TextStyle(color: C.mute, fontSize: 12)),
+          ] else ...[
+            const SizedBox(height: 10),
+            const Text('وصلت لأعلى مستوى من الشارات', style: TextStyle(color: C.green, fontWeight: FontWeight.w700)),
           ],
         ])),
         card('مستويات الشارات', Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

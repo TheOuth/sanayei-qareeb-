@@ -188,27 +188,31 @@ class _ProviderScreenState extends State<ProviderScreen> {
 
   void _report() {
     final c = TextEditingController();
+    String? err;
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('إبلاغ عن هذا المستخدم'),
-        content: TextField(controller: c, maxLines: 4, maxLength: 300, decoration: const InputDecoration(hintText: 'اكتب ملاحظاتك عن المشكلة')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
-          FilledButton(
-            onPressed: () async {
-              Navigator.pop(context);
-              try {
-                if (c.text.trim().length < 3) { if (mounted) toast(context, 'اكتب سبب البلاغ'); return; }
-                await Api.rpc('report_provider', {'p_id': widget.id, 'p_anon': Store.anon, 'p_reason': c.text.trim(), 'p_acc': Store.aid, 'p_acc_token': Store.atoken, 'p_pid': Store.pid, 'p_ptoken': Store.token});
-                if (mounted) toast(context, 'وصلنا بلاغك، شكرًا');
-              } catch (e) {
-                if (mounted) toast(context, errMsg(e));
-              }
-            },
-            child: const Text('إرسال'),
-          ),
-        ],
+      builder: (dctx) => StatefulBuilder(
+        builder: (dctx, setS) => AlertDialog(
+          title: const Text('إبلاغ عن هذا المستخدم'),
+          content: TextField(controller: c, maxLines: 4, maxLength: 300, onChanged: (_) { if (err != null) setS(() => err = null); }, decoration: InputDecoration(hintText: 'اكتب ملاحظاتك عن المشكلة', errorText: err)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dctx), child: const Text('إلغاء')),
+            FilledButton(
+              onPressed: () async {
+                if (c.text.trim().length < 3) { setS(() => err = 'اكتب سبب البلاغ (3 أحرف على الأقل)'); return; }
+                final reason = c.text.trim();
+                Navigator.pop(dctx);
+                try {
+                  await Api.rpc('report_provider', {'p_id': widget.id, 'p_anon': Store.anon, 'p_reason': reason, 'p_acc': Store.aid, 'p_acc_token': Store.atoken, 'p_pid': Store.pid, 'p_ptoken': Store.token});
+                  if (mounted) toast(context, 'وصلنا بلاغك، شكرًا');
+                } catch (e) {
+                  if (mounted) toast(context, errMsg(e));
+                }
+              },
+              child: const Text('إرسال'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -321,7 +325,6 @@ class _ProviderScreenState extends State<ProviderScreen> {
 
   Widget _body(Map p) {
     final jobs = (p['jobs'] ?? 0) as int;
-    final tier = Meta.tierOfProvider(p);
     final rn = (p['rating_n'] ?? 0) as int;
     final rating = p['rating'] as num?;
     final ratePct = rating == null ? null : (rating / 5 * 100).round();
@@ -340,16 +343,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Flexible(child: Text(p['name'] ?? '', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18.5, fontWeight: FontWeight.w800))),
-                    const SizedBox(width: 6),
-                    TierBadge(p: p, size: 24),
-                  ]),
-                  if (tier.isNotEmpty)
-                    GestureDetector(
-                      onTap: () => trustSheet(context, p),
-                      child: Padding(padding: const EdgeInsets.only(top: 2), child: Text('شارة ${Meta.tierName(tier)}  ›', style: const TextStyle(color: C.blue, fontSize: 12.5, fontWeight: FontWeight.w700))),
-                    ),
+                  NameWithBadge(p: p, size: 24, style: const TextStyle(fontSize: 18.5, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 6),
                   SeenLabel(p: p, size: 12),
                   const SizedBox(height: 6),
