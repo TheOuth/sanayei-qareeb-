@@ -292,7 +292,10 @@
   };
 
   /* ---------- تأثير الدخول/الخروج: شريط صغير يهبط من أعلى ثم يختفي ---------- */
-  U.authFx = function (login, name) {
+  /* الصفحة التالية تُحمَّل من جديد، لذا يُحفظ التأثير ويظهر بعد التحميل */
+  U.authFx = function (login, name) { try { sessionStorage.setItem('sq_fx', JSON.stringify([login ? 1 : 0, name || ''])); } catch (e) { U.showFx(login, name); } };
+  U.takeFx = function () { try { var v = sessionStorage.getItem('sq_fx'); if (v) { sessionStorage.removeItem('sq_fx'); var a = JSON.parse(v); U.showFx(!!a[0], a[1]); } } catch (e) { /* ignore */ } };
+  U.showFx = function (login, name) {
     try { if (navigator.vibrate) navigator.vibrate(20); } catch (e) { /* ignore */ }
     var d = document.createElement('div'); d.className = 'authfx ' + (login ? 'in' : 'out');
     d.innerHTML = U.icon(login ? 'checkCircle' : 'logout', 20) + '<span>' + esc(login ? (name ? 'أهلًا ' + SQ.shortName(name) + '، تم تسجيل الدخول' : 'تم تسجيل الدخول') : 'تم تسجيل الخروج، نراك قريبًا') + '</span>';

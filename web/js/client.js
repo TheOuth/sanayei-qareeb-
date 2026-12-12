@@ -130,25 +130,11 @@
     var loc = S.loc, tab = 0, query = '', featured = null, hasMore = false, loadingMore = false, err = null, dead = false;
     var cached = S.cacheGet('featured', 30); if (cached && Array.isArray(cached)) featured = cached;
 
-    function acts() {
-      var h = '';
-      if (!S.loggedIn) {
-        var v = S.reqInfo;
-        if (v[0]) h += '<button type="button" class="hq" data-go="/requests" title="طلباتي" aria-label="طلباتي">' + icon('receipt', 22, '#fff') + (v[1] > 0 ? '<span class="hq-b">' + v[1] + '</span>' : (v[2] > 0 ? '<i class="hq-p"></i>' : '')) + '</button>';
-        h += '<button type="button" class="hlogin" data-go="/login">' + icon('user', 20, '#2B8CF0') + 'دخول</button>';
-      } else {
-        h += '<button type="button" class="hb" data-go="/notifications" aria-label="الرسائل">' + icon('bell', 24, '#fff') + (S.unread > 0 ? '<span class="badge">' + (S.unread > 99 ? '99+' : S.unread) + '</span>' : '') + '</button>' +
-          '<button type="button" class="hav" data-go="/me" aria-label="ملفي">' + U.avatar(S.mePhoto, S.meName, 38) + '</button>';
-      }
-      return h;
-    }
-    el.innerHTML = '<div class="hero"><div class="hero-r"><button type="button" class="hm" data-menu aria-label="القائمة">' + icon('menu', 24, '#fff') + '</button>' +
-      '<span class="hlogo"><img src="img/icon-192.png" width="34" height="34" alt=""></span><div class="htitle">زول قريب</div><div class="hacts" id="hAct">' + acts() + '</div></div>' +
-      '<div class="hh">اطلب الخدمة من أقرب مقدم خدمة ليك</div>' +
+    el.innerHTML = '<div class="hero"><div class="hero-t"><div class="hh">اطلب الخدمة من أقرب مقدم خدمة ليك</div><p class="hsub">سباكة وكهرباء وتكييف وصيانة وأكثر، في كل ولايات السودان. اختر الخدمة وسنعرض لك الأقرب.</p></div>' +
       '<div class="hs">' + icon('search', 24) + '<input type="text" id="hQ" placeholder="ابحث: سباك، كهربائي، تكييف…" autocomplete="off" enterkeyhint="search"><button type="button" class="hs-x" id="hQx" style="display:none" aria-label="مسح">' + icon('x', 22) + '</button><span class="hs-d"></span>' +
       '<button type="button" class="hs-l" data-loc>' + icon(loc && loc.gps === true ? 'gps' : 'pin', 24, '#2B8CF0') + '<small>اختيار موقعي</small></button></div></div>' +
       '<div class="htabs" id="hT"></div><div id="hB"></div>' +
-      '<a class="ppb" href="/"><img src="img/sabil-logo.png" alt="سبيل" height="44"><b>أحد خدمات منصة سبيل</b><small>طرق أكثر لحياة أسهل</small><span>زيارة سبيل ' + icon('arrowLeft', 17, '#fff') + '</span></a><div style="height:30px"></div>';
+      '<a class="ppb" href="/" data-sabil><img src="img/sabil-logo.png" alt="سبيل" height="44"><b>أحد خدمات منصة سبيل</b><small>طرق أكثر لحياة أسهل</small><span>زيارة سبيل ' + icon('arrowLeft', 17, '#fff') + '</span></a><div style="height:30px"></div>';
     var qEl = $('#hQ', el), qx = $('#hQx', el);
 
     function renderTabs() {
@@ -203,7 +189,6 @@
       }).catch(function (e) { if (dead) return; loadingMore = false; if (featured == null) err = e; renderBody(); });
     }
 
-    on(el, 'click', '[data-menu]', function () { SQ.openDrawer(); });
     on(el, 'click', '[data-loc]', function () { ctx.go('/location'); });
     on(el, 'click', '[data-tab]', function (e, b) { tab = +b.getAttribute('data-tab'); renderTabs(); renderBody(); });
     on(el, 'click', '[data-more]', function () { load(true); });
@@ -211,7 +196,7 @@
     qx.addEventListener('click', function () { qEl.value = ''; query = ''; qx.style.display = 'none'; renderBody(); qEl.focus(); });
     guardTrust(el);
 
-    function onTick() { var a = $('#hAct', el); if (a) a.innerHTML = acts(); }
+    function onTick() { }
     S.onChange(onTick);
     var poll = setInterval(function () { S.refreshUnread(); S.refreshReqBadge(); }, 45000);
     renderTabs(); renderBody();
@@ -228,7 +213,7 @@
      ===================================================================== */
   SQ.screens.list = function (el, params, ctx) {
     var s = M.service(params.svc) || { id: params.svc, name: params.svc, icon: '' };
-    ctx.bar({ title: (s.icon ? s.icon + ' ' : '') + s.name });
+    ctx.bar({ title: (s.icon ? s.icon + ' ' : '') + s.name }); ctx.wide(true);
     var loc = S.loc, dead = false;
     guardTrust(el);
     function load() {
@@ -246,7 +231,7 @@
         if (!items.length) h += '<div style="min-height:300px;display:grid;place-items:center">' + U.empty(M.stateClosed(st ? st.id : '') ? 'الخدمة غير متاحة حاليًا في ولايتك. اختر ولاية أخرى من «موقعي».' : 'لا يوجد مقدم خدمة مسجّل لهذه الخدمة في منطقتك بعد. جرّب غيّر المدينة') + '</div>';
         else {
           if (note) h += '<div style="margin-bottom:10px;color:var(--mute);font-size:13px">' + esc(note) + '</div>';
-          h += items.map(function (p) { return U.providerCard(p, s.id); }).join('');
+          h += '<div class="pcs">' + items.map(function (p) { return U.providerCard(p, s.id); }).join('') + '</div>';
         }
         el.innerHTML = h + U.adSlot('svc'); U.adInit(el);
       }).catch(function (e) { if (!dead) el.innerHTML = U.errorRetry(e); });
@@ -265,7 +250,7 @@
   };
   SQ.screens.provider = function (el, params, ctx) {
     var id = params.id, p = null, err = null, myReq = null, sending = false, tab = 0, dead = false, reqT = null;
-    ctx.bar({ title: 'مقدم الخدمة' }); ctx.flush(true);
+    ctx.bar({ title: 'مقدم الخدمة' });
     el.innerHTML = '<div id="pBan"></div><div id="pBody">' + U.spinner() + '</div><div id="pBot"></div>' + U.adSlot('prov'); setTimeout(function () { U.adInit(el); }, 1500);
     guardTrust(el);
 
@@ -431,17 +416,18 @@
       function row(ic, t, c) { return '<div class="pi" style="color:' + c + '">' + icon(ic, 15, c) + '<span class="grow">' + esc(t) + '</span></div>'; }
       var av = p.available === true;
       U.reg(p);
-      var h = '<div class="pv"><div class="card"><div class="row" style="align-items:flex-start;gap:12px">' + U.avatar(p.photo, p.name || '', 78) + '<div class="grow"><div class="row" style="gap:6px"><b style="font-size:18.5px;font-weight:800;line-height:1.4">' + esc(p.name || '') + '</b>' + U.tierBadge(p, 20) + '</div>' +
-        (tier ? '<a data-trust="' + esc(p.id) + '" style="display:block;margin-top:2px;color:var(--blue);font-size:12.5px;font-weight:700;cursor:pointer">شارة ' + M.tierName(tier) + '  ›</a>' : '') +
-        '<div style="margin-top:6px">' + U.seenLabel(p) + '</div><div style="margin-top:6px">' + U.joinedChip(p) + '</div><div style="margin-top:8px">' +
-        row('clock', availText(), av ? '#1FA463' : '#5B6F86') + row('pin', place() + (p.distance_km != null ? ' · ' + p.distance_km + ' كم' : ''), '#2B8CF0') + (p.is_new === true ? row('fiberNew', 'مستخدم جديد', '#1FA463') : '') + '</div></div></div></div>';
+      function sub(k) { return '/p/' + encodeURIComponent(id) + '/' + k + (p.username ? '?u=' + encodeURIComponent(p.username) : ''); }
+      function kpi(v, label, k, hint) { return '<' + (k ? 'a data-go="' + esc(sub(k)) + '" class="kp kl"' : 'div class="kp"') + '><b>' + esc(v) + '</b><span>' + label + '</span><small>' + (hint || '') + '</small></' + (k ? 'a' : 'div') + '>'; }
+      var h = '<div class="pv"><div class="phero"><div class="row" style="align-items:flex-start;gap:14px">' + U.avatar(p.photo, p.name || '', 78) + '<div class="grow"><div class="row" style="gap:6px"><b class="phn">' + esc(p.name || '') + '</b>' + U.tierBadge(p, 22) + '</div>' +
+        '<div class="phs">' + esc(svcNames(p, 4)) + '</div>' +
+        (tier ? '<a data-trust="' + esc(p.id) + '" class="pht">شارة ' + M.tierName(tier) + '  ›</a>' : '') +
+        '<div class="phm"><span class="phd' + (av ? ' on' : '') + '"></span>' + esc(availText()) + '<span>' + icon('pin', 14, '#fff') + esc(place() + (p.distance_km != null ? ' · ' + p.distance_km + ' كم' : '')) + '</span>' + (p.is_new === true ? '<span>مستخدم جديد</span>' : '') + '</div>' +
+        '<div class="phj">' + U.seenLabel(p) + U.joinedChip(p) + '</div></div></div>' +
+        '<div class="pk">' + kpi(String(jobs), 'مكتملة', 'jobs', 'اضغط للتفاصيل') + kpi(ratePct == null ? '—' : ratePct + '%', 'التقييم', 'reviews', rn > 0 ? 'من ' + rn + ' تقييم' : 'اضغط للتفاصيل') + kpi(replyPct == null ? '—' : replyPct + '%', 'سرعة الرد', 'reply', 'اضغط للشرح') + kpi(String(+p.experience || 0), 'سنة خبرة', '', '') + '</div></div>';
       if (String(p.bio == null ? '' : p.bio)) h += '<div class="pbio">' + esc(p.bio) + '</div>';
       if (p.state_closed === true) h += '<div class="pnote">' + icon('block', 24, '#D64545') + '<span class="grow">الخدمة غير متاحة حاليًا في هذه الولاية.</span></div>';
       if (p.off != null && p.state_closed !== true) h += '<div class="poff">' + icon('clock', 18, '#B45309') + '<span class="grow">' + esc(offTitle()) + '. يمكنك الطلب والاتفاق على وقت آخر.</span></div>';
-      h += '<div class="pst"><div><div class="top"><span style="font-size:30px;font-weight:800;color:#1FA463">' + jobs + '</span></div><b>خدمات مكتملة</b><small>' + (jobs === 0 ? 'لم يكمل بعد' : 'مؤكدة من الطرفين') + '</small></div>' +
-        '<div><div class="top">' + ring(ratePct, rc(ratePct), 54) + '</div><b>التقييم</b><small>' + (rating != null ? 'من ' + rn + ' تقييم' : (rn > 0 ? rn + ' من 3 تقييمات لعرض النسبة' : 'بلا تقييمات بعد')) + '</small></div>' +
-        '<div><div class="top">' + ring(replyPct, rc(replyPct), 54) + '</div><b>سرعة الرد</b><small>' + (replyPct != null ? 'يردّ خلال 15 دقيقة' : 'تظهر بعد 3 طلبات') + '</small></div></div>' +
-        '<div class="ptabs" id="pTabs"></div><div id="pTC" style="margin-top:12px"></div><div style="height:70px"></div></div>';
+      h += '<div class="ptabs" id="pTabs"></div><div id="pTC" style="margin-top:12px"></div><div style="height:70px"></div></div>';
       b.innerHTML = h; renderTab();
     }
 
@@ -462,6 +448,60 @@
     }
     load(); loadMyReq();
     return function () { dead = true; clearTimeout(reqT); };
+  };
+
+  /* =====================================================================
+     صفحات تفاصيل مقدم الخدمة: الخدمات المكتملة، التقييمات، سرعة الرد (للزبائن، بلا بيانات عن زبائن آخرين)
+     ===================================================================== */
+  function provHead(el, params, ctx, title, then) {
+    ctx.bar({ title: title });
+    el.innerHTML = U.spinner();
+    var l = S.loc; var dead = false;
+    SQ.rpc('get_provider', { p_id: params.id, p_lat: l ? l.lat : null, p_lng: l ? l.lng : null }).then(function (p) {
+      if (dead) return;
+      if (!p || typeof p !== 'object' || !p.id) { el.innerHTML = U.empty('مقدم الخدمة هذا غير متاح'); return; }
+      then(p);
+    }).catch(function (e) { if (!dead) el.innerHTML = U.errorRetry(e); });
+    return function () { dead = true; };
+  }
+  function pvBack(p, id) { return '<a class="pvb" data-go="/p/' + encodeURIComponent(id) + (p.username ? '?u=' + encodeURIComponent(p.username) : '') + '">' + icon('arrowRight', 18, '#2B8CF0') + 'العودة إلى ملف ' + esc(SQ.shortName(p.name)) + '</a>'; }
+  SQ.screens.provJobs = function (el, params, ctx) {
+    return provHead(el, params, ctx, 'الخدمات المكتملة', function (p) {
+      SQ.rpc('provider_public_jobs', { p_id: params.id }).then(function (l) {
+        l = Array.isArray(l) ? l : [];
+        var by = {}, ic = {}; l.forEach(function (x) { by[x.service] = (by[x.service] || 0) + 1; ic[x.service] = x.icon; });
+        var keys = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; });
+        var h = pvBack(p, params.id);
+        if (!l.length) { el.innerHTML = h + U.empty('لم تُسجَّل خدمات مؤكدة بعد', 'checkCircle'); return; }
+        h += '<div class="note ok">' + icon('verified', 22, '#1FA463') + '<span>' + esc(SQ.shortName(p.name)) + ' أكمل ' + l.length + ' خدمة مؤكدة من الطرفين (الزبون ومقدم الخدمة).</span></div>' +
+          '<div class="ph" style="margin-top:16px">حسب نوع الخدمة</div><div class="chips">' + keys.map(function (k) { return '<span class="chip" style="cursor:default">' + esc(ic[k] || '🔧') + ' ' + esc(k) + ' <b>' + by[k] + '</b></span>'; }).join('') + '</div>' +
+          '<div class="ph" style="margin-top:18px">آخر الخدمات</div>' + l.map(function (x) { return '<div class="jr"><span class="jr-i">' + esc(x.icon || '🔧') + '</span><b class="grow">' + esc(x.service) + '</b><small>' + ymd(x.ts) + '</small>' + icon('checkCircle', 18, '#1FA463') + '</div>'; }).join('');
+        el.innerHTML = h;
+      }).catch(function (e) { el.innerHTML = U.errorRetry(e); });
+    });
+  };
+  SQ.screens.provReviews = function (el, params, ctx) {
+    return provHead(el, params, ctx, 'التقييمات', function (p) {
+      SQ.rpc('provider_public_reviews', { p_id: params.id }).then(function (l) {
+        l = Array.isArray(l) ? l : [];
+        var pct = p.rating == null ? null : Math.round(p.rating / 5 * 100), h = pvBack(p, params.id);
+        if (!l.length) { el.innerHTML = h + U.empty('لا توجد آراء بعد. التقييم اختياري ويضيفه الزبون بعد الخدمة.', 'star'); return; }
+        h += (pct != null ? '<div class="ph">رضا العملاء ' + pct + '% — من ' + l.length + ' رأي</div>' : '') + l.map(function (r) {
+          var st = '', i, okk = r.success === true;
+          if (r.stars != null) for (i = 0; i < 5; i++) st += icon('star', 18, '#F5A623').replace('fill="none"', i < +r.stars ? 'fill="#F5A623"' : 'fill="none"'); else st = '<span class="mute" style="font-size:12px">بلا تقييم بالنجوم</span>';
+          return '<div class="rv"><div class="rv-h">' + st + '<span class="tg" style="color:' + (okk ? '#1FA463' : '#D64545') + '">' + icon(okk ? 'checkCircle' : 'xCircle', 16, okk ? '#1FA463' : '#D64545') + (okk ? 'خدمة ناجحة' : 'لم تنجح') + '</span></div>' +
+            (String(r.comment == null ? '' : r.comment) ? '<p>' + esc(r.comment) + '</p>' : '') + '<small>' + ymd(r.ts) + '</small></div>';
+        }).join('');
+        el.innerHTML = h;
+      }).catch(function (e) { el.innerHTML = U.errorRetry(e); });
+    });
+  };
+  SQ.screens.provReply = function (el, params, ctx) {
+    return provHead(el, params, ctx, 'سرعة الرد', function (p) {
+      var pct = p.reply_pct == null ? null : Math.max(0, Math.min(100, Math.round(+p.reply_pct)));
+      el.innerHTML = pvBack(p, params.id) + '<div class="rp-big"><b>' + (pct == null ? '—' : pct + '%') + '</b><span>' + (pct == null ? 'لم تظهر النسبة بعد' : esc(SQ.shortName(p.name)) + ' يردّ على طلبات الزبائن خلال 15 دقيقة بهذه النسبة') + '</span></div>' +
+        ['نحسب كم طلبًا قبِله مقدم الخدمة أو ردّ عليه خلال 15 دقيقة من وصوله.', 'النسبة تظهر بعد 3 طلبات على الأقل حتى تكون عادلة.', 'كلما زادت النسبة فهو أسرع في الرد، وتقلّ فرصة أن تنتظر طويلًا.', 'إن لم يرد بسرعة فيمكنك دائمًا طلب الخدمة من مقدم آخر في نفس الوقت.'].map(function (t) { return '<p class="rp-i">' + icon('check', 18, '#2B8CF0') + '<span>' + t + '</span></p>'; }).join('');
+    });
   };
 
   /* =====================================================================

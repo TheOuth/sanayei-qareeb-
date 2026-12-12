@@ -88,7 +88,7 @@
   /* ======================= لوحة الخدمات ======================= */
   function dashboard(el, params, ctx) {
     if (!guard(el, ctx, 'لوحة الخدمات')) return;
-    var me = null, reqs = [], err = null, busy = {}, byId = {};
+    var me = null, reqs = [], err = null, busy = {}, byId = {}, tabSel = -1;
     el.innerHTML = U.spinner();
     function loadAll() {
       return SQ.rpc('provider_self', { p_id: S.pid, p_token: S.token }).then(function (m) {
@@ -142,31 +142,37 @@
       var hist = reqs.filter(function (r) { return r.accept !== 'pending' && !(r.accept === 'accepted' && !finished(r)); });
       var waitingMe = active.filter(function (r) { return r.confirm == null && r.client === 'done'; }).length;
       var visible = me.available === true;
-      var h = '<div class="pv-hd">' + U.avatar(me.photo, me.name || '', 46) + '<div class="grow"><h2>أهلًا ' + esc(SQ.shortName(String(me.name || ''))) + ' 👋</h2><div style="margin-top:4px">' + U.joinedChip(me) + '</div>';
+      var tab = tabSel;
+      if (tab < 0) tab = fresh.length ? 0 : (active.length ? 1 : 0);
+      var h = '<div class="dhero"><div class="dh-t">' + U.avatar(me.photo, me.name || '', 54) + '<div class="grow"><h2>أهلًا ' + esc(SQ.shortName(String(me.name || ''))) + ' 👋</h2>';
       if (status === 'approved') {
-        h += '<button type="button" class="pv-vis" data-go="/me" style="color:' + (visible ? '#1FA463' : '#B45309') + '"><i style="background:' + (visible ? '#1FA463' : '#5B6F86') + '"></i><span>' +
+        h += '<button type="button" class="dh-vis" data-go="/me"><i class="' + (visible ? 'on' : '') + '"></i><span>' +
           esc(visible ? 'ملفك ظاهر للزبائن' : (me.flag === true ? 'ملفك غير ظاهر الآن لأنك خارج ساعات العمل (' + SQ.t12(me.from) + ' - ' + SQ.t12(me.to) + ')' : 'ملفك غير ظاهر لأن حالتك «غير متاح» — فعّلها من «ملفي»')) + '</span></button>';
       }
-      h += '</div>' + (me.reply_pct != null ? U.replyRing(me, 42) : '') + '</div><div style="height:14px"></div>';
+      h += '</div></div>';
+      if (status === 'approved') {
+        var rp = me.reply_pct == null ? '—' : Math.max(0, Math.min(100, Math.round(+me.reply_pct))) + '%';
+        function kp(n, label, t) { return '<' + (t != null ? 'button type="button" data-tab="' + t + '"' : 'div') + ' class="dk' + (t === tab ? ' on' : '') + '"><b>' + n + '</b><span>' + label + '</span></' + (t != null ? 'button' : 'div') + '>'; }
+        h += '<div class="dks">' + kp(fresh.length, 'جديدة', 0) + kp(active.length, 'قيد التنفيذ', 1) + kp(jobs, 'مكتملة', 2) + kp(rp, 'سرعة الرد', null) + '</div>';
+      }
+      h += '</div>';
       if (status === 'pending') h += '<div class="pv-note" style="background:#E3F0FD">حسابك قيد المراجعة. سنتواصل معك على الواتساب للتحقق ثم يظهر ملفك للزبائن.</div>';
       else if (status !== 'approved') h += '<div class="pv-note" style="background:#FFE3E3">حسابك غير مفعّل حاليًا. تواصل مع الدعم.</div>';
       if (status === 'approved' && (+me.commission_due || 0) > 0) {
         h += '<button type="button" class="pv-com" data-go="/commission">' + icon('wallet', 24, '#E67E22') + '<span class="grow">عمولة مستحقة ' + Math.round(+me.commission_due) + ' جنيه — اضغط لعرض رسالة الإدارة وإرسال الإشعار</span>' + icon('chevL', 24, '#E67E22') + '</button>';
       }
       if (status === 'approved') {
-        h += '<div class="pv-stats"><div class="pv-st"><div style="color:#E67E22">' + icon('bell', 17, '#E67E22') + fresh.length + '</div><small>جديدة</small></div>' +
-          '<div class="pv-st"><div style="color:#2B8CF0">' + icon('tool', 17, '#2B8CF0') + active.length + '</div><small>قيد التنفيذ</small></div>' +
-          '<div class="pv-st"><div style="color:#1FA463">' + icon('verified', 17, '#1FA463') + jobs + '</div><small>مكتملة</small></div></div>';
-        h += '<div style="height:10px"></div>' + U.myServicesCard(me, true) + '<div style="height:10px"></div>' + U.safetyNote(true);
-        if (fresh.length) h += section('bell', '#E67E22', 'طلبات جديدة', fresh.length) + tip('bulb', 'اقبل أو اعتذر بسرعة؛ تنتهي مهلة الطلب بعد ساعتين.') + '<div style="height:6px"></div>' + fresh.map(reqCard).join('');
-        if (active.length) {
-          h += section('tool', '#2B8CF0', 'قيد التنفيذ', active.length);
-          if (waitingMe > 0) h += tip('bulb', waitingMe + ' خدمة أكّد الزبون إنجازها وتنتظر تأكيدك.', '#2B8CF0');
-          h += '<div style="height:6px"></div>';
+        h += '<div class="dtabs">' + [['جديدة', fresh.length], ['قيد التنفيذ', active.length], ['السجل', hist.length]].map(function (t, i) { return '<button type="button" data-tab="' + i + '" class="' + (tab === i ? 'on' : '') + '">' + t[0] + (t[1] ? ' <em>' + t[1] + '</em>' : '') + '</button>'; }).join('') + '</div>';
+        if (tab === 0) {
+          if (fresh.length) h += tip('bulb', 'اقبل أو اعتذر بسرعة؛ تنتظر مهلة الطلب ساعتين.') + '<div style="height:6px"></div>' + fresh.map(reqCard).join('');
+          else h += '<div class="pv-empty">' + icon('inbox', 24, '#5B6F86') + '<span class="grow">' + esc(visible ? 'لا توجد طلبات جديدة الآن. سنُنبّهك فور وصول طلب جديد.' : 'لا توجد طلبات. ملفك غير ظاهر للزبائن حاليًا.') + '</span></div>';
+        } else if (tab === 1) {
+          if (waitingMe > 0) h += tip('bulb', waitingMe + ' خدمة أكّد الزبون إنجازها وتنتظر تأكيدك.', '#2B8CF0') + '<div style="height:6px"></div>';
+          h += active.length ? active.map(reqCard).join('') : '<div class="pv-empty">' + icon('inbox', 24, '#5B6F86') + '<span class="grow">لا توجد خدمات قيد التنفيذ.</span></div>';
+        } else {
+          h += hist.length ? '<div class="mute sm" style="margin:0 2px 8px">آخر 60 يومًا: المكتملة والمعتذَر عنها والمنتهية</div>' + hist.map(reqCard).join('') : '<div class="pv-empty">' + icon('inbox', 24, '#5B6F86') + '<span class="grow">السجل فارغ.</span></div>';
         }
-        if (!fresh.length && !active.length) h += '<div class="pv-empty">' + icon('inbox', 24, '#5B6F86') + '<span class="grow">' + esc(visible ? 'لا توجد طلبات الآن. سنُنبّهك فور وصول طلب جديد.' : 'لا توجد طلبات. فعّل «متاح الآن» من «ملفي» لتظهر للزبائن.') + '</span></div>';
-        h += active.map(reqCard).join('');
-        if (hist.length) h += '<details class="pv-hist"><summary><span class="grow"><b>السجل (' + hist.length + ')</b><small>آخر 60 يومًا: المكتملة والمعتذَر عنها والمنتهية</small></span><span class="pv-chv">' + icon('chevD', 22) + '</span></summary>' + hist.map(reqCard).join('') + '</details>';
+        h += '<div style="height:14px"></div>' + U.myServicesCard(me, true) + '<div style="height:10px"></div>' + U.safetyNote(true);
       }
       el.innerHTML = h + '<div style="height:30px"></div>';
     }
@@ -199,6 +205,7 @@
         U.toast(res && typeof res === 'object' && res.ok === true ? 'أرسلنا تذكيرًا للزبون' : (st === 'too_soon' ? 'ذكّرته مؤخرًا. جرّب بعد عدة ساعات' : 'الطلب مغلق'));
       }).catch(function (e) { U.toast(SQ.errMsg(e)); });
     }
+    on(el, 'click', '[data-tab]', function (e, b) { tabSel = +b.getAttribute('data-tab'); draw(); });
     on(el, 'click', '[data-acc]', function (e, b) { respond(b.getAttribute('data-acc'), true); });
     on(el, 'click', '[data-rej]', function (e, b) { respond(b.getAttribute('data-rej'), false); });
     on(el, 'click', '[data-cf]', function (e, b) { var r = byId[b.getAttribute('data-cf')]; if (r) confirmDlg(r); });
@@ -418,6 +425,7 @@
     function toggle(id) { selecting = true; if (sel[id]) delete sel[id]; else sel[id] = 1; draw(); }
     function open(n) {
       var k = String(n.kind == null ? '' : n.kind), base = baseKind(k), t = nTarget(k), body = String(n.body == null ? '' : n.body);
+      var g = groupOf(base); if (g) return SQ.go('/messages/' + g);
       if (t && DIRECT.indexOf(base) >= 0 && body.length <= 110 && !/https?:\/\/[^\s<>"]+/i.test(body)) return SQ.go(t);
       NCACHE[String(n.id)] = n; SQ.go('/notification/' + encodeURIComponent(String(n.id)));
     }
@@ -432,6 +440,39 @@
       var n = find(id); if (!n) return; readOne(n); open(n);
     });
     draw(); loadN();
+  };
+
+  /* صفحات الرسائل المجمّعة: التوثيق، طلبات التغيير، الخدمات الخاصة، الإدارة */
+  var GROUPS = {
+    badges: { title: 'رسائل التوثيق', ic: 'medal', col: '#E0A21B', kinds: ['badge', 'badge_down'], empty: 'لا توجد رسائل توثيق بعد' },
+    changes: { title: 'طلبات التغيير', ic: 'edit', col: '#2B8CF0', kinds: ['name_ok', 'name_no'], empty: 'لا توجد ردود على طلبات التغيير بعد' },
+    services: { title: 'الخدمات الخاصة', ic: 'tool', col: '#2B8CF0', kinds: ['service'], empty: 'لا توجد رسائل عن الخدمات بعد' },
+    admin: { title: 'رسائل الإدارة', ic: 'user', col: '#0F3A68', kinds: ['account', 'admin', 'commission_thanks'], empty: 'لا توجد رسائل من الإدارة بعد' }
+  };
+  function groupOf(base) { for (var g in GROUPS) if (GROUPS[g].kinds.indexOf(base) >= 0) return g; return null; }
+  SQ.screens.notifGroup = function (el, params, ctx) {
+    var G = GROUPS[params.g];
+    if (!G) { SQ.replace('/notifications'); return; }
+    if (!guard(el, ctx, G.title)) return;
+    ctx.bar({ title: G.title, bell: false });
+    el.innerHTML = U.spinner();
+    var dead = false;
+    function when(ts) { var d = new Date(+ts), h = d.getHours() % 12 || 12, m = d.getMinutes(); return d.getFullYear() + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + ('0' + d.getDate()).slice(-2) + '  ' + h + ':' + ('0' + m).slice(-2) + ' ' + (d.getHours() < 12 ? 'ص' : 'م'); }
+    SQ.rpc('provider_notifications', { p_id: S.pid, p_token: S.token }).then(function (r) {
+      if (dead) return;
+      var all = (r && Array.isArray(r.items)) ? r.items : [];
+      var mine = all.filter(function (n) { return G.kinds.indexOf(baseKind(n.kind)) >= 0; });
+      var ids = mine.filter(function (n) { return n.unread === true; }).map(function (n) { return n.id; });
+      if (ids.length) SQ.rpc('notif_mark_read', { p_id: S.pid, p_token: S.token, p_ids: ids }).then(function () { S.refreshUnread(); }).catch(function () { });
+      if (!mine.length) { el.innerHTML = U.empty(G.empty, G.ic); return; }
+      el.innerHTML = mine.map(function (n) {
+        var k = String(n.kind), tier = k.split(':')[1] || '', ok = baseKind(k) === 'name_ok', no = baseKind(k) === 'name_no', lead;
+        if (/^badge/.test(k) && ['gray', 'green', 'blue', 'gold'].indexOf(tier) >= 0) lead = '<img src="img/badge-' + tier + '.png" width="40" height="40" alt=""' + (/^badge_down/.test(k) ? ' style="opacity:.55"' : '') + '>';
+        else lead = icon(ok ? 'checkCircle' : (no ? 'xCircle' : G.ic), 32, ok ? '#1FA463' : (no ? '#D64545' : G.col));
+        return '<div class="gm"><span class="gm-l">' + lead + '</span><div class="grow"><b>' + esc(n.title) + '</b>' + (n.body ? '<p>' + esc(n.body) + '</p>' : '') + '<small>' + when(n.ts) + '</small></div></div>';
+      }).join('');
+    }).catch(function (e) { if (!dead) el.innerHTML = U.errorRetry(e); });
+    return function () { dead = true; };
   };
 
   /* ======================= تفاصيل الرسالة ======================= */

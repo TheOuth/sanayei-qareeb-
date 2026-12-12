@@ -23,6 +23,7 @@ class H(BaseHTTPRequestHandler):
     def do_OPTIONS(self): self.send_response(204); self._cors(); self.end_headers()
     def do_GET(self):
         p = self.path.split('?')[0]
+        if p.startswith('/garib'): p = p[6:] or '/'
         if p.endswith('/'): p += 'index.html'
         fp = os.path.normpath(os.path.join(ROOT, p.lstrip('/')))
         if not fp.startswith(ROOT) or not os.path.isfile(fp):
