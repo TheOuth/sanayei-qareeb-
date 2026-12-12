@@ -8,7 +8,6 @@ import '../core.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'dashboard.dart';
-import 'delete_account.dart';
 import 'banned.dart';
 import 'provider.dart';
 
@@ -50,13 +49,17 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
     }
   }
 
+  bool _togBusy = false;
   Future<void> _toggle(bool v) async {
+    if (_togBusy) return;
+    setState(() => _togBusy = true);
     try {
       await Api.rpc('set_available', {'p_id': Store.pid, 'p_token': Store.token, 'p_value': v});
-      _load();
+      await _load();
     } catch (e) {
-      toast(context, errMsg(e));
+      if (mounted) toast(context, errMsg(e));
     }
+    if (mounted) setState(() => _togBusy = false);
   }
 
   @override
@@ -82,7 +85,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         ]),
       );
 
-  Widget _tile(IconData ic, String title, String sub, VoidCallback onTap, {Color color = C.blue, double? bar}) {
+  Widget _tile(IconData ic, String title, String sub, VoidCallback onTap, {Color color = C.blue, double? bar, bool busy = false}) {
     return Card(
       margin: EdgeInsets.zero,
       child: InkWell(
@@ -91,7 +94,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 9),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(ic, size: 22, color: color),
+            busy ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.6, color: color)) : Icon(ic, size: 22, color: color),
             const SizedBox(height: 3),
             Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
             const SizedBox(height: 1),
@@ -160,7 +163,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
             toast(context, pct >= 100 ? 'ملفك مكتمل. الملفات المكتملة تظهر أعلى في القوائم.' : 'ينقصك: ${missing.map((k) => const {'photo': 'الصورة', 'bio': 'الوصف (20 حرفًا)', 'hood': 'الحي', 'price': 'أدنى سعر', 'price_max': 'أعلى سعر', 'experience': 'الخبرة'}[k] ?? k).join('، ')}');
           }, color: pct >= 100 ? C.green : C.blue, bar: pct / 100)),
           const SizedBox(width: 8),
-          Expanded(child: _tile(me['available'] == true ? Icons.toggle_on_rounded : Icons.toggle_off_rounded, 'أنا متاح الآن', me['available'] == true ? 'ظاهر للزبائن' : (me['flag'] == true ? 'خارج الدوام' : 'مخفي'), () => _toggle(me['flag'] != true), color: me['flag'] == true ? C.green : C.mute)),
+          Expanded(child: _tile(me['available'] == true ? Icons.toggle_on_rounded : Icons.toggle_off_rounded, 'أنا متاح الآن', me['available'] == true ? 'ظاهر للزبائن' : (me['flag'] == true ? 'خارج الدوام' : 'مخفي'), () => _toggle(me['flag'] != true), color: me['flag'] == true ? C.green : C.mute, busy: _togBusy)),
         ])),
       if (status == 'pending')
         Card(color: const Color(0xFFE3F0FD), child: const Padding(padding: EdgeInsets.all(14), child: Text('حسابك قيد المراجعة. سنتواصل معك على الواتساب للتحقق ثم يظهر ملفك للزبائن.', style: TextStyle(height: 1.5)))),
@@ -232,12 +235,6 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
             ]),
           ]),
         ),
-      ),
-      const SizedBox(height: 16),
-      OutlinedButton(
-        style: OutlinedButton.styleFrom(foregroundColor: C.red),
-        onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => DeleteAccountScreen(emailVerified: me['email_verified'] == true && (me['email'] ?? '').toString().isNotEmpty, email: (me['email'] ?? '').toString()))),
-        child: const Text('حذف حسابي'),
       ),
       const SizedBox(height: 30),
     ]);

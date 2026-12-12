@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'name_change.dart';
+import 'delete_account.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import '../core.dart';
@@ -50,7 +51,7 @@ class _ProfileFormState extends State<ProfileForm> {
   @override
   void initState() {
     super.initState();
-    if (!widget.isRegister) _loadCustom();
+    if (!widget.isRegister) { _loadCustom(); _loadPf(); }
     if (widget.isRegister && widget.fromAccount) _name.text = Store.aName;
     final i = widget.initial;
     if (i != null) {
@@ -80,6 +81,77 @@ class _ProfileFormState extends State<ProfileForm> {
       }
     }
   }
+
+  /// معرض الأعمال (حتى 5): صورة + شرح قصير، يُحفظ بزر مستقل
+  final List<Map<String, dynamic>> _pf = [];
+  bool _pfBusy = false, _pfLoaded = false;
+
+  Future<void> _loadPf() async {
+    try {
+      final r = await Api.rpc('provider_my_portfolio', {'p_id': Store.pid, 'p_token': Store.token});
+      if (!mounted || r is! List) return;
+      setState(() {
+        _pf.clear();
+        for (final x in r) {
+          _pf.add({'img': (x['img'] ?? '').toString(), 'cap': TextEditingController(text: (x['cap'] ?? '').toString())});
+        }
+        _pfLoaded = true;
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _pfAdd() async {
+    if (_pf.length >= 5) return;
+    try {
+      final x = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1000, imageQuality: 85);
+      if (x == null) return;
+      final dec = img.decodeImage(await x.readAsBytes());
+      if (dec == null) return;
+      final small = dec.width > 800 ? img.copyResize(dec, width: 800) : dec;
+      final jpg = img.encodeJpg(small, quality: 72);
+      if (mounted) setState(() => _pf.add({'img': 'data:image/jpeg;base64,${base64Encode(jpg)}', 'cap': TextEditingController()}));
+    } catch (_) {
+      if (mounted) toast(context, 'تعذّر اختيار الصورة');
+    }
+  }
+
+  Future<void> _pfSave() async {
+    setState(() => _pfBusy = true);
+    try {
+      await Api.rpc('set_portfolio', {'p_id': Store.pid, 'p_token': Store.token, 'p_items': [for (final e in _pf) {'img': e['img'], 'cap': (e['cap'] as TextEditingController).text.trim()}]});
+      if (mounted) toast(context, 'تم حفظ معرض الأعمال');
+    } catch (e) {
+      if (mounted) toast(context, errMsg(e));
+    }
+    if (mounted) setState(() => _pfBusy = false);
+  }
+
+  Widget _pfSection() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const Text('أضف صور خدمات نفّذتها سابقًا (داخل التطبيق أو خارجه) مع شرح قصير. تظهر للزبائن في صفحة «سنوات الخبرة».', style: TextStyle(color: C.mute, fontSize: 12.5, height: 1.6)),
+        const SizedBox(height: 10),
+        if (!_pfLoaded) const Center(child: Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator(strokeWidth: 2.5))),
+        for (int i = 0; i < _pf.length; i++)
+          Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(color: const Color(0xFFF6FAFF), borderRadius: BorderRadius.circular(14), border: Border.all(color: C.hair)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: SizedBox(height: 150, child: photoBytes(_pf[i]['img']) == null ? const ColoredBox(color: C.hair) : Image.memory(photoBytes(_pf[i]['img'])!, fit: BoxFit.cover)),
+              ),
+              const SizedBox(height: 8),
+              TextField(controller: _pf[i]['cap'] as TextEditingController, maxLength: 120, maxLines: 2, decoration: const InputDecoration(labelText: 'شرح مختصر عن العمل')),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(style: TextButton.styleFrom(foregroundColor: C.red), onPressed: () => setState(() => _pf.removeAt(i)), icon: const Icon(Icons.delete_outline_rounded, size: 18), label: const Text('حذف هذا العمل')),
+              ),
+            ]),
+          ),
+        if (_pf.length < 5) OutlinedButton.icon(onPressed: _pfAdd, icon: const Icon(Icons.add_photo_alternate_rounded), label: Text('إضافة عمل (${_pf.length}/5)')),
+        const SizedBox(height: 8),
+        FilledButton(onPressed: _pfBusy ? null : _pfSave, child: Text(_pfBusy ? 'جارٍ الحفظ…' : 'حفظ المعرض')),
+      ]);
 
   Future<void> _loadCustom() async {
     try {
@@ -484,26 +556,29 @@ class _ProfileFormState extends State<ProfileForm> {
     if (widget.isRegister) {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Padding(padding: const EdgeInsets.only(top: 18, bottom: 8), child: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: C.navy))), ...kids]);
     }
+    final open = _openGrp.contains(title);
     return Card(
       margin: const EdgeInsets.only(top: 10),
-      child: Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          key: PageStorageKey('grp_$title'),
-          onExpansionChanged: (v) => setState(() { v ? _openGrp.add(title) : _openGrp.remove(title); }),
-          tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-          childrenPadding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
-          expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-          leading: Icon(icon, color: C.blue),
-          title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
-          subtitle: warn ? const Text('ناقص بعض البيانات', style: TextStyle(color: Color(0xFFB45309), fontSize: 12)) : null,
-          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-            Text(_openGrp.contains(title) ? 'إغلاق' : 'تعديل', style: const TextStyle(color: C.blue, fontWeight: FontWeight.w700, fontSize: 13)),
-            Icon(_openGrp.contains(title) ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded, color: C.blue, size: 20),
-          ]),
-          children: kids,
+      clipBehavior: Clip.antiAlias,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        InkWell(
+          onTap: () => setState(() { open ? _openGrp.remove(title) : _openGrp.add(title); }),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(children: [
+              Icon(icon, color: C.blue),
+              const SizedBox(width: 12),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+                if (warn) const Text('ناقص بعض البيانات', style: TextStyle(color: Color(0xFFB45309), fontSize: 12)),
+              ])),
+              Text(open ? 'إغلاق' : 'تعديل', style: const TextStyle(color: C.blue, fontWeight: FontWeight.w700, fontSize: 13)),
+              Icon(open ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded, color: C.blue, size: 22),
+            ]),
+          ),
         ),
-      ),
+        if (open) Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: kids)),
+      ]),
     );
   }
 
@@ -590,6 +665,17 @@ class _ProfileFormState extends State<ProfileForm> {
           const SizedBox(width: 8),
           Expanded(flex: 2, child: _dd<int>('السنة', _y, List.generate(nowY - 1950 + 1, (i) => nowY - i), (v) => '$v', (v) => setState(() => _y = v))),
         ]),
+        if (!reg) ...[
+          const SizedBox(height: 18),
+          const Divider(height: 1),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(foregroundColor: C.red, side: BorderSide(color: C.red.withOpacity(.5))),
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => DeleteAccountScreen(emailVerified: widget.initial?['email_verified'] == true && _savedEmail.isNotEmpty, email: _savedEmail))),
+            icon: const Icon(Icons.delete_forever_rounded, size: 20),
+            label: const Text('حذف حسابي'),
+          ),
+        ],
       ], warn: _d == null || _m == null || _y == null),
       _grp('الموقع', Icons.place_rounded, [
         _dd<StateG>('الولاية', _st, Meta.states, (v) => v.name, (v) => setState(() { _st = v; _city = null; })),
@@ -655,6 +741,7 @@ class _ProfileFormState extends State<ProfileForm> {
         TextField(controller: _bio, onChanged: (_) => setState(() {}), maxLength: 200, maxLines: 3, decoration: const InputDecoration(labelText: 'نبذة عنك وعن شغلك')),
         _need(_bio.text.trim().length < 20, 'ناقص: اكتب وصفًا لا يقل عن 20 حرفًا (25% من اكتمال الملف)، متبقي ${20 - _bio.text.trim().length} حرفًا'),
       ], warn: _bio.text.trim().length < 20),
+      if (!reg) _grp('معرض الأعمال', Icons.photo_library_rounded, [_pfSection()]),
       if (reg) ...[
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Checkbox(value: _ok18, onChanged: (v) => setState(() => _ok18 = v ?? false)),

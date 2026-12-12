@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../core.dart';
 import '../theme.dart';
@@ -194,4 +195,139 @@ class ReplySpeedScreen extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// معرض الأعمال السابقة: سلايد تلقائي كل 3 ثوانٍ، يتوقف عند التحريك اليدوي
+class PortfolioViewScreen extends StatefulWidget {
+  final String id;
+  final String name;
+  final String years;
+  const PortfolioViewScreen({super.key, required this.id, required this.name, required this.years});
+  @override
+  State<PortfolioViewScreen> createState() => _PortfolioViewState();
+}
+
+class _PortfolioViewState extends State<PortfolioViewScreen> {
+  List? _l;
+  Object? _err;
+  final PageController _pc = PageController();
+  Timer? _t;
+  int _i = 0;
+  bool _manual = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _t?.cancel();
+    _pc.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    setState(() => _err = null);
+    try {
+      final r = await Api.rpc('provider_public_portfolio', {'p_id': widget.id});
+      if (!mounted) return;
+      setState(() => _l = (r is List) ? r : []);
+      _auto();
+    } catch (e) {
+      if (mounted) setState(() => _err = e);
+    }
+  }
+
+  void _auto() {
+    _t?.cancel();
+    if (_manual || (_l?.length ?? 0) < 2) return;
+    _t = Timer.periodic(const Duration(seconds: 3), (_) {
+      if (!mounted || _manual || !_pc.hasClients) return;
+      _pc.animateToPage((_i + 1) % _l!.length, duration: const Duration(milliseconds: 450), curve: Curves.easeInOut);
+    });
+  }
+
+  void _stop() {
+    _manual = true;
+    _t?.cancel();
+  }
+
+  void _go(int to) {
+    _stop();
+    final n = _l!.length;
+    _pc.animateToPage((to + n) % n, duration: const Duration(milliseconds: 350), curve: Curves.easeInOut);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = _l;
+    return Scaffold(
+      appBar: bar('معرض الأعمال'),
+      body: _err != null
+          ? ErrorRetry(_err!, _load)
+          : l == null
+              ? const Center(child: CircularProgressIndicator())
+              : ListView(padding: const EdgeInsets.all(16), children: [
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(color: const Color(0xFFE3F0FD), borderRadius: BorderRadius.circular(16)),
+                    child: Row(children: [
+                      const Icon(Icons.workspace_premium_rounded, color: C.blue),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text('${widget.name} — ${widget.years} سنة خبرة', style: const TextStyle(fontWeight: FontWeight.w800, height: 1.5))),
+                    ]),
+                  ),
+                  const SizedBox(height: 14),
+                  if (l.isEmpty)
+                    const Padding(padding: EdgeInsets.symmetric(vertical: 40), child: Empty('لم يضف صور أعمال سابقة بعد', icon: Icons.photo_library_outlined))
+                  else ...[
+                    const Text('أعمال سابقة (داخل التطبيق وخارجه)', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                    const SizedBox(height: 10),
+                    Stack(alignment: Alignment.center, children: [
+                      SizedBox(
+                        height: 300,
+                        child: Listener(
+                          onPointerDown: (_) => _stop(),
+                          child: PageView.builder(
+                            controller: _pc,
+                            itemCount: l.length,
+                            onPageChanged: (i) => setState(() => _i = i),
+                            itemBuilder: (_, i) {
+                              final b = photoBytes((l[i]['img'] ?? '').toString());
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 4),
+                                child: ClipRRect(borderRadius: BorderRadius.circular(18), child: b == null ? Container(color: C.hair, child: const Icon(Icons.image_not_supported_outlined)) : Image.memory(b, fit: BoxFit.cover, width: double.infinity)),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                      if (l.length > 1) ...[
+                        Positioned(right: 8, child: _arrow(Icons.chevron_right_rounded, () => _go(_i - 1))),
+                        Positioned(left: 8, child: _arrow(Icons.chevron_left_rounded, () => _go(_i + 1))),
+                      ],
+                    ]),
+                    const SizedBox(height: 12),
+                    Center(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                        decoration: BoxDecoration(color: C.hair, borderRadius: BorderRadius.circular(10)),
+                        child: Text('${_i + 1} / ${l.length}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: C.mute)),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    if ((l[_i]['cap'] ?? '').toString().isNotEmpty)
+                      Text((l[_i]['cap'] ?? '').toString(), textAlign: TextAlign.center, style: const TextStyle(height: 1.7, fontSize: 14.5, color: Color(0xFF3B4A5A))),
+                  ],
+                ]),
+    );
+  }
+
+  Widget _arrow(IconData i, VoidCallback f) => Material(
+        color: Colors.black.withOpacity(.38),
+        shape: const CircleBorder(),
+        child: InkWell(customBorder: const CircleBorder(), onTap: f, child: Padding(padding: const EdgeInsets.all(6), child: Icon(i, color: Colors.white, size: 26))),
+      );
 }

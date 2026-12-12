@@ -28,7 +28,7 @@ void toast(BuildContext c, String m) {
     ..showSnackBar(SnackBar(content: Text(m), behavior: SnackBarBehavior.floating));
 }
 
-/// تأثير خفيف عند تسجيل الدخول/الخروج: شريط صغير ينزل من أعلى الشاشة ثم يختفي، مع اهتزاز خفيف
+/// تنبيه الدخول/الخروج: لوحة عريضة في منتصف الشاشة، دائرة تحميل نصف ثانية ثم «تم بنجاح»
 void authFx({required bool login, String? name}) {
   final overlay = navKey.currentState?.overlay;
   if (overlay == null) return;
@@ -47,55 +47,57 @@ class _AuthFx extends StatefulWidget {
   State<_AuthFx> createState() => _AuthFxState();
 }
 
-class _AuthFxState extends State<_AuthFx> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
-
+class _AuthFxState extends State<_AuthFx> {
+  bool _done = false, _out = false;
   @override
   void initState() {
     super.initState();
-    _c.forward().whenComplete(() { if (mounted) widget.onDone(); });
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
+    Future.delayed(const Duration(milliseconds: 500), () { if (mounted) { setState(() => _done = true); HapticFeedback.mediumImpact(); } });
+    Future.delayed(const Duration(milliseconds: 2300), () { if (mounted) setState(() => _out = true); });
+    Future.delayed(const Duration(milliseconds: 2600), () { if (mounted) widget.onDone(); });
   }
 
   @override
   Widget build(BuildContext context) {
     final col = widget.login ? C.green : C.blue;
     final first = (widget.name ?? '').trim().split(RegExp(r'\s+')).first;
-    final text = widget.login ? (first.isEmpty ? 'تم تسجيل الدخول بنجاح' : 'أهلًا $first، تم تسجيل الدخول') : 'تم تسجيل الخروج. نراك قريبًا';
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (_, __) {
-        final t = _c.value;
-        final inT = Curves.easeOutBack.transform((t / .15).clamp(0.0, 1.0));
-        final out = ((t - .82) / .18).clamp(0.0, 1.0);
-        return Positioned(
-          top: MediaQuery.of(context).padding.top + 10 - (1 - inT) * 70 - out * 70,
-          left: 24,
-          right: 24,
-          child: IgnorePointer(
-            child: Opacity(
-              opacity: (1 - out).clamp(0.0, 1.0),
-              child: Material(
-                color: Colors.transparent,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: col.withOpacity(.5)), boxShadow: [BoxShadow(color: col.withOpacity(.25), blurRadius: 16, offset: const Offset(0, 6))]),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(widget.login ? Icons.check_circle_rounded : Icons.waving_hand_rounded, color: col, size: 24),
-                    const SizedBox(width: 10),
-                    Flexible(child: Text(text, style: TextStyle(color: col, fontWeight: FontWeight.w800, fontSize: 14.5))),
-                  ]),
-                ),
+    final text = _done
+        ? (widget.login ? (first.isEmpty ? 'تم تسجيل الدخول بنجاح' : 'أهلًا $first، تم تسجيل الدخول بنجاح') : 'تم تسجيل الخروج بنجاح. نراك قريبًا')
+        : (widget.login ? 'جارٍ تسجيل الدخول…' : 'جارٍ تسجيل الخروج…');
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 250),
+          opacity: _out ? 0 : 1,
+          child: Container(
+            color: Colors.black.withOpacity(.28),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 22),
+            child: Material(
+              color: Colors.transparent,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 26),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: col.withOpacity(.45), width: 1.5), boxShadow: [BoxShadow(color: col.withOpacity(.3), blurRadius: 28, offset: const Offset(0, 10))]),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  SizedBox(
+                    width: 54,
+                    height: 54,
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 220),
+                      child: _done
+                          ? Icon(widget.login ? Icons.check_circle_rounded : Icons.waving_hand_rounded, key: const ValueKey('ok'), color: col, size: 54)
+                          : CircularProgressIndicator(key: const ValueKey('ld'), strokeWidth: 4.5, color: col),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(text, textAlign: TextAlign.center, style: TextStyle(color: col, fontWeight: FontWeight.w800, fontSize: 18, height: 1.5)),
+                ]),
               ),
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }
@@ -140,17 +142,44 @@ City nearestCity(double lat, double lng) {
   return best!;
 }
 
+/// نافذة مساعدة تفتح إعدادات الموقع/التطبيق بضغطة واحدة
+Future<void> _locHelp(BuildContext ctx, {required bool service}) async {
+  if (!ctx.mounted) return;
+  await showDialog(
+    context: ctx,
+    builder: (d) => AlertDialog(
+      icon: const Icon(Icons.location_off_rounded, color: C.blue, size: 40),
+      title: Text(service ? 'خدمة الموقع مغلقة' : 'الموقع غير مفعّل للتطبيق', textAlign: TextAlign.center),
+      content: Text(service ? 'اضغط الزر وسيفتح لك إعداد الموقع، فعّله ثم ارجع للتطبيق.' : 'اضغط الزر وسيفتح لك إعداد التطبيق، ادخل على «الأذونات» ثم «الموقع» وفعّله، ثم ارجع للتطبيق.', textAlign: TextAlign.center, style: const TextStyle(height: 1.7, fontSize: 15)),
+      actionsAlignment: MainAxisAlignment.center,
+      actionsOverflowAlignment: OverflowBarAlignment.center,
+      actions: [
+        FilledButton.icon(
+          style: FilledButton.styleFrom(minimumSize: const Size(220, 50)),
+          onPressed: () async {
+            Navigator.pop(d);
+            if (service) { await Geolocator.openLocationSettings(); } else { await Geolocator.openAppSettings(); }
+          },
+          icon: const Icon(Icons.settings_rounded),
+          label: const Text('فتح الإعدادات'),
+        ),
+        TextButton(onPressed: () => Navigator.pop(d), child: const Text('لاحقًا، سأختار مدينتي')),
+      ],
+    ),
+  );
+}
+
 /// يحدد الموقع بالـ GPS ويحفظه. يرجع null عند الفشل.
 Future<Map<String, dynamic>?> detectLocation(BuildContext ctx) async {
   try {
     if (!await Geolocator.isLocationServiceEnabled()) {
-      toast(ctx, 'فعّل خدمة الموقع (GPS) في الهاتف');
+      await _locHelp(ctx, service: true);
       return null;
     }
     var p = await Geolocator.checkPermission();
     if (p == LocationPermission.denied) p = await Geolocator.requestPermission();
     if (p == LocationPermission.denied || p == LocationPermission.deniedForever) {
-      toast(ctx, 'لم يُسمح بالموقع. اختر مدينتك يدويًا');
+      await _locHelp(ctx, service: false);
       return null;
     }
     final pos = await Geolocator.getCurrentPosition(locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium)).timeout(const Duration(seconds: 20));
@@ -218,7 +247,8 @@ class NameWithBadge extends StatefulWidget {
   final double size;
   final bool own;
   final int maxLines;
-  const NameWithBadge({super.key, required this.p, required this.style, this.size = 22, this.own = false, this.maxLines = 2});
+  final bool onDark;
+  const NameWithBadge({super.key, required this.p, required this.style, this.size = 22, this.own = false, this.maxLines = 2, this.onDark = false});
   @override
   State<NameWithBadge> createState() => _NameWithBadgeState();
 }
@@ -249,7 +279,7 @@ class _NameWithBadgeState extends State<NameWithBadge> {
         Flexible(child: Text((p['name'] ?? '').toString(), maxLines: widget.maxLines, overflow: TextOverflow.ellipsis, style: widget.style)),
         if (t.isNotEmpty) ...[
           const SizedBox(width: 6),
-          GestureDetector(onTap: _show, behavior: HitTestBehavior.opaque, child: Padding(padding: const EdgeInsets.all(3), child: TierBadge(p: p, size: widget.size))),
+          GestureDetector(onTap: _show, behavior: HitTestBehavior.opaque, child: Padding(padding: const EdgeInsets.all(3), child: widget.onDark ? Container(padding: const EdgeInsets.all(3), decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: TierBadge(p: p, size: widget.size)) : TierBadge(p: p, size: widget.size))),
         ],
       ]),
       AnimatedSize(
@@ -262,7 +292,7 @@ class _NameWithBadgeState extends State<NameWithBadge> {
                   setState(() => _tip = false);
                   Navigator.of(context).push(MaterialPageRoute(builder: (_) => BadgeHowScreen(p: p, own: widget.own)));
                 },
-                child: const Padding(padding: EdgeInsets.only(top: 2), child: Text('كيف أحصل على التوثيق؟  ›', style: TextStyle(color: C.blue, fontSize: 12.5, fontWeight: FontWeight.w700))),
+                child: Padding(padding: const EdgeInsets.only(top: 2), child: Text('كيف أحصل على التوثيق؟  ›', style: TextStyle(color: widget.onDark ? Colors.white : C.blue, fontSize: 12.5, fontWeight: FontWeight.w700, decoration: widget.onDark ? TextDecoration.underline : null, decorationColor: Colors.white))),
               )
             : const SizedBox(width: 0, height: 0),
       ),

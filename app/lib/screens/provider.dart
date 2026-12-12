@@ -335,7 +335,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
               Text(v, style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800)),
               const SizedBox(height: 2),
               Text(label, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600)),
-              SizedBox(height: 14, child: onTap == null ? null : const Icon(Icons.keyboard_arrow_down_rounded, size: 14, color: Colors.white70)),
+              SizedBox(height: 14, child: onTap == null ? null : const Icon(Icons.keyboard_arrow_down_rounded, size: 14, color: Color(0xFFEAF2FF))),
             ]),
           ),
         ),
@@ -355,17 +355,17 @@ class _ProviderScreenState extends State<ProviderScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              NameWithBadge(p: p, size: 24, style: const TextStyle(fontSize: 18.5, fontWeight: FontWeight.w800, color: Colors.white)),
+              NameWithBadge(p: p, size: 24, onDark: true, style: const TextStyle(fontSize: 18.5, fontWeight: FontWeight.w800, color: Colors.white)),
               const SizedBox(height: 4),
-              Text(((p['services'] as List?) ?? const []).map((e) => Meta.serviceName(e.toString())).take(4).join('، '), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w600, height: 1.35)),
+              Text(((p['services'] as List?) ?? const []).map((e) => Meta.serviceName(e.toString())).take(4).join('، '), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: const Color(0xFFEAF2FF), fontSize: 12.5, fontWeight: FontWeight.w600, height: 1.35)),
               const SizedBox(height: 6),
               Wrap(spacing: 10, runSpacing: 3, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 Row(mainAxisSize: MainAxisSize.min, children: [
-                  Container(width: 8, height: 8, decoration: BoxDecoration(color: avail ? const Color(0xFF5CE08F) : Colors.white54, shape: BoxShape.circle)),
+                  Container(width: 8, height: 8, decoration: BoxDecoration(color: avail ? const Color(0xFF5CE08F) : Colors.white, shape: BoxShape.circle)),
                   const SizedBox(width: 4),
                   Text(avail ? 'متاح' : (p['off'] == 'hours' ? 'خارج الدوام' : 'غير متاح'), style: const TextStyle(fontSize: 11.5, color: Colors.white, fontWeight: FontWeight.w700)),
                 ]),
-                Text(place + (p['distance_km'] != null ? ' · ${p['distance_km']} كم' : ''), style: const TextStyle(fontSize: 11.5, color: Colors.white70, fontWeight: FontWeight.w600)),
+                Text(place + (p['distance_km'] != null ? ' · ${p['distance_km']} كم' : ''), style: const TextStyle(fontSize: 11.5, color: const Color(0xFFEAF2FF), fontWeight: FontWeight.w600)),
               ]),
             ]),
           ),
@@ -378,7 +378,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
           const SizedBox(width: 6),
           _kpi(replyPct == null ? '—' : '$replyPct%', 'سرعة الرد', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ReplySpeedScreen(pct: replyPct, name: name)))),
           const SizedBox(width: 6),
-          _kpi('${p['experience'] ?? 0}', 'سنة خبرة'),
+          _kpi('${p['experience'] ?? 0}', 'سنة خبرة', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PortfolioViewScreen(id: widget.id, name: name, years: (p['experience'] ?? 0).toString())))),
         ]),
       ]),
     );
