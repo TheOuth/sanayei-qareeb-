@@ -287,68 +287,48 @@ class BadgeHowScreen extends StatelessWidget {
     final next = rank >= 4 ? null : (rank >= 3 ? 100 : (rank >= 2 ? 25 : 5));
     final left = next == null ? 0 : (next - jobs < 0 ? 0 : next - jobs);
     final pct = next == null ? 1.0 : (jobs / next).clamp(0.0, 1.0);
-    TableRow tr(Widget a, Widget b) => TableRow(children: [Padding(padding: const EdgeInsets.all(10), child: a), Padding(padding: const EdgeInsets.all(10), child: b)]);
-    Widget chip(String badge, String label) => Row(mainAxisSize: MainAxisSize.min, children: [
-          Reinvert(child: Image.asset('assets/badges/badge-$badge.png', width: 22, height: 22)),
-          const SizedBox(width: 6),
-          Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
-        ]);
-    Widget card(String title, Widget child) => Container(
-          padding: const EdgeInsets.all(14),
-          margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.hair)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 10),
-            child,
+    Widget lvl(String badge, String label, String how) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Reinvert(child: Image.asset('assets/badges/badge-$badge.png', width: 18, height: 18)),
+            const SizedBox(width: 8),
+            Expanded(child: Text.rich(TextSpan(children: [TextSpan(text: '$label: ', style: const TextStyle(fontWeight: FontWeight.w700)), TextSpan(text: how, style: const TextStyle(color: C.mute))]), style: const TextStyle(fontSize: 12.5, height: 1.5))),
           ]),
         );
-    final border = TableBorder.all(color: C.hair, borderRadius: BorderRadius.circular(10));
-    const cw = {0: FlexColumnWidth(1.1), 1: FlexColumnWidth(2)};
+    final note = (own && gs == 'pending')
+        ? 'ملفك مكتمل وبانتظار موافقة الإدارة على الشارة الرمادية'
+        : (own && gs == 'rejected')
+            ? 'لم تُمنح الشارة الرمادية. راجع بياناتك وتواصل مع الدعم'
+            : (granted ? 'ممنوحة من الإدارة' : '');
     return Scaffold(
       appBar: AppBar(title: const Text('كيف أحصل على التوثيق؟')),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        Center(
-          child: Container(
-            width: 104, height: 104,
-            decoration: const BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [Colors.white, Color(0xFFEAF2FD)])),
-            child: Center(child: t.isNotEmpty ? Reinvert(child: Image.asset('assets/badges/badge-$t.png', width: 84, height: 84)) : const Icon(Icons.verified_outlined, size: 60, color: C.mute)),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Center(child: Text(t.isNotEmpty ? 'شارة ${Meta.tierName(t)}' : 'بدون شارة', style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800))),
-        Center(child: Text(shortName((p['name'] ?? '').toString()), style: const TextStyle(color: C.mute))),
-        const SizedBox(height: 16),
-        card(own ? 'كيف حصلتَ عليها' : 'كيف حصل عليها', Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Table(border: border, columnWidths: cw, children: [
-            tr(const Text('الأعمال المؤكدة'), Text('$jobs${next == null ? '' : '  (باقي $left للشارة التالية)'}')),
-            tr(const Text('الشارة الحالية'), t.isEmpty ? const Text('لا توجد بعد', style: TextStyle(color: C.mute)) : chip(t, 'شارة ${Meta.tierName(t)}')),
-            if (own && gs == 'pending') tr(const Text('الملف'), const Text('مكتمل وبانتظار موافقة الإدارة على الشارة الرمادية', style: TextStyle(color: C.blue))),
-            if (own && gs == 'rejected') tr(const Text('الملف'), const Text('لم تُمنح الشارة الرمادية. راجع بياناتك وتواصل مع الدعم', style: TextStyle(color: C.red))),
-            if (granted) tr(const Text('طريقة المنح'), const Text('ممنوحة من الإدارة', style: TextStyle(color: C.blue, fontWeight: FontWeight.w700))),
-            if ((p['badge_reason'] ?? '').toString().isNotEmpty) tr(const Text('سبب المنح'), Text(p['badge_reason'].toString())),
-          ]),
-          if (next != null) ...[
-            const SizedBox(height: 12),
-            ClipRRect(borderRadius: BorderRadius.circular(9), child: LinearProgressIndicator(value: pct, minHeight: 9, backgroundColor: C.hair, color: C.blue)),
-            const SizedBox(height: 6),
-            Text('التقدّم نحو الشارة التالية: $jobs من $next', style: const TextStyle(color: C.mute, fontSize: 12)),
-          ] else ...[
-            const SizedBox(height: 10),
-            const Text('وصلت لأعلى مستوى من الشارات', style: TextStyle(color: C.green, fontWeight: FontWeight.w700)),
-          ],
-        ])),
-        card('مستويات الشارات', Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Table(border: border, columnWidths: cw, children: [
-            tr(chip('gray', 'رمادية'), const Text('اكتمال بيانات الملف (الصورة، الوصف، الحي، السعر، الخبرة) ومراجعة الإدارة لها.', style: TextStyle(height: 1.5))),
-            tr(chip('green', 'خضراء'), const Text('5 معاملات ناجحة', style: TextStyle(height: 1.5))),
-            tr(chip('blue', 'زرقاء'), const Text('25 معاملة ناجحة', style: TextStyle(height: 1.5))),
-            tr(chip('gold', 'ذهبية'), const Text('100 معاملة ناجحة', style: TextStyle(height: 1.5))),
-          ]),
-          const SizedBox(height: 10),
-          const Text('تُحسب المعاملة الناجحة عندما يقول العميل «تمت الخدمة» ويؤكدها مقدم الخدمة، ومن عملاء مختلفين.', style: TextStyle(color: C.mute, fontSize: 12, height: 1.6)),
-        ])),
-        OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('رجوع إلى الملف')),
+      body: ListView(padding: const EdgeInsets.fromLTRB(18, 14, 18, 18), children: [
+        Row(children: [
+          t.isNotEmpty ? Reinvert(child: Image.asset('assets/badges/badge-$t.png', width: 40, height: 40)) : const Icon(Icons.verified_outlined, size: 36, color: C.mute),
+          const SizedBox(width: 10),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(t.isNotEmpty ? 'شارة ${Meta.tierName(t)}' : 'بدون شارة', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+            Text('${shortName((p['name'] ?? '').toString())}  ·  $jobs أعمال مؤكدة', style: const TextStyle(color: C.mute, fontSize: 12)),
+          ])),
+        ]),
+        if (note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(note, style: const TextStyle(color: C.blue, fontSize: 12.5, fontWeight: FontWeight.w600))),
+        const SizedBox(height: 12),
+        if (next != null) ...[
+          ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(value: pct, minHeight: 5, backgroundColor: C.hair, color: C.blue)),
+          const SizedBox(height: 5),
+          Text('باقي $left للشارة التالية ($jobs من $next)', style: const TextStyle(color: C.mute, fontSize: 11.5)),
+        ] else
+          const Text('وصلت لأعلى مستوى من الشارات', style: TextStyle(color: C.green, fontSize: 12.5, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 14),
+        const Divider(height: 1, color: C.hair),
+        const SizedBox(height: 8),
+        const Text('المستويات', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
+        lvl('gray', 'رمادية', 'اكتمال بيانات الملف ومراجعة الإدارة لها'),
+        lvl('green', 'خضراء', '5 معاملات ناجحة'),
+        lvl('blue', 'زرقاء', '25 معاملة ناجحة'),
+        lvl('gold', 'ذهبية', '100 معاملة ناجحة'),
+        const SizedBox(height: 6),
+        const Text('تُحسب المعاملة الناجحة عندما يقول العميل «تمت الخدمة» ويؤكدها مقدم الخدمة، ومن عملاء مختلفين.', style: TextStyle(color: C.mute, fontSize: 11.5, height: 1.6)),
       ]),
     );
   }

@@ -46,10 +46,15 @@
   /* ================= كيف حصل على الشارة (صفحة مستقلة: لا تُفتح إلا من شارة في ملف مقدم الخدمة) ================= */
   SQ.screens.badgeHow = function (el, params, ctx) {
     ctx.bar({ title: 'كيف أحصل على التوثيق؟', bell: false });
-    var f = SQ.badgeFrom, p = f && String(f.id) === String(params.id) ? U._p[params.id] : null;
-    if (!p) { SQ.replace('/'); return; }
-    el.innerHTML = '<div class="bh">' + U.badgeHowHtml(p, !!f.own) + '</div><button type="button" class="btn btn-o mt12" id="bhBack">رجوع إلى الملف</button>';
-    var b = el.querySelector('#bhBack'); if (b) b.addEventListener('click', function () { SQ.back(); });
+    var f = SQ.badgeFrom, S = SQ.store, id = params.id, own = !!(S.pid != null && String(S.pid) === String(id)) || !!(f && f.own);
+    var p = U._p && U._p[id] ? U._p[id] : null;
+    function show(p) {
+      el.innerHTML = '<div class="bh">' + U.badgeHowHtml(p, own) + '</div><button type="button" class="btn btn-o mt12" id="bhBack">رجوع</button>';
+      var b = el.querySelector('#bhBack'); if (b) b.addEventListener('click', function () { SQ.back(); });
+    }
+    if (p) return show(p);
+    el.innerHTML = U.spinner();
+    SQ.rpc('get_provider', { p_id: id, p_lat: null, p_lng: null }).then(function (r) { if (r && typeof r === 'object' && r.id != null) show(r); else SQ.replace('/'); }).catch(function (e) { el.innerHTML = U.errorRetry(e); });
   };
 
   /* ================= صفحة تحديث التطبيق: قوقل بلاي + ملف التثبيت من الموقع ================= */
