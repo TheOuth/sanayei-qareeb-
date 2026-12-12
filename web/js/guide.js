@@ -36,7 +36,7 @@
     '#gd .hd{display:flex;align-items:center;gap:8px}#gd .hd svg{flex:none}#gd .hd h4{flex:1}' +
     '#gd .mn{border:0;background:var(--soft);color:var(--navy);width:32px;height:32px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer}' +
     '@media (prefers-reduced-motion:reduce){#gd *{transition:none!important}}');
-  var HEAD = '<svg viewBox="0 0 60 60" width="%s" height="%s"><defs><linearGradient id="gdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6DB6FF"/><stop offset="1" stop-color="#2B8CF0"/></linearGradient></defs><line x1="30" y1="6" x2="30" y2="14" stroke="#0F3A68" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="6" r="3.5" fill="#E0A21B"/><rect x="8" y="14" width="44" height="38" rx="16" fill="url(#gdg)"/><rect x="14" y="22" width="32" height="22" rx="10" fill="#0F3A68"/><circle cx="24" cy="32" r="4" fill="#7FF0FF"/><circle cx="36" cy="32" r="4" fill="#7FF0FF"/><path d="M25 39q5 4 10 0" stroke="#7FF0FF" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+  var HEAD = '<img src="img/robot-head.png" width="%s" height="%s" alt="" draggable="false">';
   var el = null, hiT = 0, cur = '';
   function build() {
     if (el) return el;

@@ -26,6 +26,7 @@
     ['/notifications', 'provider', 'notifications', ''],
     ['/notification/:id', 'provider', 'notificationDetail', ''],
     ['/name-change', 'provider', 'nameChange', ''],
+    ['/contact-change/:kind', 'provider', 'contactChange', ''],
     ['/about', 'misc', 'about', 'about'],
     ['/update', 'misc', 'updatePage', ''],
     ['/badge/:id', 'misc', 'badgeHow', ''],
@@ -71,7 +72,7 @@
   /* ---------- التنقل: روابط حقيقية (History API) ---------- */
   var stack = [];
   var BASE = (/^(.*?\/garib\/)/i.exec(location.pathname) || [null, location.pathname.replace(/[^/]*$/, '')])[1];
-  var RESERVED = {}; 'service p requests location login register forgot delete-account banned welcome dash me edit commission notifications notification name-change about update badge legal report admin classic index img js css'.split(' ').forEach(function (k) { RESERVED[k] = 1; });
+  var RESERVED = {}; 'service p requests location login register forgot delete-account banned welcome dash me edit commission notifications notification name-change contact-change about update badge legal report admin classic index img js css'.split(' ').forEach(function (k) { RESERVED[k] = 1; });
   var UNAME = /^[A-Za-z][A-Za-z0-9_]{2,19}$/;
   var UM = {};
   function relPath() { var r = location.pathname.slice(BASE.length).replace(/^\/+|\/+$/g, ''); return r === 'index.html' ? '' : r; }

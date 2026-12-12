@@ -506,20 +506,20 @@ class ProviderMini extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(4, 8, 4, 6),
           child: Column(mainAxisAlignment: MainAxisAlignment.start, children: [
             Stack(clipBehavior: Clip.none, children: [
-              Avatar(photo: p['photo'], name: p['name'] ?? '', size: 54),
+              Avatar(photo: p['photo'], name: p['name'] ?? '', size: 66),
               Positioned(
-                bottom: 0, left: 0,
-                child: Container(width: 13, height: 13, decoration: BoxDecoration(color: avail ? C.green : Colors.grey, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2))),
+                bottom: 1, left: 1,
+                child: Container(width: 15, height: 15, decoration: BoxDecoration(color: avail ? C.green : Colors.grey, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2))),
               ),
             ]),
             const SizedBox(height: 5),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Flexible(child: Text(shortName((p['name'] ?? '').toString()), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700))),
-              const SizedBox(width: 2),
-              TierBadge(p: p, size: 13),
+              Flexible(child: Text(shortName((p['name'] ?? '').toString()), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700))),
+              const SizedBox(width: 3),
+              TierBadge(p: p, size: 14),
             ]),
             const SizedBox(height: 2),
-            Text('$first$more', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(color: C.mute, fontSize: 10.5)),
+            Text('$first$more', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(color: C.mute, fontSize: 11.5)),
             const Spacer(),
             if (r != null && n > 0)
               Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
@@ -825,6 +825,66 @@ class MyServicesCard extends StatelessWidget {
             }),
         ]),
       ]),
+    );
+  }
+}
+
+
+/// الخدمات المنفذة: بطاقات أنيقة لكل مهارة مع عدد المكتمل، وإجمالي في الأعلى.
+class JobsByService extends StatelessWidget {
+  final Map? svcJobs;
+  final List services;
+  final int total;
+  const JobsByService({super.key, required this.svcJobs, required this.services, required this.total});
+  @override
+  Widget build(BuildContext context) {
+    final sj = svcJobs ?? const {};
+    final ids = services.map((e) => e.toString()).toList();
+    for (final k in sj.keys) {
+      if (!ids.contains(k.toString())) ids.add(k.toString());
+    }
+    int n(String id) => ((sj[id] ?? 0) as num).toInt();
+    ids.sort((a, b) => n(b).compareTo(n(a)));
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(Icons.task_alt_rounded, size: 18, color: C.green),
+            const SizedBox(width: 6),
+            const Expanded(child: Text('الخدمات المنفذة', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14))),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(color: C.green.withOpacity(.12), borderRadius: BorderRadius.circular(12)),
+              child: Text('$total', style: const TextStyle(color: C.green, fontWeight: FontWeight.w800, fontSize: 13)),
+            ),
+          ]),
+          const SizedBox(height: 10),
+          if (ids.isEmpty)
+            const Text('أضف خدماتك من «تعديل الملف» وستظهر هنا ما تنجزه منها.', style: TextStyle(color: C.mute, fontSize: 12.5, height: 1.5))
+          else
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final id in ids)
+                Builder(builder: (_) {
+                  final s = Meta.service(id);
+                  final col = Color(Meta.cat(s?.cat ?? 'other').color);
+                  final c = n(id);
+                  return Container(
+                    width: (MediaQuery.of(context).size.width - 32 - 24 - 8) / 2,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                    decoration: BoxDecoration(color: col.withOpacity(c > 0 ? .10 : .05), borderRadius: BorderRadius.circular(14), border: Border.all(color: col.withOpacity(c > 0 ? .35 : .15))),
+                    child: Row(children: [
+                      Text(s?.icon ?? '🔧', style: const TextStyle(fontSize: 20)),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(Meta.serviceName(id), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5))),
+                      Text('$c', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: c > 0 ? C.green : C.mute)),
+                    ]),
+                  );
+                }),
+            ]),
+        ]),
+      ),
     );
   }
 }

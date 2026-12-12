@@ -156,6 +156,7 @@ class _QMascotState extends State<QareebMascot> with SingleTickerProviderStateMi
     widget.controller._s = this;
     _tipI = _rnd.nextInt((widget.tips ?? _tips).length);
     _pose('smile');
+    _loadImg();
     _ticker = createTicker(_tick)..start();
     GestureBinding.instance.pointerRouter.addGlobalRoute(_onPtr);
     _ivl = Timer.periodic(const Duration(seconds: 1), (_) => _life());
@@ -932,6 +933,48 @@ class _QMascotState extends State<QareebMascot> with SingleTickerProviderStateMi
       ..close();
   }
 
+
+  ui.Image? _img;
+
+  Future<void> _loadImg() async {
+    try {
+      final d = await rootBundle.load('assets/mascot/robot.png');
+      final codec = await ui.instantiateImageCodec(d.buffer.asUint8List());
+      final f = await codec.getNextFrame();
+      if (_dead) return;
+      _img = f.image;
+      _rp.ping();
+    } catch (_) {}
+  }
+
+  /// الروبوت الجديد (صورة من الموديل ثلاثي الأبعاد) بنفس نوابض الحركة: ميل، قفزة، ضغط، تتبّع الإصبع.
+  void _drawSprite(Canvas c, double sX, double sY, double jY, double air) {
+    _ell(c, 110, 201, 52 - air * .4, 5, _fill(const Color(0xFF0B2A5A).withOpacity(math.max(.03, .16 - air * .002))));
+    final ra = tt - _ringT0;
+    if (ra >= 0 && ra < 1.8) {
+      for (int k = 0; k < 2; k++) {
+        final p = ((ra - k * .45) / .9);
+        if (p > 0 && p < 1) {
+          c.drawCircle(const Offset(110, 100), 45 + 80 * p, Paint()
+            ..color = _amber.withOpacity((1 - p) * .85)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3);
+        }
+      }
+    }
+    final img = _img!;
+    const hh = 192.0;
+    final ww = hh * img.width / img.height;
+    c.save();
+    c.translate(tx.x, jY);
+    c.translate(110, 198);
+    c.scale(sX, sY);
+    c.rotate((tilt.x + hr.x + tx.v * .01) * math.pi / 180 * .8);
+    c.translate(lx.x * 2.5, ly.x * 1.2);
+    c.drawImageRect(img, Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()), Rect.fromLTWH(-ww / 2, -hh, ww, hh), Paint()..filterQuality = FilterQuality.high);
+    c.restore();
+  }
+
   void draw(Canvas c) {
     final whiteG = _rad(86, 42, 150, const [Colors.white, Color(0xFFE6EEF8), Color(0xFFA3B7D4)], const [0, .5, 1]);
     final blueG = _rad(80, 60, 150, const [Color(0xFF4B9AFF), Color(0xFF1269EB), Color(0xFF0A3A94)], const [0, .45, 1]);
@@ -940,6 +983,10 @@ class _QMascotState extends State<QareebMascot> with SingleTickerProviderStateMi
     final sX = (1 + (1 - sY) * .55) * math.cos(spin.x);
     final jY = jy.x + bob * 1.5;
     final air = math.max(0.0, -jy.x);
+    if (_img != null) {
+      _drawSprite(c, sX, sY, jY, air);
+      return;
+    }
 
     // ظل
     _ell(c, 110, 200, 62 - air * .5, 6, _fill(const Color(0xFF0B2A5A).withOpacity(math.max(.03, .16 - air * .002))));
@@ -1079,6 +1126,10 @@ class _QMascotState extends State<QareebMascot> with SingleTickerProviderStateMi
       _star(c, 178, 12, 4, .5 + .5 * math.sin(tt * 2.7 + 4));
     }
 
+    _drawTail(c);
+  }
+
+  void _drawTail(Canvas c) {
     // ---- Zzz
     if (asleep) {
       for (int i = 0; i < 3; i++) {

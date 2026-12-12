@@ -37,8 +37,8 @@ List<Map<String, String>> promoLinksOf(dynamic raw) {
       if (e is! Map) continue;
       final p = (e['p'] ?? '').toString();
       final u = (e['u'] ?? '').toString();
-      if (!_brands.containsKey(p) || !u.startsWith('https://')) continue;
-      out.add({'p': p, 'u': u, 'l': (e['l'] ?? '').toString()});
+      if (p == 'site' || !_brands.containsKey(p) || !u.startsWith('https://')) continue;
+      out.add({'p': p, 'u': u.replaceFirst('/#/update', '/update'), 'l': (e['l'] ?? '').toString()});
     }
     return out;
   } catch (_) {

@@ -164,6 +164,57 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ]),
       );
 
+  int _tab = -1; // -1 تلقائي: جديدة إن وُجدت وإلا قيد التنفيذ
+
+  Widget _kpi(String n, String label, IconData i, {bool hot = false}) => Expanded(
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 3),
+          padding: const EdgeInsets.symmetric(vertical: 9),
+          decoration: BoxDecoration(color: Colors.white.withOpacity(hot ? .26 : .14), borderRadius: BorderRadius.circular(14)),
+          child: Column(children: [
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(i, color: Colors.white, size: 15), const SizedBox(width: 4), Text(n, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800))]),
+            const SizedBox(height: 1),
+            Text(label, style: TextStyle(color: Colors.white.withOpacity(.85), fontSize: 11.5)),
+          ]),
+        ),
+      );
+
+  Widget _tabsBar(int t, List<List> items) => Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(color: const Color(0xFFE9F2FD), borderRadius: BorderRadius.circular(16)),
+        child: Row(children: [
+          for (var i = 0; i < items.length; i++)
+            Expanded(
+              child: GestureDetector(
+                onTap: () => setState(() => _tab = i),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  padding: const EdgeInsets.symmetric(vertical: 9),
+                  decoration: BoxDecoration(color: t == i ? C.blue : Colors.transparent, borderRadius: BorderRadius.circular(12)),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Text(items[i][0] as String, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: t == i ? Colors.white : C.mute)),
+                    if ((items[i][1] as int) > 0) ...[
+                      const SizedBox(width: 5),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+                        decoration: BoxDecoration(color: t == i ? Colors.white : (items[i][2] as Color), borderRadius: BorderRadius.circular(10)),
+                        child: Text('${items[i][1]}', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: t == i ? C.blue : Colors.white)),
+                      ),
+                    ],
+                  ]),
+                ),
+              ),
+            ),
+        ]),
+      );
+
+  Widget _emptyBox(IconData i, String t) => Container(
+        margin: const EdgeInsets.only(top: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 26),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.hair)),
+        child: Column(children: [Icon(i, size: 34, color: C.mute.withOpacity(.6)), const SizedBox(height: 8), Text(t, textAlign: TextAlign.center, style: const TextStyle(color: C.mute, height: 1.6, fontSize: 13.5))]),
+      );
+
   /// لوحة الخدمات: الطلبات والعمولة فقط. الهوية والشارة والإعدادات في «ملفي».
   Widget _body(Map me) {
     final status = (me['status'] ?? '').toString();
@@ -174,36 +225,52 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final history = _reqs.where((r) => r['accept'] != 'pending' && !(r['accept'] == 'accepted' && !_finished(r))).toList();
     final waitingMe = active.where((r) => r['confirm'] == null && r['client'] == 'done').length;
     final visible = me['available'] == true;
-    return ListView(padding: const EdgeInsets.all(16), children: [
-      Row(children: [
-        Avatar(photo: me['photo'], name: me['name'] ?? '', size: 46),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('أهلًا ${shortName((me['name'] ?? '').toString())} 👋', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-            Padding(padding: const EdgeInsets.only(top: 4), child: Align(alignment: AlignmentDirectional.centerStart, child: JoinedChip(p: me))),
-            if (status == 'approved')
-              InkWell(
-                onTap: () => openPage('MyProfileScreen', () => const MyProfileScreen()).then((_) => _load()),
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Row(children: [
-                    Icon(Icons.circle, size: 9, color: visible ? C.green : C.mute),
-                    const SizedBox(width: 5),
-                    Expanded(child: Text(visible ? 'ملفك ظاهر للزبائن' : (me['flag'] == true ? 'ملفك غير ظاهر الآن لأنك خارج ساعات العمل (${t12(me['from'])} - ${t12(me['to'])})' : 'ملفك غير ظاهر لأن حالتك «غير متاح» — فعّلها من «ملفي»'), style: TextStyle(color: visible ? C.green : const Color(0xFFB45309), fontSize: 12.5, fontWeight: FontWeight.w600))),
-                  ]),
-                ),
-              ),
+    final t = _tab >= 0 ? _tab : (fresh.isNotEmpty ? 0 : (active.isNotEmpty ? 1 : 0));
+    final due = ((me['commission_due'] ?? 0) as num);
+    return ListView(padding: const EdgeInsets.all(14), children: [
+      Container(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+        decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF3F86E8), Color(0xFF1E4FA8)], begin: Alignment.topRight, end: Alignment.bottomLeft), borderRadius: BorderRadius.circular(22)),
+        child: Column(children: [
+          Row(children: [
+            Container(padding: const EdgeInsets.all(2), decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: Avatar(photo: me['photo'], name: me['name'] ?? '', size: 46)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('أهلًا ${shortName((me['name'] ?? '').toString())} 👋', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white)),
+                if (status == 'approved')
+                  InkWell(
+                    onTap: () => openPage('MyProfileScreen', () => const MyProfileScreen()).then((_) => _load()),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 3),
+                      child: Row(children: [
+                        Icon(Icons.circle, size: 9, color: visible ? const Color(0xFF7CF0A8) : const Color(0xFFFFC46B)),
+                        const SizedBox(width: 5),
+                        Expanded(child: Text(visible ? 'ملفك ظاهر للزبائن' : (me['flag'] == true ? 'خارج ساعات العمل (${t12(me['from'])} - ${t12(me['to'])})' : 'غير ظاهر: حالتك «غير متاح»'), style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600))),
+                        const Icon(Icons.chevron_left_rounded, color: Colors.white70, size: 18),
+                      ]),
+                    ),
+                  ),
+              ]),
+            ),
           ]),
-        ),
-        if (me['reply_pct'] != null) ReplyRing(p: me, size: 42),
-      ]),
-      const SizedBox(height: 14),
+          if (status == 'approved') ...[
+            const SizedBox(height: 12),
+            Row(children: [
+              _kpi('${fresh.length}', 'جديدة', Icons.notifications_active_rounded, hot: fresh.isNotEmpty),
+              _kpi('${active.length}', 'قيد التنفيذ', Icons.handyman_rounded),
+              _kpi('$jobs', 'مكتملة', Icons.verified_rounded),
+              if (me['reply_pct'] != null) _kpi('${(me['reply_pct'] as num).round()}%', 'سرعة الرد', Icons.bolt_rounded),
+            ]),
+          ],
+        ]),
+      ),
+      const SizedBox(height: 10),
       if (status == 'pending')
         Card(color: const Color(0xFFE3F0FD), child: const Padding(padding: EdgeInsets.all(14), child: Text('حسابك قيد المراجعة. سنتواصل معك على الواتساب للتحقق ثم يظهر ملفك للزبائن.', style: TextStyle(height: 1.5))))
       else if (status != 'approved')
         Card(color: const Color(0xFFFFE3E3), child: const Padding(padding: EdgeInsets.all(14), child: Text('حسابك غير مفعّل حاليًا. تواصل مع الدعم.'))),
-      if (status == 'approved' && ((me['commission_due'] ?? 0) as num) > 0) ...[
+      if (status == 'approved' && due > 0) ...[
         InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: () async {
@@ -211,31 +278,42 @@ class _DashboardScreenState extends State<DashboardScreen> {
             _load();
           },
           child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: const Color(0xFFFFF1E0), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFF2B36B))),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(color: const Color(0xFFFFF1E0), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFF2B36B))),
             child: Row(children: [
-              const Icon(Icons.account_balance_wallet_rounded, color: Color(0xFFE67E22)),
-              const SizedBox(width: 10),
-              Expanded(child: Text('عمولة مستحقة ${((me['commission_due'] as num).round())} جنيه — اضغط لعرض رسالة الإدارة وإرسال الإشعار', style: const TextStyle(fontWeight: FontWeight.w700, height: 1.5, color: Color(0xFF7A4300)))),
+              const Icon(Icons.account_balance_wallet_rounded, color: Color(0xFFE67E22), size: 20),
+              const SizedBox(width: 8),
+              Expanded(child: Text('عمولة مستحقة ${due.round()} جنيه — اضغط لعرض رسالة الإدارة', style: const TextStyle(fontWeight: FontWeight.w700, height: 1.4, fontSize: 13, color: Color(0xFF7A4300)))),
               const Icon(Icons.chevron_left_rounded, color: Color(0xFFE67E22)),
             ]),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
       ],
       if (status == 'approved') ...[
-        Container(
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.hair)),
-          child: IntrinsicHeight(
-            child: Row(children: [
-              _stat(Icons.notifications_active_rounded, const Color(0xFFE67E22), '${fresh.length}', 'جديدة'),
-              const VerticalDivider(width: 1, indent: 12, endIndent: 12),
-              _stat(Icons.handyman_rounded, C.blue, '${active.length}', 'قيد التنفيذ'),
-              const VerticalDivider(width: 1, indent: 12, endIndent: 12),
-              _stat(Icons.verified_rounded, C.green, '$jobs', 'مكتملة'),
-            ]),
-          ),
-        ),
+        _tabsBar(t, [
+          ['جديدة', fresh.length, const Color(0xFFE67E22)],
+          ['قيد التنفيذ', active.length, C.blue],
+          ['السجل', 0, C.mute],
+        ]),
+        if (t == 0) ...[
+          if (fresh.isEmpty) _emptyBox(Icons.inbox_rounded, visible ? 'لا توجد طلبات جديدة الآن.\nسنُنبّهك فور وصول طلب.' : 'لا توجد طلبات. فعّل «متاح الآن» من «ملفي» لتظهر للزبائن.') else ...[
+            _tip(Icons.timer_outlined, 'اقبل أو اعتذر بسرعة؛ تنتهي مهلة الطلب بعد ساعتين وسرعة ردّك تظهر للزبائن.', c: const Color(0xFFB45309)),
+            for (final r in fresh) _reqCard(r),
+          ],
+        ],
+        if (t == 1) ...[
+          if (active.isEmpty) _emptyBox(Icons.handyman_outlined, 'لا توجد خدمات قيد التنفيذ.') else ...[
+            if (waitingMe > 0) _tip(Icons.lightbulb_outline_rounded, '$waitingMe خدمة أكّد الزبون إنجازها وتنتظر تأكيدك.', c: C.blue),
+            for (final r in active) _reqCard(r),
+          ],
+        ],
+        if (t == 2) ...[
+          if (history.isEmpty) _emptyBox(Icons.history_rounded, 'لا يوجد سجل بعد.\nتظهر هنا آخر 60 يومًا: المكتملة والمعتذَر عنها والمنتهية.') else ...[
+            const Padding(padding: EdgeInsets.only(top: 8, bottom: 8), child: Text('آخر 60 يومًا', style: TextStyle(color: C.mute, fontSize: 12))),
+            for (final r in history) _reqCard(r),
+          ],
+        ],
         const SizedBox(height: 10),
         MyServicesCard(p: me, onEdit: () async {
           await openEditProfile(context);
@@ -243,40 +321,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         }),
         const SizedBox(height: 10),
         const SafetyNote(provider: true),
-        if (fresh.isNotEmpty) ...[
-          _section(Icons.notifications_active_rounded, const Color(0xFFE67E22), 'طلبات جديدة', fresh.length),
-          _tip(Icons.lightbulb_outline_rounded, 'اقبل أو اعتذر بسرعة؛ تنتهي مهلة الطلب بعد ساعتين.'),
-          const SizedBox(height: 6),
-          for (final r in fresh) _reqCard(r),
-        ],
-        if (active.isNotEmpty) ...[
-          _section(Icons.handyman_rounded, C.blue, 'قيد التنفيذ', active.length),
-          if (waitingMe > 0) _tip(Icons.lightbulb_outline_rounded, '$waitingMe خدمة أكّد الزبون إنجازها وتنتظر تأكيدك.', c: C.blue),
-          const SizedBox(height: 6),
-        ],
-        if (fresh.isEmpty && active.isEmpty)
-          Container(
-            margin: const EdgeInsets.only(top: 4, bottom: 8),
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.hair)),
-            child: Row(children: [
-              const Icon(Icons.inbox_rounded, color: C.mute),
-              const SizedBox(width: 10),
-              Expanded(child: Text(visible ? 'لا توجد طلبات الآن. سنُنبّهك فور وصول طلب جديد.' : 'لا توجد طلبات. فعّل «متاح الآن» من «ملفي» لتظهر للزبائن.', style: const TextStyle(color: C.mute, height: 1.5, fontSize: 13.5))),
-            ]),
-          ),
-        for (final r in active) _reqCard(r),
-        if (history.isNotEmpty)
-          Theme(
-            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-            child: ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              childrenPadding: EdgeInsets.zero,
-              title: Text('السجل (${history.length})', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
-              subtitle: const Text('آخر 60 يومًا: المكتملة والمعتذَر عنها والمنتهية', style: TextStyle(fontSize: 12)),
-              children: [for (final r in history) _reqCard(r)],
-            ),
-          ),
       ],
       const SizedBox(height: 30),
     ]);
@@ -298,20 +342,46 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _load();
   }
 
+  Widget _svcHead(Map r, {String? trailing, Color? tc}) {
+    final sid = (r['service'] ?? '').toString();
+    final sv = Meta.service(sid);
+    final col = Color(Meta.cat(sv?.cat ?? 'other').color);
+    return Row(children: [
+      CircleAvatar(radius: 19, backgroundColor: col.withOpacity(.14), child: Text(sv?.icon ?? '🔧', style: const TextStyle(fontSize: 19))),
+      const SizedBox(width: 10),
+      Expanded(child: Text(Meta.serviceName(sid), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5))),
+      Text(trailing ?? _ago(r['ts'] as int), style: TextStyle(color: tc ?? C.mute, fontSize: 12, fontWeight: tc != null ? FontWeight.w700 : FontWeight.w500)),
+    ]);
+  }
+
+  Widget _stepper(bool cl, bool clNo, bool me, bool meNo, bool done) {
+    Widget dot(bool ok, bool no, String label) => Expanded(
+          child: Column(children: [
+            Icon(ok ? Icons.check_circle_rounded : (no ? Icons.cancel_rounded : Icons.radio_button_unchecked_rounded), size: 22, color: ok ? C.green : (no ? C.red : C.hair)),
+            const SizedBox(height: 2),
+            Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: ok ? C.green : (no ? C.red : C.mute))),
+          ]),
+        );
+    return Row(children: [dot(cl, clNo, cl ? 'الزبون أكّد' : (clNo ? 'الزبون: لا' : 'الزبون')), dot(me, meNo, me ? 'أنت أكّدت' : (meNo ? 'أنت: لا' : 'أنت')), dot(done, false, 'مكتملة')]);
+  }
+
   Widget _reqCard(Map r) {
     final acc = (r['accept'] ?? 'accepted').toString();
-    final title = Text(Meta.serviceName((r['service'] ?? '').toString()), style: const TextStyle(fontWeight: FontWeight.w700));
     Widget body;
+    Color? bg;
     if (acc == 'pending') {
+      bg = const Color(0xFFFFF8E1);
+      final left = 120 - DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(r['ts'] as int)).inMinutes;
+      final urgent = left < 30;
       body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [Expanded(child: title), Text(_ago(r['ts'] as int), style: const TextStyle(color: C.mute, fontSize: 12))]),
-        const SizedBox(height: 4),
-        const Text('عميل يطلب هذه الخدمة. اقبل ليظهر له رقمك.', style: TextStyle(color: C.mute, fontSize: 12.5)),
+        _svcHead(r, trailing: left > 0 ? (left >= 60 ? 'تنتهي بعد ${left ~/ 60} س ${left % 60} د' : 'تنتهي بعد $left د') : 'تنتهي الآن', tc: urgent ? C.red : const Color(0xFFB45309)),
+        const SizedBox(height: 6),
+        Text('طلب ${_ago(r['ts'] as int)}. اقبل ليظهر للزبون رقمك.', style: const TextStyle(color: C.mute, fontSize: 12.5)),
         const SizedBox(height: 10),
         Row(children: [
-          Expanded(child: FilledButton(style: FilledButton.styleFrom(backgroundColor: C.green), onPressed: () => _respond(r, true), child: const Text('قبول'))),
-          const SizedBox(width: 10),
-          Expanded(child: OutlinedButton(onPressed: () => _respond(r, false), child: const Text('اعتذار'))),
+          Expanded(flex: 3, child: FilledButton.icon(style: FilledButton.styleFrom(backgroundColor: C.green, minimumSize: const Size(0, 44)), onPressed: () => _respond(r, true), icon: const Icon(Icons.check_rounded, size: 20), label: const Text('قبول الطلب'))),
+          const SizedBox(width: 8),
+          Expanded(flex: 2, child: OutlinedButton(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)), onPressed: () => _respond(r, false), child: const Text('اعتذار'))),
         ]),
       ]);
     } else if (acc == 'accepted') {
@@ -333,33 +403,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
         help = 'بانتظار تأكيد الزبون. الخدمة لا تُضاف إلى ملفك وشارتك حتى يؤكد.';
         hc = const Color(0xFFB45309);
       }
-      Widget step(String who, bool ok, bool no) => Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(ok ? Icons.check_circle_rounded : (no ? Icons.cancel_rounded : Icons.radio_button_unchecked_rounded), size: 18, color: ok ? C.green : (no ? C.red : C.mute)),
-            const SizedBox(width: 4),
-            Text(who, style: TextStyle(fontSize: 12.5, color: ok ? C.green : C.mute, fontWeight: FontWeight.w600)),
-          ]);
       body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [Expanded(child: title), Text(_ago(r['ts'] as int), style: const TextStyle(color: C.mute, fontSize: 12))]),
-        const SizedBox(height: 6),
-        Wrap(spacing: 14, runSpacing: 4, children: [
-          step('الزبون: ${cl == 'done' ? 'أكّد' : (cl == 'new' ? 'لم يؤكد' : _cs(cl))}', cl == 'done', cl == 'failed' || cl == 'not_agreed'),
-          step('أنت: ${pc == 'done' ? 'أكّدت' : (pc == 'not_done' ? 'لم تتم' : 'لم تؤكد')}', pc == 'done', pc == 'not_done'),
-        ]),
-        const SizedBox(height: 6),
+        _svcHead(r),
+        const SizedBox(height: 10),
+        _stepper(cl == 'done', cl == 'failed' || cl == 'not_agreed', pc == 'done', pc == 'not_done', complete),
+        const SizedBox(height: 8),
         Text(help, style: TextStyle(color: hc, fontSize: 12.5, height: 1.5, fontWeight: FontWeight.w600)),
         if (!complete && !closed) ...[
           const SizedBox(height: 8),
           Row(children: [
-            if (pc == null) Expanded(child: FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(0, 40)), onPressed: () => _confirm(r), child: const Text('أكّدت إنجاز الخدمة'))),
-            if (pc == 'done' && cl == 'new') Expanded(child: OutlinedButton.icon(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40)), onPressed: () => _remind(r), icon: const Icon(Icons.notifications_active_outlined, size: 18), label: const Text('ذكّر الزبون بالتأكيد'))),
+            if (pc == null) Expanded(child: FilledButton.icon(style: FilledButton.styleFrom(minimumSize: const Size(0, 42)), onPressed: () => _confirm(r), icon: const Icon(Icons.task_alt_rounded, size: 19), label: const Text('أكّدت إنجاز الخدمة'))),
+            if (pc == 'done' && cl == 'new') Expanded(child: OutlinedButton.icon(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 42)), onPressed: () => _remind(r), icon: const Icon(Icons.notifications_active_outlined, size: 18), label: const Text('ذكّر الزبون بالتأكيد'))),
           ]),
         ],
       ]);
     } else {
       final t = const {'declined': 'اعتذرت', 'expired': 'انتهت المهلة دون رد', 'lapsed': 'أُغلق لعدم التأكيد', 'taken': 'بدأ العميل مع مقدم خدمة آخر'}[acc] ?? acc;
-      body = Row(children: [Expanded(child: title), Text('$t · ${_ago(r['ts'] as int)}', style: const TextStyle(color: C.mute, fontSize: 12))]);
+      body = _svcHead(r, trailing: '$t · ${_ago(r['ts'] as int)}');
     }
-    return Padding(padding: const EdgeInsets.only(bottom: 8), child: Card(color: acc == 'pending' ? const Color(0xFFFFF8E1) : null, child: Padding(padding: const EdgeInsets.all(12), child: body)));
+    return Padding(padding: const EdgeInsets.only(bottom: 10), child: Card(margin: EdgeInsets.zero, color: bg, child: Padding(padding: const EdgeInsets.all(13), child: body)));
   }
 
   String _cs(dynamic s) => const {'new': 'لم يؤكد', 'done': 'تمت الخدمة', 'failed': 'لم تنجح', 'not_agreed': 'لم نتفق'}[s] ?? '$s';

@@ -47,5 +47,6 @@ flutter:
     - assets/icon.png
     - assets/sabil-logo.png
     - assets/badges/
+    - assets/mascot/
     - assets/sounds/
     - assets/pay/

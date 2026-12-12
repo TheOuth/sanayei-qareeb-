@@ -9,6 +9,7 @@
   U.icons.gpsFix = U.icons.gpsFix || '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/>';
 
   U.css('pf',
+    '.pf-acc{background:#fff;border:1px solid var(--hair);border-radius:16px;margin-top:10px;overflow:hidden}.pf-acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:13px 14px;font-weight:800;font-size:14.5px}.pf-acc>summary::-webkit-details-marker{display:none}.pf-acc>summary::after{content:"تعديل";margin-inline-start:auto;color:#2B8CF0;font-size:13px;font-weight:700}.pf-acc[open]>summary::after{content:"إغلاق"}.pf-acc>.pf-in{padding:0 14px 14px}.pf-acc .pf-s{padding:14px 0 8px;font-size:13.5px}.pf-warn{color:#B45309;font-size:12px;font-weight:600}'+
     '.pf-s{padding:18px 0 8px;font-weight:700;font-size:15px;color:var(--navy)}' +
     '.pf-ph{display:flex;justify-content:center}.pf-pw{position:relative;border:0;background:none;padding:0;cursor:pointer;width:96px;height:96px;border-radius:50%}' +
     '.pf-pw .pf-cam{position:absolute;bottom:0;left:0;width:32px;height:32px;border-radius:50%;background:var(--blue);display:grid;place-items:center}' +
@@ -88,35 +89,42 @@
       var chips = M.services.map(function (s) { return '<button type="button" class="chip' + (services.indexOf(s.id) >= 0 ? ' on' : '') + '" data-sv="' + esc(s.id) + '">' + esc(s.icon + ' ' + s.name) + '</button>'; }).join('');
       var rads = [['5', '5 كم'], ['10', '10 كم'], ['20', '20 كم'], ['all', 'كل المدينة']].map(function (r) { return '<button type="button" class="chip' + (radius === r[0] ? ' on' : '') + '" data-rd="' + r[0] + '">' + esc(r[1]) + '</button>'; }).join('');
 
+      var gOpen = false;
+      function grp(t) { var h = (gOpen ? '</div></details>' : '') + '<details class="pf-acc"><summary>' + esc(t) + '</summary><div class="pf-in">'; gOpen = true; return h; }
       el.innerHTML =
         '<div id="pfPh"></div>' +
         '<div class="pf-c">صورة شخصية واضحة (تزيد ثقة الزبائن)</div><div id="pfPhN"></div>' +
         '<input type="file" id="pfFile" accept="image/*" hidden>' +
-        '<div class="pf-s">بياناتك</div>' +
+        grp('البيانات الشخصية والأمان') +
         '<div class="fld pf-lock"><span class="fld-l">الاسم الرباعي</span><input type="text" id="pfName" value="' + esc(name) + '" readonly>' + icon('lock', 18, '#5B6F86') + '</div>' +
         '<button type="button" class="btn-t pf-nm" data-go="/name-change">' + icon('editNote', 16) + 'طلب تغيير الاسم</button>' +
-        U.phoneField({ id: 'pfWa', label: 'رقم الواتساب', value: SQ.phoneBody(val(me.whatsapp)) }) +
-        fld('البريد الإلكتروني', '<input type="text" id="pfEm" inputmode="email" dir="ltr" autocomplete="email" autocapitalize="off" value="' + esc(val(me.email)) + '">', 'للرسائل المهمة مثل التهنئة والتوثيق') +
+        '<div class="fld pf-lock"><span class="fld-l">رقم الواتساب</span><input type="text" id="pfWa" dir="ltr" value="' + esc(me.whatsapp ? '0' + SQ.phoneBody(val(me.whatsapp)) : '') + '" readonly>' + icon('lock', 18, '#5B6F86') + '</div>' +
+        '<button type="button" class="btn-t pf-nm" data-go="/contact-change/whatsapp">' + icon('editNote', 16) + 'طلب تغيير رقم الواتساب</button>' +
+        '<div class="fld pf-lock"><span class="fld-l">البريد الإلكتروني</span><input type="text" id="pfEm" dir="ltr" value="' + esc(val(me.email)) + '" readonly>' + icon('lock', 18, '#5B6F86') + '</div>' +
+        '<button type="button" class="btn-t pf-nm" data-go="/contact-change/email">' + icon('editNote', 16) + 'طلب تغيير البريد الإلكتروني</button>' +
         '<div id="pfEmSt" class="pf-em"></div>' +
+        '<button type="button" class="btn btn-o" id="pfPw" style="min-height:42px;margin-top:6px">' + icon('lock', 18) + (me.has_password === true ? 'تغيير كلمة السر' : 'إنشاء كلمة سر') + '</button>' +
         '<div class="pf-s">تاريخ الميلاد (18 سنة فأكثر) — اكتب عمرك الحقيقي</div>' +
         '<div class="pf-g3"><div class="f1">' + fld('اليوم', '<select id="pfD">' + opts(days, bdd, 'اليوم') + '</select>') + '</div><div class="f2">' + fld('الشهر', '<select id="pfM">' + opts(mons, bm, 'الشهر') + '</select>') + '</div><div class="f2">' + fld('السنة', '<select id="pfY">' + opts(yrs, by, 'السنة') + '</select>') + '</div></div>' +
-        '<div class="pf-s">موقعك</div>' +
+        grp('الموقع') +
         fld('الولاية', '<select id="pfSt">' + opts(states, st ? st.id : '', 'الولاية') + '</select>') +
         fld('المدينة / المنطقة', '<select id="pfCt">' + opts(cities(), cityId, 'المدينة / المنطقة') + '</select>') +
         '<div class="pf-w">' + icon('info', 18, '#9A6B00') + '<span>إذا انتقلت لمدينة أخرى قم بتحديث موقعك الحالي</span></div>' +
         '<div style="height:10px"></div>' +
         fld('الحي', '<input type="text" id="pfHood" value="' + esc(val(me.hood)) + '">') + '<div id="pfHoodN" style="margin:-8px 0 10px"></div>' +
         '<button type="button" class="btn btn-o" id="pfGps"></button>' +
-        '<div class="pf-s">خدماتك (حتى 3 خدمات)</div>' +
+        grp('الخدمات والتغطية') +
         '<div class="pf-sv" id="pfSv">' + chips + '</div>' +
         '<div style="margin-top:8px"><button type="button" class="btn btn-o" id="pfCu" style="min-height:40px">' + icon('addCircle', 18) + 'خدمتي غير موجودة؟ اقترح خدمة خاصة</button><div id="pfCl"></div></div>' +
         '<div class="pf-s">نطاق التغطية</div><div class="pf-rd" id="pfRd">' + rads + '</div>' +
-        '<div class="pf-s">العمل</div>' +
+        grp('العمل والأسعار') +
         fld('سنوات الخبرة', '<input type="text" id="pfExp" inputmode="numeric" value="' + esc(val(me.experience)) + '">') + '<div id="pfExpN" style="margin:-8px 0 10px"></div>' +
         '<div class="pf-two">' + fld('أدنى سعر (جنيه)', '<input type="text" id="pfPr" inputmode="numeric" value="' + esc(priceV) + '">') + fld('أعلى سعر (جنيه)', '<input type="text" id="pfPx" inputmode="numeric" value="' + esc(pmaxV) + '">') + '</div>' +
         '<div class="pf-hint" style="margin-top:-6px">السعر النهائي يُحدَّد بالاتفاق مع الزبون بعد أن تعرف حجم الخدمة، ويقع بين الأدنى والأعلى. يظهر هذا للزبون في ملفك.</div><div id="pfPrN"></div>' +
         '<div class="pf-two" style="margin-top:10px"><label class="btn btn-o pf-tm" id="pfFrom"><span></span><input type="time" id="pfTf"></label><label class="btn btn-o pf-tm" id="pfTo"><span></span><input type="time" id="pfTt"></label></div>' +
+        grp('النبذة') +
         '<label class="fld" style="margin-top:10px"><span class="fld-l">نبذة عنك وعن شغلك</span><textarea id="pfBio" rows="3" maxlength="200">' + esc(val(me.bio)) + '</textarea></label><div class="pf-cnt" id="pfBioC"></div><div id="pfBioN"></div>' +
+        '</div></details>' +
         '<div style="height:16px"></div><div id="pfBox"></div>' +
         '<button type="button" class="btn" id="pfSave" style="margin-top:10px">حفظ التعديلات</button><div style="height:30px"></div>';
 
@@ -250,6 +258,23 @@
           } }] });
       }
 
+      function pwDlg() {
+        var hasPw = me.has_password === true;
+        U.dialog({ title: hasPw ? 'تغيير كلمة السر' : 'إنشاء كلمة سر',
+          body: (hasPw ? fld('كلمة السر الحالية', '<input type="password" id="pwO" autocomplete="current-password">') : '') + fld('كلمة السر الجديدة (6 أحرف على الأقل)', '<input type="password" id="pwN" autocomplete="new-password">') + fld('أعد كتابة كلمة السر الجديدة', '<input type="password" id="pwC" autocomplete="new-password">') + '<div class="pf-need" id="pwE" style="display:none"></div>',
+          actions: [{ label: 'إلغاء' }, { label: 'حفظ', primary: true, cb: function (h) {
+            var o = hasPw ? $('#pwO', h.el).value : null, n = $('#pwN', h.el).value, c = $('#pwC', h.el).value, er = $('#pwE', h.el);
+            function bad(t) { er.style.display = ''; er.textContent = t; return false; }
+            if (hasPw && !o) return bad('اكتب كلمة السر الحالية');
+            if (n.length < 6) return bad('كلمة السر 6 أحرف على الأقل');
+            if (n !== c) return bad('كلمتا السر غير متطابقتين');
+            SQ.rpc('set_password', { p_id: S.pid, p_token: S.token, p_new: n, p_old: o }).then(function (r) {
+              if (r && r.token) S.signIn(S.pid, r.token);
+              me.has_password = true; U.toast('تم تغيير كلمة السر'); var b = $('#pfPw', el); if (b) b.lastChild.textContent = 'تغيير كلمة السر';
+            }).catch(function (e) { U.toast(SQ.errMsg(e)); });
+          } }] });
+      }
+
       /* ---- خدمة خاصة ---- */
       function customDlg() {
         U.dialog({ title: 'اقتراح خدمة خاصة',
@@ -272,18 +297,13 @@
         if (!services.length) return U.toast('اختر خدمة واحدة على الأقل أو اقترح خدمة خاصة');
         var exp = toInt(v('pfExp'));
         if (exp == null) return U.toast('اكتب سنوات الخبرة');
-        var waRaw = v('pfWa').trim(), wa = waRaw ? SQ.normalizePhone('0' + waRaw) : '';
-        if (waRaw && !wa) return U.toast('رقم الواتساب غير صحيح');
         var city = M.city(cityId);
         function p2(n, l) { var s = String(n); while (s.length < l) s = '0' + s; return s; }
         var body = {
-          name: v('pfName').trim(), whatsapp: wa, state_id: st.id, city_id: city.id, hood: v('pfHood').trim(), lat: lat != null ? lat : city.lat, lng: lng != null ? lng : city.lng,
+          name: v('pfName').trim(), state_id: st.id, city_id: city.id, hood: v('pfHood').trim(), lat: lat != null ? lat : city.lat, lng: lng != null ? lng : city.lng,
           radius: radius, services: services.slice(), experience: exp, price: toInt(v('pfPr')) || 0, price_max: toInt(v('pfPx')) || 0, bio: v('pfBio').trim(), from: from, to: to, photo: photo,
           birth_date: p2(y, 4) + '-' + p2(m, 2) + '-' + p2(d, 2)
         };
-        var em = v('pfEm').trim();
-        if (em && !EMAIL_RE.test(em)) return U.toast('البريد الإلكتروني غير صحيح');
-        body.email = em;
         if (lat == null) { delete body.lat; delete body.lng; }
         var pmn = body.price, pmx = body.price_max, fl = SQ.priceFloor(), cp = SQ.priceCap();
         if (pmn > 0 && pmx > 0 && pmx < pmn) return U.toast('أعلى سعر يجب ألا يقل عن أدنى سعر');
@@ -311,6 +331,7 @@
       });
       on(el, 'click', '[data-rd]', function (e, b) { radius = b.getAttribute('data-rd'); U.$$('[data-rd]', el).forEach(function (x) { x.classList.toggle('on', x === b); }); });
       on(el, 'click', '#pfCu', customDlg);
+      on(el, 'click', '#pfPw', pwDlg);
       on(el, 'click', '#pfEmGo', function () { lower() ? confirmEmail() : saveEmail(); });
       on(el, 'click', '#pfSend', sendCode);
       on(el, 'click', '#pfRe', sendCode);

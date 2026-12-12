@@ -448,7 +448,6 @@
       var upUrl = String(M.cfg.update_url == null ? '' : M.cfg.update_url), upOk = /^https:\/\//i.test(upUrl), t = nTarget(kindFull);
       var h = '<div class="pv-dt"><h2>' + esc(title) + '</h2><small>' + when + '</small>' + (body ? '<hr><p>' + esc(body) + '</p>' : '') + '</div>';
       if (cards.length) h += '<div style="height:18px"></div>' + U.promoCards(cards);
-      if (kind === 'update' && upOk) h += '<a class="btn mt12" style="margin-top:14px" href="' + esc(upUrl) + '" target="_blank" rel="noopener noreferrer">' + icon('sysUp', 22, '#fff') + 'تحديث الآن</a>';
       links.filter(function (u) { return !(kind === 'update' && u === upUrl); }).forEach(function (u) {
         h += '<div class="pv-ln"><a class="btn btn-o" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + icon('external', 20) + '<span style="direction:ltr;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">' + esc(u.replace(/^https?:\/\//i, '')) + '</span></a></div>';
       });
@@ -504,5 +503,43 @@
     var pr = [SQ.rpc('my_name_change', { p_id: S.pid, p_token: S.token }).then(function (r) { last = r && typeof r === 'object' ? r : null; }).catch(function () { })];
     if (!cur) pr.push(SQ.rpc('provider_self', { p_id: S.pid, p_token: S.token }).then(function (m) { cur = String(m.name == null ? '' : m.name); }).catch(function () { }));
     Promise.all(pr).then(function () { if (live(el)) draw(); });
+  };
+
+  /* ================= طلب تغيير الواتساب / البريد (بموافقة الإدارة) ================= */
+  SQ.screens.contactChange = function (el, params, ctx) {
+    var kind = params.kind === 'email' ? 'email' : 'whatsapp', wa = kind === 'whatsapp', lbl = wa ? 'رقم الواتساب' : 'البريد الإلكتروني';
+    ctx.bar({ title: 'طلب تغيير ' + lbl, menu: false });
+    if (!S.loggedIn) { SQ.replace('/login'); return; }
+    var cur = '', last = null, busy = false, nv = '', why = '';
+    el.innerHTML = U.spinner();
+    function draw() {
+      var pending = !!last && last.status === 'pending', box = '';
+      if (last) {
+        var st = String(last.status), c = st === 'pending' ? '#2B8CF0' : st === 'accepted' ? '#1FA463' : '#D64545', note = String(last.admin_note || '');
+        var t = st === 'pending' ? 'طلبك لتغيير ' + lbl + ' إلى «' + last.new_value + '» قيد المراجعة.' : st === 'accepted' ? 'تم قبول آخر طلب لتغيير ' + lbl + '.' : 'لم يُقبل آخر طلب لتغيير ' + lbl + '.';
+        box = '<div class="pv-nm" style="background:' + c + '1A;border:1px solid ' + c + '66;color:' + c + '"><span class="grow">' + esc(note ? t + '\n' + note : t) + '</span></div>';
+      }
+      el.innerHTML = '<div style="padding:4px 4px 0">' + box + '<div style="font-weight:700">' + esc(lbl + ' الحالي: ' + (cur || 'غير مضاف')) + '</div><div class="mute sm" style="margin:4px 0 12px">لحماية حسابك لا يُغيَّر إلا بعد مراجعة الإدارة.</div>' +
+        (wa ? U.phoneField({ id: 'ccV', label: 'رقم الواتساب الجديد', value: nv }) : '<label class="fld"><span class="fld-l">البريد الإلكتروني الجديد</span><input type="text" id="ccV" dir="ltr" inputmode="email" autocapitalize="off" value="' + esc(nv) + '"' + (pending ? ' disabled' : '') + '></label>') +
+        '<label class="fld"><span class="fld-l">سبب طلب التغيير</span><textarea id="ccW" rows="3" maxlength="500"' + (pending ? ' disabled' : '') + '>' + esc(why) + '</textarea></label>' +
+        '<button type="button" class="btn" id="ccGo"' + (busy || pending ? ' disabled' : '') + '>' + (busy ? 'جارٍ الإرسال…' : pending ? 'يوجد طلب قيد المراجعة' : 'إرسال الطلب') + '</button></div>';
+    }
+    el.addEventListener('input', function (e) { if (e.target.id === 'ccV') nv = e.target.value; else if (e.target.id === 'ccW') why = e.target.value; });
+    on(el, 'click', '#ccGo', function () {
+      var v = nv.trim(), w = why.trim();
+      if (wa) { v = SQ.normalizePhone('0' + v); if (!v) return U.toast('رقم الواتساب غير صحيح. اكتب 9 أرقام تبدأ بـ 9 أو 1'); }
+      else { v = v.toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(v)) return U.toast('البريد الإلكتروني غير صحيح'); }
+      if (w.length < 5) return U.toast('اشرح سبب طلب التغيير');
+      busy = true; draw();
+      SQ.rpc('request_contact_change', { p_id: S.pid, p_token: S.token, p_kind: kind, p_value: v, p_reason: w }).then(function () {
+        if (!live(el)) return;
+        var gone = false; function bk() { if (gone) return; gone = true; if (live(el)) SQ.back(); }
+        U.dialog({ title: 'تم إرسال الطلب بنجاح', body: '<div style="text-align:center">' + icon('checkCircle', 44, '#1FA463') + '<p class="dlg-p" style="margin-top:8px">سيتم الرد عليك في غضون 24 ساعة، وتصلك النتيجة في صندوق الرسائل.</p></div>', actions: [{ label: 'حسنًا', primary: true, cb: bk }], onClose: bk });
+      }).catch(function (e) { if (live(el)) U.toast(SQ.errMsg(e)); }).then(function () { busy = false; if (live(el) && $('#ccV', el)) draw(); });
+    });
+    SQ.rpc('provider_self', { p_id: S.pid, p_token: S.token }).then(function (m) { cur = wa ? (m.whatsapp ? '0' + SQ.phoneBody(String(m.whatsapp)) : '') : String(m.email || ''); })
+      .catch(function () { })
+      .then(function () { return SQ.rpc('my_contact_changes', { p_id: S.pid, p_token: S.token }).then(function (r) { (Array.isArray(r) ? r : []).forEach(function (x) { if (x.kind === kind) last = x; }); }).catch(function () { }); })
+      .then(function () { if (live(el)) draw(); });
   };
 })();
