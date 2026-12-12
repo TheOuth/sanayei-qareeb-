@@ -10,6 +10,7 @@ import '../theme.dart';
 import '../widgets.dart';
 import '../push.dart';
 import 'requests.dart';
+import 'provider_details.dart';
 
 class ProviderScreen extends StatefulWidget {
   final String id;
@@ -323,6 +324,66 @@ class _ProviderScreenState extends State<ProviderScreen> {
     );
   }
 
+  Widget _kpi(String v, String label, {VoidCallback? onTap}) => Expanded(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+            decoration: BoxDecoration(color: Colors.white.withOpacity(.16), borderRadius: BorderRadius.circular(14)),
+            child: Column(children: [
+              Text(v, style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 2),
+              Text(label, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600)),
+              SizedBox(height: 14, child: onTap == null ? null : const Icon(Icons.keyboard_arrow_down_rounded, size: 14, color: Colors.white70)),
+            ]),
+          ),
+        ),
+      );
+
+  Widget _hero(Map p, int jobs, num? rating, int rn, int? ratePct, int? replyPct, bool avail, String place) {
+    final name = (p['name'] ?? '').toString();
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: const LinearGradient(colors: [Color(0xFF1B6EDB), Color(0xFF0B3F8F)], begin: Alignment.topRight, end: Alignment.bottomLeft),
+      ),
+      child: Column(children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Avatar(photo: p['photo'], name: name, size: 64),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              NameWithBadge(p: p, size: 24, style: const TextStyle(fontSize: 18.5, fontWeight: FontWeight.w800, color: Colors.white)),
+              const SizedBox(height: 4),
+              Text(((p['services'] as List?) ?? const []).map((e) => Meta.serviceName(e.toString())).take(4).join('، '), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w600, height: 1.35)),
+              const SizedBox(height: 6),
+              Wrap(spacing: 10, runSpacing: 3, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  Container(width: 8, height: 8, decoration: BoxDecoration(color: avail ? const Color(0xFF5CE08F) : Colors.white54, shape: BoxShape.circle)),
+                  const SizedBox(width: 4),
+                  Text(avail ? 'متاح' : (p['off'] == 'hours' ? 'خارج الدوام' : 'غير متاح'), style: const TextStyle(fontSize: 11.5, color: Colors.white, fontWeight: FontWeight.w700)),
+                ]),
+                Text(place + (p['distance_km'] != null ? ' · ${p['distance_km']} كم' : ''), style: const TextStyle(fontSize: 11.5, color: Colors.white70, fontWeight: FontWeight.w600)),
+              ]),
+            ]),
+          ),
+        ]),
+        const SizedBox(height: 12),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _kpi('$jobs', 'مكتملة', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProviderJobsScreen(id: widget.id, name: name)))),
+          const SizedBox(width: 6),
+          _kpi(ratePct == null ? '—' : '$ratePct%', 'التقييم', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProviderReviewsScreen(id: widget.id, pct: ratePct)))),
+          const SizedBox(width: 6),
+          _kpi(replyPct == null ? '—' : '$replyPct%', 'سرعة الرد', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ReplySpeedScreen(pct: replyPct, name: name)))),
+          const SizedBox(width: 6),
+          _kpi('${p['experience'] ?? 0}', 'سنة خبرة'),
+        ]),
+      ]),
+    );
+  }
+
   Widget _body(Map p) {
     final jobs = (p['jobs'] ?? 0) as int;
     final rn = (p['rating_n'] ?? 0) as int;
@@ -335,40 +396,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(16), children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Avatar(photo: p['photo'], name: p['name'] ?? '', size: 68),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  NameWithBadge(p: p, size: 24, style: const TextStyle(fontSize: 18.5, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 4),
-                  Text(((p['services'] as List?) ?? const []).map((e) => Meta.serviceName(e.toString())).take(4).join('، '), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF3B4A5A), fontSize: 13, fontWeight: FontWeight.w600, height: 1.35)),
-                  const SizedBox(height: 6),
-                  Wrap(spacing: 10, runSpacing: 3, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                    Row(mainAxisSize: MainAxisSize.min, children: [
-                      Container(width: 8, height: 8, decoration: BoxDecoration(color: avail ? C.green : Colors.grey, shape: BoxShape.circle)),
-                      const SizedBox(width: 4),
-                      Text(avail ? 'متاح' : (p['off'] == 'hours' ? 'خارج الدوام' : 'غير متاح'), style: TextStyle(fontSize: 11.5, color: avail ? C.green : C.mute, fontWeight: FontWeight.w700)),
-                    ]),
-                    Text(place + (p['distance_km'] != null ? ' · ${p['distance_km']} كم' : ''), style: const TextStyle(fontSize: 11.5, color: C.mute, fontWeight: FontWeight.w600)),
-                    if (p['is_new'] == true) const Text('جديد', style: TextStyle(fontSize: 11.5, color: C.green, fontWeight: FontWeight.w700)),
-                  ]),
-                ]),
-              ),
-            ]),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _statTile(Text('$jobs', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: C.green)), 'خدمات مكتملة', jobs == 0 ? 'لم يكمل بعد' : 'مؤكدة من الطرفين'),
-          const SizedBox(width: 8),
-          _statTile(_ring(ratePct, rc(ratePct)), 'التقييم', rating != null ? 'من $rn تقييم' : (rn > 0 ? '$rn من 3 تقييمات لعرض النسبة' : 'بلا تقييمات بعد')),
-          const SizedBox(width: 8),
-          _statTile(_ring(replyPct, rc(replyPct)), 'سرعة الرد', replyPct != null ? 'يردّ خلال 15 دقيقة' : 'تظهر بعد 3 طلبات'),
-        ]),
+        _hero(p, jobs, rating, rn, ratePct, replyPct, avail, place),
         if ((p['bio'] ?? '').toString().isNotEmpty) ...[
           const SizedBox(height: 8),
           Container(

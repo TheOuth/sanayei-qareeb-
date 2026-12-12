@@ -423,7 +423,21 @@ class _ProfileFormState extends State<ProfileForm> {
     if (mounted) setState(() => _busy = false);
   }
 
+  final Set<String> _openGrp = {};
+
+  Widget _pwField(TextEditingController c, String label, bool shown, VoidCallback toggle, {String? err}) => TextField(
+        controller: c,
+        obscureText: !shown,
+        decoration: InputDecoration(
+          labelText: label,
+          errorText: err,
+          errorMaxLines: 2,
+          suffixIcon: IconButton(icon: Icon(shown ? Icons.visibility_off_rounded : Icons.visibility_rounded, size: 20), onPressed: toggle),
+        ),
+      );
+
   Future<void> _passwordDialog() async {
+    bool sh = false;
     final hasPw = widget.initial?['has_password'] == true;
     final o = TextEditingController(), n = TextEditingController(), c = TextEditingController();
     String? err;
@@ -434,9 +448,9 @@ class _ProfileFormState extends State<ProfileForm> {
         builder: (dctx, setS) => AlertDialog(
           title: Text(hasPw ? 'تغيير كلمة السر' : 'إنشاء كلمة سر'),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
-            if (hasPw) TextField(controller: o, obscureText: true, decoration: const InputDecoration(labelText: 'كلمة السر الحالية')),
-            TextField(controller: n, obscureText: true, decoration: const InputDecoration(labelText: 'كلمة السر الجديدة (6 أحرف على الأقل)')),
-            TextField(controller: c, obscureText: true, decoration: InputDecoration(labelText: 'أعد كتابة كلمة السر الجديدة', errorText: err)),
+            if (hasPw) _pwField(o, 'كلمة السر الحالية', sh, () => setS(() => sh = !sh)),
+            _pwField(n, 'كلمة السر الجديدة (6 أحرف على الأقل)', sh, () => setS(() => sh = !sh)),
+            _pwField(c, 'أعد كتابة كلمة السر الجديدة', sh, () => setS(() => sh = !sh), err: err),
           ]),
           actions: [
             TextButton(onPressed: busy ? null : () => Navigator.pop(dctx), child: const Text('إلغاء')),
@@ -475,13 +489,18 @@ class _ProfileFormState extends State<ProfileForm> {
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
+          key: PageStorageKey('grp_$title'),
+          onExpansionChanged: (v) => setState(() { v ? _openGrp.add(title) : _openGrp.remove(title); }),
           tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-          childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+          childrenPadding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
           expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
           leading: Icon(icon, color: C.blue),
           title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
           subtitle: warn ? const Text('ناقص بعض البيانات', style: TextStyle(color: Color(0xFFB45309), fontSize: 12)) : null,
-          trailing: const Text('تعديل', style: TextStyle(color: C.blue, fontWeight: FontWeight.w700, fontSize: 13)),
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(_openGrp.contains(title) ? 'إغلاق' : 'تعديل', style: const TextStyle(color: C.blue, fontWeight: FontWeight.w700, fontSize: 13)),
+            Icon(_openGrp.contains(title) ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded, color: C.blue, size: 20),
+          ]),
           children: kids,
         ),
       ),

@@ -10,6 +10,7 @@ import 'dashboard.dart';
 import 'commission.dart';
 import 'my_profile.dart';
 import 'notification_detail.dart';
+import 'notif_group.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -161,6 +162,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   /// رسائل الإدارة والرسائل الطويلة تُفتح في صفحة كاملة؛ ورسائل الأقسام تنقلك مباشرة
   void _open(Map n, String k) {
     final base = k.split(':')[0];
+    final grp = NotifGroup.of(k);
+    if (grp != null && base != 'commission') {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => NotifGroupScreen(group: grp))).then((_) => _load());
+      return;
+    }
     final t = _target(k);
     final body = (n['body'] ?? '').toString();
     const direct = {'commission', 'request', 'confirm', 'review', 'badge', 'badge_down', 'account', 'service', 'verify', 'name_ok', 'name_no'};
