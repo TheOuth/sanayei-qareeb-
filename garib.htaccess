@@ -10,7 +10,7 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^.*$ /garib/index.html [L]
 
 # احتياطي: إن لم تعمل إعادة الكتابة تتولى صفحة 404 تحويل الرابط داخل الخدمة نفسها
-ErrorDocument 404 /404.html
+ErrorDocument 404 /garib/index.html
 
 # ضغط الملفات النصية (يقلّل حجم التحميل كثيرًا)
 <IfModule mod_deflate.c>

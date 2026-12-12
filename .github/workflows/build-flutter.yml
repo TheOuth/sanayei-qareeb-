@@ -148,6 +148,23 @@ jobs:
           sed -i -E "s#(sq\.css|js/(core|ui|app)\.js)\?v=[0-9]+#\1?v=$V#g" site/garib/index.html
           sed -i "s#(SQ.ver || '1')#'$V'#" site/garib/js/app.js
           echo "build $V" > site/garib/BUILD.txt
+          # صفحات حقيقية لكل مسار معروف (لا نعتمد على إعادة الكتابة في الخادم): نسخة من index.html في كل مجلد
+          python3 - <<'PYEOF'
+          import json, os, shutil
+          root = 'site/garib'
+          routes = ['requests','location','login','register','forgot','about','update','report','dash','me','edit','commission','notifications','name-change','delete-account','banned',
+                    'legal/terms','legal/privacy','contact-change/whatsapp','contact-change/email','messages/badges','messages/changes','messages/services','messages/admin']
+          try:
+              meta = json.load(open('web/data/meta.json'))
+              routes += ['service/' + s['id'] for s in meta['services']]
+          except Exception as e:
+              print('meta', e)
+          n = 0
+          for r in routes:
+              d = os.path.join(root, r); os.makedirs(d, exist_ok=True)
+              shutil.copyfile(os.path.join(root, 'index.html'), os.path.join(d, 'index.html')); n += 1
+          print('route pages', n)
+          PYEOF
           grep -c "v=$V" site/garib/index.html; grep -c "'$V'" site/garib/js/app.js
           cp -r portal/. site/
           cp garib.htaccess site/garib/.htaccess
