@@ -11,6 +11,9 @@
     ['/', 'client', 'home', 'home'],
     ['/service/:svc', 'client', 'list', ''],
     ['/p/:id', 'client', 'provider', ''],
+    ['/p/:id/jobs', 'client', 'provJobs', ''],
+    ['/p/:id/reviews', 'client', 'provReviews', ''],
+    ['/p/:id/reply', 'client', 'provReply', ''],
     ['/requests', 'client', 'requests', 'requests'],
     ['/location', 'misc', 'location', ''],
     ['/login', 'auth', 'login', 'login'],
@@ -18,13 +21,13 @@
     ['/forgot', 'auth', 'forgot', ''],
     ['/delete-account', 'auth', 'deleteAccount', ''],
     ['/banned', 'auth', 'banned', ''],
-    ['/welcome', 'auth', 'welcome', ''],
     ['/dash', 'provider', 'dashboard', 'dash'],
     ['/me', 'provider', 'myProfile', 'me'],
     ['/edit', 'profile_form', 'profileForm', ''],
     ['/commission', 'provider', 'commission', ''],
     ['/notifications', 'provider', 'notifications', ''],
     ['/notification/:id', 'provider', 'notificationDetail', ''],
+    ['/messages/:g', 'provider', 'notifGroup', ''],
     ['/name-change', 'provider', 'nameChange', ''],
     ['/contact-change/:kind', 'provider', 'contactChange', ''],
     ['/about', 'misc', 'about', 'about'],
@@ -49,108 +52,122 @@
   }
   SQ.loadScript = loadScript;
 
-  /* ---------- الشريط العلوي ---------- */
-  var barEl = $('#bar'), titleEl = $('#barTitle'), actEl = $('#barActions'), backEl = $('#barBack');
+  /* ---------- رأس الصفحة (عنوان + مسار) ---------- */
   var cur = { nav: '', path: '/' }, bellOn = true;
+  var phEl = $('#phead'), phT = $('#phTitle'), phA = $('#phActions'), phC = $('#phCrumb');
   SQ.bar = function (o) {
     o = o || {};
-    barEl.classList.toggle('hide', !!o.hide);
-    titleEl.textContent = o.title == null ? 'زول قريب' : o.title;
-    backEl.style.visibility = (o.back === false || (o.back == null && cur.path === '/')) ? 'hidden' : 'visible';
-    actEl.innerHTML = '';
-    if (o.actions) { if (typeof o.actions === 'string') actEl.innerHTML = o.actions; else actEl.appendChild(o.actions); }
+    var home = cur.path === '/' || o.hide;
+    phEl.hidden = !!home;
+    var t = o.title == null ? '' : String(o.title);
+    phT.textContent = t; phA.innerHTML = '';
+    if (o.actions) { if (typeof o.actions === 'string') phA.innerHTML = o.actions; else phA.appendChild(o.actions); }
+    phC.innerHTML = '<a href="' + BASE + '">الرئيسية</a>' + (t ? '<span aria-hidden="true">‹</span><span>' + esc(t.replace(/^[^\u0600-\u06FFA-Za-z0-9]+/, '')) + '</span>' : '');
+    document.title = (t ? t.replace(/^[^\u0600-\u06FFA-Za-z0-9]+/, '') + ' | ' : '') + 'زول قريب';
     bellOn = o.bell !== false;
     $('#barBell').style.display = !bellOn || !S.loggedIn ? 'none' : '';
-    $('#barMenu').style.display = o.menu === false ? 'none' : '';
     renderBell();
   };
   function renderBell() {
     var n = S.unread, b = $('#barBell');
-    b.innerHTML = U.icon(n > 0 ? 'bell' : 'bell', 24) + (n > 0 ? '<span class="badge">' + (n > 99 ? '99+' : n) + '</span>' : '');
+    b.innerHTML = U.icon('bell', 24) + (n > 0 ? '<span class="badge">' + (n > 99 ? '99+' : n) + '</span>' : '');
+  }
+  function renderNav() {
+    var ri = S.reqInfo, h = '';
+    function a(href, label, key, extra) { return '<a href="' + BASE + href + '" class="' + (cur.nav === key ? 'on' : '') + '">' + label + (extra || '') + '</a>'; }
+    h += a('', 'الرئيسية', 'home') + a('requests', 'طلباتي', 'requests', ri[1] > 0 ? '<i class="nb">' + ri[1] + '</i>' : '') + a('about', 'عن زول قريب', 'about') + a('report', 'الإبلاغ', 'report');
+    if (S.loggedIn) h += '<span class="nav-sp"></span>' + a('dash', 'لوحة الخدمات', 'dash') + a('me', 'ملفي', 'me');
+    else if (S.hasAccount) h += '<span class="nav-sp"></span>' + a('register', 'التسجيل كمقدم خدمة', 'register');
+    else h += '<span class="nav-sp"></span>' + a('login', 'دخول', 'login') + '<a class="nav-cta" href="' + BASE + 'register">إنشاء حساب</a>';
+    $('#nav').innerHTML = h;
+  }
+  function renderFoot() {
+    function soc(k) { var v = String((SQ.meta && SQ.meta.cfg && SQ.meta.cfg['soc_' + k]) || '').replace(/^@/, ''); return /^[A-Za-z0-9._]{1,40}$/.test(v) ? v : 'SanayeiSD'; }
+    $('#foot').innerHTML = '<div class="wrap ft"><div class="ft-b"><a class="brand" href="' + BASE + '"><img src="img/icon-192.png" width="34" height="34" alt=""><b>زول قريب</b></a><p>خدمتك أسهل وأقرب. اطلب الخدمة من أقرب مقدم خدمة ليك في كل ولايات السودان.</p></div>' +
+      '<div class="ft-l"><b>روابط</b><a href="' + BASE + 'about">عن زول قريب</a><a href="' + BASE + 'report">الإبلاغ عن مشكلة</a><a href="' + BASE + 'legal/terms">قوانين الاستخدام</a><a href="' + BASE + 'legal/privacy">سياسة الخصوصية</a><a href="' + BASE + 'update">تحميل التطبيق</a></div>' +
+      '<div class="ft-l"><b>تابعنا</b><a href="https://www.facebook.com/' + soc('fb') + '" target="_blank" rel="noopener">فيسبوك</a><a href="https://www.instagram.com/' + soc('ig') + '" target="_blank" rel="noopener">إنستغرام</a><a href="https://www.tiktok.com/@' + soc('tt') + '" target="_blank" rel="noopener">تيك توك</a><a href="https://x.com/' + soc('x') + '" target="_blank" rel="noopener">X</a></div></div>' +
+      '<div class="wrap ft-c">© ' + new Date().getFullYear() + ' زول قريب — أحد خدمات منصة <a href="/">سبيل</a></div>';
   }
 
-  /* ---------- التنقل: روابط حقيقية (History API) ---------- */
-  var stack = [];
+  /* ---------- التنقل: صفحات حقيقية، كل رابط يحمّل صفحة جديدة ---------- */
   var BASE = (/^(.*?\/garib\/)/i.exec(location.pathname) || [null, location.pathname.replace(/[^/]*$/, '')])[1];
-  var RESERVED = {}; 'service p requests location login register forgot delete-account banned welcome dash me edit commission notifications notification name-change contact-change about update badge legal report admin classic index img js css'.split(' ').forEach(function (k) { RESERVED[k] = 1; });
+  var RESERVED = {}; 'service p requests location login register forgot delete-account banned dash me edit commission notifications notification messages name-change contact-change about update badge legal report admin classic index img js css'.split(' ').forEach(function (k) { RESERVED[k] = 1; });
   var UNAME = /^[A-Za-z][A-Za-z0-9_]{2,19}$/;
+  var SUBS = { jobs: 'jobs', reviews: 'reviews', reply: 'reply' };
   var UM = {};
   function relPath() { var r = location.pathname.slice(BASE.length).replace(/^\/+|\/+$/g, ''); return r === 'index.html' ? '' : r; }
   function isUser(seg) { return UNAME.test(seg) && !RESERVED[seg.toLowerCase()]; }
-  /* روابط قديمة: #/path ثم ?u=اسم تتحول لرابط حقيقي مرة واحدة */
+  /* روابط قديمة: #/path تتحول لرابط حقيقي */
   (function legacy() {
     try {
       var h = location.hash;
-      if (h && h.length > 2 && h.charAt(1) === '/') history.replaceState(null, '', BASE + h.slice(2) + (h.indexOf('?') < 0 ? location.search : ''));
+      if (h && h.length > 2 && h.charAt(1) === '/') location.replace(BASE + h.slice(2) + (h.indexOf('?') < 0 ? location.search : ''));
       else if (h) history.replaceState(null, '', location.pathname + location.search);
     } catch (e) { /* ignore */ }
   })();
-  SQ.go = function (path) {
-    var m = /^\/p\/([^?]+)\?(.*)$/.exec(path);
-    if (m) { var qs = new URLSearchParams(m[2]); var u = qs.get('u'); if (u && isUser(u)) { qs.delete('u'); var q = qs.toString(); UM[u.toLowerCase()] = { id: decodeURIComponent(m[1]) }; path = '/' + u + (q ? '?' + q : ''); } }
-    try { sessionStorage.setItem('sq_nav', '1'); } catch (e) { /* ignore */ }
-    var url = BASE + path.replace(/^\//, '');
-    if (url === location.pathname + location.search) { route(); return; }
-    history.pushState(null, '', url); route();
+  SQ.url = function (path) {
+    var m = /^\/p\/([^?/]+)(\/[a-z]+)?\?(.*)$/.exec(path);
+    if (m) { var qs = new URLSearchParams(m[3]); var u = qs.get('u'); if (u && isUser(u)) { qs.delete('u'); var q = qs.toString(); path = '/' + u + (m[2] || '') + (q ? '?' + q : ''); } }
+    return BASE + path.replace(/^\//, '');
   };
-  SQ.replace = function (path) { history.replaceState(null, '', BASE + path.replace(/^\//, '')); route(); };
+  SQ.go = function (path) { location.assign(SQ.url(path)); };
+  SQ.replace = function (path) { location.replace(SQ.url(path)); };
   SQ.back = function () {
-    var ok = stack.length > 1; try { ok = ok || sessionStorage.getItem('sq_nav') === '1'; } catch (e) { /* ignore */ }
-    if (ok && history.length > 1) history.back(); else SQ.replace('/');
+    var ref = document.referrer, same = false; try { same = !!ref && new URL(ref).origin === location.origin; } catch (e) { /* ignore */ }
+    if (same && history.length > 1) history.back(); else location.assign(BASE);
   };
-  SQ.refresh = function () { route(); };
+  SQ.refresh = function () { location.reload(); };
   SQ.cur = function () { return cur; };
   var seq = 0, cleanup = null;
   SQ.profileLink = function (u) { return SQ.cfg.siteUrl + '/' + u; };
   SQ.showUsername = function (username, id) {
     if (!username || !isUser(username)) return;
     UM[username.toLowerCase()] = { id: String(id) };
-    try { var q = new URLSearchParams(location.search); q.delete('u'); var t = q.toString(); history.replaceState(null, '', BASE + username + (t ? '?' + t : '')); } catch (e) { /* ignore */ }
+    try { var rel = relPath().split('/'); var sub = rel[1] && SUBS[rel[1]] ? '/' + rel[1] : ''; var q = new URLSearchParams(location.search); q.delete('u'); var t = q.toString(); history.replaceState(null, '', BASE + username + sub + (t ? '?' + t : '')); } catch (e) { /* ignore */ }
   };
   function parse() {
-    var rel = relPath(), q = {}, seg = rel.split('/')[0], h;
-    var uid = rel && rel.indexOf('/') < 0 && isUser(rel) ? UM[rel.toLowerCase()] : null;
-    h = uid ? '/p/' + uid.id : '/' + rel;
+    var rel = relPath(), q = {}, parts = rel.split('/'), h;
+    var uid = parts[0] && parts.length <= 2 && isUser(parts[0]) && (parts.length === 1 || SUBS[parts[1]]) ? UM[parts[0].toLowerCase()] : null;
+    h = uid ? '/p/' + uid.id + (parts[1] ? '/' + parts[1] : '') : '/' + rel;
     new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; });
     return { path: h, q: q };
   }
-  var scrollMem = {};
   function route() {
     var p = parse(), id = ++seq, m = null, r = null;
     for (var i = 0; i < compiled.length; i++) { m = compiled[i].re.exec(p.path); if (m) { r = compiled[i]; break; } }
-    if (!r) { SQ.replace('/'); return; }
-    // مكدس بسيط لمعرفة هل الرجوع ممكن
-    var prevPath = cur && cur.path, isBack = stack.length > 1 && stack[stack.length - 2] === p.path;
-    if (prevPath) scrollMem[prevPath] = window.pageYOffset || 0;
-    if (isBack) stack.pop(); else if (stack[stack.length - 1] !== p.path) stack.push(p.path);
+    if (!r) { location.replace(BASE); return; }
     var params = {}; r.keys.forEach(function (k, j) { params[k] = decodeURIComponent(m[j + 1]); }); for (var k in p.q) params[k] = p.q[k];
     cur = { nav: r.nav, path: p.path, name: r.name };
     if (r.name === 'provider' && p.q.u) SQ.showUsername(p.q.u, params.id);
-    closeDrawer();
+    closeDrawer(); renderNav();
     if (cleanup) { try { cleanup(); } catch (e) { /* ignore */ } cleanup = null; }
-    var view = $('#view'); view.className = ''; view.innerHTML = U.spinner();
-    SQ.bar({ title: 'زول قريب' });
-    var restoreY = isBack && scrollMem[p.path] ? scrollMem[p.path] : 0;
-    if (!restoreY) window.scrollTo(0, 0);
+    var view = $('#view'); view.className = 'wrap'; view.innerHTML = U.spinner();
+    SQ.bar({ title: '' });
     loadScript(r.file).then(function () {
       if (id !== seq) return;
       var fn = SQ.screens[r.name]; if (!fn) throw new Error('missing screen ' + r.name);
       var sec = document.createElement('section'); sec.className = 'screen'; view.innerHTML = ''; view.appendChild(sec);
-      var out = fn(sec, params, { go: SQ.go, replace: SQ.replace, back: SQ.back, bar: SQ.bar, flush: function (on) { view.classList.toggle('flush', !!on); } });
+      var out = fn(sec, params, { go: SQ.go, replace: SQ.replace, back: SQ.back, bar: SQ.bar, flush: function (on) { view.classList.toggle('flush', !!on); view.classList.toggle('wide', !!on); }, wide: function (on) { view.classList.toggle('wide', !!on); } });
       if (typeof out === 'function') cleanup = out;
-      highlight();
+      linkify(sec);
       loadScript('guide').then(function () { if (id === seq) SQ.guideRoute(r.name); }).catch(function () { });
-      if (restoreY) { var tries = 0; (function put() { window.scrollTo(0, restoreY); if (++tries < 7 && Math.abs((window.pageYOffset || 0) - restoreY) > 2) setTimeout(put, 140); })(); }
     }).catch(function (e) {
       if (id !== seq) return;
       $('#view').innerHTML = U.errorRetry(e);
     });
   }
-  U.on(document, 'click', '[data-retry]', function () { route(); });
-  U.on(document, 'click', '[data-go]', function (e, el) { e.preventDefault(); SQ.go(el.getAttribute('data-go')); });
+  /* العناصر ذات data-go تعمل كروابط: ضغط عادي يفتح الصفحة، وCtrl أو العجلة تفتحها في تبويب جديد */
+  function linkify(root) { U.$$('[data-go]', root).forEach(function (e) { if (!e.getAttribute('role')) e.setAttribute('role', 'link'); if (!e.hasAttribute('tabindex') && e.tagName !== 'BUTTON' && e.tagName !== 'A') e.setAttribute('tabindex', '0'); if (e.tagName === 'A') e.setAttribute('href', SQ.url(e.getAttribute('data-go'))); }); }
+  new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) linkify(n); }); }); }).observe(document.getElementById('view'), { childList: true, subtree: true });
+  U.on(document, 'click', '[data-retry]', function () { location.reload(); });
+  U.on(document, 'click', '[data-go]', function (e, el) {
+    var path = el.getAttribute('data-go');
+    if (e.ctrlKey || e.metaKey || e.shiftKey) { window.open(SQ.url(path), '_blank'); e.preventDefault(); return; }
+    e.preventDefault(); SQ.go(path);
+  });
+  U.on(document, 'auxclick', '[data-go]', function (e, el) { if (e.button === 1) { e.preventDefault(); window.open(SQ.url(el.getAttribute('data-go')), '_blank'); } });
+  U.on(document, 'keydown', '[data-go]', function (e, el) { if ((e.key === 'Enter' || e.key === ' ') && el.tagName !== 'BUTTON' && el.tagName !== 'A') { e.preventDefault(); SQ.go(el.getAttribute('data-go')); } });
   U.on(document, 'click', '[data-btip]', function (e, el) { e.stopPropagation(); var id = el.getAttribute('data-btip'); var own = !!(S.pid != null && String(S.pid) === String(id)); if (U.badgeTip) U.badgeTip(id, own); });
-  /* الرجوع/التقدّم: تحميل الصفحة من جديد كأي موقع عادي */
-  window.addEventListener('popstate', function () { location.reload(); });
 
   /* ---------- القائمة الجانبية ---------- */
   var dr = $('#drawer'), dov = $('#dr-ov');
@@ -213,17 +230,15 @@
   });
   dov.addEventListener('click', closeDrawer);
   $('#barMenu').addEventListener('click', openDrawer);
-  $('#barBack').addEventListener('click', function () { SQ.back(); });
   $('#barBell').addEventListener('click', function () { SQ.go('/notifications'); });
   function highlight() { /* القائمة تُرسم عند الفتح */ }
-  S.onChange(function () { renderBell(); $('#barBell').style.display = S.loggedIn && bellOn && !barEl.classList.contains('hide') ? '' : 'none'; });
+  S.onChange(function () { renderBell(); renderNav(); $('#barBell').style.display = S.loggedIn && bellOn ? '' : 'none'; });
 
   /* ---------- البدء ---------- */
-  function hideBoot() { var b = $('#boot'); if (b) { b.classList.add('gone'); setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 400); } }
   function deepLink() {
-    // saqapp.net/garib/اسم_المستخدم  (أو ?u=اسم قديم)
-    var rel = relPath(), name = new URLSearchParams(location.search).get('u');
-    if (!name && rel && rel.indexOf('/') < 0 && isUser(rel)) name = rel;
+    // saqapp.net/garib/اسم_المستخدم[/jobs|/reviews|/reply]  (أو ?u=اسم قديم)
+    var parts = relPath().split('/'), name = new URLSearchParams(location.search).get('u');
+    if (!name && parts[0] && parts.length <= 2 && (parts.length === 1 || SUBS[parts[1]]) && isUser(parts[0])) name = parts[0];
     if (!name || !isUser(name)) return Promise.resolve(false);
     return SQ.rpc('provider_id_by_username', { p: name.toLowerCase() }).then(function (id) {
       if (id) { SQ.showUsername(name, id); return true; }
@@ -233,10 +248,9 @@
   function start() {
     SQ.meta.load().catch(function () { /* الاحتياطي: لا شيء */ }).then(function () {
       return deepLink();
-    }).then(function (deep) {
-      if (!deep && !S.get('onb_done') && SQ.meta.states.length) { /* شاشة الترحيب الأولى */ }
-      route(); hideBoot();
-      SQ.meta.refresh().then(function () { if (cur.path === '/') route(); });
+    }).then(function () {
+      renderFoot(); route(); U.takeFx();
+      SQ.meta.refresh().then(function () { renderFoot(); if (cur.path === '/') route(); });
       SQ.presence(); S.refreshUnread(); S.refreshReqBadge();
       setTimeout(function () { loadScript('misc').then(function () { if (SQ.hooks.start) SQ.hooks.start(); }).catch(function () { }); }, 1600);
     });

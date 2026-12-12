@@ -14,29 +14,37 @@ try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="sq.css?v=1">
-<noscript><style>#boot{display:none}</style></noscript>
+<link rel="stylesheet" href="sq.css?v=3">
 </head>
 <body>
-<div id="boot" class="boot"><img src="img/icon-192.png" alt="زول قريب" width="110" height="110"></div>
 <div id="app">
-  <header id="bar">
-    <button type="button" class="bt" id="barBack" aria-label="رجوع"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
-    <div id="barTitle">زول قريب</div>
-    <div id="barActions"></div>
-    <button type="button" class="bt" id="barBell" aria-label="الرسائل" style="display:none"></button>
-    <button type="button" class="bt" id="barMenu" aria-label="القائمة"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg></button>
+  <header id="site">
+    <div class="wrap hd">
+      <a class="brand" href="/garib/" aria-label="زول قريب - الرئيسية"><img src="img/icon-192.png" width="38" height="38" alt=""><b>زول قريب</b></a>
+      <nav id="nav" aria-label="التنقل الرئيسي"></nav>
+      <div class="hd-end">
+        <button type="button" class="bt" id="barBell" aria-label="الرسائل" style="display:none"></button>
+        <button type="button" class="bt" id="barMenu" aria-label="القائمة"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg></button>
+      </div>
+    </div>
   </header>
-  <main id="view"></main>
+  <div id="phead" class="phead" hidden>
+    <div class="wrap">
+      <nav class="crumb" id="phCrumb" aria-label="مسار الصفحة"></nav>
+      <div class="ph-row"><h1 id="phTitle"></h1><div id="phActions"></div></div>
+    </div>
+  </div>
+  <main id="view" class="wrap"></main>
+  <footer id="foot"></footer>
 </div>
 <div id="dr-ov"></div>
 <aside id="drawer" aria-label="القائمة"></aside>
 <div id="toast" role="status"></div>
 <noscript><p style="padding:24px;text-align:center">يحتاج الموقع إلى تفعيل جافاسكربت.</p></noscript>
-<script>window.SQ_VER='1'</script>
-<script src="js/core.js?v=1"></script>
-<script src="js/ui.js?v=1"></script>
-<script src="js/app.js?v=1"></script>
-<script>SQ.ver='2';SQ.start();</script>
+<script>window.SQ_VER='3'</script>
+<script src="js/core.js?v=3"></script>
+<script src="js/ui.js?v=3"></script>
+<script src="js/app.js?v=3"></script>
+<script>SQ.ver='3';SQ.start();</script>
 </body>
 </html>

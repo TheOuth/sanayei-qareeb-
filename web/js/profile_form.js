@@ -271,8 +271,15 @@
             SQ.rpc('set_password', { p_id: S.pid, p_token: S.token, p_new: n, p_old: o }).then(function (r) {
               if (r && r.token) S.signIn(S.pid, r.token);
               me.has_password = true; U.toast('تم تغيير كلمة السر'); var b = $('#pfPw', el); if (b) b.lastChild.textContent = 'تغيير كلمة السر';
-            }).catch(function (e) { U.toast(SQ.errMsg(e)); });
-          } }] });
+              h.close();
+            }).catch(function (e) { bad(SQ.errMsg(e)); });
+            return false;
+          } }],
+          onOpen: function (ov) {
+            var tg = document.createElement('label'); tg.className = 'chk'; tg.innerHTML = '<input type="checkbox"><span>إظهار كلمات السر</span>';
+            var box = $('.dlg-b', ov); box.appendChild(tg);
+            tg.firstChild.addEventListener('change', function () { ['pwO', 'pwN', 'pwC'].forEach(function (i) { var x = $('#' + i, ov); if (x) x.type = tg.firstChild.checked ? 'text' : 'password'; }); });
+          } });
       }
 
       /* ---- خدمة خاصة ---- */

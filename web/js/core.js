@@ -13,6 +13,7 @@
   // للاختبار فقط: ?api=http://127.0.0.1:PORT يوجّه الاتصال لخادم تجريبي محلي (يُتجاهل على الموقع الحقيقي)
   try {
     var q = new URLSearchParams(location.search).get('api');
+    if (q) sessionStorage.setItem('sq_api', q); else q = sessionStorage.getItem('sq_api');
     if (q && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q)) { SQ.cfg.apiUrl = q; SQ.cfg.noCache = true; }
   } catch (e) { /* ignore */ }
 
@@ -60,8 +61,9 @@
   });
   S.unread = 0;
   S.reqInfo = [0, 0, 0]; // [هل لديه طلبات؟، ردود جديدة، معلّقة]
-  S.afterAuth = null;
-  S.runAfterAuth = function () { var f = S.afterAuth; S.afterAuth = null; if (f) f(); };
+  /* بعد الدخول: المسار يُحفظ في sessionStorage لأن كل رابط يحمّل صفحة جديدة */
+  S.setAfter = function (path) { try { sessionStorage.setItem('sq_after', path); } catch (e) { /* ignore */ } };
+  S.takeAfter = function () { var p = null; try { p = sessionStorage.getItem('sq_after'); sessionStorage.removeItem('sq_after'); } catch (e) { /* ignore */ } return p; };
   S.setLastPhone = function (v) { S.set('last_phone', v); };
   S.setLoc = function (l) { if (l) S.setJson('loc', l); else S.del('loc'); };
   S.signIn = function (id, t) { S.set('pid', id); S.set('token', t); S.tick(); S.refreshUnread(); };
@@ -181,7 +183,7 @@
     invalid_email: 'البريد الإلكتروني غير صحيح', invalid_username: 'اسم المستخدم: حروف إنجليزية وأرقام (3 إلى 20) ويبدأ بحرف',
     taken: 'اسم المستخدم مستخدم، جرّب غيره', reserved: 'هذا الاسم محجوز للإدارة، اختر اسمًا آخر', already: 'تم هذا الإجراء من قبل',
     duplicate: 'هذا الرقم مسجّل من قبل', invalid: 'بيانات غير صحيحة', not_found: 'غير موجود', locked: 'تم إيقاف الدخول مؤقتًا. حاول بعد 15 دقيقة',
-    no_password: 'لا توجد كلمة سر لهذا الحساب'
+    wrong_password: 'كلمة السر الحالية غير صحيحة', same_value: 'القيمة الجديدة مطابقة للحالية', no_password: 'لا توجد كلمة سر لهذا الحساب'
   };
   SQ.errMsg = function (e) {
     var c = e && e.code != null ? e.code : String(e && e.message || e);

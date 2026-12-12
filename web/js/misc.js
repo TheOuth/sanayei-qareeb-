@@ -214,11 +214,11 @@
   SQ.screens.report = function (el, params, ctx) {
     ctx.bar({ title: 'الإبلاغ عن مشكلة' });
     var alive = true;
-    function cleanup() { alive = false; S.afterAuth = null; }
+    function cleanup() { alive = false; }
     if (!S.hasAccount) {
       el.innerHTML = '<div class="rp-n"><span class="rp-ic" style="width:84px;height:84px;background:#E3F0FD">' + U.icon('lock', 40, '#2B8CF0') + '</span><h2>سجّل الدخول للإبلاغ</h2><p>نحتاج حسابك حتى نتابع بلاغك ونرد عليك. سجّل الدخول أو أنشئ حسابًا ثم ارجع هنا.</p>' +
         '<button type="button" class="btn" id="rpLogin">' + U.icon('login', 22, '#fff') + 'تسجيل الدخول / إنشاء حساب</button></div>';
-      $('#rpLogin', el).addEventListener('click', function () { S.afterAuth = function () { SQ.go('/report'); }; SQ.go('/login'); });
+      $('#rpLogin', el).addEventListener('click', function () { S.setAfter('/report'); SQ.go('/login'); });
       return cleanup;
     }
     var tried = false, busy = false;

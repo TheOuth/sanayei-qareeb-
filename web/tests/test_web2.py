@@ -1,0 +1,37 @@
+import sys, os
+sys.path.insert(0, os.path.dirname(__file__))
+from pw_helper import run
+OUT = os.environ.get('SHOTS', '/tmp/claude-0/shots'); os.makedirs(OUT, exist_ok=True)
+FAILS = []
+def ok(c, m):
+    if not c: FAILS.append(m); print('FAIL', m)
+def t(page, base):
+    q = '?api=' + base
+    page.goto(base + '/garib/' + q); page.wait_for_selector('.hero', timeout=8000)
+    page.evaluate("()=>{localStorage.setItem('flutter.loc',JSON.stringify(JSON.stringify({lat:15.6,lng:32.5,city_id:'omdurman',label:'أمدرمان',gps:false})))}")
+    ok(page.query_selector('#boot') is None, 'no splash')
+    page.screenshot(path=OUT + '/home.png')
+    page.click('[data-tab="1"]'); page.wait_for_selector('.gc', timeout=8000)
+    page.click('.gc >> nth=0'); page.wait_for_selector('.phero', timeout=8000)
+    print('URL', page.evaluate('location.pathname'))
+    ok(page.evaluate('location.pathname').endswith('/mohamed99') , 'provider url')
+    page.screenshot(path=OUT + '/provider.png', full_page=True)
+    page.click('.kp.kl >> nth=0'); page.wait_for_selector('.jr', timeout=8000)
+    print('URL', page.evaluate('location.pathname'))
+    ok(page.evaluate('location.pathname').endswith('/mohamed99/jobs'), 'jobs url')
+    page.screenshot(path=OUT + '/jobs.png', full_page=True)
+    page.go_back(); page.wait_for_selector('.phero', timeout=8000)
+    ok(page.evaluate('location.pathname').endswith('/mohamed99'), 'back to provider')
+    page.goto(base + '/garib/mohamed99/reviews' + q); page.wait_for_selector('.rv', timeout=8000); page.screenshot(path=OUT + '/reviews.png')
+    page.goto(base + '/garib/mohamed99/reply' + q); page.wait_for_selector('.rp-big', timeout=8000); page.screenshot(path=OUT + '/reply.png')
+    page.goto(base + '/garib/about' + q); page.wait_for_selector('.screen', timeout=8000); page.wait_for_timeout(500); page.screenshot(path=OUT + '/about.png')
+    page.goto(base + '/garib/service/plumbing' + q); page.wait_for_timeout(1200); page.screenshot(path=OUT + '/list.png')
+    page.evaluate("()=>{localStorage.setItem('flutter.pid',JSON.stringify('00000000-0000-0000-0000-000000000001'));localStorage.setItem('flutter.token',JSON.stringify('tok'))}")
+    page.goto(base + '/garib/notifications' + q); page.wait_for_selector('.pv-n', timeout=8000)
+    page.click('.pv-n >> nth=0'); page.wait_for_selector('.gm', timeout=8000)
+    print('URL', page.evaluate('location.pathname'), page.locator('.gm').count())
+    ok(page.evaluate('location.pathname').endswith('/messages/badges') and page.locator('.gm').count() == 2, 'badge group')
+    page.screenshot(path=OUT + '/group.png')
+W = int(os.environ.get('W', '390'))
+_, errs = run(t, width=W, height=800)
+print('ERRORS', errs); print('FAILS', FAILS)
