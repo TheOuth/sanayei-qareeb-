@@ -171,7 +171,7 @@ html.noguide #gd{display:none!important}
 .ft-l{display:flex;flex-direction:column;gap:8px;font-size:14px}.ft-l b{color:#fff;margin-bottom:2px}.ft-l a{color:#cfe0f5}.ft-l a:hover{color:#fff}
 .ft-c{padding-block:14px;border-top:1px solid rgba(255,255,255,.14);font-size:12.5px;opacity:.85}.ft-c a{color:#fff}
 @media (min-width:820px){
-  #nav{display:flex}#barMenu{display:grid}
+  #nav{display:flex}
   .ft{grid-template-columns:2fr 1fr 1fr}
   .ph-row h1{font-size:26px}
 }
