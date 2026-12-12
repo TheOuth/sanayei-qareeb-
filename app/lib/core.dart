@@ -110,6 +110,8 @@ String errMsg(Object e) {
     'invalid': 'بيانات غير صحيحة',
     'not_found': 'غير موجود',
     'locked': 'تم إيقاف الدخول مؤقتًا. حاول بعد 15 دقيقة',
+    'wrong_password': 'كلمة السر الحالية غير صحيحة',
+    'same_value': 'القيمة الجديدة مطابقة للحالية',
     'no_password': 'لا توجد كلمة سر لهذا الحساب',
   };
   if (c.startsWith('not_configured:')) {
