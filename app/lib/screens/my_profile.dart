@@ -21,6 +21,7 @@ class MyProfileScreen extends StatefulWidget {
 
 class _MyProfileScreenState extends State<MyProfileScreen> {
   Map? _me;
+  Map? _pub;
   Object? _err;
 
   @override
@@ -34,6 +35,11 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       final me = await Api.rpc('provider_self', {'p_id': Store.pid, 'p_token': Store.token});
       Store.setMe((me['name'] ?? '').toString(), (me['photo'] ?? '').toString());
       if (mounted) setState(() { _me = me as Map; _err = null; });
+      try {
+        final l = Store.loc;
+        final pub = await Api.rpc('get_provider', {'p_id': Store.pid, 'p_lat': l?['lat'], 'p_lng': l?['lng']});
+        if (mounted && pub is Map) setState(() => _pub = pub);
+      } catch (_) {}
     } catch (e) {
       if (e is ApiError && e.code == 'forbidden') {
         await Store.signOut();
@@ -147,15 +153,15 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       ),
       const SizedBox(height: 8),
       if (status == 'approved')
-        Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Expanded(child: _tile(Icons.visibility_rounded, 'شاهد ملفك', 'كما يراه الزبون', () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProviderScreen(id: Store.pid!))))),
+        IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Expanded(child: _tile(Icons.visibility_rounded, 'شاهد ملفك', 'كما يراه الزبون', () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProviderScreen(id: Store.pid.toString()))))),
           const SizedBox(width: 8),
           Expanded(child: _tile(pct >= 100 ? Icons.check_circle_rounded : Icons.donut_large_rounded, 'اكتمال الملف', '$pct%', () {
             toast(context, pct >= 100 ? 'ملفك مكتمل. الملفات المكتملة تظهر أعلى في القوائم.' : 'ينقصك: ${missing.map((k) => const {'photo': 'الصورة', 'bio': 'الوصف (20 حرفًا)', 'hood': 'الحي', 'price': 'أدنى سعر', 'price_max': 'أعلى سعر', 'experience': 'الخبرة'}[k] ?? k).join('، ')}');
           }, color: pct >= 100 ? C.green : C.blue, bar: pct / 100)),
           const SizedBox(width: 8),
           Expanded(child: _tile(me['available'] == true ? Icons.toggle_on_rounded : Icons.toggle_off_rounded, 'أنا متاح الآن', me['available'] == true ? 'ظاهر للزبائن' : (me['flag'] == true ? 'خارج الدوام' : 'مخفي'), () => _toggle(me['flag'] != true), color: me['flag'] == true ? C.green : C.mute)),
-        ]),
+        ])),
       if (status == 'pending')
         Card(color: const Color(0xFFE3F0FD), child: const Padding(padding: EdgeInsets.all(14), child: Text('حسابك قيد المراجعة. سنتواصل معك على الواتساب للتحقق ثم يظهر ملفك للزبائن.', style: TextStyle(height: 1.5)))),
       if (status != 'pending' && status != 'approved')
@@ -190,6 +196,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
             ),
           ),
         ),
+      ],
+      if (status == 'approved') ...[
+        const SizedBox(height: 8),
+        JobsByService(svcJobs: _pub?['svc_jobs'] as Map?, services: (_pub?['services'] as List?) ?? (me['services'] as List?) ?? const [], total: jobs),
       ],
       const SizedBox(height: 8),
       Card(

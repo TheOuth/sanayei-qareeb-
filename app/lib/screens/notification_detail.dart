@@ -50,10 +50,6 @@ class NotificationDetailScreen extends StatelessWidget {
           const SizedBox(height: 18),
           PromoCards(links: cards),
         ],
-        if (kind == 'update' && upUrl.isNotEmpty) ...[
-          const SizedBox(height: 14),
-          FilledButton.icon(onPressed: () => openUrl(upUrl), icon: const Icon(Icons.system_update_rounded), label: const Text('تحديث الآن')),
-        ],
         for (final u in links.where((u) => !(kind == 'update' && u == upUrl))) ...[
           const SizedBox(height: 10),
           OutlinedButton.icon(onPressed: () => openUrl(u), icon: const Icon(Icons.open_in_new_rounded), label: Text(u.replaceFirst(RegExp(r'^https?://'), ''), maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.ltr)),

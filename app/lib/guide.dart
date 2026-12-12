@@ -47,7 +47,7 @@ class GuideFab extends StatelessWidget {
         transitionBuilder: (c, a, _, child) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack), alignment: Alignment.bottomLeft, child: FadeTransition(opacity: a, child: child)),
         pageBuilder: (c, _, __) => _GuideDialog(steps),
       ),
-      child: const Reinvert(child: Icon(Icons.smart_toy_rounded, color: Color(0xFF2B8CF0), size: 24)),
+      child: Image.asset('assets/mascot/robot-head.png', width: 30, height: 30),
     ));
   }
 }

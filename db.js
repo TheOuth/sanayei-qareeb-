@@ -595,6 +595,8 @@
     },
     adminGetSettings: async function (code) { this.admin(code); return this.appConfig(); },
     adminSaveStoreSettings: async function (code) { this.admin(code); return true; },
+    adminContactChanges: async function (code) { this.admin(code); return []; },
+    adminDecideContactChange: async function (code) { this.admin(code); return true; },
     adminGetAds: async function (code) { this.admin(code); return {}; },
     adminSaveAds: async function (code) { this.admin(code); return true; },
     adminSaveSettings: async function (code, o) {
@@ -724,6 +726,8 @@
     adminGetSettings: function (code) { return SB.rpc('admin_get_settings', { p_code: code }); },
     adminSaveSettings: function (code, o) { return SB.rpc('admin_save_settings', { p_code: code, p: o }); },
     adminSaveStoreSettings: function (code, o) { return SB.rpc('admin_save_store_settings', { p_code: code, p: o }); },
+    adminContactChanges: function (code) { return SB.rpc('admin_contact_changes', { p_code: code }); },
+    adminDecideContactChange: function (code, id, accept, note) { return SB.rpc('admin_decide_contact_change', { p_code: code, p_id: id, p_accept: accept, p_note: note || '' }); },
     adminGetAds: function (code) { return SB.rpc('admin_get_ads', { p_code: code }); },
     adminSaveAds: function (code, o) { return SB.rpc('admin_save_ads', { p_code: code, p: o }); },
     adminChangeCode: function (code, nw) { return SB.rpc('admin_change_code', { p_code: code, p_new: nw }); },

@@ -10,7 +10,7 @@
   try { code = sessionStorage.getItem('sq_admin') || ''; } catch (e) {}
   document.body.classList.add('admin');
 
-  var TABS = [['overview', 'نظرة عامة'], ['providers', 'مقدمو الخدمة'], ['badges', 'الشارات'], ['reviews', 'التقييمات'], ['names', 'الأسماء المحجوزة'], ['requests', 'الطلبات'], ['stalled', 'معلّقة'], ['counter', 'عداد الخدمات'], ['inactive', 'غير النشطة'], ['confirmed', 'المؤكدة'], ['payments', 'الدفعيات'], ['services', 'الخدمات'], ['custom', 'خدمات مقترحة'], ['bans', 'الحظر'], ['reports', 'البلاغات'], ['namechg', 'طلبات تغيير الاسم'], ['promo', 'إشعار مسابقة'], ['issues', 'مشاكل التطبيق'], ['settings', 'الإعدادات']];
+  var TABS = [['overview', 'نظرة عامة'], ['providers', 'مقدمو الخدمة'], ['badges', 'الشارات'], ['reviews', 'التقييمات'], ['names', 'الأسماء المحجوزة'], ['requests', 'الطلبات'], ['stalled', 'معلّقة'], ['counter', 'عداد الخدمات'], ['inactive', 'غير النشطة'], ['confirmed', 'المؤكدة'], ['payments', 'الدفعيات'], ['services', 'الخدمات'], ['custom', 'خدمات مقترحة'], ['bans', 'الحظر'], ['reports', 'البلاغات'], ['namechg', 'طلبات التغيير'], ['promo', 'إشعار مسابقة'], ['issues', 'مشاكل التطبيق'], ['settings', 'الإعدادات']];
   /* الخدمات: كل خدمة جديدة تُضاف هنا بقسمها وتبويباتها المستقلة (ثم دوال العرض في render) */
   var SERVICES = [
     { id: 'sabil', name: 'سبيل', sub: 'المنصة والحسابات', home: 's_overview', tabs: [['s_overview', 'نظرة عامة'], ['s_accounts', 'الحسابات']] },
@@ -875,7 +875,9 @@
   async function viewNameChg() {
     shell('<div id="nclist" class="agrid"><div class="spin">جاري التحميل...</div></div>');
     var rows;
+    var crows = [];
     try { rows = await db.adminNameChanges(code); } catch (e) { return fail(e); }
+    try { crows = await db.adminContactChanges(code); } catch (e) { crows = []; }
     var el = document.getElementById('nclist'); if (!el) return;
     var ST = { pending: ['بانتظار الرد', 'warn'], accepted: ['مقبول ✅', ''], rejected: ['مرفوض ❌', 'bad'] };
     el.innerHTML = rows.length ? rows.map(function (r) {
@@ -883,7 +885,21 @@
         '<div class="psvc">السبب: ' + esc(r.reason) + ' · <span class="ltr">' + esc(r.phone) + '</span> · ' + U.timeAgo(r.ts) + (r.admin_note ? ' · ردّك: ' + esc(r.admin_note) : '') + '</div>' +
         (r.status === 'pending' ? '<div class="btnrow"><button class="btn primary" data-nc="ok" data-id="' + r.id + '">✅ قبول</button><button class="btn danger" data-nc="no" data-id="' + r.id + '">❌ رفض</button></div>' : '') + '</div>';
     }).join('') : '<div class="empty"><div class="big">✔</div>لا توجد طلبات تغيير اسم</div>';
+    el.innerHTML += '<div class="card"><b>طلبات تغيير الواتساب والبريد</b></div>' + (crows.length ? crows.map(function (r) {
+      var K = r.kind === 'email' ? 'البريد' : 'الواتساب';
+      return '<div class="card"><div class="pname">' + K + ': <span class="ltr">' + esc(r.old_value || '—') + '</span> ← <b class="ltr">' + esc(r.new_value) + '</b> ' + pill(ST[r.status][0], ST[r.status][1]) + '</div>' +
+        '<div class="psvc">' + esc(r.name) + ' · السبب: ' + esc(r.reason) + ' · <span class="ltr">' + esc(r.phone) + '</span> · ' + U.timeAgo(r.ts) + (r.admin_note ? ' · ردّك: ' + esc(r.admin_note) : '') + '</div>' +
+        (r.status === 'pending' ? '<div class="btnrow"><button class="btn primary" data-cc="ok" data-id="' + r.id + '">✅ قبول</button><button class="btn danger" data-cc="no" data-id="' + r.id + '">❌ رفض</button></div>' : '') + '</div>';
+    }).join('') : '<div class="empty">لا توجد طلبات</div>');
     el.onclick = async function (e) {
+      var cb = e.target.closest('[data-cc]');
+      if (cb) {
+        var ok = cb.getAttribute('data-cc') === 'ok';
+        var nt = prompt(ok ? 'رسالة تصل لمقدم الخدمة (اختياري):' : 'سبب الرفض (يصل لمقدم الخدمة):', ''); if (nt === null) return;
+        cb.disabled = true;
+        try { await db.adminDecideContactChange(code, cb.getAttribute('data-id'), ok, nt); toast(ok ? 'تم القبول وتحديث البيانات' : 'تم الرفض'); render(); } catch (er) { fail(er); }
+        return;
+      }
       var b = e.target.closest('[data-nc]'); if (!b) return;
       var acc = b.getAttribute('data-nc') === 'ok';
       var note = prompt(acc ? 'رسالة تهنئة تصل لمقدم الخدمة (اختياري):' : 'سبب الرفض (يصل لمقدم الخدمة):', acc ? 'مبروك، تم تغيير اسمك.' : ''); if (note === null) return;
@@ -902,8 +918,7 @@
     ['telegram', 'تيليجرام', 'linear-gradient(135deg,#2AABEE,#1C93D6)', 'https://t.me/...'],
     ['whatsapp', 'واتساب', 'linear-gradient(135deg,#25D366,#128C7E)', 'https://wa.me/... أو https://chat.whatsapp.com/...'],
     ['play', 'Google Play', 'linear-gradient(135deg,#00C26E,#0A7AFF)', 'https://play.google.com/store/apps/details?id=...'],
-    ['site', 'الموقع الإلكتروني', 'linear-gradient(135deg,#2E92F5,#0A3B94)', 'https://saqapp.net/garib/'],
-    ['apk', 'تحميل التطبيق (صفحة التحديث)', 'linear-gradient(135deg,#FF9F1C,#E4572E)', 'https://saqapp.net/garib/#/update'],
+    ['apk', 'تحميل التطبيق (صفحة التحديث)', 'linear-gradient(135deg,#FF9F1C,#E4572E)', 'https://saqapp.net/garib/update'],
     ['link', 'رابط آخر', 'linear-gradient(135deg,#5B6F8C,#2B3C57)', 'https://...']
   ];
   function promoMem(k, v) { try { if (v === undefined) return localStorage.getItem('sq_promo_' + k) || ''; localStorage.setItem('sq_promo_' + k, v); } catch (e) { return ''; } }
@@ -1152,7 +1167,6 @@
       '<b style="display:block;margin:8px 0 4px">أزرار الروابط (اختياري)</b>' +
       '<label class="chk"><input type="checkbox" id="bc_play"> زر Google Play</label>' +
       '<label class="chk"><input type="checkbox" id="bc_apk"> زر «تحميل التطبيق» (صفحة التحديث في الموقع)</label>' +
-      '<label class="chk"><input type="checkbox" id="bc_site"> زر الموقع الإلكتروني</label>' +
       '<label class="field"><span>رابط آخر (اختياري)</span><input id="bc_url" class="ltr" maxlength="300" placeholder="https://..."></label><label class="field"><span>كلمة تظهر على الزر</span><input id="bc_lbl" maxlength="40" placeholder="مثال: اقرأ التفاصيل"></label>' +
       '<label class="chk"><input type="checkbox" id="bc_up"> رسالة تحديث (تظهر بتصنيف «تحديث»)</label><button class="btn primary" id="bc_send" style="width:100%">🔔 إرسال للجميع</button></div>' +
 
@@ -1203,12 +1217,11 @@
       if (!t) return toast('اكتب عنوانا للإشعار');
       var lbl = document.getElementById('bc_lbl').value.trim(), url = document.getElementById('bc_url').value.trim(), site = 'https://saqapp.net/garib/';
       if (document.getElementById('bc_play').checked) { if (!/^https:\/\/play\.google\.com\//.test(cfg.admin_play_url || '')) return toast('ضع رابط Google Play أولًا في بطاقة «تنزيل التطبيق من المتجر»'); links.push({ p: 'play', u: cfg.admin_play_url, l: '' }); }
-      if (document.getElementById('bc_apk').checked) links.push({ p: 'apk', u: site + '#/update', l: '' });
-      if (document.getElementById('bc_site').checked) links.push({ p: 'site', u: site, l: '' });
+      if (document.getElementById('bc_apk').checked) links.push({ p: 'apk', u: site + 'update', l: '' });
       if (url) { if (!/^https:\/\//i.test(url)) return toast('الرابط يجب أن يبدأ بـ https://'); links.push({ p: 'link', u: url, l: lbl }); }
       if (/(https?:\/\/|www\.)/i.test(t + ' ' + b)) return toast('لا تكتب الروابط داخل النص، استخدم أزرار الروابط');
       if (!confirm('إرسال هذا الإشعار لجميع مقدمي الخدمة؟')) return;
-      try { await db.adminSendBroadcast(code, t, b, links, document.getElementById('bc_up').checked ? 'update' : null); ['bc_t', 'bc_b', 'bc_url', 'bc_lbl'].forEach(function (i) { document.getElementById(i).value = ''; }); ['bc_up', 'bc_play', 'bc_apk', 'bc_site'].forEach(function (i) { document.getElementById(i).checked = false; }); toast('أُرسل الإشعار للجميع'); } catch (e) { fail(e); }
+      try { await db.adminSendBroadcast(code, t, b, links, document.getElementById('bc_up').checked ? 'update' : null); ['bc_t', 'bc_b', 'bc_url', 'bc_lbl'].forEach(function (i) { document.getElementById(i).value = ''; }); ['bc_up', 'bc_play', 'bc_apk'].forEach(function (i) { document.getElementById(i).checked = false; }); toast('أُرسل الإشعار للجميع'); } catch (e) { fail(e); }
     });
     on('apk_file', 'change', async function () {
       var f = this.files[0]; if (!f) return;

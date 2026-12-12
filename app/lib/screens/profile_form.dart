@@ -406,9 +406,7 @@ class _ProfileFormState extends State<ProfileForm> {
       if (!widget.fromAccount) body['password'] = _pw.text;
       if (_customName.isNotEmpty) { body['custom_service'] = _customName; body['custom_note'] = _customNote; }
     } else {
-      final em = _email.text.trim();
-      if (em.isNotEmpty && !RegExp(r'^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$').hasMatch(em)) return toast(context, 'البريد الإلكتروني غير صحيح');
-      body['email'] = em;
+      body.remove('whatsapp');
       if (_lat == null) { body.remove('lat'); body.remove('lng'); }
     }
     final pmn = int.tryParse(_price.text.trim()) ?? 0, pmx = int.tryParse(_pmax.text.trim()) ?? 0;
@@ -424,6 +422,89 @@ class _ProfileFormState extends State<ProfileForm> {
     }
     if (mounted) setState(() => _busy = false);
   }
+
+  Future<void> _passwordDialog() async {
+    final hasPw = widget.initial?['has_password'] == true;
+    final o = TextEditingController(), n = TextEditingController(), c = TextEditingController();
+    String? err;
+    bool busy = false;
+    await showDialog(
+      context: context,
+      builder: (dctx) => StatefulBuilder(
+        builder: (dctx, setS) => AlertDialog(
+          title: Text(hasPw ? 'تغيير كلمة السر' : 'إنشاء كلمة سر'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            if (hasPw) TextField(controller: o, obscureText: true, decoration: const InputDecoration(labelText: 'كلمة السر الحالية')),
+            TextField(controller: n, obscureText: true, decoration: const InputDecoration(labelText: 'كلمة السر الجديدة (6 أحرف على الأقل)')),
+            TextField(controller: c, obscureText: true, decoration: InputDecoration(labelText: 'أعد كتابة كلمة السر الجديدة', errorText: err)),
+          ]),
+          actions: [
+            TextButton(onPressed: busy ? null : () => Navigator.pop(dctx), child: const Text('إلغاء')),
+            FilledButton(
+              onPressed: busy
+                  ? null
+                  : () async {
+                      if (hasPw && o.text.isEmpty) return setS(() => err = 'اكتب كلمة السر الحالية');
+                      if (n.text.length < 6) return setS(() => err = 'كلمة السر 6 أحرف على الأقل');
+                      if (n.text != c.text) return setS(() => err = 'كلمتا السر غير متطابقتين');
+                      setS(() { busy = true; err = null; });
+                      try {
+                        final r = await Api.rpc('set_password', {'p_id': Store.pid, 'p_token': Store.token, 'p_new': n.text, 'p_old': hasPw ? o.text : null});
+                        if (r is Map && r['token'] != null) await Store.signIn(Store.pid!, r['token'].toString());
+                        if (dctx.mounted) Navigator.pop(dctx);
+                        if (mounted) toast(context, 'تم تغيير كلمة السر');
+                      } catch (e) {
+                        setS(() { busy = false; err = errMsg(e); });
+                      }
+                    },
+              child: Text(busy ? 'جارٍ الحفظ…' : 'حفظ'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// قسم مطوي في وضع التعديل (يفتح بالضغط)، وفي التسجيل يظهر مفتوحًا كما هو.
+  Widget _grp(String title, IconData icon, List<Widget> kids, {bool warn = false}) {
+    if (widget.isRegister) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Padding(padding: const EdgeInsets.only(top: 18, bottom: 8), child: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: C.navy))), ...kids]);
+    }
+    return Card(
+      margin: const EdgeInsets.only(top: 10),
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+          childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+          expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+          leading: Icon(icon, color: C.blue),
+          title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+          subtitle: warn ? const Text('ناقص بعض البيانات', style: TextStyle(color: Color(0xFFB45309), fontSize: 12)) : null,
+          trailing: const Text('تعديل', style: TextStyle(color: C.blue, fontWeight: FontWeight.w700, fontSize: 13)),
+          children: kids,
+        ),
+      ),
+    );
+  }
+
+  Widget _lockedField(String label, String value, VoidCallback onRequest, {String? sub}) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        TextField(
+          controller: TextEditingController(text: value),
+          readOnly: true,
+          textDirection: TextDirection.ltr,
+          decoration: InputDecoration(labelText: label, suffixIcon: const Icon(Icons.lock_outline_rounded, size: 18), helperText: sub),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4), minimumSize: const Size(0, 30), tapTargetSize: MaterialTapTargetSize.shrinkWrap, textStyle: const TextStyle(fontSize: 12)),
+            onPressed: onRequest,
+            icon: const Icon(Icons.edit_note_rounded, size: 16),
+            label: const Text('طلب تغيير'),
+          ),
+        ),
+      ]);
 
   @override
   Widget build(BuildContext context) {
@@ -444,104 +525,117 @@ class _ProfileFormState extends State<ProfileForm> {
       const SizedBox(height: 4),
       const Center(child: Text('صورة شخصية واضحة (تزيد ثقة الزبائن)', style: TextStyle(color: C.mute, fontSize: 12))),
       Center(child: _need(_photo.isEmpty, 'ناقص: أضف صورة شخصية (30% من اكتمال الملف)')),
-      sec('بياناتك'),
-      TextField(
-        controller: _name,
-        readOnly: !reg || widget.fromAccount,
-        textInputAction: TextInputAction.next,
-        decoration: InputDecoration(labelText: 'الاسم الرباعي', helperText: reg && !widget.fromAccount ? 'اسمك الحقيقي كما في الهوية. لا يمكن تغييره بعد التسجيل' : null, suffixIcon: (!reg || widget.fromAccount) ? const Icon(Icons.lock_outline_rounded, size: 18) : null),
-      ),
-      if (!reg || widget.fromAccount)
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton.icon(
-            style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4), minimumSize: const Size(0, 30), tapTargetSize: MaterialTapTargetSize.shrinkWrap, textStyle: const TextStyle(fontSize: 12)),
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => NameChangeScreen(currentName: _name.text))),
-            icon: const Icon(Icons.edit_note_rounded, size: 16),
-            label: const Text('طلب تغيير الاسم'),
-          ),
+      _grp('البيانات الشخصية والأمان', Icons.person_rounded, [
+        TextField(
+          controller: _name,
+          readOnly: !reg || widget.fromAccount,
+          textInputAction: TextInputAction.next,
+          decoration: InputDecoration(labelText: 'الاسم الرباعي', helperText: reg && !widget.fromAccount ? 'اسمك الحقيقي كما في الهوية. لا يمكن تغييره بعد التسجيل' : null, suffixIcon: (!reg || widget.fromAccount) ? const Icon(Icons.lock_outline_rounded, size: 18) : null),
         ),
-      if (reg && (!widget.fromAccount || Store.accountNeedsPhone)) ...[
-        const SizedBox(height: 10),
-        PhoneField(controller: _phone, label: 'رقم الهاتف', autofill: const [AutofillHints.username]),
-      ],
-      const SizedBox(height: 10),
-      PhoneField(controller: _wa, label: 'رقم الواتساب', note: reg ? 'اتركه فارغًا لو هو نفس رقم الهاتف' : null),
-      if (!reg) ...[
-        const SizedBox(height: 10),
-        TextField(controller: _email, keyboardType: TextInputType.emailAddress, textDirection: TextDirection.ltr, decoration: const InputDecoration(labelText: 'البريد الإلكتروني', helperText: 'للرسائل المهمة مثل التهنئة والتوثيق'), onChanged: (_) => setState(() {})),
-        _emailStatus(),
-      ],
-      if (reg && !widget.fromAccount) ...[
-        const SizedBox(height: 10),
-        TextField(controller: _pw, obscureText: true, autofillHints: const [AutofillHints.newPassword], decoration: const InputDecoration(labelText: 'كلمة السر (6 أحرف على الأقل)')),
-      ],
-      sec('تاريخ الميلاد (18 سنة فأكثر) — اكتب عمرك الحقيقي'),
-      Row(children: [
-        Expanded(child: _dd<int>('اليوم', _d, List.generate(31, (i) => i + 1), (v) => '$v', (v) => setState(() => _d = v))),
-        const SizedBox(width: 8),
-        Expanded(flex: 2, child: _dd<int>('الشهر', _m, List.generate(12, (i) => i + 1), (v) => months[v - 1], (v) => setState(() => _m = v))),
-        const SizedBox(width: 8),
-        Expanded(flex: 2, child: _dd<int>('السنة', _y, List.generate(nowY - 1950 + 1, (i) => nowY - i), (v) => '$v', (v) => setState(() => _y = v))),
-      ]),
-      sec('موقعك'),
-      _dd<StateG>('الولاية', _st, Meta.states, (v) => v.name, (v) => setState(() { _st = v; _city = null; })),
-      const SizedBox(height: 10),
-      _dd<City>('المدينة / المنطقة', _city, _st?.cities ?? [], (v) => v.name, (v) => setState(() => _city = v)),
-      if (!reg) Container(
-        margin: const EdgeInsets.only(top: 8),
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(color: const Color(0xFFFFF4D6), borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFFF0C95A))),
-        child: const Row(children: [
-          Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFF9A6B00)),
-          SizedBox(width: 8),
-          Expanded(child: Text('إذا انتقلت لمدينة أخرى قم بتحديث موقعك الحالي', style: TextStyle(fontSize: 12.5, color: Color(0xFF6B4A00)))),
-        ]),
-      ),
-      const SizedBox(height: 10),
-      TextField(controller: _hood, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'الحي')),
-      _need(_hood.text.trim().isEmpty, 'ناقص: اكتب اسم حيّك (15% من اكتمال الملف)'),
-      const SizedBox(height: 8),
-      OutlinedButton.icon(onPressed: _gpsPoint, icon: Icon(_lat == null ? Icons.my_location_rounded : Icons.check_circle_rounded), label: Text(_lat == null ? 'حدّد موقعي الدقيق بالـ GPS (موصى به)' : 'تم حفظ موقعك الدقيق')),
-      sec('خدماتك (حتى 3 خدمات)'),
-      Wrap(spacing: 6, runSpacing: 4, children: [
-        for (final s in Meta.services)
-          FilterChip(
-            label: Text('${s.icon} ${s.name}'),
-            selected: _services.contains(s.id),
-            onSelected: (v) {
-              if (v && !_services.contains(s.id) && _services.length >= 3) return toast(context, 'يمكنك اختيار 3 خدمات كحد أقصى');
-              setState(() => v ? _services.add(s.id) : _services.remove(s.id));
-            },
+        if (!reg || widget.fromAccount)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4), minimumSize: const Size(0, 30), tapTargetSize: MaterialTapTargetSize.shrinkWrap, textStyle: const TextStyle(fontSize: 12)),
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => NameChangeScreen(currentName: _name.text))),
+              icon: const Icon(Icons.edit_note_rounded, size: 16),
+              label: const Text('طلب تغيير الاسم'),
+            ),
           ),
-      ]),
-      _customSection(),
-      sec('نطاق التغطية'),
-      Wrap(spacing: 6, children: [
-        for (final r in const [['5', '5 كم'], ['10', '10 كم'], ['20', '20 كم'], ['all', 'كل المدينة']])
-          ChoiceChip(label: Text(r[1]), selected: _radius == r[0], onSelected: (_) => setState(() => _radius = r[0])),
-      ]),
-      sec('العمل'),
-      TextField(controller: _exp, onChanged: (_) => setState(() {}), keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'سنوات الخبرة')),
-      _need((int.tryParse(_exp.text.trim()) ?? 0) <= 0, 'ناقص: اكتب سنوات خبرتك (سنة على الأقل) (10%)'),
-      const SizedBox(height: 10),
-      Row(children: [
-        Expanded(child: TextField(controller: _price, onChanged: (_) => setState(() {}), keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'أدنى سعر (جنيه)'))),
-        const SizedBox(width: 8),
-        Expanded(child: TextField(controller: _pmax, onChanged: (_) => setState(() {}), keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'أعلى سعر (جنيه)'))),
-      ]),
-      const Padding(padding: EdgeInsets.only(top: 6), child: Text('السعر النهائي يُحدَّد بالاتفاق مع الزبون بعد أن تعرف حجم الخدمة، ويقع بين الأدنى والأعلى. يظهر هذا للزبون في ملفك.', style: TextStyle(color: C.mute, fontSize: 12, height: 1.5))),
-      _need((int.tryParse(_price.text.trim()) ?? 0) <= 0, 'ناقص: اكتب أدنى سعر لخدمتك (10%). ${priceRangeMsg()}'),
-      _need((int.tryParse(_price.text.trim()) ?? 0) > 0 && (int.tryParse(_pmax.text.trim()) ?? 0) < (int.tryParse(_price.text.trim()) ?? 0), 'اكتب أعلى سعر (لا يقل عن الأدنى)'),
-      const SizedBox(height: 10),
-      Row(children: [
-        Expanded(child: OutlinedButton(onPressed: () => _time(true), child: Text('من ${t12(_from)}'))),
-        const SizedBox(width: 8),
-        Expanded(child: OutlinedButton(onPressed: () => _time(false), child: Text('إلى ${t12(_to)}'))),
-      ]),
-      const SizedBox(height: 10),
-      TextField(controller: _bio, onChanged: (_) => setState(() {}), maxLength: 200, maxLines: 3, decoration: const InputDecoration(labelText: 'نبذة عنك وعن شغلك')),
-      _need(_bio.text.trim().length < 20, 'ناقص: اكتب وصفًا لا يقل عن 20 حرفًا (25% من اكتمال الملف)، متبقي ${20 - _bio.text.trim().length} حرفًا'),
+        if (reg && (!widget.fromAccount || Store.accountNeedsPhone)) ...[
+          const SizedBox(height: 10),
+          PhoneField(controller: _phone, label: 'رقم الهاتف', autofill: const [AutofillHints.username]),
+        ],
+        const SizedBox(height: 10),
+        if (reg)
+          PhoneField(controller: _wa, label: 'رقم الواتساب', note: 'اتركه فارغًا لو هو نفس رقم الهاتف')
+        else
+          _lockedField('رقم الواتساب', _wa.text.isEmpty ? '' : '0${_wa.text}', () => Navigator.push(context, MaterialPageRoute(builder: (_) => ContactChangeScreen(kind: 'whatsapp', current: _wa.text.isEmpty ? '' : '0${_wa.text}'))), sub: 'يتغير بطلب وموافقة الإدارة'),
+        if (!reg) ...[
+          const SizedBox(height: 6),
+          _lockedField('البريد الإلكتروني', _savedEmail, () => Navigator.push(context, MaterialPageRoute(builder: (_) => ContactChangeScreen(kind: 'email', current: _savedEmail))), sub: 'يتغير بطلب وموافقة الإدارة'),
+          if (_savedEmail.isNotEmpty) _emailStatus(),
+          const SizedBox(height: 6),
+          OutlinedButton.icon(onPressed: _passwordDialog, icon: const Icon(Icons.lock_reset_rounded, size: 18), label: Text(widget.initial?['has_password'] == true ? 'تغيير كلمة السر' : 'إنشاء كلمة سر')),
+        ],
+        if (reg && !widget.fromAccount) ...[
+          const SizedBox(height: 10),
+          TextField(controller: _pw, obscureText: true, autofillHints: const [AutofillHints.newPassword], decoration: const InputDecoration(labelText: 'كلمة السر (6 أحرف على الأقل)')),
+        ],
+        if (reg) const SizedBox(height: 4),
+        Padding(padding: const EdgeInsets.only(top: 14, bottom: 8), child: Text('تاريخ الميلاد (18 سنة فأكثر) — اكتب عمرك الحقيقي', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: C.navy))),
+        Row(children: [
+          Expanded(child: _dd<int>('اليوم', _d, List.generate(31, (i) => i + 1), (v) => '$v', (v) => setState(() => _d = v))),
+          const SizedBox(width: 8),
+          Expanded(flex: 2, child: _dd<int>('الشهر', _m, List.generate(12, (i) => i + 1), (v) => months[v - 1], (v) => setState(() => _m = v))),
+          const SizedBox(width: 8),
+          Expanded(flex: 2, child: _dd<int>('السنة', _y, List.generate(nowY - 1950 + 1, (i) => nowY - i), (v) => '$v', (v) => setState(() => _y = v))),
+        ]),
+      ], warn: _d == null || _m == null || _y == null),
+      _grp('الموقع', Icons.place_rounded, [
+        _dd<StateG>('الولاية', _st, Meta.states, (v) => v.name, (v) => setState(() { _st = v; _city = null; })),
+        const SizedBox(height: 10),
+        _dd<City>('المدينة / المنطقة', _city, _st?.cities ?? [], (v) => v.name, (v) => setState(() => _city = v)),
+        if (!reg) Container(
+          margin: const EdgeInsets.only(top: 8),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(color: const Color(0xFFFFF4D6), borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFFF0C95A))),
+          child: const Row(children: [
+            Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFF9A6B00)),
+            SizedBox(width: 8),
+            Expanded(child: Text('إذا انتقلت لمدينة أخرى قم بتحديث موقعك الحالي', style: TextStyle(fontSize: 12.5, color: Color(0xFF6B4A00)))),
+          ]),
+        ),
+        const SizedBox(height: 10),
+        TextField(controller: _hood, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'الحي')),
+        _need(_hood.text.trim().isEmpty, 'ناقص: اكتب اسم حيّك (15% من اكتمال الملف)'),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(onPressed: _gpsPoint, icon: Icon(_lat == null ? Icons.my_location_rounded : Icons.check_circle_rounded), label: Text(_lat == null ? 'حدّد موقعي الدقيق بالـ GPS (موصى به)' : 'تم حفظ موقعك الدقيق')),
+      ], warn: _city == null || _hood.text.trim().isEmpty),
+      _grp('الخدمات والتغطية', Icons.handyman_rounded, [
+        if (reg) const SizedBox(height: 0),
+        Wrap(spacing: 6, runSpacing: 4, children: [
+          for (final s in Meta.services)
+            FilterChip(
+              label: Text('${s.icon} ${s.name}'),
+              selected: _services.contains(s.id),
+              onSelected: (v) {
+                if (v && !_services.contains(s.id) && _services.length >= 3) return toast(context, 'يمكنك اختيار 3 خدمات كحد أقصى');
+                setState(() => v ? _services.add(s.id) : _services.remove(s.id));
+              },
+            ),
+        ]),
+        const Padding(padding: EdgeInsets.only(top: 6), child: Text('حتى 3 خدمات', style: TextStyle(color: C.mute, fontSize: 12))),
+        _customSection(),
+        const Padding(padding: EdgeInsets.only(top: 14, bottom: 8), child: Text('نطاق التغطية', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: C.navy))),
+        Wrap(spacing: 6, children: [
+          for (final r in const [['5', '5 كم'], ['10', '10 كم'], ['20', '20 كم'], ['all', 'كل المدينة']])
+            ChoiceChip(label: Text(r[1]), selected: _radius == r[0], onSelected: (_) => setState(() => _radius = r[0])),
+        ]),
+      ], warn: _services.isEmpty),
+      _grp('العمل والأسعار', Icons.payments_rounded, [
+        TextField(controller: _exp, onChanged: (_) => setState(() {}), keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'سنوات الخبرة')),
+        _need((int.tryParse(_exp.text.trim()) ?? 0) <= 0, 'ناقص: اكتب سنوات خبرتك (سنة على الأقل) (10%)'),
+        const SizedBox(height: 10),
+        Row(children: [
+          Expanded(child: TextField(controller: _price, onChanged: (_) => setState(() {}), keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'أدنى سعر (جنيه)'))),
+          const SizedBox(width: 8),
+          Expanded(child: TextField(controller: _pmax, onChanged: (_) => setState(() {}), keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'أعلى سعر (جنيه)'))),
+        ]),
+        const Padding(padding: EdgeInsets.only(top: 6), child: Text('السعر النهائي يُحدَّد بالاتفاق مع الزبون بعد أن تعرف حجم الخدمة، ويقع بين الأدنى والأعلى. يظهر هذا للزبون في ملفك.', style: TextStyle(color: C.mute, fontSize: 12, height: 1.5))),
+        _need((int.tryParse(_price.text.trim()) ?? 0) <= 0, 'ناقص: اكتب أدنى سعر لخدمتك (10%). ${priceRangeMsg()}'),
+        _need((int.tryParse(_price.text.trim()) ?? 0) > 0 && (int.tryParse(_pmax.text.trim()) ?? 0) < (int.tryParse(_price.text.trim()) ?? 0), 'اكتب أعلى سعر (لا يقل عن الأدنى)'),
+        const SizedBox(height: 10),
+        Row(children: [
+          Expanded(child: OutlinedButton(onPressed: () => _time(true), child: Text('من ${t12(_from)}'))),
+          const SizedBox(width: 8),
+          Expanded(child: OutlinedButton(onPressed: () => _time(false), child: Text('إلى ${t12(_to)}'))),
+        ]),
+      ], warn: (int.tryParse(_exp.text.trim()) ?? 0) <= 0 || (int.tryParse(_price.text.trim()) ?? 0) <= 0),
+      _grp('النبذة', Icons.notes_rounded, [
+        TextField(controller: _bio, onChanged: (_) => setState(() {}), maxLength: 200, maxLines: 3, decoration: const InputDecoration(labelText: 'نبذة عنك وعن شغلك')),
+        _need(_bio.text.trim().length < 20, 'ناقص: اكتب وصفًا لا يقل عن 20 حرفًا (25% من اكتمال الملف)، متبقي ${20 - _bio.text.trim().length} حرفًا'),
+      ], warn: _bio.text.trim().length < 20),
       if (reg) ...[
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Checkbox(value: _ok18, onChanged: (v) => setState(() => _ok18 = v ?? false)),
