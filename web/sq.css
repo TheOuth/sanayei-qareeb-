@@ -233,3 +233,5 @@ button.dk{cursor:pointer}.dk.on{background:#fff;color:var(--navy)}
 .dtabs button.on{background:var(--blue);color:#fff}.dtabs em{font-style:normal;background:rgba(0,0,0,.14);border-radius:9px;padding:0 6px;font-size:11.5px}.dtabs .on em{background:rgba(255,255,255,.3)}
 
 @media (min-width:760px){.hg .hi{aspect-ratio:1.1}}
+
+#navbar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--blue,#2B8CF0);z-index:999;animation:navgo 3.5s cubic-bezier(.1,.7,.2,1) forwards}@keyframes navgo{to{width:92%}}#view.navwait{opacity:.6;transition:opacity .15s;pointer-events:none}[data-go]:active,.btn:active,.chip:active,.st:active{transform:scale(.97)}[data-go],button,a{touch-action:manipulation}.btn.busy{opacity:.6;pointer-events:none}.tapped{opacity:.7}
