@@ -22,6 +22,7 @@ class Push with WidgetsBindingObserver {
     if (s == AppLifecycleState.resumed) {
       refreshStatus();
       Store.refreshReqBadge();
+      reRegister();
     }
   }
 
@@ -45,6 +46,23 @@ class Push with WidgetsBindingObserver {
     } catch (_) {
       await AppSettings.openAppSettings(type: AppSettingsType.notification);
     }
+  }
+
+  /// عند العودة للتطبيق: نعيد ربط الجهاز واشتراك «all» (قد يكون الخادم حذف الرمز أو انتهى الاشتراك)
+  static DateTime _lastRe = DateTime.fromMillisecondsSinceEpoch(0);
+  static Future<void> reRegister() async {
+    if (!_ready || DateTime.now().difference(_lastRe).inMinutes < 10) return;
+    _lastRe = DateTime.now();
+    try {
+      final m = FirebaseMessaging.instance;
+      await m.subscribeToTopic('all');
+      final t = await m.getToken();
+      if (t != null) _fcm = t;
+    } catch (_) {}
+    _registered = '';
+    _regClient = '';
+    await sync();
+    await syncClient();
   }
 
   static bool _ready = false;

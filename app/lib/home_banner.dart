@@ -59,7 +59,7 @@ class _HomeBannerState extends State<HomeBanner> {
 
   Future<void> _load() async {
     try {
-      final r = await Api.rpc('list_banners');
+      final r = await Api.rpc('list_banners', {'p_for': 'app'});
       if (r is List) {
         await Store.cachePut('banners', r);
         if (mounted) setState(() => _set(r));

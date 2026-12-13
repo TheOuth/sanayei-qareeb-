@@ -222,7 +222,7 @@
     var ri = S.reqInfo, body = '<div class="dr-cap">التصفح</div>' + ditem('home', 'home', 'الرئيسية') + ditem('requests', 'clock', 'طلباتي', { badge: ri[1] > 0 ? ri[1] : 0 });
     if (!S.hasAccount) body += '<div class="dr-cap">حسابي</div>' + ditem('login', 'login', 'تسجيل الدخول');
     body += '<div class="dr-cap">أنا مقدم خدمة</div>' + (S.loggedIn ? ditem('dash', 'briefcase', 'لوحة الخدمات') + ditem('me', 'user', 'ملفي') : ditem('register', 'userPlus', S.aid ? 'التسجيل كمقدم خدمة' : 'إنشاء حساب', { sub: 'اعرض خدمتك حسب المهارات العندك' }));
-    body += '<div class="dr-cap">المساعدة</div>' + ditem('about', 'info', 'عن التطبيق والدعم') + ditem('report', 'flag', 'الإبلاغ عن مشكلة') + ditem('update', 'download', 'تحديث التطبيق') + playItem() + socials() + doneCounter();
+    body += '<div class="dr-cap">المساعدة</div>' + ditem('about', 'info', 'عن التطبيق والدعم') + ditem('report', 'flag', 'الإبلاغ عن مشكلة') + ditem('update', 'download', 'تحميل التطبيق') + socials() + doneCounter();
     var th = lsGet('sq_theme') === 'dark' ? 'dark' : 'light', gOn = lsGet('sq_guide') !== 'off';
     body += '<div class="dr-cap">الإعدادات</div><div class="dr-set"><div class="dr-seg">' + [['light', 'عادي'], ['dark', 'ليلي']].map(function (x) { return '<button type="button" data-th="' + x[0] + '" class="' + (th === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><button type="button" class="dr-sw' + (gOn ? ' on' : '') + '" data-rb="1" role="switch" aria-checked="' + gOn + '"><span>🤖 الروبوت المساعد العائم</span><i class="tg"></i></button></div>';
     var foot = S.hasAccount ? '<div class="dr-foot"><button type="button" class="dr-i out" data-dk="logout">' + U.icon('logout', 20, '#D64545') + '<b>تسجيل الخروج</b></button></div>' : '';

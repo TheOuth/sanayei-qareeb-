@@ -1163,8 +1163,8 @@
       '<button class="btn primary" id="p_save" style="width:100%">حفظ حدود الأسعار</button></div>' +
       '<div class="card"><b>البنر الإعلاني في الرئيسية</b><p class="note">صور بلا نص تظهر تحت الشريط الأزرق في الصفحة الرئيسية (التطبيق والموقع) وتتحرك تلقائيًا، وللمستخدم أزرار يمين ويسار. المقاس المطلوب <b>1200×400</b> (نسبة 3:1) وتُقصّ تلقائيًا. حتى 8 صور.</p>' +
       '<label class="chk"><input type="checkbox" id="bn_on"' + (bn.on ? ' checked' : '') + '> إظهار البنر للمستخدمين</label>' +
-      '<div id="bn_list">' + (bn.items || []).map(function (b) { return '<div class="kv" style="gap:10px"><img src="' + esc(b.img) + '" alt="" style="width:150px;height:50px;object-fit:cover;border-radius:8px;flex:none"><input type="url" dir="ltr" placeholder="https://… رابط البنر (اختياري)" value="' + esc(b.url || '') + '" data-bu="' + esc(b.id) + '" style="flex:1;min-width:0"><button class="btn" data-bs="' + esc(b.id) + '" style="width:auto;padding:0 12px">حفظ الرابط</button><button class="btn danger" data-bd="' + esc(b.id) + '" style="width:auto;padding:0 14px">حذف</button></div>'; }).join('') + ((bn.items || []).length ? '' : '<p class="note">لا توجد صور بعد.</p>') + '</div>' +
-      '<label class="field"><span>رابط البنر الجديد (اختياري، يبدأ بـ https)</span><input type="url" dir="ltr" id="bn_url" placeholder="https://example.com"></label><label class="field"><span>إضافة صورة جديدة</span><input type="file" id="bn_file" accept="image/*"></label><div id="bn_msg" class="note"></div></div>' +
+      '<div id="bn_list">' + (bn.items || []).map(function (b) { return '<div class="kv" style="gap:10px;flex-wrap:wrap"><img src="' + esc(b.img) + '" alt="" style="width:150px;height:50px;object-fit:cover;border-radius:8px;flex:none"><input type="url" dir="ltr" placeholder="https://… رابط البنر (اختياري)" value="' + esc(b.url || '') + '" data-bu="' + esc(b.id) + '" style="flex:1;min-width:0"><button class="btn" data-bs="' + esc(b.id) + '" style="width:auto;padding:0 12px">حفظ الرابط</button><button class="btn danger" data-bd="' + esc(b.id) + '" style="width:auto;padding:0 14px">حذف</button><span style="flex-basis:100%;display:flex;gap:16px;align-items:center;font-size:13px">يظهر في:<label class="chk" style="margin:0"><input type="checkbox" data-bta="' + esc(b.id) + '"' + (b.target !== 'web' ? ' checked' : '') + '> التطبيق</label><label class="chk" style="margin:0"><input type="checkbox" data-btw="' + esc(b.id) + '"' + (b.target !== 'app' ? ' checked' : '') + '> الموقع</label></span></div>'; }).join('') + ((bn.items || []).length ? '' : '<p class="note">لا توجد صور بعد.</p>') + '</div>' +
+      '<div style="display:flex;gap:16px;align-items:center;margin:8px 0">يظهر في:<label class="chk" style="margin:0"><input type="checkbox" id="bn_ta" checked> التطبيق</label><label class="chk" style="margin:0"><input type="checkbox" id="bn_tw" checked> الموقع</label></div><label class="field"><span>رابط البنر الجديد (اختياري، يبدأ بـ https)</span><input type="url" dir="ltr" id="bn_url" placeholder="https://example.com"></label><label class="field"><span>إضافة صورة جديدة</span><input type="file" id="bn_file" accept="image/*"></label><div id="bn_msg" class="note"></div></div>' +
       '<div class="card"><b>إخفاء الخدمات الفارغة</b><p class="note">عند التفعيل لا تظهر للزبائن (في التطبيق والموقع) الخدمات التي ليس فيها أي مقدم خدمة معتمد بعد. تبقى متاحة لمقدمي الخدمة عند التسجيل، وتظهر تلقائيًا حين ينضم أول مقدم خدمة.</p><label class="chk"><input type="checkbox" id="he_on"' + (hideEmpty ? ' checked' : '') + '> إخفاء الخدمات التي بلا مقدمي خدمة</label><button class="btn primary" id="he_save" style="width:100%">حفظ</button></div>' +
       '<div class="card"><b>الولايات المتاحة</b><p class="note">أزل العلامة عن الولاية غير الآمنة؛ تظهر في التطبيق «غير متاحة حاليًا» ولا يظهر مقدم خدمةتها للزبائن ولا يُقبل الطلب منها.</p><div id="st_box">' +
       SQ.COUNTRY.states.map(function (s) { return '<label class="kv" style="cursor:pointer"><span>' + esc(s.name) + '</span><input type="checkbox" data-st="' + esc(s.id) + '"' + (closedSet.indexOf(s.id) < 0 ? ' checked' : '') + ' style="width:22px;height:22px"></label>'; }).join('') + '</div>' +
@@ -1176,14 +1176,13 @@
       '<label class="field"><span>معرّف وحدة الإعلان (أرقام)</span><input id="ad_s" class="ltr" inputmode="numeric" maxlength="20" value="' + esc(ads.slot || '') + '"></label>' +
       '<label class="chk"><input type="checkbox" id="ad_on"' + (ads.on ? ' checked' : '') + '> إظهار الإعلانات في الموقع</label>' +
       '<button class="btn primary mt" id="ad_save" style="width:100%">حفظ الإعلانات</button></div>' +
-      '<div class="card"><b>تنزيل التطبيق من المتجر</b><p class="note">تظهر في الموقع نافذة صغيرة (زر Google Play ورمز QR لمن يتصفح من الحاسوب) وعنصر «حمّل التطبيق» في القائمة. ضع رابط التطبيق بعد نشره في المتجر. لا يُرفع أي ملف من هنا.</p><label class="field"><span>رابط التطبيق في Google Play</span><input id="sp_url" class="ltr" maxlength="300" placeholder="https://play.google.com/store/apps/details?id=..." value="' + esc(cfg.admin_play_url || '') + '"></label><label class="chk"><input type="checkbox" id="sp_on"' + (cfg.admin_show_play ? ' checked' : '') + '> إظهار نافذة التنزيل في الموقع</label><button class="btn primary" id="sp_save" style="width:100%">حفظ</button></div>' +
+      '<div class="card"><b>روابط تحميل التطبيق (المتاجر)</b><p class="note">تظهر في صفحة «تحميل التطبيق» بالموقع (من القائمة وأسفل الصفحة). كل خيار غير مفعّل يظهر للزوار «غير متاح حالياً». لا يُرفع أي ملف من هنا.</p><label class="field"><span>رابط التطبيق في Google Play</span><input id="sp_url" class="ltr" maxlength="300" placeholder="https://play.google.com/store/apps/details?id=..." value="' + esc(cfg.admin_play_url || '') + '"></label><label class="chk"><input type="checkbox" id="sp_on"' + (cfg.admin_show_play ? ' checked' : '') + '> إتاحة التحميل من Google Play</label><label class="field"><span>رابط التطبيق في App Store (آيفون)</span><input id="ip_url" class="ltr" maxlength="300" placeholder="https://apps.apple.com/app/..." value="' + esc(cfg.admin_ios_url || '') + '"></label><label class="chk"><input type="checkbox" id="ip_on"' + (cfg.admin_show_ios ? ' checked' : '') + '> إتاحة التحميل من App Store</label><button class="btn primary" id="sp_save" style="width:100%">حفظ</button></div>' +
       '<div class="card"><b>تحديث التطبيق</b><p class="note">رقم النسخة يظهر في صفحة «عن التطبيق». «الحد الأدنى» أي نسخة أقل منه تُمنع من العمل حتى تتحدث (استخدمه للتحديثات الحرجة فقط). «الأحدث» يعرض تنبيهًا يمكن تجاوزه.</p><div class="row2"><label class="field"><span>الحد الأدنى الإجباري</span><input id="u_min" class="ltr" inputmode="numeric" value="' + esc(String(cfg.min_build || 0)) + '"></label><label class="field"><span>أحدث نسخة</span><input id="u_last" class="ltr" inputmode="numeric" value="' + esc(String(cfg.latest_build || 0)) + '"></label></div><label class="field"><span>رابط التحديث (https)</span><input id="u_url" class="ltr" value="' + esc(cfg.update_url || '') + '" placeholder="https://github.com/TheOuth/sanayei-qareeb-/releases/latest/download/sanayei-qareeb-native.apk"></label><label class="field"><span>رسالة للمستخدم (اختياري)</span><input id="u_msg" maxlength="300" value="' + esc(cfg.update_msg || '') + '"></label><button class="btn primary" id="u_save" style="width:100%">حفظ إعدادات التحديث</button></div>' +
       '<div class="card"><b>ملف التطبيق على الموقع (APK)</b><p class="note">يظهر في صفحة «تحديث التطبيق» بالموقع وفي رسالة التحديث الإجبارية. ارفع ملف التطبيق من هنا مباشرة، أو ضع رابطًا جاهزًا. إن لم يكن الخيار جاهزًا (مثل متجر Google قبل النشر) أوقفه فيظهر «غير متاح حالياً».</p>' +
       '<div class="kv"><span>الملف الحالي</span><b class="ltr" style="word-break:break-all;font-size:12px">' + esc(cfg.admin_apk_url || 'لا يوجد') + '</b></div>' +
       '<label class="field"><span>رفع ملف جديد (.apk)</span><input type="file" id="apk_file" accept=".apk,application/vnd.android.package-archive"></label><div id="apk_pct" class="note" style="display:none"></div>' +
       '<label class="field"><span>أو رابط مباشر للملف</span><input id="apk_url" class="ltr" maxlength="300" value="' + esc(cfg.admin_apk_url || '') + '" placeholder="https://..."></label>' +
       '<label class="chk"><input type="checkbox" id="apk_on"' + (cfg.admin_apk_on ? ' checked' : '') + '> إتاحة التحميل من الموقع</label>' +
-      '<label class="chk"><input type="checkbox" id="pl_on"' + (cfg.admin_show_play ? ' checked' : '') + '> إتاحة التحديث من متجر Google (يلزم رابط المتجر في البطاقة أعلاه)</label>' +
       '<button class="btn primary" id="apk_save" style="width:100%">حفظ خيارات التحديث</button></div>' +
 '<div class="card"><b>إشعار لجميع مقدمي الخدمة</b><p class="note">يصل إلى جرس الرسائل في تطبيق كل مقدم خدمة (تحديث جديد، تنبيه، إعلان). يمكنك إضافة أزرار روابط تُفتح بالضغط مباشرة.</p><label class="field"><span>العنوان</span><input id="bc_t" maxlength="100"></label><label class="field"><span>النص (بدون روابط)</span><textarea id="bc_b" rows="3" maxlength="500"></textarea></label>' +
       '<b style="display:block;margin:8px 0 4px">أزرار الروابط (اختياري)</b>' +
@@ -1198,6 +1197,12 @@
       '<div class="card"><b>روابط</b><div class="kv"><span>التطبيق</span><a href="' + esc(appUrl()) + '" target="_blank" rel="noopener">فتح</a></div><div class="kv"><span>سياسة الخصوصية</span><a href="' + esc(appUrl()) + 'privacy-policy.html" target="_blank" rel="noopener">فتح</a></div></div></div>');
     function baseCfg() { return { support_whatsapp: cfg.support_whatsapp || '', support_email: cfg.support_email || '', commission_pct: cfg.commission_pct || 0, commission_fixed: cfg.commission_fixed || 0 }; }
     on('bn_on', 'change', async function () { try { await db.adminSetBannerOn(code, document.getElementById('bn_on').checked); toast('تم'); } catch (e) { fail(e); } });
+    on('bn_list', 'change', async function (e) {
+      var c = e.target.closest('[data-bta],[data-btw]'); if (!c) return; var id = c.getAttribute('data-bta') || c.getAttribute('data-btw');
+      var a = document.querySelector('[data-bta="' + id + '"]'), w = document.querySelector('[data-btw="' + id + '"]');
+      if (!a.checked && !w.checked) { c.checked = true; return toast('اختر التطبيق أو الموقع أو الاثنين معًا'); }
+      try { await db.adminSetBannerTarget(code, id, a.checked && w.checked ? 'both' : a.checked ? 'app' : 'web'); toast('تم الحفظ'); } catch (er) { c.checked = !c.checked; fail(er); }
+    });
     on('bn_list', 'click', async function (e) { var sv = e.target.closest('[data-bs]'); if (sv) { var id = sv.getAttribute('data-bs'), inp = document.querySelector('[data-bu="' + id + '"]'), v = inp.value.trim(); if (v && !/^https:\/\/\S+$/i.test(v)) return toast('الرابط يجب أن يبدأ بـ https://'); try { await db.adminSetBannerUrl(code, id, v); toast('تم حفظ الرابط'); } catch (er) { fail(er); } return; } var b = e.target.closest('[data-bd]'); if (!b || !confirm('حذف هذه الصورة؟')) return; try { await db.adminDeleteBanner(code, b.getAttribute('data-bd')); toast('تم الحذف'); viewSettings(); } catch (er) { fail(er); } });
     on('bn_file', 'change', function (e) {
       var f = e.target.files && e.target.files[0]; if (!f) return; var msg = document.getElementById('bn_msg'); msg.textContent = 'جارٍ الرفع…';
@@ -1210,7 +1215,8 @@
           var r = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * r, h = im.naturalHeight * r; g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
           var q = 0.82, d = cv.toDataURL('image/jpeg', q); while (d.length > 540000 && q > 0.3) { q -= 0.1; d = cv.toDataURL('image/jpeg', q); }
           var bu = document.getElementById('bn_url').value.trim(); if (bu && !/^https:\/\/\S+$/i.test(bu)) { msg.textContent = ''; return toast('الرابط يجب أن يبدأ بـ https://'); }
-          await db.adminAddBanner(code, d, bu); toast('تمت الإضافة'); viewSettings();
+          var ta = document.getElementById('bn_ta').checked, tw = document.getElementById('bn_tw').checked; if (!ta && !tw) { msg.textContent = ''; return toast('اختر التطبيق أو الموقع أو الاثنين معًا'); }
+          await db.adminAddBanner(code, d, bu, ta && tw ? 'both' : ta ? 'app' : 'web'); toast('تمت الإضافة'); viewSettings();
         } catch (er) { msg.textContent = ''; fail(er); }
       };
       im.src = url;
@@ -1273,10 +1279,9 @@
       try { var u = await db.adminApkUpload(code, f, function (n) { pc.textContent = 'جاري الرفع... ' + n + '%'; }); document.getElementById('apk_url').value = u; pc.textContent = 'تم الرفع ✓ اضغط «حفظ خيارات التحديث» لاعتماده'; } catch (e) { pc.textContent = 'تعذر الرفع: ' + (e && e.message || ''); }
     });
     on('apk_save', 'click', async function () {
-      var u = document.getElementById('apk_url').value.trim(), on_ = document.getElementById('apk_on').checked, pl = document.getElementById('pl_on').checked;
+      var u = document.getElementById('apk_url').value.trim(), on_ = document.getElementById('apk_on').checked;
       if (on_ && !u) return toast('ارفع الملف أو ضع الرابط أولًا');
-      if (pl && !/^https:\/\/play\.google\.com\//.test(cfg.admin_play_url || '')) return toast('ضع رابط Google Play وسجّله أولًا في بطاقة المتجر');
-      try { await db.adminSaveUpdateSettings(code, { apk_url: u, apk_on: on_ }); await db.adminSaveStoreSettings(code, { show_play: pl }); toast('تم الحفظ'); viewSettings(); } catch (e) { fail(e); }
+      try { await db.adminSaveUpdateSettings(code, { apk_url: u, apk_on: on_ }); toast('تم الحفظ'); viewSettings(); } catch (e) { fail(e); }
     });
     on('c_save', 'click', async function () {
       try { await db.adminSaveSettings(code, { support_whatsapp: document.getElementById('c_wa').value.replace(/\D/g, ''), support_email: document.getElementById('c_em').value.trim(), commission_pct: document.getElementById('c_pc').value, commission_fixed: document.getElementById('c_fx').value }); toast('تم الحفظ'); viewSettings(); } catch (e) { fail(e); }
@@ -1302,10 +1307,12 @@
       try { await db.adminSaveAds(code, { client: c, slot: s, on: o }); toast(o ? 'الإعلانات ظاهرة الآن في الموقع' : 'تم الحفظ والإعلانات مخفية'); viewSettings(); } catch (e) { fail(e); }
     });
     on('sp_save', 'click', async function () {
-      var u = document.getElementById('sp_url').value.trim(), on_ = document.getElementById('sp_on').checked;
-      if (u && !/^https:\/\/play\.google\.com\//i.test(u)) return toast('الرابط يجب أن يبدأ بـ https://play.google.com/');
-      if (on_ && !u) return toast('ضع رابط التطبيق أولًا');
-      try { await db.adminSaveStoreSettings(code, { play_url: u, show_play: on_ }); toast(on_ ? 'النافذة ظاهرة الآن في الموقع' : 'تم الحفظ والنافذة مخفية'); viewSettings(); } catch (e) { fail(e); }
+      var u = document.getElementById('sp_url').value.trim(), on_ = document.getElementById('sp_on').checked, iu = document.getElementById('ip_url').value.trim(), ion = document.getElementById('ip_on').checked;
+      if (u && !/^https:\/\/play\.google\.com\//i.test(u)) return toast('رابط Google Play يجب أن يبدأ بـ https://play.google.com/');
+      if (iu && !/^https:\/\/(apps|itunes)\.apple\.com\//i.test(iu)) return toast('رابط App Store يجب أن يبدأ بـ https://apps.apple.com/');
+      if (on_ && !u) return toast('ضع رابط Google Play أولًا');
+      if (ion && !iu) return toast('ضع رابط App Store أولًا');
+      try { await db.adminSaveStoreSettings(code, { play_url: u, show_play: on_, ios_url: iu, show_ios: ion }); toast('تم الحفظ'); viewSettings(); } catch (e) { fail(e); }
     });
     on('u_save', 'click', async function () {
       var mn = +document.getElementById('u_min').value || 0, lt = +document.getElementById('u_last').value || 0;

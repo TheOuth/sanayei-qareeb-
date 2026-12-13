@@ -154,6 +154,8 @@ class _ProviderScreenState extends State<ProviderScreen> {
       );
       if (go != true || !mounted) return;
     }
+    if (!mounted) return;
+    if (!await showSafetyConfirm(context, provider: false, ok: 'فهمت، أرسل الطلب') || !mounted) return;
     setState(() => _sending = true);
     try {
       final l = Store.loc;

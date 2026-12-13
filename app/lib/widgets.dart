@@ -728,6 +728,40 @@ class _PhoneBodyFormatter extends TextInputFormatter {
 }
 
 /// تنبيه السلامة المالية في قسم الطلبات
+const kSafeClient = ['لا تحوّل أي مبلغ مالي قبل اكتمال الخدمة بالكامل واستلامها.', 'الدفع والتسليم يتمّان وجهًا لوجه بعد التأكد من إنجاز الخدمة.'];
+const kSafeProvider = ['لا تشترِ أي شيء على حسابك الخاص (مواد أو أدوات) قبل الاتفاق مع الزبون وسداد ثمنها.', 'لا تنفّذ خدمات في مناطق غير آمنة أو أماكن مشبوهة.', 'اذهب لتنفيذ الخدمات في أوقات آمنة، وحافظ على نفسك.'];
+const kSafeFoot = 'التطبيق غير مسؤول عن أي تصرفات أو معاملات تتم خارج هذه التعليمات.';
+
+/// تنبيه واضح قبل طلب الخدمة (للزبون) وقبل قبول الطلب (لمقدم الخدمة). يرجع true عند الموافقة.
+Future<bool> showSafetyConfirm(BuildContext context, {required bool provider, required String ok}) async {
+  final items = provider ? kSafeProvider : kSafeClient;
+  final r = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      icon: const Icon(Icons.shield_outlined, color: Color(0xFFB7791F), size: 38),
+      title: Text(provider ? 'تنبيه مهم قبل قبول الطلب' : 'تنبيه مهم قبل طلب الخدمة', textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+      content: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final t in items) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('• $t', style: const TextStyle(height: 1.7, fontWeight: FontWeight.w600))),
+          const SizedBox(height: 4),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(color: const Color(0xFFFFF4D6), borderRadius: BorderRadius.circular(12)),
+            child: const Text(kSafeFoot, style: TextStyle(color: Color(0xFF6B4A00), height: 1.7, fontSize: 13, fontWeight: FontWeight.w700)),
+          ),
+        ]),
+      ),
+      actionsAlignment: MainAxisAlignment.center,
+      actionsOverflowAlignment: OverflowBarAlignment.center,
+      actions: [
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(ok)),
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+      ],
+    ),
+  );
+  return r == true;
+}
+
 class SafetyNote extends StatefulWidget {
   final bool provider;
   const SafetyNote({super.key, this.provider = false});
@@ -759,9 +793,7 @@ class _SafetyNoteState extends State<SafetyNote> {
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
               child: Text(
-                widget.provider
-                    ? '• لا تطلب أي مبلغ مقدّمًا.\n• لا تشترِ مواد أو أدوات للخدمة على حسابك قبل الاتفاق مع الزبون وسداد ثمنها.\n• التسليم والدفع يتمّان وجهًا لوجه بعد إنهاء الخدمة.\n• التطبيق غير مسؤول عن أي مشتريات أو تحويلات تتم خارج ذلك.'
-                    : '• لا تحوّل أي مبلغ ولا تدفع قبل أن تنتهي الخدمة وتستلمها.\n• تسليم الخدمة ودفع المال يتمّان وجهًا لوجه.\n• التطبيق غير مسؤول عن أي تعامل مالي يتم خارج ذلك.',
+                '${(widget.provider ? kSafeProvider : kSafeClient).map((e) => '• $e').join('\n')}\n• $kSafeFoot',
                 style: const TextStyle(color: Color(0xFF6B4A00), height: 1.6, fontSize: 13),
               ),
             ),

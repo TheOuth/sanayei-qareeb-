@@ -226,10 +226,24 @@
     return label ? '<span class="rr-l">' + ring + '<span><b>سرعة الرد</b><small>ردّ خلال 15 دقيقة على ' + pct + '% من الطلبات</small></span></span>' : ring;
   };
   U.replyRing = U.reply;
+  var SAFE_C = ['لا تحوّل أي مبلغ مالي قبل اكتمال الخدمة بالكامل واستلامها.', 'الدفع والتسليم يتمّان وجهًا لوجه بعد التأكد من إنجاز الخدمة.'];
+  var SAFE_P = ['لا تشترِ أي شيء على حسابك الخاص (مواد أو أدوات) قبل الاتفاق مع الزبون وسداد ثمنها.', 'لا تنفّذ خدمات في مناطق غير آمنة أو أماكن مشبوهة.', 'اذهب لتنفيذ الخدمات في أوقات آمنة، وحافظ على نفسك.'];
+  var SAFE_F = 'التطبيق غير مسؤول عن أي تصرفات أو معاملات تتم خارج هذه التعليمات.';
   U.safetyNote = function (provider) {
-    var txt = provider ? '• لا تطلب أي مبلغ مقدّمًا.\n• لا تشترِ مواد أو أدوات للخدمة على حسابك قبل الاتفاق مع الزبون وسداد ثمنها.\n• التسليم والدفع يتمّان وجهًا لوجه بعد إنهاء الخدمة.\n• التطبيق غير مسؤول عن أي مشتريات أو تحويلات تتم خارج ذلك.'
-      : '• لا تحوّل أي مبلغ ولا تدفع قبل أن تنتهي الخدمة وتستلمها.\n• تسليم الخدمة ودفع المال يتمّان وجهًا لوجه.\n• التطبيق غير مسؤول عن أي تعامل مالي يتم خارج ذلك.';
+    var txt = (provider ? SAFE_P : SAFE_C).map(function (x) { return '• ' + x; }).join('\n') + '\n• ' + SAFE_F;
     return '<div class="sn"><button type="button" class="sn-h" data-sn>' + U.icon('shield', 18, '#9A6B00') + '<span class="grow">حافظ على حقك</span><span class="sn-c">' + U.icon('chevD', 20, '#9A6B00') + '</span></button><div class="sn-b">' + esc(txt) + '</div></div>';
+  };
+  /* تنبيه واضح قبل طلب الخدمة (للزبون) وقبل قبول الطلب (لمقدم الخدمة): يرجع Promise بقيمة true عند الموافقة */
+  U.safetyConfirm = function (provider, okLabel) {
+    return new Promise(function (res) {
+      var done = false; function fin(v) { if (!done) { done = true; res(v); } }
+      U.dialog({
+        body: '<div style="text-align:center">' + U.icon('shield', 38, '#B7791F') + '</div><h3 style="text-align:center;margin:8px 0 10px">' + (provider ? 'تنبيه مهم قبل قبول الطلب' : 'تنبيه مهم قبل طلب الخدمة') + '</h3>' +
+          '<ul class="sfl">' + (provider ? SAFE_P : SAFE_C).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p class="sff">' + esc(SAFE_F) + '</p>',
+        onClose: function () { fin(false); },
+        actions: [{ label: okLabel, primary: true, cb: function () { fin(true); } }, { label: 'إلغاء', cb: function () { fin(false); } }]
+      });
+    });
   };
   U.on(document, 'click', '[data-sn]', function (e, el) { el.parentNode.classList.toggle('open'); });
   U.spamTip = function () { return '<div class="spamtip">' + U.icon('info', 18, '#B7791F') + '<span>إذا لم تصلك الرسالة، افتح بريدك وراجع مجلد الرسائل غير المرغوب فيها (Spam).</span></div>'; };
