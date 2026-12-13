@@ -9,6 +9,7 @@
   U.icons.gpsFix = U.icons.gpsFix || '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/>';
 
   U.css('pf',
+    '.gal-i{display:flex;gap:8px;align-items:center;margin-bottom:8px}.gal-i img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none}.gal-i input{width:100%}.gal-i .mini{flex:none}' +
     '.pf-acc{background:#fff;border:1px solid var(--hair);border-radius:16px;margin-top:10px;overflow:hidden}.pf-acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:13px 14px;font-weight:800;font-size:14.5px}.pf-acc>summary::-webkit-details-marker{display:none}.pf-acc>summary::after{content:"تعديل";margin-inline-start:auto;color:#2B8CF0;font-size:13px;font-weight:700}.pf-acc[open]>summary::after{content:"إغلاق"}.pf-acc>.pf-in{padding:0 14px 14px}.pf-acc .pf-s{padding:14px 0 8px;font-size:13.5px}.pf-warn{color:#B45309;font-size:12px;font-weight:600}'+
     '.pf-s{padding:18px 0 8px;font-weight:700;font-size:15px;color:var(--navy)}' +
     '.pf-ph{display:flex;justify-content:center}.pf-pw{position:relative;border:0;background:none;padding:0;cursor:pointer;width:96px;height:96px;border-radius:50%}' +
@@ -75,6 +76,7 @@
       var c0 = M.city(val(me.city_id)); if (c0) { cityId = c0.id; st = M.stateOf(c0.id); }
       var bd = me.birth_date, by = '', bm = '', bdd = '';
       if (typeof bd === 'string' && bd.length >= 10) { by = parseInt(bd.substring(0, 4), 10) || ''; bm = parseInt(bd.substring(5, 7), 10) || ''; bdd = parseInt(bd.substring(8, 10), 10) || ''; }
+      var bdLocked = !!(by && bm && bdd);
       var savedEmail = val(me.email), verified = false, codeOpen = false, savingEmail = false, sending = false, checking = false, cool = 0;
       var lat = null, lng = null, busy = false, picBusy = false, custom = [], user = val(me.username), changed = me.username_changed === true;
       var nowY = new Date().getFullYear();
@@ -104,8 +106,11 @@
         '<button type="button" class="btn-t pf-nm" data-go="/contact-change/email">' + icon('editNote', 16) + 'طلب تغيير البريد الإلكتروني</button>' +
         '<div id="pfEmSt" class="pf-em"></div>' +
         '<button type="button" class="btn btn-o" id="pfPw" style="min-height:42px;margin-top:6px">' + icon('lock', 18) + (me.has_password === true ? 'تغيير كلمة السر' : 'إنشاء كلمة سر') + '</button>' +
-        '<div class="pf-s">تاريخ الميلاد (18 سنة فأكثر) — اكتب عمرك الحقيقي</div>' +
-        '<div class="pf-g3"><div class="f1">' + fld('اليوم', '<select id="pfD">' + opts(days, bdd, 'اليوم') + '</select>') + '</div><div class="f2">' + fld('الشهر', '<select id="pfM">' + opts(mons, bm, 'الشهر') + '</select>') + '</div><div class="f2">' + fld('السنة', '<select id="pfY">' + opts(yrs, by, 'السنة') + '</select>') + '</div></div>' +
+        (bdLocked
+          ? '<div class="fld pf-lock"><span class="fld-l">تاريخ الميلاد</span><input type="text" id="pfBd" dir="ltr" value="' + esc(by + '-' + String(bm).padStart(2, '0') + '-' + String(bdd).padStart(2, '0')) + '" readonly>' + icon('lock', 18, '#5B6F86') + '</div>' +
+            '<button type="button" class="btn-t pf-nm" data-go="/contact-change/birth">' + icon('editNote', 16) + 'طلب تغيير تاريخ الميلاد</button>'
+          : '<div class="pf-s">تاريخ الميلاد (18 سنة فأكثر) — اكتب عمرك الحقيقي</div>' +
+        '<div class="pf-g3"><div class="f1">' + fld('اليوم', '<select id="pfD">' + opts(days, bdd, 'اليوم') + '</select>') + '</div><div class="f2">' + fld('الشهر', '<select id="pfM">' + opts(mons, bm, 'الشهر') + '</select>') + '</div><div class="f2">' + fld('السنة', '<select id="pfY">' + opts(yrs, by, 'السنة') + '</select>') + '</div></div>') +
         grp('الموقع') +
         fld('الولاية', '<select id="pfSt">' + opts(states, st ? st.id : '', 'الولاية') + '</select>') +
         fld('المدينة / المنطقة', '<select id="pfCt">' + opts(cities(), cityId, 'المدينة / المنطقة') + '</select>') +
@@ -122,6 +127,7 @@
         '<div class="pf-two">' + fld('أدنى سعر (جنيه)', '<input type="text" id="pfPr" inputmode="numeric" value="' + esc(priceV) + '">') + fld('أعلى سعر (جنيه)', '<input type="text" id="pfPx" inputmode="numeric" value="' + esc(pmaxV) + '">') + '</div>' +
         '<div class="pf-hint" style="margin-top:-6px">السعر النهائي يُحدَّد بالاتفاق مع الزبون بعد أن تعرف حجم الخدمة، ويقع بين الأدنى والأعلى. يظهر هذا للزبون في ملفك.</div><div id="pfPrN"></div>' +
         '<div class="pf-two" style="margin-top:10px"><label class="btn btn-o pf-tm" id="pfFrom"><span></span><input type="time" id="pfTf"></label><label class="btn btn-o pf-tm" id="pfTo"><span></span><input type="time" id="pfTt"></label></div>' +
+        grp('معرض الأعمال') + '<div class="pf-hint">أضف حتى 5 صور لأعمالك السابقة مع وصف قصير لكل صورة. تظهر للزبائن عند الضغط على «سنة خبرة» في ملفك.</div><div id="pfGal"></div><input type="file" id="pfGalF" accept="image/*" hidden>' +
         grp('النبذة') +
         '<label class="fld" style="margin-top:10px"><span class="fld-l">نبذة عنك وعن شغلك</span><textarea id="pfBio" rows="3" maxlength="200">' + esc(val(me.bio)) + '</textarea></label><div class="pf-cnt" id="pfBioC"></div><div id="pfBioN"></div>' +
         '</div></details>' +
@@ -298,8 +304,8 @@
       /* ---- الحفظ ---- */
       function submit() {
         if (busy) return;
-        var d = toInt(v('pfD')), m = toInt(v('pfM')), y = toInt(v('pfY'));
-        if (d == null || m == null || y == null) return U.toast('اختر تاريخ ميلادك الحقيقي');
+        var d = bdLocked ? 1 : toInt(v('pfD')), m = bdLocked ? 1 : toInt(v('pfM')), y = bdLocked ? 2000 : toInt(v('pfY'));
+        if (!bdLocked && (d == null || m == null || y == null)) return U.toast('اختر تاريخ ميلادك الحقيقي');
         if (!cityId) return U.toast('اختر مدينتك');
         if (!services.length) return U.toast('اختر خدمة واحدة على الأقل أو اقترح خدمة خاصة');
         var exp = toInt(v('pfExp'));
@@ -311,6 +317,7 @@
           radius: radius, services: services.slice(), experience: exp, price: toInt(v('pfPr')) || 0, price_max: toInt(v('pfPx')) || 0, bio: v('pfBio').trim(), from: from, to: to, photo: photo,
           birth_date: p2(y, 4) + '-' + p2(m, 2) + '-' + p2(d, 2)
         };
+        if (bdLocked) delete body.birth_date;
         if (lat == null) { delete body.lat; delete body.lng; }
         var pmn = body.price, pmx = body.price_max, fl = SQ.priceFloor(), cp = SQ.priceCap();
         if (pmn > 0 && pmx > 0 && pmx < pmn) return U.toast('أعلى سعر يجب ألا يقل عن أدنى سعر');
@@ -323,6 +330,43 @@
           if (!live()) return; busy = false; b.disabled = false; b.textContent = 'حفظ التعديلات'; U.toast(SQ.errMsg(e));
         });
       }
+
+
+      /* ---- معرض الأعمال ---- */
+      var gal = [], galBusy = false;
+      function drawGal() {
+        var b = $('#pfGal', el); if (!b) return;
+        b.innerHTML = gal.map(function (g, i) { return '<div class="gal-i"><img src="' + esc(g.img) + '" alt=""><div class="grow"><input type="text" maxlength="120" data-gc="' + i + '" placeholder="وصف قصير للعمل" value="' + esc(g.cap || '') + '"></div><button type="button" class="mini" data-gd="' + i + '" aria-label="حذف">✕</button></div>'; }).join('') +
+          (gal.length < 5 ? '<button type="button" class="btn btn-o" id="pfGalAdd" style="min-height:42px">' + icon('image', 18) + 'إضافة عمل (' + gal.length + '/5)</button>' : '') +
+          (gal.length || galBusy ? '<button type="button" class="btn" id="pfGalSave" style="min-height:42px;margin-top:8px"' + (galBusy ? ' disabled' : '') + '>' + (galBusy ? 'جارٍ الحفظ…' : 'حفظ المعرض') + '</button>' : '');
+      }
+      SQ.rpc('provider_my_portfolio', { p_id: S.pid, p_token: S.token }).then(function (r) { if (live() && Array.isArray(r)) { gal = r.map(function (x) { return { img: String(x.img || ''), cap: String(x.cap || '') }; }); drawGal(); } }).catch(function () { });
+      drawGal();
+      on(el, 'click', '#pfGalAdd', function () { $('#pfGalF', el).click(); });
+      on(el, 'click', '[data-gd]', function (e, b) { gal.splice(+b.getAttribute('data-gd'), 1); drawGal(); });
+      el.addEventListener('input', function (e) { var i = e.target.getAttribute && e.target.getAttribute('data-gc'); if (i != null && gal[+i]) gal[+i].cap = e.target.value; });
+      $('#pfGalF', el).addEventListener('change', function (e) {
+        var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+        var url = URL.createObjectURL(f), im = new Image();
+        im.onerror = function () { URL.revokeObjectURL(url); U.toast('تعذّر اختيار الصورة'); };
+        im.onload = function () {
+          URL.revokeObjectURL(url);
+          try {
+            var w = im.naturalWidth, h = im.naturalHeight, r = Math.min(1, 800 / Math.max(w, h)), cv = document.createElement('canvas'), g;
+            cv.width = Math.round(w * r); cv.height = Math.round(h * r); g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, cv.width, cv.height);
+            var q = 0.72, d = cv.toDataURL('image/jpeg', q);
+            while (d.length > 390000 && q > 0.3) { q -= 0.1; d = cv.toDataURL('image/jpeg', q); }
+            if (d.length > 390000) return U.toast('الصورة كبيرة جدًا، اختر صورة أخرى');
+            gal.push({ img: d, cap: '' }); drawGal();
+          } catch (x) { U.toast('تعذّر اختيار الصورة'); }
+        };
+        im.src = url;
+      });
+      on(el, 'click', '#pfGalSave', function () {
+        if (galBusy) return; galBusy = true; drawGal();
+        SQ.rpc('set_portfolio', { p_id: S.pid, p_token: S.token, p_items: gal.map(function (g) { return { img: g.img, cap: String(g.cap || '').trim() }; }) })
+          .then(function () { U.toast('تم حفظ معرض الأعمال'); }).catch(function (e) { U.toast(SQ.errMsg(e)); }).then(function () { galBusy = false; if (live()) drawGal(); });
+      });
 
       /* ---- الأحداث ---- */
       on(el, 'click', '#pfPick', function () { $('#pfFile', el).click(); });

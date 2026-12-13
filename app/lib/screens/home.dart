@@ -386,7 +386,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   List<Widget> _catSection(Category c) {
-    final items = Meta.services.where((s) => s.cat == c.id).toList();
+    final items = Meta.browsable.where((s) => s.cat == c.id).toList();
     if (items.isEmpty) return [];
     final col = Color(c.color);
     return [

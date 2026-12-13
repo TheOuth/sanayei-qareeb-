@@ -548,7 +548,8 @@
 
   /* ================= طلب تغيير الواتساب / البريد (بموافقة الإدارة) ================= */
   SQ.screens.contactChange = function (el, params, ctx) {
-    var kind = params.kind === 'email' ? 'email' : 'whatsapp', wa = kind === 'whatsapp', lbl = wa ? 'رقم الواتساب' : 'البريد الإلكتروني';
+    var kind = params.kind === 'email' ? 'email' : params.kind === 'birth' ? 'birth' : 'whatsapp', wa = kind === 'whatsapp', bd = kind === 'birth', lbl = wa ? 'رقم الواتساب' : bd ? 'تاريخ الميلاد' : 'البريد الإلكتروني';
+    var maxD = (function () { var d = new Date(); d.setFullYear(d.getFullYear() - 18); return d.toISOString().slice(0, 10); })();
     ctx.bar({ title: 'طلب تغيير ' + lbl, menu: false });
     if (!S.loggedIn) { SQ.replace('/login'); return; }
     var cur = '', last = null, busy = false, nv = '', why = '';
@@ -561,14 +562,15 @@
         box = '<div class="pv-nm" style="background:' + c + '1A;border:1px solid ' + c + '66;color:' + c + '"><span class="grow">' + esc(note ? t + '\n' + note : t) + '</span></div>';
       }
       el.innerHTML = '<div style="padding:4px 4px 0">' + box + '<div style="font-weight:700">' + esc(lbl + ' الحالي: ' + (cur || 'غير مضاف')) + '</div><div class="mute sm" style="margin:4px 0 12px">لحماية حسابك لا يُغيَّر إلا بعد مراجعة الإدارة.</div>' +
-        (wa ? U.phoneField({ id: 'ccV', label: 'رقم الواتساب الجديد', value: nv }) : '<label class="fld"><span class="fld-l">البريد الإلكتروني الجديد</span><input type="text" id="ccV" dir="ltr" inputmode="email" autocapitalize="off" value="' + esc(nv) + '"' + (pending ? ' disabled' : '') + '></label>') +
+        (bd ? '<label class="fld"><span class="fld-l">تاريخ الميلاد الجديد (18 سنة فأكثر)</span><input type="date" id="ccV" dir="ltr" max="' + maxD + '" min="1930-01-01" value="' + esc(nv) + '"' + (pending ? ' disabled' : '') + '></label>' : wa ? U.phoneField({ id: 'ccV', label: 'رقم الواتساب الجديد', value: nv }) : '<label class="fld"><span class="fld-l">البريد الإلكتروني الجديد</span><input type="text" id="ccV" dir="ltr" inputmode="email" autocapitalize="off" value="' + esc(nv) + '"' + (pending ? ' disabled' : '') + '></label>') +
         '<label class="fld"><span class="fld-l">سبب طلب التغيير</span><textarea id="ccW" rows="3" maxlength="500"' + (pending ? ' disabled' : '') + '>' + esc(why) + '</textarea></label>' +
         '<button type="button" class="btn" id="ccGo"' + (busy || pending ? ' disabled' : '') + '>' + (busy ? 'جارٍ الإرسال…' : pending ? 'يوجد طلب قيد المراجعة' : 'إرسال الطلب') + '</button></div>';
     }
     el.addEventListener('input', function (e) { if (e.target.id === 'ccV') nv = e.target.value; else if (e.target.id === 'ccW') why = e.target.value; });
     on(el, 'click', '#ccGo', function () {
       var v = nv.trim(), w = why.trim();
-      if (wa) { v = SQ.normalizePhone('0' + v); if (!v) return U.toast('رقم الواتساب غير صحيح. اكتب 9 أرقام تبدأ بـ 9 أو 1'); }
+      if (bd) { if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v > maxD) return U.toast('اختر تاريخ ميلادك الصحيح (18 سنة فأكثر)'); }
+      else if (wa) { v = SQ.normalizePhone('0' + v); if (!v) return U.toast('رقم الواتساب غير صحيح. اكتب 9 أرقام تبدأ بـ 9 أو 1'); }
       else { v = v.toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(v)) return U.toast('البريد الإلكتروني غير صحيح'); }
       if (w.length < 5) return U.toast('اشرح سبب طلب التغيير');
       busy = true; draw();
@@ -578,7 +580,7 @@
         U.dialog({ title: 'تم إرسال الطلب بنجاح', body: '<div style="text-align:center">' + icon('checkCircle', 44, '#1FA463') + '<p class="dlg-p" style="margin-top:8px">سيتم الرد عليك في غضون 24 ساعة، وتصلك النتيجة في صندوق الرسائل.</p></div>', actions: [{ label: 'حسنًا', primary: true, cb: bk }], onClose: bk });
       }).catch(function (e) { if (live(el)) U.toast(SQ.errMsg(e)); }).then(function () { busy = false; if (live(el) && $('#ccV', el)) draw(); });
     });
-    SQ.rpc('provider_self', { p_id: S.pid, p_token: S.token }).then(function (m) { cur = wa ? (m.whatsapp ? '0' + SQ.phoneBody(String(m.whatsapp)) : '') : String(m.email || ''); })
+    SQ.rpc('provider_self', { p_id: S.pid, p_token: S.token }).then(function (m) { cur = wa ? (m.whatsapp ? '0' + SQ.phoneBody(String(m.whatsapp)) : '') : bd ? String(m.birth_date || '').slice(0, 10) : String(m.email || ''); })
       .catch(function () { })
       .then(function () { return SQ.rpc('my_contact_changes', { p_id: S.pid, p_token: S.token }).then(function (r) { (Array.isArray(r) ? r : []).forEach(function (x) { if (x.kind === kind) last = x; }); }).catch(function () { }); })
       .then(function () { if (live(el)) draw(); });

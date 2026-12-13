@@ -187,14 +187,6 @@ class AppDrawer extends StatelessWidget {
           _cap('التصفح'),
           _item(context, 'home', Icons.home_rounded, 'الرئيسية'),
           _item(context, 'requests', Icons.history_rounded, 'طلباتي', build: () => const RequestsScreen()),
-          _item(context, 'location', Icons.place_rounded, 'تغيير موقعي', onTap: () async {
-            Navigator.pop(context);
-            if (onLocation != null) {
-              await onLocation!();
-            } else {
-              await Navigator.push(context, MaterialPageRoute(builder: (_) => const LocationScreen()));
-            }
-          }),
           if (!Store.hasAccount) ...[
             _cap('حسابي'),
             _item(context, 'login', Icons.login_rounded, 'تسجيل الدخول', build: () => const LoginScreen()),

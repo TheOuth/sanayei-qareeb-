@@ -358,15 +358,17 @@ class Category {
 class Service {
   final String id, name, icon, cat, tag;
   final bool featured;
-  final int featOrder;
-  Service(this.id, this.name, this.icon, this.cat, {this.featured = false, this.featOrder = 0, this.tag = ''});
+  final int featOrder, n;
+  Service(this.id, this.name, this.icon, this.cat, {this.featured = false, this.featOrder = 0, this.tag = '', this.n = -1});
 }
 
 class Meta {
   static List<StateG> states = [];
   static List<Category> cats = [];
   static List<Service> services = [];
-  static List<Service> get featured => (services.where((s) => s.featured).toList()..sort((a, b) => a.featOrder.compareTo(b.featOrder)));
+  /// الخدمات الظاهرة في التصفح (إن فعّلت الإدارة إخفاء الخدمات الفارغة تُحذف التي بلا مقدمي خدمة)
+  static List<Service> get browsable => cfg['hide_empty'] == true ? services.where((s) => s.n != 0).toList() : services;
+  static List<Service> get featured => (browsable.where((s) => s.featured).toList()..sort((a, b) => a.featOrder.compareTo(b.featOrder)));
   static Map<String, String> keywords = {};
   static Map<String, dynamic> cfg = {};
   static Map<String, dynamic> legal = {};
@@ -401,7 +403,7 @@ class Meta {
       var cat = (s['cat'] is String && (s['cat'] as String).isNotEmpty) ? s['cat'] as String : 'other';
       if (fromAsset && s['cat'] is Map) cat = (s['cat'] as Map)['id'] as String;
       out.add(Service(s['id'], s['name'], s['icon'] ?? '', cat,
-          featured: s['featured'] == true, featOrder: (s['feat_order'] as num?)?.toInt() ?? 0, tag: (s['tag'] ?? '').toString()));
+          featured: s['featured'] == true, featOrder: (s['feat_order'] as num?)?.toInt() ?? 0, tag: (s['tag'] ?? '').toString(), n: (s['n'] as num?)?.toInt() ?? -1));
     }
     if (out.isNotEmpty) services = out;
   }

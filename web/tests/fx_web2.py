@@ -1,6 +1,7 @@
 import time
 NOW = int(time.time() * 1000)
 HANDLERS = {
+    'provider_public_portfolio': lambda a, s: [{'img': 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="%232B8CF0"/></svg>', 'cap': 'تركيب مضخة'}, {'img': 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="%23F08C2B"/></svg>', 'cap': 'صيانة'}],
     'provider_public_jobs': lambda a, s: [{'service': 'سباكة', 'icon': '🔧', 'ts': NOW - 86400000 * i} for i in range(1, 6)] + [{'service': 'كهرباء', 'icon': '💡', 'ts': NOW - 86400000 * 9}],
     'provider_public_reviews': lambda a, s: [{'stars': 5, 'comment': 'شغل ممتاز وسريع', 'success': True, 'ts': NOW - 3600000 * 30}, {'stars': 3, 'comment': '', 'success': True, 'ts': NOW - 86400000 * 4}],
     'provider_notifications': lambda a, s: {'items': [

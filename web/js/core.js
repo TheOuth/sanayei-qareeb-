@@ -233,7 +233,7 @@
       if (!fromAsset && s.active === false) return;
       var cat = (typeof s.cat === 'string' && s.cat) ? s.cat : 'other';
       if (fromAsset && s.cat && typeof s.cat === 'object') cat = s.cat.id;
-      out.push({ id: s.id, name: s.name, icon: s.icon || '', cat: cat, featured: s.featured === true, featOrder: +s.feat_order || 0, tag: String(s.tag || '') });
+      out.push({ id: s.id, name: s.name, icon: s.icon || '', cat: cat, featured: s.featured === true, featOrder: +s.feat_order || 0, tag: String(s.tag || ''), n: s.n == null ? -1 : +s.n });
     });
     if (out.length) M.services = out;
   }
@@ -258,12 +258,14 @@
   M.service = function (id) { for (var i = 0; i < M.services.length; i++) if (M.services[i].id === id) return M.services[i]; return null; };
   M.serviceName = function (id) { var s = M.service(id); return s ? s.name : id; };
   M.cat = function (id) { for (var i = 0; i < M.cats.length; i++) if (M.cats[i].id === id) return M.cats[i]; return M.cats[M.cats.length - 1]; };
-  M.featured = function () { return M.services.filter(function (s) { return s.featured; }).sort(function (a, b) { return a.featOrder - b.featOrder; }); };
+  /* الخدمات الظاهرة في التصفح: إن فعّلت الإدارة الإخفاء تُحذف الخدمات التي بلا مقدمي خدمة */
+  M.browsable = function () { return M.cfg.hide_empty === true ? M.services.filter(function (s) { return s.n !== 0; }) : M.services; };
+  M.featured = function () { return M.browsable().filter(function (s) { return s.featured; }).sort(function (a, b) { return a.featOrder - b.featOrder; }); };
   M.city = function (id) { for (var i = 0; i < M.states.length; i++) for (var j = 0; j < M.states[i].cities.length; j++) if (M.states[i].cities[j].id === id) return M.states[i].cities[j]; return null; };
   M.cityName = function (id) { var c = M.city(id); return c ? c.name : ''; };
   M.stateOf = function (cityId) { for (var i = 0; i < M.states.length; i++) for (var j = 0; j < M.states[i].cities.length; j++) if (M.states[i].cities[j].id === cityId) return M.states[i]; return null; };
   M.norm = function (s) { return String(s || '').replace(/[ً-ٟـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase().trim(); };
-  M.search = function (q) { var n = M.norm(q); if (!n) return M.services; return M.services.filter(function (s) { return M.norm(s.name).indexOf(n) >= 0 || M.norm(M.keywords[s.id] || '').indexOf(n) >= 0; }); };
+  M.search = function (q) { var n = M.norm(q); if (!n) return M.browsable(); return M.browsable().filter(function (s) { return M.norm(s.name).indexOf(n) >= 0 || M.norm(M.keywords[s.id] || '').indexOf(n) >= 0; }); };
   M.tierOf = function (jobs) { return jobs >= 100 ? 'gold' : jobs >= 25 ? 'blue' : jobs >= 5 ? 'green' : ''; };
   M.tierName = function (t) { return { gold: 'ذهبية', blue: 'زرقاء', green: 'خضراء', gray: 'رمادية' }[t] || ''; };
   M.tierOfProvider = function (p) { var t = String(p.tier || ''); return t ? t : M.tierOf(+p.jobs || 0); };

@@ -434,12 +434,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
 }
 
 /// يفتح شاشة تعديل الملف مباشرة (تُستخدم من الإشعارات)
+bool _editOpening = false;
 Future<void> openEditProfile(BuildContext context) async {
+  if (_editOpening) return;
+  _editOpening = true;
+  var spin = false;
   try {
+    spin = true;
+    showDialog(context: context, barrierDismissible: false, barrierColor: Colors.black26, useRootNavigator: true, builder: (_) => const PopScope(canPop: false, child: Center(child: CircularProgressIndicator())));
     final me = await Api.rpc('provider_self', {'p_id': Store.pid, 'p_token': Store.token});
-    if (context.mounted) await Navigator.push(context, MaterialPageRoute(builder: (_) => _EditScreen(me: Map<String, dynamic>.from(me as Map))));
+    if (context.mounted) {
+      Navigator.of(context, rootNavigator: true).pop();
+      spin = false;
+      await Navigator.push(context, MaterialPageRoute(builder: (_) => _EditScreen(me: Map<String, dynamic>.from(me as Map))));
+    }
   } catch (e) {
+    if (spin && context.mounted) Navigator.of(context, rootNavigator: true).pop();
     if (context.mounted) toast(context, errMsg(e));
+  } finally {
+    _editOpening = false;
   }
 }
 

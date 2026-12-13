@@ -14,6 +14,7 @@
     ['/p/:id/jobs', 'client', 'provJobs', ''],
     ['/p/:id/reviews', 'client', 'provReviews', ''],
     ['/p/:id/reply', 'client', 'provReply', ''],
+    ['/p/:id/portfolio', 'client', 'provPortfolio', ''],
     ['/requests', 'client', 'requests', 'requests'],
     ['/location', 'misc', 'location', ''],
     ['/login', 'auth', 'login', 'login'],
@@ -83,9 +84,9 @@
   }
   function renderFoot() {
     function soc(k) { var v = String((SQ.meta && SQ.meta.cfg && SQ.meta.cfg['soc_' + k]) || '').replace(/^@/, ''); return /^[A-Za-z0-9._]{1,40}$/.test(v) ? v : 'SanayeiSD'; }
-    $('#foot').innerHTML = '<div class="wrap ft"><div class="ft-b"><a class="brand" href="' + BASE + '"><img src="img/icon-192.png" width="34" height="34" alt=""><b>زول قريب</b></a><p>خدمتك أسهل وأقرب. اطلب الخدمة من أقرب مقدم خدمة ليك في كل ولايات السودان.</p></div>' +
-      '<div class="ft-l"><b>روابط</b><a href="' + BASE + 'about">عن زول قريب</a><a href="' + BASE + 'report">الإبلاغ عن مشكلة</a><a href="' + BASE + 'legal/terms">قوانين الاستخدام</a><a href="' + BASE + 'legal/privacy">سياسة الخصوصية</a><a href="' + BASE + 'update">تحميل التطبيق</a></div>' +
-      '<div class="ft-l"><b>تابعنا</b><a href="https://www.facebook.com/' + soc('fb') + '" target="_blank" rel="noopener">فيسبوك</a><a href="https://www.instagram.com/' + soc('ig') + '" target="_blank" rel="noopener">إنستغرام</a><a href="https://www.tiktok.com/@' + soc('tt') + '" target="_blank" rel="noopener">تيك توك</a><a href="https://x.com/' + soc('x') + '" target="_blank" rel="noopener">X</a></div></div>' +
+    $('#foot').innerHTML = '<div class="wrap ft"><a class="brand" href="' + BASE + '"><img src="img/icon-192.png" width="30" height="30" alt=""><b>زول قريب</b></a><p>خدمتك أسهل وأقرب. اطلب الخدمة من أقرب مقدم خدمة ليك في كل ولايات السودان.</p>' +
+      '<nav class="ft-n"><a href="' + BASE + 'about">عن زول قريب</a><a href="' + BASE + 'report">الإبلاغ</a><a href="' + BASE + 'legal/terms">قوانين الاستخدام</a><a href="' + BASE + 'legal/privacy">الخصوصية</a><a href="' + BASE + 'update">تحميل التطبيق</a></nav>' +
+      '<div class="ft-s"><a href="https://www.facebook.com/' + soc('fb') + '" target="_blank" rel="noopener" aria-label="فيسبوك">f</a><a href="https://www.instagram.com/' + soc('ig') + '" target="_blank" rel="noopener" aria-label="إنستغرام">ig</a><a href="https://www.tiktok.com/@' + soc('tt') + '" target="_blank" rel="noopener" aria-label="تيك توك">tt</a><a href="https://x.com/' + soc('x') + '" target="_blank" rel="noopener" aria-label="X">X</a></div></div>' +
       '<div class="wrap ft-c">© ' + new Date().getFullYear() + ' زول قريب — أحد خدمات منصة <a href="/">سبيل</a></div>';
   }
 
@@ -93,7 +94,7 @@
   var BASE = (/^(.*?\/garib\/)/i.exec(location.pathname) || [null, location.pathname.replace(/[^/]*$/, '')])[1];
   var RESERVED = {}; 'service p requests location login register forgot delete-account banned dash me edit commission notifications notification messages name-change contact-change about update badge legal report admin classic index img js css'.split(' ').forEach(function (k) { RESERVED[k] = 1; });
   var UNAME = /^[A-Za-z][A-Za-z0-9_]{2,19}$/;
-  var SUBS = { jobs: 'jobs', reviews: 'reviews', reply: 'reply' };
+  var SUBS = { jobs: 'jobs', reviews: 'reviews', reply: 'reply', portfolio: 'portfolio' };
   var UM = {};
   function relPath() { var r = location.pathname.slice(BASE.length).replace(/^\/+|\/+$/g, ''); return r === 'index.html' ? '' : r; }
   function isUser(seg) { return UNAME.test(seg) && !RESERVED[seg.toLowerCase()]; }
@@ -105,9 +106,12 @@
       else if (h) history.replaceState(null, '', location.pathname + location.search);
     } catch (e) { /* ignore */ }
   })();
+  /* روابط ملفات الصنايعية والخدمات تعمل كاستعلام على صفحة حقيقية (p/?id= و service/?id=) فلا تحتاج إعادة كتابة في الخادم */
   SQ.url = function (path) {
-    var m = /^\/p\/([^?/]+)(\/[a-z]+)?\?(.*)$/.exec(path);
-    if (m) { var qs = new URLSearchParams(m[3]); var u = qs.get('u'); if (u && isUser(u)) { qs.delete('u'); var q = qs.toString(); path = '/' + u + (m[2] || '') + (q ? '?' + q : ''); } }
+    var m = /^\/p\/([^?/]+)(?:\/([a-z]+))?(?:\?(.*))?$/.exec(path);
+    if (m) { var qs = new URLSearchParams(m[3] || ''); var o = new URLSearchParams(); o.set('id', decodeURIComponent(m[1])); if (m[2]) o.set('sub', m[2]); qs.forEach(function (v, k) { o.set(k, v); }); return BASE + 'p/?' + o.toString(); }
+    m = /^\/service\/([^?/]+)(?:\?(.*))?$/.exec(path);
+    if (m) { var o2 = new URLSearchParams(m[2] || ''); o2.set('id', decodeURIComponent(m[1])); return BASE + 'service/?' + o2.toString(); }
     return BASE + path.replace(/^\//, '');
   };
   SQ.go = function (path) { location.assign(SQ.url(path)); };
@@ -119,17 +123,20 @@
   SQ.refresh = function () { location.reload(); };
   SQ.cur = function () { return cur; };
   var seq = 0, cleanup = null;
-  SQ.profileLink = function (u) { return SQ.cfg.siteUrl + '/' + u; };
+  SQ.profileLink = function (u) { return SQ.cfg.siteUrl + '/?u=' + u; };
   SQ.showUsername = function (username, id) {
     if (!username || !isUser(username)) return;
     UM[username.toLowerCase()] = { id: String(id) };
-    try { var rel = relPath().split('/'); var sub = rel[1] && SUBS[rel[1]] ? '/' + rel[1] : ''; var q = new URLSearchParams(location.search); q.delete('u'); var t = q.toString(); history.replaceState(null, '', BASE + username + sub + (t ? '?' + t : '')); } catch (e) { /* ignore */ }
+    /* لا نغيّر الرابط الظاهر: الروابط الجميلة لا تعمل بعد التحديث على كل الاستضافات */
   };
   function parse() {
     var rel = relPath(), q = {}, parts = rel.split('/'), h;
-    var uid = parts[0] && parts.length <= 2 && isUser(parts[0]) && (parts.length === 1 || SUBS[parts[1]]) ? UM[parts[0].toLowerCase()] : null;
-    h = uid ? '/p/' + uid.id + (parts[1] ? '/' + parts[1] : '') : '/' + rel;
     new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; });
+    var uid0 = rel === '' && q.u && isUser(q.u) ? UM[q.u.toLowerCase()] : null;
+    var uid = uid0 || (parts[0] && parts.length <= 2 && isUser(parts[0]) && (parts.length === 1 || SUBS[parts[1]]) ? UM[parts[0].toLowerCase()] : null);
+    h = uid ? '/p/' + uid.id + (!uid0 && parts[1] ? '/' + parts[1] : '') : '/' + rel;
+    if (rel === 'p' && q.id) h = '/p/' + encodeURIComponent(q.id) + (q.sub && SUBS[q.sub] ? '/' + q.sub : '');
+    else if (rel === 'service' && q.id) h = '/service/' + encodeURIComponent(q.id);
     return { path: h, q: q };
   }
   function route() {
@@ -198,7 +205,7 @@
     var name = S.aName || S.meName || '';
     var head = '<div class="dr-head"><div class="dr-top"><span class="dr-logo"><img src="img/icon-192.png" width="40" height="40" alt=""></span><b class="grow">زول قريب</b><button type="button" class="bt" data-dk="close" aria-label="إغلاق">' + U.icon('x', 22, '#fff') + '</button></div><div class="dr-tag">خدمتك أسهل وأقرب</div>' +
       (S.hasAccount ? '<div class="dr-acc"><span class="dr-av">' + esc(name ? name.charAt(0) : '👤') + '</span><div class="grow"><b>' + esc(name || 'حسابي') + '</b><small>' + (S.loggedIn ? 'مقدم خدمة' : 'زبون') + '</small></div></div>' : '<div class="dr-sub">اطلب الخدمة من أقرب مقدم خدمة ليك</div>') + '</div>';
-    var ri = S.reqInfo, body = '<div class="dr-cap">التصفح</div>' + ditem('home', 'home', 'الرئيسية') + ditem('requests', 'clock', 'طلباتي', { badge: ri[1] > 0 ? ri[1] : 0 }) + ditem('location', 'pin', 'تغيير موقعي');
+    var ri = S.reqInfo, body = '<div class="dr-cap">التصفح</div>' + ditem('home', 'home', 'الرئيسية') + ditem('requests', 'clock', 'طلباتي', { badge: ri[1] > 0 ? ri[1] : 0 });
     if (!S.hasAccount) body += '<div class="dr-cap">حسابي</div>' + ditem('login', 'login', 'تسجيل الدخول');
     body += '<div class="dr-cap">أنا مقدم خدمة</div>' + (S.loggedIn ? ditem('dash', 'briefcase', 'لوحة الخدمات') + ditem('me', 'user', 'ملفي') : ditem('register', 'userPlus', S.aid ? 'التسجيل كمقدم خدمة' : 'إنشاء حساب', { sub: 'اعرض خدمتك حسب المهارات العندك' }));
     body += '<div class="dr-cap">المساعدة</div>' + ditem('about', 'info', 'عن التطبيق والدعم') + ditem('report', 'flag', 'الإبلاغ عن مشكلة') + ditem('update', 'download', 'تحديث التطبيق') + playItem() + socials() + doneCounter();
