@@ -1123,6 +1123,7 @@
     var cfg = {};
     try { cfg = await db.adminGetSettings(code); } catch (e) { return fail(e); }
     var ads = {}; try { ads = await db.adminGetAds(code); } catch (e) {}
+    var bn = { on: false, items: [] }; try { bn = await db.adminBanners(code); } catch (e) {}
     var hideEmpty = false; try { hideEmpty = await db.adminGetHideEmpty(code); } catch (e) {}
     var closedSet = String(cfg.closed_states || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
     shell('<div class="agrid"><div class="card"><b>بيانات الدعم</b><p class="note">تظهر لمقدم الخدمةة والزبائن في زر "تواصل مع الدعم".</p>' +
@@ -1145,6 +1146,10 @@
       '<div class="card"><b>حدود أسعار الخدمات</b><p class="note">أقل وأعلى سعر يستطيع مقدم الخدمة كتابته في ملفه. أي رقم خارج الحدين (مثل 10 جنيه أو مليار) يُرفض عند التسجيل والتعديل. غيّرها متى تغيّر السوق؛ لا تتأثر الأسعار المحفوظة حاليًا حتى يعدّلها صاحبها.</p>' +
       '<div class="row2"><label class="field"><span>أقل سعر (جنيه)</span><input id="p_floor" class="ltr" inputmode="numeric" value="' + esc(String(cfg.price_floor == null ? 10000 : cfg.price_floor)) + '"></label><label class="field"><span>أعلى سعر (جنيه)</span><input id="p_cap" class="ltr" inputmode="numeric" value="' + esc(String(cfg.price_cap == null ? 1000000 : cfg.price_cap)) + '"></label></div>' +
       '<button class="btn primary" id="p_save" style="width:100%">حفظ حدود الأسعار</button></div>' +
+      '<div class="card"><b>البنر الإعلاني في الرئيسية</b><p class="note">صور بلا نص تظهر تحت الشريط الأزرق في الصفحة الرئيسية (التطبيق والموقع) وتتحرك تلقائيًا، وللمستخدم أزرار يمين ويسار. المقاس المطلوب <b>1200×400</b> (نسبة 3:1) وتُقصّ تلقائيًا. حتى 8 صور.</p>' +
+      '<label class="chk"><input type="checkbox" id="bn_on"' + (bn.on ? ' checked' : '') + '> إظهار البنر للمستخدمين</label>' +
+      '<div id="bn_list">' + (bn.items || []).map(function (b) { return '<div class="kv" style="gap:10px"><img src="' + esc(b.img) + '" alt="" style="width:150px;height:50px;object-fit:cover;border-radius:8px;flex:none"><button class="btn danger" data-bd="' + esc(b.id) + '" style="width:auto;padding:0 14px">حذف</button></div>'; }).join('') + ((bn.items || []).length ? '' : '<p class="note">لا توجد صور بعد.</p>') + '</div>' +
+      '<label class="field"><span>إضافة صورة جديدة</span><input type="file" id="bn_file" accept="image/*"></label><div id="bn_msg" class="note"></div></div>' +
       '<div class="card"><b>إخفاء الخدمات الفارغة</b><p class="note">عند التفعيل لا تظهر للزبائن (في التطبيق والموقع) الخدمات التي ليس فيها أي مقدم خدمة معتمد بعد. تبقى متاحة لمقدمي الخدمة عند التسجيل، وتظهر تلقائيًا حين ينضم أول مقدم خدمة.</p><label class="chk"><input type="checkbox" id="he_on"' + (hideEmpty ? ' checked' : '') + '> إخفاء الخدمات التي بلا مقدمي خدمة</label><button class="btn primary" id="he_save" style="width:100%">حفظ</button></div>' +
       '<div class="card"><b>الولايات المتاحة</b><p class="note">أزل العلامة عن الولاية غير الآمنة؛ تظهر في التطبيق «غير متاحة حاليًا» ولا يظهر مقدم خدمةتها للزبائن ولا يُقبل الطلب منها.</p><div id="st_box">' +
       SQ.COUNTRY.states.map(function (s) { return '<label class="kv" style="cursor:pointer"><span>' + esc(s.name) + '</span><input type="checkbox" data-st="' + esc(s.id) + '"' + (closedSet.indexOf(s.id) < 0 ? ' checked' : '') + ' style="width:22px;height:22px"></label>'; }).join('') + '</div>' +
@@ -1177,6 +1182,23 @@
       '<div class="card"><b>نسخة احتياطية</b><p class="note">نزّل بيانات كل مقدمي الخدمة في ملف يفتح في Excel. أنصح بفعل ذلك أسبوعيا.</p><button class="btn ghost" id="c_csv" style="width:100%">⬇ تنزيل كل مقدمي الخدمة (CSV)</button></div>' +
       '<div class="card"><b>روابط</b><div class="kv"><span>التطبيق</span><a href="' + esc(appUrl()) + '" target="_blank" rel="noopener">فتح</a></div><div class="kv"><span>سياسة الخصوصية</span><a href="' + esc(appUrl()) + 'privacy-policy.html" target="_blank" rel="noopener">فتح</a></div></div></div>');
     function baseCfg() { return { support_whatsapp: cfg.support_whatsapp || '', support_email: cfg.support_email || '', commission_pct: cfg.commission_pct || 0, commission_fixed: cfg.commission_fixed || 0 }; }
+    on('bn_on', 'change', async function () { try { await db.adminSetBannerOn(code, document.getElementById('bn_on').checked); toast('تم'); } catch (e) { fail(e); } });
+    on('bn_list', 'click', async function (e) { var b = e.target.closest('[data-bd]'); if (!b || !confirm('حذف هذه الصورة؟')) return; try { await db.adminDeleteBanner(code, b.getAttribute('data-bd')); toast('تم الحذف'); viewSettings(); } catch (er) { fail(er); } });
+    on('bn_file', 'change', function (e) {
+      var f = e.target.files && e.target.files[0]; if (!f) return; var msg = document.getElementById('bn_msg'); msg.textContent = 'جارٍ الرفع…';
+      var url = URL.createObjectURL(f), im = new Image();
+      im.onerror = function () { URL.revokeObjectURL(url); msg.textContent = 'تعذّر قراءة الصورة'; };
+      im.onload = async function () {
+        URL.revokeObjectURL(url);
+        try {
+          var W = 1200, H = 400, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var g = cv.getContext('2d'); g.imageSmoothingQuality = 'high';
+          var r = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * r, h = im.naturalHeight * r; g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+          var q = 0.82, d = cv.toDataURL('image/jpeg', q); while (d.length > 540000 && q > 0.3) { q -= 0.1; d = cv.toDataURL('image/jpeg', q); }
+          await db.adminAddBanner(code, d); toast('تمت الإضافة'); viewSettings();
+        } catch (er) { msg.textContent = ''; fail(er); }
+      };
+      im.src = url;
+    });
     on('he_save', 'click', async function () { try { await db.adminSetHideEmpty(code, document.getElementById('he_on').checked); toast('تم الحفظ'); viewSettings(); } catch (e) { fail(e); } });
     on('pm_save', 'click', async function () {
       var arr = [];

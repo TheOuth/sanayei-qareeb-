@@ -20,6 +20,7 @@ import 'app_drawer.dart';
 import '../parent_bar.dart';
 import 'promo_cards.dart';
 import 'store_dialog.dart';
+import '../home_banner.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -153,6 +154,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         onRefresh: () async { await _load(); await Meta.refresh(); setState(() {}); },
         child: CustomScrollView(slivers: [
           SliverToBoxAdapter(child: _hero()),
+          const SliverToBoxAdapter(child: HomeBanner()),
           SliverToBoxAdapter(child: _tabs()),
           if (_tab == 1) ...[
             SliverToBoxAdapter(child: _providersTab()),
