@@ -109,15 +109,21 @@ class _CommissionScreenState extends State<CommissionScreen> {
       const Text('اختر التطبيق الذي ستحوّل منه ليظهر لك رقم الحساب', style: TextStyle(color: C.mute, fontSize: 12.5)),
       const SizedBox(height: 10),
       Wrap(spacing: 8, runSpacing: 8, children: [for (final m in methods) _tile(m as Map)]),
-      AnimatedSize(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOut,
-        alignment: Alignment.topCenter,
+      AnimatedSwitcher(
+        duration: const Duration(milliseconds: 280),
+        switchInCurve: Curves.easeOut,
+        switchOutCurve: Curves.easeIn,
+        transitionBuilder: (child, anim) => FadeTransition(opacity: anim, child: SizeTransition(sizeFactor: anim, axisAlignment: -1, child: child)),
+        layoutBuilder: (cur, prev) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...prev, if (cur != null) cur]),
         child: cur == null
-            ? const SizedBox(width: double.infinity)
-            : Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Column(children: [
+            ? const SizedBox(key: ValueKey('none'), width: double.infinity)
+            : Container(
+                key: ValueKey(cur['id']),
+                margin: const EdgeInsets.only(top: 12),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(color: (_tints[cur['id']] ?? C.blue).withOpacity(.07), borderRadius: BorderRadius.circular(16), border: Border.all(color: (_tints[cur['id']] ?? C.blue).withOpacity(.45))),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 8), child: Text('الدفع عبر ${cur['name']}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5))),
                   _field('رقم الحساب (${cur['name']})', (cur['account_no'] ?? '').toString()),
                   _field('اسم الحساب', (cur['account_name'] ?? '').toString()),
                 ]),

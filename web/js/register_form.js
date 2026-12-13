@@ -19,7 +19,7 @@
     '.rg-pk .rg-cam{position:absolute;bottom:0;left:0;width:32px;height:32px;border-radius:50%;background:var(--blue);display:grid;place-items:center}' +
     '.rg-c{text-align:center;color:var(--mute);font-size:12px;margin:4px 0 6px}' +
     '.rg-g3{display:flex;gap:8px}.rg-g3 .fld{margin:0}.rg-g3 .f1{flex:1;min-width:0}.rg-g3 .f2{flex:2;min-width:0}' +
-    '.rg-sv,.rg-rd{display:flex;flex-wrap:wrap;gap:4px 6px}.rg-sv .chip,.rg-rd .chip{min-height:32px;padding:5px 12px}' +
+    '.rg-rd{display:flex;flex-wrap:wrap;gap:4px 6px}.rg-sv .chip,.rg-rd .chip{min-height:32px;padding:5px 12px}' +
     '.rg-two{display:flex;gap:8px}.rg-two>*{flex:1;min-width:0}.rg-hint{margin-top:6px;color:var(--mute);font-size:12px;line-height:1.5}' +
     '.rg-tm{position:relative;overflow:hidden}.rg-tm input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}' +
     '.rg-cnt{text-align:end;font-size:12px;color:var(--mute);margin-top:-8px}' +
@@ -46,7 +46,7 @@
     function live() { return alive && el.isConnected; }
     function v(id) { return $('#' + id, el).value; }
 
-    var chips = M.services.map(function (s) { return '<button type="button" class="chip" data-sv="' + esc(s.id) + '">' + esc(s.icon + ' ' + s.name) + '</button>'; }).join('');
+    var chips = M.cats.map(function (c) { var l = M.services.filter(function (s) { return s.cat === c.id; }); if (!l.length) return ''; return '<div style="font-weight:800;font-size:13px;margin:12px 0 6px;color:' + esc(c.color) + '">' + esc(c.icon + ' ' + c.name) + '</div><div style="display:flex;flex-wrap:wrap;gap:6px">' + l.map(function (s) { return '<button type="button" class="chip" data-sv="' + esc(s.id) + '">' + esc(s.icon + ' ' + s.name) + '</button>'; }).join('') + '</div>'; }).join('');
     var rads = [['5', '5 كم'], ['10', '10 كم'], ['20', '20 كم'], ['all', 'كل المدينة']].map(function (r) { return '<button type="button" class="chip' + (radius === r[0] ? ' on' : '') + '" data-rd="' + r[0] + '">' + esc(r[1]) + '</button>'; }).join('');
 
     el.innerHTML = (o.header || '') +

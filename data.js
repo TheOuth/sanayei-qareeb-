@@ -55,6 +55,12 @@
     { id: 'devices', name: 'الأجهزة والإلكترونيات', icon: '📱', color: '#6D5BEF' },
     { id: 'personal', name: 'خدمات منزلية وشخصية', icon: '🧹', color: '#E0508F' },
     { id: 'education', name: 'تعليم ودروس', icon: '🎓', color: '#1BA67A' },
+    { id: 'haul', name: 'نقل وشحن', icon: '🚚', color: '#C2760B' },
+    { id: 'build', name: 'بناء ومقاولات', icon: '🏗️', color: '#8A5A3C' },
+    { id: 'health', name: 'صحة ورعاية', icon: '🩺', color: '#D6456B' },
+    { id: 'events', name: 'مناسبات وضيافة', icon: '🎉', color: '#E0508F' },
+    { id: 'agri', name: 'زراعة وحيوانات', icon: '🌾', color: '#3E9B4F' },
+    { id: 'tech', name: 'تقنية وتصميم', icon: '💻', color: '#2F6FDB' },
     { id: 'pro', name: 'خدمات مهنية واستشارية', icon: '💼', color: '#7A5AF8' },
     { id: 'other', name: 'أخرى', icon: '➕', color: '#5B6F86' }
   ];
