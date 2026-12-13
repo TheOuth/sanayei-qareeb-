@@ -66,6 +66,7 @@
     '.rt-s{display:flex;justify-content:center;gap:0;margin:2px 0}.rt-s button{border:0;background:none;padding:4px;cursor:pointer;line-height:0}' +
     /* ملف مقدم الخدمة */
     '.gl{position:relative;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:4/3;max-height:420px}.gl img{width:100%;height:100%;object-fit:contain;display:block}.gl-a{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.4);display:grid;place-items:center;cursor:pointer}.gl-r{right:8px}.gl-l{left:8px}.gl-t{font-weight:800;margin:6px 0 10px}.gl-n{width:max-content;margin:10px auto 0;padding:2px 10px;border-radius:10px;background:var(--hair);font-size:12px;font-weight:700;color:var(--mute)}.gl-c{text-align:center;line-height:1.7;color:#3B4A5A;margin:8px 0}' +
+    '.bnr{position:relative;margin:14px 16px 0;aspect-ratio:3/1;border-radius:16px;overflow:hidden;background:var(--hair)}.bnr img{width:100%;height:100%;object-fit:cover;display:block}.bnr-a{position:absolute;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.32);display:grid;place-items:center;cursor:pointer;padding:0}.bnr-r{right:6px}.bnr-l{left:6px}.bnr-d{position:absolute;bottom:5px;left:0;right:0;display:flex;justify-content:center;gap:4px}.bnr-d i{width:5px;height:5px;border-radius:3px;background:rgba(255,255,255,.55)}.bnr-d i.on{width:12px;background:#fff}@media(min-width:820px){.bnr{max-width:1100px;margin-inline:auto}}' +
     '.pv{padding:16px}.pv .seen{font-size:12px}' +
     '.pban{display:flex;align-items:center;gap:8px;padding:10px 16px;font-weight:700;cursor:pointer;width:100%;border:0;text-align:start}' +
     '.pbot{position:fixed;bottom:0;left:0;right:0;max-width:760px;margin:0 auto;padding:12px;z-index:20}.pbot .btn{min-height:50px}.pbot .btn[disabled]{background:#c9d3df;border-color:#c9d3df;opacity:1;color:#fff}' +
@@ -128,14 +129,31 @@
   SQ.screens.home = function (el, params, ctx) {
     ctx.bar({ hide: true }); ctx.flush(true);
     var skipInit = firstHome; firstHome = false;
-    var loc = S.loc, tab = 0, query = '', featured = null, hasMore = false, loadingMore = false, err = null, dead = false;
+    var bnTimer = null, loc = S.loc, tab = 0, query = '', featured = null, hasMore = false, loadingMore = false, err = null, dead = false;
     var cached = S.cacheGet('featured', 30); if (cached && Array.isArray(cached)) featured = cached;
 
     el.innerHTML = '<div class="hero"><div class="hero-t"><div class="hh">اطلب الخدمة من أقرب مقدم خدمة ليك</div><p class="hsub">سباكة وكهرباء وتكييف وصيانة وأكثر، في كل ولايات السودان. اختر الخدمة وسنعرض لك الأقرب.</p></div>' +
       '<div class="hs">' + icon('search', 24) + '<input type="text" id="hQ" placeholder="ابحث: سباك، كهربائي، تكييف…" autocomplete="off" enterkeyhint="search"><button type="button" class="hs-x" id="hQx" style="display:none" aria-label="مسح">' + icon('x', 22) + '</button><span class="hs-d"></span>' +
-      '<button type="button" class="hs-l" data-loc>' + icon(loc && loc.gps === true ? 'gps' : 'pin', 24, '#2B8CF0') + '<small>اختيار موقعي</small></button></div></div>' +
+      '<button type="button" class="hs-l" data-loc>' + icon(loc && loc.gps === true ? 'gps' : 'pin', 24, '#2B8CF0') + '<small>اختيار موقعي</small></button></div></div><div id="hBn"></div>' +
       '<div class="htabs" id="hT"></div><div id="hB"></div>' +
       '<a class="ppb" href="/" data-sabil><img src="img/sabil-logo.png" alt="سبيل" height="44"><b>أحد خدمات منصة سبيل</b><small>طرق أكثر لحياة أسهل</small><span>زيارة سبيل ' + icon('arrowLeft', 17, '#fff') + '</span></a><div style="height:30px"></div>';
+
+    /* بنر إعلاني: صور بلا نص من لوحة المدير، تحريك تلقائي وأزرار يمين/يسار، والتحريك اليدوي يوقف التلقائي */
+    (function banner() {
+      var box = $('#hBn', el), imgs = [], i = 0, paused = 0, tm = null;
+      function draw() {
+        if (!imgs.length) { box.innerHTML = ''; return; }
+        box.innerHTML = '<div class="bnr"><img id="bnI" alt="">' + (imgs.length > 1 ? '<button type="button" class="bnr-a bnr-r" data-bn="-1" aria-label="السابق">' + icon('chevR', 20, '#fff') + '</button><button type="button" class="bnr-a bnr-l" data-bn="1" aria-label="التالي">' + icon('chevL', 20, '#fff') + '</button><div class="bnr-d">' + imgs.map(function (x, k) { return '<i' + (k === i ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' : '') + '</div>';
+        $('#bnI', el).src = imgs[i];
+      }
+      function step(d) { i = (i + d + imgs.length) % imgs.length; draw(); }
+      function set(l) { imgs = (Array.isArray(l) ? l : []).map(function (x) { return String(x && x.img || ''); }).filter(function (x) { return /^data:image\//.test(x); }); if (i >= imgs.length) i = 0; draw(); }
+      var c = S.cacheGet('banners'); if (c) set(c);
+      SQ.rpc('list_banners').then(function (r) { S.cachePut('banners', r); if (!dead) set(r); }).catch(function () { });
+      on(el, 'click', '[data-bn]', function (e, b) { paused = Date.now() + 25000; step(+b.getAttribute('data-bn')); });
+      tm = setInterval(function () { if (dead || imgs.length < 2 || Date.now() < paused) return; step(1); }, 5000);
+      bnTimer = tm;
+    })();
     var qEl = $('#hQ', el), qx = $('#hQx', el);
 
     function renderTabs() {
@@ -206,7 +224,7 @@
     if (!skipInit) M.refresh().then(function () { if (!dead && tab === 0 && !query) renderBody(); });
     load(false);
     if (SQ.hooks.missingUser) { var mu = SQ.hooks.missingUser; SQ.hooks.missingUser = null; U.toast('لا يوجد مقدم خدمة باسم @' + mu + ' في زول قريب'); }
-    return function () { dead = true; clearInterval(poll); var i = S.listeners.indexOf(onTick); if (i >= 0) S.listeners.splice(i, 1); };
+    return function () { dead = true; clearInterval(bnTimer); clearInterval(poll); var i = S.listeners.indexOf(onTick); if (i >= 0) S.listeners.splice(i, 1); };
   };
 
   /* =====================================================================
