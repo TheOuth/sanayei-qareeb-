@@ -464,7 +464,7 @@
     box.innerHTML = '<p class="note">الحالية: <b>' + TIER_NAMES[r.tier || ''] + '</b> · أعمال مؤكدة ' + r.jobs + ' · اكتمال الملف ' + r.pct + '% · الرمادية: ' + GRAY[r.gray_status] + (r.manual ? ' · منح يدوي: ' + TIER_NAMES[r.manual] + (r.reason ? ' (' + esc(r.reason) + ')' : '') : '') + '</p>' +
       (r.gray_status === 'pending' ? '<div class="btnrow"><button class="btn primary" data-bg="ok">✔ اعتماد الرمادية</button><button class="btn danger" data-bg="no">✖ رفض</button></div>' : '') +
       '<div class="row2"><label class="field"><span>منح شارة</span><select id="mg_t">' + ['gray', 'green', 'blue', 'gold'].map(function (k) { return '<option value="' + k + '">' + TIER_NAMES[k] + '</option>'; }).join('') + '</select></label><label class="field"><span>السبب (يصل لمقدم الخدمة)</span><input id="mg_r" maxlength="200" placeholder="مثال: أبلغ عن خطأ"></label></div>' +
-      '<div class="btnrow"><button class="btn primary" data-bg="grant">🏅 منح</button>' + (r.manual ? '<button class="btn ghost" data-bg="revoke">إزالة المنح اليدوي</button>' : '') + '</div>';
+      '<div class="btnrow"><button class="btn primary" data-bg="grant">🏅 منح</button>' + (r.manual ? '<button class="btn ghost" data-bg="revoke">إزالة المنح اليدوي</button>' : '') + (r.blocked ? '<button class="btn primary" data-bg="unblock">↩ إعادة الشارات</button>' : '<button class="btn danger" data-bg="block">⛔ سحب كل الشارات (عقوبة)</button>') + '</div>';
     box.onclick = async function (e) {
       var b = e.target.closest('[data-bg]'); if (!b) return; var act = b.getAttribute('data-bg');
       try {
@@ -472,6 +472,8 @@
         else if (act === 'no') { var note = prompt('سبب الرفض (يصل لمقدم الخدمة):', ''); if (note === null) return; b.disabled = true; await db.adminBadgeDecide(code, p.id, false, note); toast('تم الرفض'); }
         else if (act === 'grant') { var t = document.getElementById('mg_t').value; if (!confirm('منح الشارة ' + TIER_NAMES[t] + ' لـ ' + p.name + '؟')) return; b.disabled = true; await db.adminSetBadge(code, p.id, t, document.getElementById('mg_r').value.trim()); toast('تم المنح وأُرسل إشعار'); }
         else if (act === 'revoke') { if (!confirm('إزالة الشارة الممنوحة يدويًا؟')) return; b.disabled = true; await db.adminSetBadge(code, p.id, '', ''); toast('تمت الإزالة'); }
+        else if (act === 'block') { var why3 = prompt('سحب كل شارات ' + p.name + ' (الرمادية والتلقائية واليدوية). اكتب السبب (يصل لمقدم الخدمة):', ''); if (why3 === null) return; b.disabled = true; await db.adminSetBadgeBlock(code, p.id, true, why3); toast('تم سحب الشارات وأُرسل إشعار'); }
+        else if (act === 'unblock') { if (!confirm('إعادة شارات ' + p.name + ' حسب أعماله؟')) return; b.disabled = true; await db.adminSetBadgeBlock(code, p.id, false, ''); toast('تمت الإعادة'); }
         loadManageBadge(p);
         try { ov = await db.adminOverview(code); cn = await db.adminCounts(code); } catch (x) {}
       } catch (x) { b.disabled = false; fail(x); }
@@ -657,7 +659,7 @@
     var dueRows = Object.keys(dueBy).map(function (k) { return dueBy[k]; });
     var dueHtml = '<div class="card"><b>عمولات مستحقة بانتظار الاستلام</b><p class="note">تظهر لمقدم الخدمة كرسالة منك حتى تضغط «تم استلام المبلغ» بعد وصول التحويل.</p>' +
       (dueRows.length ? dueRows.map(function (g) { return '<div class="kv"><span><b>' + esc(g.name) + '</b> <small class="ltr muted">' + esc(g.phone) + '</small><br><small class="muted">' + g.n + ' خدمة · ' + esc(g.svc.slice(0, 3).join('، ')) + '</small></span><span><b>' + g.total.toLocaleString('en') + '</b> جنيه <button class="btn primary" style="padding:6px 10px" data-cp="' + g.id + '">✔ تم الاستلام</button> <button class="btn ghost" style="padding:6px 10px" data-rm="' + g.pid + '" title="يصل لمقدم الخدمة إشعار ورسالة تذكير">🔔 تذكير</button></span></div>'; }).join('') : '<p class="note">لا توجد عمولات مستحقة الآن ✓</p>') + '</div>';
-    function due(x) { return x.jobs * fx; }
+    function due(x) { return x.owed != null ? +x.owed : x.jobs * fx; }
     var T = list.reduce(function (a, x) { a.d += due(x); a.p += x.paid; a.n += x.pay_count; return a; }, { d: 0, p: 0, n: 0 });
     box.innerHTML = dueHtml + '<div class="stats"><div class="stat"><b>' + T.d.toLocaleString('en') + '</b><small>المستحق</small></div><div class="stat"><b>' + T.p.toLocaleString('en') + '</b><small>المحصّل (' + T.n + ' دفعة)</small></div><div class="stat"><b>' + (T.d - T.p).toLocaleString('en') + '</b><small>المتبقي</small></div></div>' +
       '<p class="note">العمولة الحالية ' + fx.toLocaleString('en') + ' جنيه لكل خدمة مؤكدة من الطرفين، وتُطبّق على كل الأعمال السابقة. غيّرها من الإعدادات.</p>' +
@@ -1021,7 +1023,7 @@
   var GRAY = { none: 'لم يكتمل الملف', pending: 'بانتظار الموافقة', approved: 'معتمدة', rejected: 'مرفوضة' };
   async function viewBadges() {
     shell('<div class="card"><b>الشارات</b><p class="note">الرمادية: ملف مكتمل 100% وتحتاج موافقتك. الخضراء 5 معاملات ناجحة، الزرقاء 25، الذهبية 100 (تلقائية). ويمكنك منح أي شارة يدويًا، مثلًا مكافأة لمن أبلغ عن خطأ أو اقترح ميزة.</p>' +
-      '<div class="btnrow"><button class="btn ' + (bf.filter === 'pending' ? 'primary' : 'ghost') + '" data-f="pending">بانتظار الموافقة' + (cn.badges ? ' (' + cn.badges + ')' : '') + '</button><button class="btn ' + (bf.filter === 'manual' ? 'primary' : 'ghost') + '" data-f="manual">الممنوحة يدويًا</button></div>' +
+      '<div class="btnrow"><button class="btn ' + (bf.filter === 'pending' ? 'primary' : 'ghost') + '" data-f="pending">بانتظار الموافقة' + (cn.badges ? ' (' + cn.badges + ')' : '') + '</button><button class="btn ' + (bf.filter === 'manual' ? 'primary' : 'ghost') + '" data-f="manual">الممنوحة يدويًا</button><button class="btn ' + (bf.filter === 'blocked' ? 'primary' : 'ghost') + '" data-f="blocked">الشارات المسحوبة</button></div>' +
       '<div class="row2" style="margin-top:8px"><label class="field"><span>بحث بالاسم أو الهاتف</span><input id="bq" value="' + esc(bf.q) + '"></label><button class="btn ghost" id="bqgo" style="align-self:end">بحث</button></div></div>' +
       '<div id="bl" class="agrid"><div class="spin">جاري التحميل...</div></div>');
     U.each('[data-f]', function (b) { b.addEventListener('click', function () { bf.filter = b.getAttribute('data-f'); bf.q = ''; viewBadges(); }); });
@@ -1030,11 +1032,11 @@
     try { rows = await db.adminBadges(code, bf.filter, bf.q); } catch (e) { return fail(e); }
     var el = document.getElementById('bl'); if (!el) return;
     el.innerHTML = rows.length ? rows.map(function (r) {
-      return '<div class="card"><div class="pname">' + esc(r.name) + ' ' + pill('الشارة: ' + TIER_NAMES[r.tier || ''], r.tier ? '' : 'bad') + ' ' + (r.gray_status === 'pending' ? pill('الرمادية بانتظارك', 'warn') : '') + '</div>' +
+      return '<div class="card"><div class="pname">' + esc(r.name) + ' ' + pill('الشارة: ' + TIER_NAMES[r.tier || ''], r.tier ? '' : 'bad') + ' ' + (r.blocked ? pill('الشارات مسحوبة', 'bad') + ' ' : '') + (r.gray_status === 'pending' ? pill('الرمادية بانتظارك', 'warn') : '') + '</div>' +
         '<div class="psvc">' + esc(r.phone) + ' · ' + esc(SQ.cityName(r.city_id) || r.city_id || '') + ' · أعمال مؤكدة: ' + r.jobs + ' · اكتمال الملف ' + r.pct + '% · الرمادية: ' + GRAY[r.gray_status] + (r.manual ? ' · منح يدوي: ' + TIER_NAMES[r.manual] + (r.reason ? ' (' + esc(r.reason) + ')' : '') : '') + '</div>' +
         (r.gray_status === 'pending' ? '<div class="btnrow"><button class="btn primary" data-act="ok" data-id="' + r.id + '">✔ اعتماد الشارة الرمادية</button><button class="btn danger" data-act="no" data-id="' + r.id + '">✖ رفض</button></div>' : '') +
         '<div class="row2" style="margin-top:8px"><label class="field"><span>منح يدوي</span><select data-t="' + r.id + '">' + ['gray', 'green', 'blue', 'gold'].map(function (k) { return '<option value="' + k + '">' + TIER_NAMES[k] + '</option>'; }).join('') + '</select></label><label class="field"><span>السبب (يصل لمقدم الخدمة)</span><input data-r="' + r.id + '" maxlength="200" placeholder="مثال: أبلغ عن خطأ في التطبيق"></label></div>' +
-        '<div class="btnrow"><button class="btn primary" data-act="grant" data-id="' + r.id + '">🏅 منح</button>' + (r.manual ? '<button class="btn ghost" data-act="revoke" data-id="' + r.id + '">إزالة المنح اليدوي</button>' : '') + '</div></div>';
+        '<div class="btnrow"><button class="btn primary" data-act="grant" data-id="' + r.id + '">🏅 منح</button>' + (r.manual ? '<button class="btn ghost" data-act="revoke" data-id="' + r.id + '">إزالة المنح اليدوي</button>' : '') + (r.blocked ? '<button class="btn primary" data-act="unblock" data-id="' + r.id + '">↩ إعادة الشارات</button>' : '<button class="btn danger" data-act="block" data-id="' + r.id + '">⛔ سحب كل الشارات (عقوبة)</button>') + '</div></div>';
     }).join('') : '<div class="empty"><div class="big">🏅</div>لا توجد نتائج</div>';
     el.onclick = async function (e) {
       var b = e.target.closest('[data-act]'); if (!b) return; var act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
@@ -1045,6 +1047,8 @@
           var t = document.querySelector('[data-t="' + id + '"]').value, why = document.querySelector('[data-r="' + id + '"]').value.trim();
           if (!confirm('منح الشارة ' + TIER_NAMES[t] + ' لهذا مقدم الخدمة؟')) return; b.disabled = true; await db.adminSetBadge(code, id, t, why); toast('تم المنح وأُرسل إشعار');
         } else if (act === 'revoke') { if (!confirm('إزالة الشارة الممنوحة يدويًا؟')) return; b.disabled = true; await db.adminSetBadge(code, id, '', ''); toast('تمت الإزالة'); }
+        else if (act === 'block') { var why2 = prompt('سحب كل شارات هذا الحساب (الرمادية والتلقائية واليدوية). اكتب السبب (يصل لمقدم الخدمة):', ''); if (why2 === null) return; b.disabled = true; await db.adminSetBadgeBlock(code, id, true, why2); toast('تم سحب الشارات وأُرسل إشعار'); }
+        else if (act === 'unblock') { if (!confirm('إعادة شارات هذا الحساب حسب أعماله؟')) return; b.disabled = true; await db.adminSetBadgeBlock(code, id, false, ''); toast('تمت الإعادة'); }
         render();
       } catch (x) { b.disabled = false; fail(x); }
     };
@@ -1146,15 +1150,13 @@
       '<label class="field"><span>بريد الدعم</span><input id="c_em" class="ltr" type="email" value="' + esc(cfg.support_email || '') + '"></label><button class="btn primary" id="c_save" style="width:100%">حفظ</button></div>' +
       '<div class="card"><b>عمولة الخدمة</b><p class="note">على مقدم الخدمة فقط؛ الزبون مجانًا. تُستحق عند اكتمال الخدمة بتأكيد الطرفين. عدّلها بما يناسب السوق (الافتراضي 5000 جنيه)، وتسري على الخدمات الجديدة فقط. اترك النسبة 0.</p>' +
       '<div class="row2"><label class="field"><span>مبلغ ثابت لكل خدمة (جنيه)</span><input id="c_fx" class="ltr" inputmode="numeric" value="' + esc(String(cfg.commission_fixed || 0)) + '"></label><label class="field"><span>نسبة من المبلغ (%)</span><input id="c_pc" class="ltr" inputmode="decimal" value="' + esc(String(cfg.commission_pct || 0)) + '"></label></div></div>' +
-      '<div class="card"><b>رسالة العمولة لمقدم الخدمة</b><p class="note">تصله بعد اكتمال الخدمة كرسالة منك، وتبقى حتى تؤكد استلام المبلغ. اكتب {amount} مكان المبلغ.</p>' +
+      '<div class="card"><b>رسالة العمولة وطرق الدفع</b><p class="note">تصل مقدم الخدمة بعد اكتمال الخدمة كرسالة منك، وتبقى حتى تؤكد استلام المبلغ. اكتب {amount} مكان المبلغ (يُحسب حسب الخدمة). فعّل طرق الدفع التي تستقبل عليها فقط؛ ويمكنك إخفاء أي طريقة مؤقتًا بإزالة العلامة عنها (مثلًا لاختيار بنك معين لفترة).</p>' +
       '<label class="field"><span>نص الرسالة</span><textarea id="m_txt" rows="4" maxlength="600">' + esc(cfg.commission_text || '') + '</textarea></label>' +
-      '<label class="field"><span>رقم الحساب</span><input id="m_no" class="ltr" maxlength="120" value="' + esc(cfg.commission_account_no || '') + '"></label>' +
-      '<label class="field"><span>اسم الحساب</span><input id="m_nm" maxlength="120" value="' + esc(cfg.commission_account_name || '') + '"></label>' +
       '<label class="field"><span>واتساب استلام الإشعار (بصيغة دولية بدون +)</span><input id="m_wa" class="ltr" inputmode="tel" placeholder="249912345678" value="' + esc(cfg.commission_whatsapp || '') + '"></label>' +
-      '<button class="btn primary" id="m_save" style="width:100%">حفظ رسالة العمولة</button></div>' +
-      '<div class="card"><b>طرق دفع العمولة</b><p class="note">تظهر لمقدم الخدمة في شاشة العمولة كأيقونات، وبالضغط على واحدة يظهر رقم حسابها واسم صاحبه. فعّل ما تستقبل عليه فقط. إن لم تفعّل أي طريقة يظهر الحساب العام أعلاه.</p><div id="pm_box">' + payRows(cfg) + '</div>' +
-      '<button class="btn primary" id="pm_save" style="width:100%">حفظ طرق الدفع</button></div>' +
-      '<div class="card"><b>نصوص الشروط والخصوصية</b><p class="note">تظهر في التطبيق فورًا دون تحديثه. العنوان سطر يبدأ بـ ## والباقي فقرات؛ ويبدأ السطر بـ - لنقطة في قائمة. اترك الخانة فارغة لاستخدام النص الافتراضي المضمّن في التطبيق.</p>' +
+      '<div class="sub">طرق الدفع</div><div id="pm_box">' + payRows(cfg) + '</div>' +
+      '<button class="btn primary" id="m_save" style="width:100%">حفظ</button></div>' +
+      '<div class="card"><b>عمولة كل خدمة</b><p class="note">المبلغ الافتراضي ' + (+cfg.commission_fixed || 0).toLocaleString('en') + ' جنيه يسري على كل الخدمات. هنا تحدد مبلغًا مختلفًا لقسم كامل أو لخدمة بعينها، أو تجعلها مجانية فلا تظهر في الدفعيات. الخدمة تتفوق على القسم، والقسم يتفوق على الافتراضي. التغيير يسري على الخدمات القادمة فقط.</p><button class="btn ghost" id="cr_open" style="width:100%">إدارة عمولة الخدمات والأقسام</button><div id="cr_box"></div></div>' +
+      '<div class="card"><b>نصوص الشروط والخصوصية</b><p class="note">تظهر في التطبيق فورًا دون تحديثه. العنوان سطر يبدأ بـ ## والباقي فقرات؛ ويبدأ السطر بـ - لنقطة في قائمة. النصوص جاهزة، عدّلها وغيّر ما تشاء ثم احفظ، وتظهر فورًا في التطبيق والموقع. إن أفرغت الخانة يعود النص الافتراضي المضمّن.</p>' +
       '<label class="field"><span>سياسة الخصوصية</span><textarea id="lg_p" rows="8" maxlength="30000" placeholder="## من نحن&#10;نص الفقرة...">' + esc(cfg.legal_privacy || '') + '</textarea></label>' +
       '<label class="field"><span>قوانين الاستخدام والشروط</span><textarea id="lg_t" rows="8" maxlength="30000" placeholder="## الاستخدام العام&#10;- نقطة...">' + esc(cfg.legal_terms || '') + '</textarea></label>' +
       '<button class="btn primary" id="lg_save" style="width:100%">حفظ النصوص</button></div>' +
@@ -1222,24 +1224,49 @@
       im.src = url;
     });
     on('he_save', 'click', async function () { try { await db.adminSetHideEmpty(code, document.getElementById('he_on').checked); toast('تم الحفظ'); viewSettings(); } catch (e) { fail(e); } });
-    on('pm_save', 'click', async function () {
+    on('m_save', 'click', async function () {
       var arr = [];
       document.querySelectorAll('#pm_box .paym').forEach(function (r) {
         var id = r.getAttribute('data-pid'), nm = (PAY_DEF.filter(function (d) { return d[0] === id; })[0] || [id, id])[1];
         arr.push({ id: id, name: nm, on: r.querySelector('.pm_on').checked, account_no: r.querySelector('.pm_no').value.trim(), account_name: r.querySelector('.pm_nm').value.trim() });
       });
       var bad = arr.filter(function (m) { return m.on && !m.account_no; });
-      if (bad.length) return toast('اكتب رقم الحساب لـ ' + bad[0].name + ' أو ألغِ تفعيله');
-      var o = baseCfg(); o.pay_methods = arr;
-      try { await db.adminSaveSettings(code, o); toast('تم حفظ طرق الدفع'); viewSettings(); } catch (e) { fail(e); }
+      if (bad.length) return toast('اكتب رقم الحساب لـ ' + bad[0].name + ' أو أزل العلامة عنه');
+      var o = baseCfg(); o.pay_methods = arr; o.commission_text = document.getElementById('m_txt').value.trim(); o.commission_whatsapp = document.getElementById('m_wa').value.replace(/\D/g, '');
+      o.commission_account_no = ''; o.commission_account_name = ''; /* الحساب العام ألغي: كل شيء من طرق الدفع */
+      try { await db.adminSaveSettings(code, o); toast('تم الحفظ'); viewSettings(); } catch (e) { fail(e); }
     });
-    on('lg_save', 'click', async function () {
-      var o = baseCfg(); o.legal_privacy = document.getElementById('lg_p').value.trim(); o.legal_terms = document.getElementById('lg_t').value.trim();
-      try { await db.adminSaveSettings(code, o); toast('تم حفظ النصوص وستظهر في التطبيق فورًا'); viewSettings(); } catch (e) { fail(e); }
-    });
-    on('m_save', 'click', async function () {
-      var o = baseCfg(); o.commission_text = document.getElementById('m_txt').value.trim(); o.commission_account_no = document.getElementById('m_no').value.trim(); o.commission_account_name = document.getElementById('m_nm').value.trim(); o.commission_whatsapp = document.getElementById('m_wa').value.replace(/\D/g, '');
-      try { await db.adminSaveSettings(code, o); toast('تم حفظ رسالة العمولة'); viewSettings(); } catch (e) { fail(e); }
+    on('cr_open', 'click', async function () {
+      var box = document.getElementById('cr_box'); box.innerHTML = '<div class="spin">جاري التحميل...</div>';
+      var d; try { d = await db.adminCommissionRules(code); } catch (e) { box.innerHTML = ''; return fail(e); }
+      var rules = { service: {}, cat: {} }; (d.rules || []).forEach(function (r) { rules[r.kind][r.key] = +r.amount; });
+      var def = +d['default'] || 0;
+      function eff(sv) { if (rules.service[sv.id] != null) return rules.service[sv.id]; if (rules.cat[sv.cat] != null) return rules.cat[sv.cat]; return def; }
+      function row(kind, key, name, val, inherited) {
+        var free = val === 0;
+        return '<div class="cr-r" data-k="' + kind + '" data-i="' + esc(key) + '"><span class="cr-n">' + esc(name) + '</span><input class="ltr cr-v" inputmode="numeric" maxlength="9" placeholder="' + (inherited != null ? (inherited === 0 ? 'مجانية' : inherited.toLocaleString('en')) : 'افتراضي') + '" value="' + (val != null && val !== 0 ? val : '') + '"' + (free ? ' disabled' : '') + '><label class="chk cr-f"><input type="checkbox" class="cr-z"' + (free ? ' checked' : '') + '> مجانية</label></div>';
+      }
+      function html(q) {
+        q = (q || '').trim();
+        return SQ.CATEGORIES.map(function (c) {
+          var list = SQ.SERVICES.filter(function (sv) { return sv.cat === c.id && sv.active !== false && (!q || sv.name.indexOf(q) >= 0 || c.name.indexOf(q) >= 0); });
+          if (!list.length) return '';
+          var cv = rules.cat[c.id], cinh = cv != null ? cv : def;
+          return '<details class="cr-c"' + (q ? ' open' : '') + '><summary><b>' + esc(c.name) + '</b> <span class="muted">(' + list.length + ')</span></summary>' + row('cat', c.id, 'كل قسم ' + c.name, cv != null ? cv : null, def) + '<div class="cr-s">' + list.map(function (sv) { return row('service', sv.id, sv.icon + ' ' + sv.name, rules.service[sv.id] != null ? rules.service[sv.id] : null, cinh); }).join('') + '</div></details>';
+        }).join('') || '<p class="note">لا نتائج.</p>';
+      }
+      box.innerHTML = '<input id="cr_q" placeholder="ابحث عن خدمة أو قسم" style="margin:10px 0"><div id="cr_l">' + html('') + '</div><p class="note">اترك الخانة فارغة لاستخدام المبلغ الافتراضي، أو اكتب مبلغًا، أو اختر «مجانية». يُحفظ التغيير فور الخروج من الخانة.</p>';
+      var cur = ''; on('cr_q', 'input', function () { cur = this.value; document.getElementById('cr_l').innerHTML = html(cur); });
+      async function save(r, amount) {
+        var kind = r.getAttribute('data-k'), key = r.getAttribute('data-i');
+        try { await db.adminSetCommissionRule(code, kind, key, amount); if (amount == null) delete rules[kind][key]; else rules[kind][key] = amount; toast('تم الحفظ'); document.getElementById('cr_l').innerHTML = html(cur); } catch (e) { fail(e); }
+      }
+      var L = document.getElementById('cr_l');
+      L.addEventListener('change', function (e) {
+        var r = e.target.closest('.cr-r'); if (!r) return;
+        if (e.target.classList.contains('cr-z')) return save(r, e.target.checked ? 0 : null);
+        if (e.target.classList.contains('cr-v')) { var v = e.target.value.replace(/\D/g, ''); return save(r, v === '' ? null : +v); }
+      });
     });
     on('st_save', 'click', async function () {
       var closed = [].slice.call(document.querySelectorAll('#st_box [data-st]')).filter(function (x) { return !x.checked; }).map(function (x) { return x.getAttribute('data-st'); });
@@ -1252,13 +1279,33 @@
       var box = document.getElementById('au_list');
       try {
         var rows = await db.adminAudit(code, 100);
-        var lbl = { status: 'تغيير حالة', verified: 'توثيق', delete_provider: 'حذف حساب', commission_paid: 'استلام عمولة', review_hide: 'إخفاء تقييم', review_restore: 'إرجاع تقييم', review_delete: 'حذف تقييم' };
-        box.innerHTML = rows.length ? rows.map(function (r) { return '<div class="kv"><span>' + esc(lbl[r.action] || r.action) + ' — ' + esc(r.detail || '') + '</span><span class="note">' + esc(new Date(r.at).toLocaleString('ar-EG')) + '</span></div>'; }).join('') : '<p class="note">لا توجد أحداث بعد.</p>';
+        var ST = { pending: 'بانتظار الموافقة', approved: 'معتمد', suspended: 'موقوف', rejected: 'مرفوض' };
+        var TR = { gold: 'الذهبية', green: 'الخضراء', blue: 'الزرقاء', gray: 'الرمادية', verified: 'التوثيق' };
+        function strip(d) { return String(d || '').replace(/\s*\([^)]*\)\s*$/, '').trim(); }
+        function say(r) {
+          var d = String(r.detail || ''), who = r.name || (d.match(/\(([^)]*)\)\s*$/) || [])[1] || '';
+          var w = who ? ' — ' + who : '';
+          switch (r.action) {
+            case 'status': var m = strip(d).split('→'); return 'تغيير حالة الحساب' + w + ': من «' + (ST[(m[0] || '').trim()] || (m[0] || '').trim()) + '» إلى «' + (ST[(m[1] || '').trim()] || (m[1] || '').trim()) + '»';
+            case 'verified': return (/^true/.test(d) ? 'تم توثيق الحساب' : 'أُلغي توثيق الحساب') + w;
+            case 'gray_approved': return 'اعتماد الشارة الرمادية (ملف مكتمل)' + w;
+            case 'badge_manual': var bm = d.split(' - '), t = (bm[0] || '').trim(), why = bm.slice(1).join(' - ').trim(); return (t === 'إزالة' ? 'إزالة الشارة' : 'منح الشارة ' + (TR[t] || t)) + w + (why ? ' (السبب: ' + why + ')' : '');
+            case 'badge_block': return 'سحب كل الشارات (عقوبة)' + w + (d ? ' (السبب: ' + d + ')' : '');
+            case 'badge_unblock': return 'إعادة الشارات' + w;
+            case 'commission_paid': return 'تأكيد استلام عمولة' + w + (d ? ' (' + d.replace(/^1 عمولة$/, 'عمولة واحدة') + ')' : '');
+            case 'delete_provider': return 'حذف الحساب: ' + d;
+            case 'review_hide': return 'إخفاء تقييم' + w;
+            case 'review_restore': return 'إرجاع تقييم' + w;
+            case 'review_delete': return 'حذف تقييم' + w;
+            default: return r.action + (d ? ': ' + d : '') + w;
+          }
+        }
+        box.innerHTML = rows.length ? rows.map(function (r) { return '<div class="kv"><span>' + esc(say(r)) + '</span><span class="note">' + esc(new Date(r.at).toLocaleString('ar-EG')) + '</span></div>'; }).join('') : '<p class="note">لا توجد أحداث بعد.</p>';
         document.getElementById('au_hide').style.display = ''; document.getElementById('au_show').style.display = 'none';
       } catch (e) { toast('تعذر تحميل السجل'); }
     });
     on('au_hide', 'click', function () { document.getElementById('au_list').innerHTML = ''; document.getElementById('au_hide').style.display = 'none'; var sh = document.getElementById('au_show'); sh.style.display = ''; sh.textContent = 'عرض السجل'; });
-    lockCards([['c_save', 'c_fx'], 'p_save', 'm_save', 'pm_save', 'lg_save', 'st_save', 'u_save', 'k_save', 'he_save', 'dc_save', 'so_save', 'ad_save', 'sp_save', 'apk_save']);
+    lockCards([['c_save', 'c_fx'], 'p_save', 'm_save', 'lg_save', 'st_save', 'u_save', 'k_save', 'he_save', 'dc_save', 'so_save', 'ad_save', 'sp_save', 'apk_save']);
     accordion();
     on('bc_send', 'click', async function () {
       var t = document.getElementById('bc_t').value.trim(), b = document.getElementById('bc_b').value.trim(), links = [];
@@ -1276,7 +1323,12 @@
       if (!/\.apk$/i.test(f.name)) return toast('اختر ملف بامتداد .apk');
       if (f.size > 60 * 1024 * 1024) return toast('الملف أكبر من 60 ميغابايت');
       var pc = document.getElementById('apk_pct'); pc.style.display = 'block'; pc.textContent = 'جاري الرفع... 0%';
-      try { var u = await db.adminApkUpload(code, f, function (n) { pc.textContent = 'جاري الرفع... ' + n + '%'; }); document.getElementById('apk_url').value = u; pc.textContent = 'تم الرفع ✓ اضغط «حفظ خيارات التحديث» لاعتماده'; } catch (e) { pc.textContent = 'تعذر الرفع: ' + (e && e.message || ''); }
+      try {
+        var hd = new Uint8Array(await f.slice(0, 4).arrayBuffer());
+        if (hd[0] !== 0x50 || hd[1] !== 0x4B) { pc.textContent = 'هذا الملف ليس حزمة تطبيق صالحة (APK). تأكد أنك تختار sanayei-qareeb-native.apk نفسه وليس ملفًا مضغوطًا أو منزّلًا بشكل ناقص.'; return; }
+        var u = await db.adminApkUpload(code, f, function (n) { pc.textContent = 'جاري الرفع... ' + n + '%'; }, function (m) { pc.textContent = m; });
+        document.getElementById('apk_url').value = u; pc.textContent += ' ✓ اضغط «حفظ خيارات التحديث» لاعتماده';
+      } catch (e) { pc.textContent = e && e.message === 'apk_mismatch' ? 'الملف المرفوع لا يطابق الأصلي (تلف أثناء الرفع). أعد المحاولة.' : 'تعذر الرفع: ' + (e && e.message || ''); }
     });
     on('apk_save', 'click', async function () {
       var u = document.getElementById('apk_url').value.trim(), on_ = document.getElementById('apk_on').checked;
