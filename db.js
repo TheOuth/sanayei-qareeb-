@@ -603,6 +603,8 @@
     adminAddBanner: async function (code) { this.admin(code); return true; },
     adminSetBannerUrl: async function (code) { this.admin(code); return true; },
     adminSetBannerTarget: async function (code) { this.admin(code); return true; },
+    adminCommissionRules: async function (code) { this.admin(code); return { 'default': 5000, rules: [] }; },
+    adminSetCommissionRule: async function (code) { this.admin(code); return true; },
     adminDeleteBanner: async function (code) { this.admin(code); return true; },
     adminSetBannerOn: async function (code) { this.admin(code); return true; },
     adminGetAds: async function (code) { this.admin(code); return {}; },
@@ -633,6 +635,7 @@
     adminBadges: async function (code) { this.admin(code); return []; },
     adminBadgeDecide: async function (code) { this.admin(code); return true; },
     adminSetBadge: async function (code) { this.admin(code); return true; },
+    adminSetBadgeBlock: async function (code) { this.admin(code); return true; },
     adminCustomServices: async function (code) { this.admin(code); return []; },
     adminDecideCustom: async function (code) { this.admin(code); return ''; },
     adminChangeCode: async function (code, nw) {
@@ -735,6 +738,8 @@
     adminSaveSettings: function (code, o) { return SB.rpc('admin_save_settings', { p_code: code, p: o }); },
     adminBanners: function (code) { return SB.rpc('admin_banners', { p_code: code }); },
     adminAddBanner: function (code, img, url, target) { return SB.rpc('admin_add_banner', { p_code: code, p_img: img, p_url: url || null, p_target: target || 'both' }); },
+    adminCommissionRules: function (code) { return SB.rpc('admin_commission_rules', { p_code: code }); },
+    adminSetCommissionRule: function (code, kind, key, amount) { return SB.rpc('admin_set_commission_rule', { p_code: code, p_kind: kind, p_key: key, p_amount: amount }); },
     adminSetBannerTarget: function (code, id, target) { return SB.rpc('admin_set_banner_target', { p_code: code, p_id: id, p_target: target }); },
     adminSetBannerUrl: function (code, id, url) { return SB.rpc('admin_set_banner_url', { p_code: code, p_id: id, p_url: url || null }); },
     adminDeleteBanner: function (code, id) { return SB.rpc('admin_delete_banner', { p_code: code, p_id: id }); },
@@ -750,6 +755,7 @@
     adminCounts: function (code) { return SB.rpc('admin_counts', { p_code: code }); },
     adminBadges: function (code, filter, q) { return SB.rpc('admin_badges', { p_code: code, p_filter: filter || 'pending', p_q: q || null }); },
     adminBadgeDecide: function (code, id, approve, note) { return SB.rpc('admin_badge_decide', { p_code: code, p_id: id, p_approve: !!approve, p_note: note || null }); },
+    adminSetBadgeBlock: function (code, id, block, reason) { return SB.rpc('admin_set_badge_block', { p_code: code, p_id: id, p_block: !!block, p_reason: reason || null }); },
     adminSetBadge: function (code, id, tier, reason) { return SB.rpc('admin_set_badge', { p_code: code, p_id: id, p_tier: tier || '', p_reason: reason || null }); },
     adminCustomServices: function (code, status) { return SB.rpc('admin_custom_services', { p_code: code, p_status: status || 'pending' }); },
     adminDecideCustom: function (code, id, o) { o = o || {}; return SB.rpc('admin_decide_custom', { p_code: code, p_id: id, p_action: o.action, p_name: o.name || null, p_icon: o.icon || null, p_cat: o.cat || null, p_existing: o.existing || null, p_note: o.note || null, p_suggest: o.suggest || null }); },
@@ -786,7 +792,7 @@
     adminSendBroadcast: function (code, title, body, links, kind) { return SB.rpc('admin_send_broadcast', { p_code: code, p_title: title, p_body: body || '', p_links: links || [], p_kind: kind || null }); },
     adminSaveUpdateSettings: function (code, o) { return SB.rpc('admin_save_update_settings', { p_code: code, p: o }); },
     /* رفع ملف التطبيق: الدالة الطرفية تتحقق من كود الإدارة وتعطي رابط رفع موقّعًا، ثم يُرفع الملف مباشرة إلى التخزين */
-    adminApkUpload: async function (code, file, onPct) {
+    adminApkUpload: async function (code, file, onPct, onMsg) {
       var h = { 'Content-Type': 'application/json', apikey: C.supabaseKey };
       if (/^eyJ/.test(C.supabaseKey)) h.Authorization = 'Bearer ' + C.supabaseKey;
       var r = await fetch(C.supabaseUrl.replace(/\/$/, '') + '/functions/v1/admin-apk-upload', { method: 'POST', headers: h, body: JSON.stringify({ code: code }) });
@@ -799,7 +805,18 @@
         x.onload = function () { x.status >= 200 && x.status < 300 ? res() : rej(new Error('upload_' + x.status)); }; x.onerror = function () { rej(new Error('network')); };
         x.send(fd);
       });
-      return j.publicUrl + '?v=' + Date.now().toString(36);
+      var url = j.publicUrl + '?download=zol-qareeb.apk&v=' + Date.now().toString(36);
+      /* تحقق: نحمّل الملف المرفوع ونقارن بصمته (SHA-256) مع الملف الأصلي، فنعرف أن الرفع سليم */
+      if (onMsg) onMsg('جاري التحقق من سلامة الملف...');
+      try {
+        var enc = function (b) { return crypto.subtle.digest('SHA-256', b).then(function (h) { return Array.prototype.map.call(new Uint8Array(h), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }); };
+        var a = await enc(await file.arrayBuffer());
+        var rr = await fetch(url, { cache: 'no-store' });
+        var b2 = await enc(await rr.arrayBuffer());
+        if (a !== b2) throw new Error('apk_mismatch');
+        if (onMsg) onMsg('تم التحقق: الملف سليم (SHA-256: ' + a.slice(0, 12) + '…)');
+      } catch (e) { if (e && e.message === 'apk_mismatch') throw e; if (onMsg) onMsg('تم الرفع، لكن تعذّر التحقق تلقائيًا'); }
+      return url;
     },
     adminSendPromo: function (code, title, body, links, hours) { return SB.rpc('admin_send_promo', { p_code: code, p_title: title, p_body: body || '', p_links: links || [], p_popup_hours: hours || 0 }); },
     adminPromos: function (code) { return SB.rpc('admin_promos', { p_code: code }); },

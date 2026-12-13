@@ -305,7 +305,7 @@
       if (err) { el.innerHTML = U.errorRetry(err); return; }
       var due = Array.isArray(d.due) ? d.due : [], methods = Array.isArray(d.methods) ? d.methods : [], total = +d.total || 0, amt = +d.amount || 0;
       var acct = String(d.account_no == null ? '' : d.account_no), name = String(d.account_name == null ? '' : d.account_name), wa = waNumber(d.whatsapp);
-      var text = String(d.text == null ? '' : d.text).split('{amount}').join(n(due.length > 1 ? total : amt));
+      var text = String(d.text == null ? '' : d.text).split('{amount}').join(n(due.length > 1 ? total : due.length === 1 ? due[0].amount : amt));
       if (!due.length) { el.innerHTML = '<div style="padding:60px 8px 0;text-align:center">' + icon('verified', 72, '#1FA463') + '<div style="margin-top:12px;font-size:18px;font-weight:800">لا توجد عمولة مستحقة</div><div class="mute" style="margin-top:6px">استلمت الإدارة عمولتك. شكرًا لالتزامك!</div></div>'; return; }
       var h = '<div class="pv-hero"><h3>' + icon('celebrate', 24, '#fff') + 'تهانينا على إكمال الخدمة</h3><p>' + esc(text) + '</p>' + (due.length > 1 ? '<p>عدد الخدمات المستحقة: ' + due.length + ' — الإجمالي ' + n(total) + ' جنيه</p>' : '') + '</div><div style="height:16px"></div>';
       if (methods.length) {

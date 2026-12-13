@@ -152,7 +152,7 @@ class _CommissionScreenState extends State<CommissionScreen> {
     final total = (d['total'] ?? 0) as num;
     final amt = (d['amount'] ?? 0) as num;
     final acct = (d['account_no'] ?? '').toString(), name = (d['account_name'] ?? '').toString(), wa = _waNumber((d['whatsapp'] ?? '').toString());
-    final text = (d['text'] ?? '').toString().replaceAll('{amount}', _n(due.length > 1 ? total : amt));
+    final text = (d['text'] ?? '').toString().replaceAll('{amount}', _n(due.length > 1 ? total : due.length == 1 ? ((due[0] as Map)['amount'] as num) : amt));
     if (due.isEmpty) {
       return ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(24), children: const [
         SizedBox(height: 60),
