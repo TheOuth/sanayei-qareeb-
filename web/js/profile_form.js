@@ -9,6 +9,7 @@
   U.icons.gpsFix = U.icons.gpsFix || '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/>';
 
   U.css('pf',
+    '.sv-h{font-weight:800;font-size:13px;margin:12px 0 6px}.sv-g{display:flex;flex-wrap:wrap;gap:6px}' +
     '.gal-i{display:flex;gap:8px;align-items:center;margin-bottom:8px}.gal-i img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none}.gal-i input{width:100%}.gal-i .mini{flex:none}' +
     '.pf-acc{background:#fff;border:1px solid var(--hair);border-radius:16px;margin-top:10px;overflow:hidden}.pf-acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:13px 14px;font-weight:800;font-size:14.5px}.pf-acc>summary::-webkit-details-marker{display:none}.pf-acc>summary::after{content:"تعديل";margin-inline-start:auto;color:#2B8CF0;font-size:13px;font-weight:700}.pf-acc[open]>summary::after{content:"إغلاق"}.pf-acc>.pf-in{padding:0 14px 14px}.pf-acc .pf-s{padding:14px 0 8px;font-size:13.5px}.pf-warn{color:#B45309;font-size:12px;font-weight:600}'+
     '.pf-s{padding:18px 0 8px;font-weight:700;font-size:15px;color:var(--navy)}' +
@@ -88,7 +89,7 @@
       var states = M.states.map(function (s) { return [s.id, s.name]; });
       function cities() { return st ? st.cities.map(function (c) { return [c.id, c.name]; }) : []; }
 
-      var chips = M.services.map(function (s) { return '<button type="button" class="chip' + (services.indexOf(s.id) >= 0 ? ' on' : '') + '" data-sv="' + esc(s.id) + '">' + esc(s.icon + ' ' + s.name) + '</button>'; }).join('');
+      var chips = M.cats.map(function (c) { var l = M.services.filter(function (s) { return s.cat === c.id; }); if (!l.length) return ''; return '<div class="sv-h" style="color:' + esc(c.color) + '">' + esc(c.icon + ' ' + c.name) + '</div><div class="sv-g">' + l.map(function (s) { return '<button type="button" class="chip' + (services.indexOf(s.id) >= 0 ? ' on' : '') + '" data-sv="' + esc(s.id) + '">' + esc(s.icon + ' ' + s.name) + '</button>'; }).join('') + '</div>'; }).join('');
       var rads = [['5', '5 كم'], ['10', '10 كم'], ['20', '20 كم'], ['all', 'كل المدينة']].map(function (r) { return '<button type="button" class="chip' + (radius === r[0] ? ' on' : '') + '" data-rd="' + r[0] + '">' + esc(r[1]) + '</button>'; }).join('');
 
       var gOpen = false;

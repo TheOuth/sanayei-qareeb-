@@ -704,17 +704,21 @@ class _ProfileFormState extends State<ProfileForm> {
       ], warn: _city == null || _hood.text.trim().isEmpty),
       _grp('الخدمات والتغطية', Icons.handyman_rounded, [
         if (reg) const SizedBox(height: 0),
-        Wrap(spacing: 6, runSpacing: 4, children: [
-          for (final s in Meta.services)
-            FilterChip(
-              label: Text('${s.icon} ${s.name}'),
-              selected: _services.contains(s.id),
-              onSelected: (v) {
-                if (v && !_services.contains(s.id) && _services.length >= 3) return toast(context, 'يمكنك اختيار 3 خدمات كحد أقصى');
-                setState(() => v ? _services.add(s.id) : _services.remove(s.id));
-              },
-            ),
-        ]),
+        for (final c in Meta.cats)
+          if (Meta.services.any((s) => s.cat == c.id)) ...[
+            Padding(padding: const EdgeInsets.only(top: 10, bottom: 4), child: Text('${c.icon} ${c.name}', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Color(c.color)))),
+            Wrap(spacing: 6, runSpacing: 4, children: [
+              for (final s in Meta.services.where((s) => s.cat == c.id))
+                FilterChip(
+                  label: Text('${s.icon} ${s.name}'),
+                  selected: _services.contains(s.id),
+                  onSelected: (v) {
+                    if (v && !_services.contains(s.id) && _services.length >= 3) return toast(context, 'يمكنك اختيار 3 خدمات كحد أقصى');
+                    setState(() => v ? _services.add(s.id) : _services.remove(s.id));
+                  },
+                ),
+            ]),
+          ],
         const Padding(padding: EdgeInsets.only(top: 6), child: Text('حتى 3 خدمات', style: TextStyle(color: C.mute, fontSize: 12))),
         _customSection(),
         const Padding(padding: EdgeInsets.only(top: 14, bottom: 8), child: Text('نطاق التغطية', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: C.navy))),

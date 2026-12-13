@@ -1237,6 +1237,7 @@
     });
     on('au_hide', 'click', function () { document.getElementById('au_list').innerHTML = ''; document.getElementById('au_hide').style.display = 'none'; var sh = document.getElementById('au_show'); sh.style.display = ''; sh.textContent = 'عرض السجل'; });
     lockCards([['c_save', 'c_fx'], 'p_save', 'm_save', 'pm_save', 'lg_save', 'st_save', 'u_save', 'k_save', 'he_save', 'dc_save', 'so_save', 'ad_save', 'sp_save', 'apk_save']);
+    accordion();
     on('bc_send', 'click', async function () {
       var t = document.getElementById('bc_t').value.trim(), b = document.getElementById('bc_b').value.trim(), links = [];
       if (!t) return toast('اكتب عنوانا للإشعار');
@@ -1303,6 +1304,21 @@
     });
   }
 
+  /* بطاقات الإعدادات مطوية افتراضيًا: العنوان فقط، وبالضغط ينفتح المحتوى (لتقصير الصفحة) */
+  function accordion() {
+    var grid = document.querySelector('.main .agrid'); if (!grid) return;
+    [].slice.call(grid.children).forEach(function (card) {
+      if (!card.classList.contains('card')) return;
+      var head = card.querySelector(':scope > .rhead') || card.querySelector(':scope > b'); if (!head) return;
+      var body = document.createElement('div'); body.className = 'acc-body'; body.hidden = true;
+      var n = head.nextSibling; while (n) { var nx = n.nextSibling; body.appendChild(n); n = nx; }
+      card.appendChild(body); card.classList.add('acc');
+      var cv = document.createElement('span'); cv.className = 'acc-cv'; cv.textContent = '▾';
+      if (head.classList.contains('rhead')) head.insertBefore(cv, head.firstChild); else { head.classList.add('acc-h'); head.insertBefore(cv, head.firstChild); }
+      function toggle(open) { body.hidden = !open; card.classList.toggle('open', open); }
+      head.addEventListener('click', function (e) { if (e.target.closest('.editbtn')) { toggle(true); return; } toggle(body.hidden); });
+    });
+  }
   /* تقفل بطاقات الإعدادات افتراضيا ويظهر زر «تعديل» لكل بطاقة */
   function lockCards(ids) {
     ids.forEach(function (it) {

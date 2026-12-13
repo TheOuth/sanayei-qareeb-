@@ -125,3 +125,5 @@ body.admin .ctbl th.srt{white-space:normal;line-height:1.3}
 body.admin .ctbl td:first-child{min-width:110px;max-width:150px}
 body.admin .ctbl .bar{min-width:40px}
 body.admin .ctbl th,body.admin .ctbl td{padding:8px 3px}
+
+.card.acc>.acc-h,.card.acc>.rhead{cursor:pointer;display:flex;align-items:center;gap:8px;margin:0}.card.acc .acc-cv{display:inline-block;transition:transform .2s;color:var(--mute,#5B6F86)}.card.acc.open .acc-cv{transform:rotate(180deg)}.card.acc.open>.acc-body{margin-top:10px}.card.acc>.rhead .editbtn{margin-inline-start:auto}
