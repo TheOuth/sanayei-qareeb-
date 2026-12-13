@@ -35,6 +35,7 @@ class _ProfileFormState extends State<ProfileForm> {
   final _pmax = TextEditingController();
   final _bio = TextEditingController();
   int? _d, _m, _y;
+  bool get _bdLocked => !widget.isRegister && widget.initial?['birth_date'] != null && widget.initial!['birth_date'].toString().length >= 10;
   StateG? _st;
   City? _city;
   final Set<String> _services = {};
@@ -447,7 +448,7 @@ class _ProfileFormState extends State<ProfileForm> {
       if (!widget.fromAccount && _pw.text.length < 6) return toast(context, 'كلمة السر 6 أحرف على الأقل');
       if (!_ok18) return toast(context, 'أقرّ بأن عمرك 18 سنة فأكثر ووافق على الشروط والأحكام');
     }
-    if (_d == null || _m == null || _y == null) return toast(context, 'اختر تاريخ ميلادك الحقيقي');
+    if (!_bdLocked && (_d == null || _m == null || _y == null)) return toast(context, 'اختر تاريخ ميلادك الحقيقي');
     if (_city == null) return toast(context, 'اختر مدينتك');
     if (_services.isEmpty && _customName.isEmpty) return toast(context, 'اختر خدمة واحدة على الأقل أو اقترح خدمة خاصة');
     final exp = int.tryParse(_exp.text.trim());
@@ -471,7 +472,7 @@ class _ProfileFormState extends State<ProfileForm> {
       'from': _from,
       'to': _to,
       'photo': _photo,
-      'birth_date': '${_y!.toString().padLeft(4, '0')}-${_m!.toString().padLeft(2, '0')}-${_d!.toString().padLeft(2, '0')}',
+      if (!_bdLocked) 'birth_date': '${_y!.toString().padLeft(4, '0')}-${_m!.toString().padLeft(2, '0')}-${_d!.toString().padLeft(2, '0')}',
     };
     if (reg) {
       if (ph.isNotEmpty) body['phone'] = ph;
@@ -657,6 +658,9 @@ class _ProfileFormState extends State<ProfileForm> {
           TextField(controller: _pw, obscureText: true, autofillHints: const [AutofillHints.newPassword], decoration: const InputDecoration(labelText: 'كلمة السر (6 أحرف على الأقل)')),
         ],
         if (reg) const SizedBox(height: 4),
+        if (_bdLocked)
+          Padding(padding: const EdgeInsets.only(top: 10), child: _lockedField('تاريخ الميلاد', '${_y ?? ''}-${(_m ?? 0).toString().padLeft(2, '0')}-${(_d ?? 0).toString().padLeft(2, '0')}', () => Navigator.push(context, MaterialPageRoute(builder: (_) => ContactChangeScreen(kind: 'birth', current: '${_y ?? ''}-${(_m ?? 0).toString().padLeft(2, '0')}-${(_d ?? 0).toString().padLeft(2, '0')}'))), sub: 'يتغير بطلب وموافقة الإدارة'))
+        else ...[
         Padding(padding: const EdgeInsets.only(top: 14, bottom: 8), child: Text('تاريخ الميلاد (18 سنة فأكثر) — اكتب عمرك الحقيقي', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: C.navy))),
         Row(children: [
           Expanded(child: _dd<int>('اليوم', _d, List.generate(31, (i) => i + 1), (v) => '$v', (v) => setState(() => _d = v))),
@@ -665,6 +669,7 @@ class _ProfileFormState extends State<ProfileForm> {
           const SizedBox(width: 8),
           Expanded(flex: 2, child: _dd<int>('السنة', _y, List.generate(nowY - 1950 + 1, (i) => nowY - i), (v) => '$v', (v) => setState(() => _y = v))),
         ]),
+        ],
         if (!reg) ...[
           const SizedBox(height: 18),
           const Divider(height: 1),
@@ -676,7 +681,7 @@ class _ProfileFormState extends State<ProfileForm> {
             label: const Text('حذف حسابي'),
           ),
         ],
-      ], warn: _d == null || _m == null || _y == null),
+      ], warn: !_bdLocked && (_d == null || _m == null || _y == null)),
       _grp('الموقع', Icons.place_rounded, [
         _dd<StateG>('الولاية', _st, Meta.states, (v) => v.name, (v) => setState(() { _st = v; _city = null; })),
         const SizedBox(height: 10),

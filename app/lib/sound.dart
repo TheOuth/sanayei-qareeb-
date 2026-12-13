@@ -6,7 +6,7 @@ class Sfx {
   static Future<void> _play(String f) async {
     try {
       await _p.stop();
-      await _p.play(AssetSource('sounds/$f'), volume: 1.0);
+      await _p.play(AssetSource('sounds/$f'), volume: 0.3);
     } catch (_) {}
   }
 

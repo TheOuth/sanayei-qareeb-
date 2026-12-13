@@ -114,7 +114,18 @@ class _ContactChangeScreenState extends State<ContactChangeScreen> {
   bool _busy = false, _loading = true;
   Map? _last;
   bool get _wa => widget.kind == 'whatsapp';
-  String get _label => _wa ? 'رقم الواتساب' : 'البريد الإلكتروني';
+  bool get _bd => widget.kind == 'birth';
+  DateTime? _picked;
+  String get _label => _wa ? 'رقم الواتساب' : (_bd ? 'تاريخ الميلاد' : 'البريد الإلكتروني');
+
+  String _fmt(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  Future<void> _pick() async {
+    final now = DateTime.now();
+    final last = DateTime(now.year - 18, now.month, now.day);
+    final d = await showDatePicker(context: context, initialDate: _picked ?? last, firstDate: DateTime(1930), lastDate: last, helpText: 'تاريخ الميلاد (18 سنة فأكثر)');
+    if (d != null && mounted) setState(() => _picked = d);
+  }
 
   @override
   void initState() {
@@ -137,7 +148,10 @@ class _ContactChangeScreenState extends State<ContactChangeScreen> {
   Future<void> _send() async {
     var v = _val.text.trim();
     final w = _why.text.trim();
-    if (_wa) {
+    if (_bd) {
+      if (_picked == null) return toast(context, 'اختر تاريخ ميلادك الصحيح');
+      v = _fmt(_picked!);
+    } else if (_wa) {
       v = normalizePhone('0$v');
       if (v.isEmpty) return toast(context, 'رقم الواتساب غير صحيح. اكتب 9 أرقام تبدأ بـ 9 أو 1');
     } else {
@@ -188,7 +202,9 @@ class _ContactChangeScreenState extends State<ContactChangeScreen> {
               const SizedBox(height: 4),
               const Text('لحماية حسابك لا يُغيَّر إلا بعد مراجعة الإدارة.', style: TextStyle(color: C.mute, fontSize: 12.5)),
               const SizedBox(height: 12),
-              if (_wa)
+              if (_bd)
+                OutlinedButton.icon(onPressed: pending ? null : _pick, icon: const Icon(Icons.cake_rounded, size: 18), label: Text(_picked == null ? 'اختر تاريخ الميلاد الجديد' : _fmt(_picked!)))
+              else if (_wa)
                 PhoneField(controller: _val, label: 'رقم الواتساب الجديد')
               else
                 TextField(controller: _val, enabled: !pending, keyboardType: TextInputType.emailAddress, textDirection: TextDirection.ltr, decoration: const InputDecoration(labelText: 'البريد الإلكتروني الجديد')),

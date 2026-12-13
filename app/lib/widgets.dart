@@ -275,13 +275,27 @@ class _NameWithBadgeState extends State<NameWithBadge> {
     final p = widget.p;
     final t = Meta.tierOfProvider(p);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        Flexible(child: Text((p['name'] ?? '').toString(), maxLines: widget.maxLines, overflow: TextOverflow.ellipsis, style: widget.style)),
-        if (t.isNotEmpty) ...[
-          const SizedBox(width: 6),
-          GestureDetector(onTap: _show, behavior: HitTestBehavior.opaque, child: Padding(padding: const EdgeInsets.all(3), child: widget.onDark ? Container(padding: const EdgeInsets.all(3), decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: TierBadge(p: p, size: widget.size)) : TierBadge(p: p, size: widget.size))),
-        ],
-      ]),
+      Text.rich(
+        TextSpan(children: [
+          TextSpan(text: (p['name'] ?? '').toString()),
+          if (t.isNotEmpty) ...[
+            const TextSpan(text: ' '),
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: GestureDetector(
+                onTap: _show,
+                behavior: HitTestBehavior.opaque,
+                child: widget.onDark
+                    ? Container(padding: const EdgeInsets.all(1.5), decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: TierBadge(p: p, size: widget.size))
+                    : Padding(padding: const EdgeInsets.all(2), child: TierBadge(p: p, size: widget.size)),
+              ),
+            ),
+          ],
+        ]),
+        maxLines: widget.maxLines,
+        overflow: TextOverflow.ellipsis,
+        style: widget.style,
+      ),
       AnimatedSize(
         duration: const Duration(milliseconds: 150),
         alignment: Alignment.topRight,
