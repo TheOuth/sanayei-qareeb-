@@ -105,9 +105,21 @@
     $app.innerHTML = '<header class="top"><a class="back" href="' + esc(svc === 'sabil' ? location.origin + '/' : appUrl() + 'garib/') + '" title="' + (svc === 'sabil' ? 'فتح بوابة سبيل' : 'فتح التطبيق') + '" aria-label="فتح">' + SQ.I('home', 22) + '</a><h1>إدارة ' + esc(curSvc().name) + '</h1><button class="back" id="out" title="خروج" aria-label="خروج">' + SQ.I('out', 22) + '</button></header>' +
       '<nav class="anav">' + nav + '</nav><main class="main">' + inner + '</main>';
     on('out', 'click', logout);
-    U.each('.anav button[data-tab]', function (b) { b.addEventListener('click', function () { tab = b.getAttribute('data-tab'); mp = null; render(); }); });
-    U.each('.anav button[data-svc]', function (b) { b.addEventListener('click', function () { setSvc(b.getAttribute('data-svc')); render(); }); });
+    U.each('.anav button[data-tab]', function (b) { b.addEventListener('click', function () { if (b.getAttribute('data-tab') === tab && b.classList.contains('on')) return; tab = b.getAttribute('data-tab'); mp = null; pending(b); render(); }); });
+    U.each('.anav button[data-svc]', function (b) { b.addEventListener('click', function () { if (b.classList.contains('on')) return; setSvc(b.getAttribute('data-svc')); pending(b); render(); }); });
   }
+  /* استجابة فورية: يُفعَّل الزر المضغوط ويظهر مؤشر تحميل قبل وصول البيانات */
+  function pending(b) {
+    var nav = b.parentNode; if (nav) nav.querySelectorAll('button.on').forEach(function (x) { if (x.hasAttribute(b.hasAttribute('data-tab') ? 'data-tab' : 'data-svc')) x.classList.remove('on'); });
+    b.classList.add('on');
+    var mn = document.querySelector('.main'); if (mn) mn.innerHTML = '<div class="spin">جاري التحميل...</div>';
+  }
+  /* حماية من الضغط المتكرر: أي زر إجراء يتجاهل الضغطات التالية لمدة قصيرة ويظهر مشغولًا */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button.btn, button.editbtn, button[id$="_save"]'); if (!b || b.classList.contains('mini')) return;
+    if (b._busy) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    b._busy = true; b.classList.add('busy'); setTimeout(function () { b._busy = false; b.classList.remove('busy'); }, 900);
+  }, true);
 
   /* تحديث تلقائي لعدّادات التبويبات كل دقيقة دون إزعاج ما تعمل عليه */
   setInterval(async function () {
@@ -121,13 +133,16 @@
     } catch (e) { /* تجاهل */ }
   }, 60000);
 
+  var rtok = 0;
   async function render() {
     if (!code) return login();
+    var my = ++rtok;
     if (svc === 'sabil') return ({ s_overview: viewSabilOverview, s_accounts: viewSabilAccounts }[tab] || viewSabilOverview)();
     if (!curSvc().tabs.some(function (t) { return t[0] === tab; })) tab = curSvc().home;
     try { ov = await db.adminOverview(code); } catch (e) { if (guard(e)) return; ov = null; }
     try { if (ov) ov.totals = await db.adminTotals(code); } catch (e) {}
     try { cn = await db.adminCounts(code); } catch (e) { cn = { badges: 0, custom: 0 }; }
+    if (my !== rtok) return; /* ضغطة أحدث بدأت: تجاهل هذا العرض القديم */
     ({ overview: viewOverview, custom: viewCustom, badges: viewBadges, providers: viewProviders, requests: viewRequests, confirmed: viewConfirmed, payments: viewPayments, services: viewServices, reports: viewReports, namechg: viewNameChg, promo: viewPromo, issues: viewIssues, settings: viewSettings, bans: viewBans, reviews: viewReviews, names: viewNames, stalled: viewStalled, counter: viewCounter, inactive: viewInactive })[tab]();
   }
 
@@ -1148,8 +1163,8 @@
       '<button class="btn primary" id="p_save" style="width:100%">حفظ حدود الأسعار</button></div>' +
       '<div class="card"><b>البنر الإعلاني في الرئيسية</b><p class="note">صور بلا نص تظهر تحت الشريط الأزرق في الصفحة الرئيسية (التطبيق والموقع) وتتحرك تلقائيًا، وللمستخدم أزرار يمين ويسار. المقاس المطلوب <b>1200×400</b> (نسبة 3:1) وتُقصّ تلقائيًا. حتى 8 صور.</p>' +
       '<label class="chk"><input type="checkbox" id="bn_on"' + (bn.on ? ' checked' : '') + '> إظهار البنر للمستخدمين</label>' +
-      '<div id="bn_list">' + (bn.items || []).map(function (b) { return '<div class="kv" style="gap:10px"><img src="' + esc(b.img) + '" alt="" style="width:150px;height:50px;object-fit:cover;border-radius:8px;flex:none"><button class="btn danger" data-bd="' + esc(b.id) + '" style="width:auto;padding:0 14px">حذف</button></div>'; }).join('') + ((bn.items || []).length ? '' : '<p class="note">لا توجد صور بعد.</p>') + '</div>' +
-      '<label class="field"><span>إضافة صورة جديدة</span><input type="file" id="bn_file" accept="image/*"></label><div id="bn_msg" class="note"></div></div>' +
+      '<div id="bn_list">' + (bn.items || []).map(function (b) { return '<div class="kv" style="gap:10px"><img src="' + esc(b.img) + '" alt="" style="width:150px;height:50px;object-fit:cover;border-radius:8px;flex:none"><input type="url" dir="ltr" placeholder="https://… رابط البنر (اختياري)" value="' + esc(b.url || '') + '" data-bu="' + esc(b.id) + '" style="flex:1;min-width:0"><button class="btn" data-bs="' + esc(b.id) + '" style="width:auto;padding:0 12px">حفظ الرابط</button><button class="btn danger" data-bd="' + esc(b.id) + '" style="width:auto;padding:0 14px">حذف</button></div>'; }).join('') + ((bn.items || []).length ? '' : '<p class="note">لا توجد صور بعد.</p>') + '</div>' +
+      '<label class="field"><span>رابط البنر الجديد (اختياري، يبدأ بـ https)</span><input type="url" dir="ltr" id="bn_url" placeholder="https://example.com"></label><label class="field"><span>إضافة صورة جديدة</span><input type="file" id="bn_file" accept="image/*"></label><div id="bn_msg" class="note"></div></div>' +
       '<div class="card"><b>إخفاء الخدمات الفارغة</b><p class="note">عند التفعيل لا تظهر للزبائن (في التطبيق والموقع) الخدمات التي ليس فيها أي مقدم خدمة معتمد بعد. تبقى متاحة لمقدمي الخدمة عند التسجيل، وتظهر تلقائيًا حين ينضم أول مقدم خدمة.</p><label class="chk"><input type="checkbox" id="he_on"' + (hideEmpty ? ' checked' : '') + '> إخفاء الخدمات التي بلا مقدمي خدمة</label><button class="btn primary" id="he_save" style="width:100%">حفظ</button></div>' +
       '<div class="card"><b>الولايات المتاحة</b><p class="note">أزل العلامة عن الولاية غير الآمنة؛ تظهر في التطبيق «غير متاحة حاليًا» ولا يظهر مقدم خدمةتها للزبائن ولا يُقبل الطلب منها.</p><div id="st_box">' +
       SQ.COUNTRY.states.map(function (s) { return '<label class="kv" style="cursor:pointer"><span>' + esc(s.name) + '</span><input type="checkbox" data-st="' + esc(s.id) + '"' + (closedSet.indexOf(s.id) < 0 ? ' checked' : '') + ' style="width:22px;height:22px"></label>'; }).join('') + '</div>' +
@@ -1183,7 +1198,7 @@
       '<div class="card"><b>روابط</b><div class="kv"><span>التطبيق</span><a href="' + esc(appUrl()) + '" target="_blank" rel="noopener">فتح</a></div><div class="kv"><span>سياسة الخصوصية</span><a href="' + esc(appUrl()) + 'privacy-policy.html" target="_blank" rel="noopener">فتح</a></div></div></div>');
     function baseCfg() { return { support_whatsapp: cfg.support_whatsapp || '', support_email: cfg.support_email || '', commission_pct: cfg.commission_pct || 0, commission_fixed: cfg.commission_fixed || 0 }; }
     on('bn_on', 'change', async function () { try { await db.adminSetBannerOn(code, document.getElementById('bn_on').checked); toast('تم'); } catch (e) { fail(e); } });
-    on('bn_list', 'click', async function (e) { var b = e.target.closest('[data-bd]'); if (!b || !confirm('حذف هذه الصورة؟')) return; try { await db.adminDeleteBanner(code, b.getAttribute('data-bd')); toast('تم الحذف'); viewSettings(); } catch (er) { fail(er); } });
+    on('bn_list', 'click', async function (e) { var sv = e.target.closest('[data-bs]'); if (sv) { var id = sv.getAttribute('data-bs'), inp = document.querySelector('[data-bu="' + id + '"]'), v = inp.value.trim(); if (v && !/^https:\/\/\S+$/i.test(v)) return toast('الرابط يجب أن يبدأ بـ https://'); try { await db.adminSetBannerUrl(code, id, v); toast('تم حفظ الرابط'); } catch (er) { fail(er); } return; } var b = e.target.closest('[data-bd]'); if (!b || !confirm('حذف هذه الصورة؟')) return; try { await db.adminDeleteBanner(code, b.getAttribute('data-bd')); toast('تم الحذف'); viewSettings(); } catch (er) { fail(er); } });
     on('bn_file', 'change', function (e) {
       var f = e.target.files && e.target.files[0]; if (!f) return; var msg = document.getElementById('bn_msg'); msg.textContent = 'جارٍ الرفع…';
       var url = URL.createObjectURL(f), im = new Image();
@@ -1194,7 +1209,8 @@
           var W = 1200, H = 400, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var g = cv.getContext('2d'); g.imageSmoothingQuality = 'high';
           var r = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * r, h = im.naturalHeight * r; g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
           var q = 0.82, d = cv.toDataURL('image/jpeg', q); while (d.length > 540000 && q > 0.3) { q -= 0.1; d = cv.toDataURL('image/jpeg', q); }
-          await db.adminAddBanner(code, d); toast('تمت الإضافة'); viewSettings();
+          var bu = document.getElementById('bn_url').value.trim(); if (bu && !/^https:\/\/\S+$/i.test(bu)) { msg.textContent = ''; return toast('الرابط يجب أن يبدأ بـ https://'); }
+          await db.adminAddBanner(code, d, bu); toast('تمت الإضافة'); viewSettings();
         } catch (er) { msg.textContent = ''; fail(er); }
       };
       im.src = url;

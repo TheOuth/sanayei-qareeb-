@@ -114,7 +114,21 @@
     if (m) { var o2 = new URLSearchParams(m[2] || ''); o2.set('id', decodeURIComponent(m[1])); return BASE + 'service/?' + o2.toString(); }
     return BASE + path.replace(/^\//, '');
   };
-  SQ.go = function (path) { location.assign(SQ.url(path)); };
+  /* استجابة فورية للتنقل: شريط تقدم أعلى الصفحة وتعتيم خفيف، وتجاهل أي ضغطة إضافية أثناء الانتقال */
+  var navigating = false;
+  SQ.go = function (path) {
+    if (navigating) return; navigating = true;
+    try { var b = document.createElement('div'); b.id = 'navbar'; document.body.appendChild(b); document.getElementById('view').classList.add('navwait'); } catch (e) { /* ignore */ }
+    setTimeout(function () { navigating = false; }, 4000);
+    location.assign(SQ.url(path));
+  };
+  window.addEventListener('pageshow', function () { navigating = false; var b = document.getElementById('navbar'); if (b) b.remove(); var v = document.getElementById('view'); if (v) v.classList.remove('navwait'); });
+  /* منع الضغط المزدوج على أزرار الإجراءات */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button.btn, button[type=submit]'); if (!b) return;
+    if (b._busy) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    b._busy = true; b.classList.add('busy'); setTimeout(function () { b._busy = false; b.classList.remove('busy'); }, 900);
+  }, true);
   SQ.replace = function (path) { location.replace(SQ.url(path)); };
   SQ.back = function () {
     var ref = document.referrer, same = false; try { same = !!ref && new URL(ref).origin === location.origin; } catch (e) { /* ignore */ }
@@ -170,7 +184,7 @@
   U.on(document, 'click', '[data-go]', function (e, el) {
     var path = el.getAttribute('data-go');
     if (e.ctrlKey || e.metaKey || e.shiftKey) { window.open(SQ.url(path), '_blank'); e.preventDefault(); return; }
-    e.preventDefault(); SQ.go(path);
+    e.preventDefault(); el.classList.add('tapped'); SQ.go(path);
   });
   U.on(document, 'auxclick', '[data-go]', function (e, el) { if (e.button === 1) { e.preventDefault(); window.open(SQ.url(el.getAttribute('data-go')), '_blank'); } });
   U.on(document, 'keydown', '[data-go]', function (e, el) { if ((e.key === 'Enter' || e.key === ' ') && el.tagName !== 'BUTTON' && el.tagName !== 'A') { e.preventDefault(); SQ.go(el.getAttribute('data-go')); } });

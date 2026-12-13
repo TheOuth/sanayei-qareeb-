@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'core.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -14,6 +15,7 @@ class HomeBanner extends StatefulWidget {
 
 class _HomeBannerState extends State<HomeBanner> {
   List<Uint8List> _imgs = [];
+  List<String> _urls = [];
   final PageController _pc = PageController();
   Timer? _t;
   int _i = 0;
@@ -41,11 +43,17 @@ class _HomeBannerState extends State<HomeBanner> {
 
   void _set(List l) {
     final out = <Uint8List>[];
+    final us = <String>[];
     for (final e in l) {
       final b = photoBytes(e is Map ? (e['img'] ?? '').toString() : null);
-      if (b != null) out.add(b);
+      if (b != null) {
+        out.add(b);
+        final u = e is Map ? (e['url'] ?? '').toString() : '';
+        us.add(RegExp(r'^https://\S+$', caseSensitive: false).hasMatch(u) ? u : '');
+      }
     }
     _imgs = out;
+    _urls = us;
     if (_i >= out.length) _i = 0;
   }
 
@@ -63,6 +71,13 @@ class _HomeBannerState extends State<HomeBanner> {
     _pausedUntil = DateTime.now().add(const Duration(seconds: 25));
     final n = _imgs.length;
     _pc.animateToPage((to + n) % n, duration: const Duration(milliseconds: 350), curve: Curves.easeInOut);
+  }
+
+  Future<void> _open(int i) async {
+    if (i >= _urls.length || _urls[i].isEmpty) return;
+    try {
+      await launchUrl(Uri.parse(_urls[i]), mode: LaunchMode.externalApplication);
+    } catch (_) {}
   }
 
   Widget _arrow(IconData i, VoidCallback f) => GestureDetector(
@@ -92,7 +107,7 @@ class _HomeBannerState extends State<HomeBanner> {
                   controller: _pc,
                   itemCount: _imgs.length,
                   onPageChanged: (i) => setState(() => _i = i),
-                  itemBuilder: (_, i) => Image.memory(_imgs[i], fit: BoxFit.cover, gaplessPlayback: true),
+                  itemBuilder: (_, i) => GestureDetector(onTap: () => _open(i), child: Image.memory(_imgs[i], fit: BoxFit.cover, width: double.infinity, height: double.infinity, gaplessPlayback: true)),
                 ),
               ),
             ),
