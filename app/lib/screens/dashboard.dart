@@ -327,6 +327,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _respond(Map r, bool accept) async {
+    if (accept && !await showSafetyConfirm(context, provider: true, ok: 'فهمت، قبول الطلب')) return;
     try {
       final res = await Api.rpc('provider_respond_request', {'p_id': _id, 'p_token': _tk, 'p_request': r['id'], 'p_accept': accept});
       if (mounted && res is Map) {

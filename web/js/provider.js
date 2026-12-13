@@ -178,6 +178,11 @@
       el.innerHTML = h + '<div style="height:30px"></div>';
     }
     function respond(id, accept) {
+      if (!accept) return doRespond(id, false);
+      if (!byId[id] || busy[id]) return;
+      U.safetyConfirm(true, 'فهمت، قبول الطلب').then(function (ok) { if (ok && live(el)) doRespond(id, true); });
+    }
+    function doRespond(id, accept) {
       var r = byId[id]; if (!r || busy[id]) return; busy[id] = 1;
       SQ.rpc('provider_respond_request', { p_id: S.pid, p_token: S.token, p_request: r.id, p_accept: accept }).then(function (res) {
         if (!live(el)) return;

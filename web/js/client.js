@@ -149,7 +149,7 @@
       function step(d) { i = (i + d + imgs.length) % imgs.length; draw(); }
       function set(l) { var ok = (Array.isArray(l) ? l : []).filter(function (x) { return /^data:image\//.test(String(x && x.img || '')); }); imgs = ok.map(function (x) { return String(x.img); }); urls = ok.map(function (x) { return /^https:\/\/\S+$/i.test(String(x.url || '')) ? String(x.url) : ''; }); if (i >= imgs.length) i = 0; draw(); }
       var c = S.cacheGet('banners'); if (c) set(c);
-      SQ.rpc('list_banners').then(function (r) { S.cachePut('banners', r); if (!dead) set(r); }).catch(function () { });
+      SQ.rpc('list_banners', { p_for: 'web' }).then(function (r) { S.cachePut('banners', r); if (!dead) set(r); }).catch(function () { });
       on(el, 'click', '[data-bn]', function (e, b) { paused = Date.now() + 25000; step(+b.getAttribute('data-bn')); });
       tm = setInterval(function () { if (dead || imgs.length < 2 || Date.now() < paused) return; step(1); }, 5000);
       bnTimer = tm;
@@ -362,7 +362,7 @@
     function request() {
       pickService().then(function (sid) {
         if (sid == null || dead) return;
-        return (p.off != null ? offDialog() : Promise.resolve(true)).then(function (go) {
+        return (p.off != null ? offDialog() : Promise.resolve(true)).then(function (go) { return go === true ? U.safetyConfirm(false, 'فهمت، أرسل الطلب') : false; }).then(function (go) {
           if (go !== true || dead) return;
           sending = true; renderBot();
           var l = S.loc;
