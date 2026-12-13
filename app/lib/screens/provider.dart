@@ -355,7 +355,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              NameWithBadge(p: p, size: 24, onDark: true, style: const TextStyle(fontSize: 18.5, fontWeight: FontWeight.w800, color: Colors.white)),
+              NameWithBadge(p: p, size: 20, onDark: true, style: const TextStyle(fontSize: 18.5, fontWeight: FontWeight.w800, color: Colors.white)),
               const SizedBox(height: 4),
               Text(((p['services'] as List?) ?? const []).map((e) => Meta.serviceName(e.toString())).take(4).join('، '), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: const Color(0xFFEAF2FF), fontSize: 12.5, fontWeight: FontWeight.w600, height: 1.35)),
               const SizedBox(height: 6),

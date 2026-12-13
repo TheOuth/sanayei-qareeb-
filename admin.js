@@ -885,8 +885,8 @@
         '<div class="psvc">السبب: ' + esc(r.reason) + ' · <span class="ltr">' + esc(r.phone) + '</span> · ' + U.timeAgo(r.ts) + (r.admin_note ? ' · ردّك: ' + esc(r.admin_note) : '') + '</div>' +
         (r.status === 'pending' ? '<div class="btnrow"><button class="btn primary" data-nc="ok" data-id="' + r.id + '">✅ قبول</button><button class="btn danger" data-nc="no" data-id="' + r.id + '">❌ رفض</button></div>' : '') + '</div>';
     }).join('') : '<div class="empty"><div class="big">✔</div>لا توجد طلبات تغيير اسم</div>';
-    el.innerHTML += '<div class="card"><b>طلبات تغيير الواتساب والبريد</b></div>' + (crows.length ? crows.map(function (r) {
-      var K = r.kind === 'email' ? 'البريد' : 'الواتساب';
+    el.innerHTML += '<div class="card"><b>طلبات تغيير الواتساب والبريد وتاريخ الميلاد</b></div>' + (crows.length ? crows.map(function (r) {
+      var K = r.kind === 'email' ? 'البريد' : (r.kind === 'birth' ? 'تاريخ الميلاد' : 'الواتساب');
       return '<div class="card"><div class="pname">' + K + ': <span class="ltr">' + esc(r.old_value || '—') + '</span> ← <b class="ltr">' + esc(r.new_value) + '</b> ' + pill(ST[r.status][0], ST[r.status][1]) + '</div>' +
         '<div class="psvc">' + esc(r.name) + ' · السبب: ' + esc(r.reason) + ' · <span class="ltr">' + esc(r.phone) + '</span> · ' + U.timeAgo(r.ts) + (r.admin_note ? ' · ردّك: ' + esc(r.admin_note) : '') + '</div>' +
         (r.status === 'pending' ? '<div class="btnrow"><button class="btn primary" data-cc="ok" data-id="' + r.id + '">✅ قبول</button><button class="btn danger" data-cc="no" data-id="' + r.id + '">❌ رفض</button></div>' : '') + '</div>';
