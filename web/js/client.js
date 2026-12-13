@@ -65,6 +65,7 @@
     '.seg{display:flex;gap:8px;margin-bottom:8px}.seg button{flex:1;padding:10px 0;border:1px solid var(--hair);border-radius:12px;background:none;color:var(--mute);font-weight:700;cursor:pointer}' +
     '.rt-s{display:flex;justify-content:center;gap:0;margin:2px 0}.rt-s button{border:0;background:none;padding:4px;cursor:pointer;line-height:0}' +
     /* ملف مقدم الخدمة */
+    '.gl{position:relative;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:4/3;max-height:420px}.gl img{width:100%;height:100%;object-fit:contain;display:block}.gl-a{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.4);display:grid;place-items:center;cursor:pointer}.gl-r{right:8px}.gl-l{left:8px}.gl-t{font-weight:800;margin:6px 0 10px}.gl-n{width:max-content;margin:10px auto 0;padding:2px 10px;border-radius:10px;background:var(--hair);font-size:12px;font-weight:700;color:var(--mute)}.gl-c{text-align:center;line-height:1.7;color:#3B4A5A;margin:8px 0}' +
     '.pv{padding:16px}.pv .seen{font-size:12px}' +
     '.pban{display:flex;align-items:center;gap:8px;padding:10px 16px;font-weight:700;cursor:pointer;width:100%;border:0;text-align:start}' +
     '.pbot{position:fixed;bottom:0;left:0;right:0;max-width:760px;margin:0 auto;padding:12px;z-index:20}.pbot .btn{min-height:50px}.pbot .btn[disabled]{background:#c9d3df;border-color:#c9d3df;opacity:1;color:#fff}' +
@@ -158,7 +159,7 @@
       var fe = M.featured();
       if (fe.length) h += '<div class="hsec"><span>⭐</span><span style="color:#0F3A68">الأكثر طلبًا</span></div><div class="sg">' + fe.map(function (s) { return tile(s, M.cat(s.cat).color, true); }).join('') + '</div>';
       M.cats.forEach(function (c) {
-        var items = M.services.filter(function (s) { return s.cat === c.id; }); if (!items.length) return;
+        var items = M.browsable().filter(function (s) { return s.cat === c.id; }); if (!items.length) return;
         h += '<div class="hsec"><span>' + esc(c.icon) + '</span><span style="color:' + esc(c.color) + '">' + esc(c.name) + '</span></div><div class="sg">' + items.map(function (s) { return tile(s, c.color, false); }).join('') + '</div>';
       });
       return h;
@@ -418,12 +419,12 @@
       U.reg(p);
       function sub(k) { return '/p/' + encodeURIComponent(id) + '/' + k + (p.username ? '?u=' + encodeURIComponent(p.username) : ''); }
       function kpi(v, label, k, hint) { return '<' + (k ? 'a data-go="' + esc(sub(k)) + '" class="kp kl"' : 'div class="kp"') + '><b>' + esc(v) + '</b><span>' + label + '</span><small>' + (hint || '') + '</small></' + (k ? 'a' : 'div') + '>'; }
-      var h = '<div class="pv"><div class="phero"><div class="row" style="align-items:flex-start;gap:14px">' + U.avatar(p.photo, p.name || '', 78) + '<div class="grow"><div class="row" style="gap:6px"><b class="phn">' + esc(p.name || '') + '</b>' + U.tierBadge(p, 22) + '</div>' +
+      var h = '<div class="pv"><div class="phero"><div class="row" style="align-items:flex-start;gap:14px">' + U.avatar(p.photo, p.name || '', 78) + '<div class="grow"><b class="phn">' + (function () { var n = String(p.name || ''), k = n.lastIndexOf(' '); return esc(k > 0 ? n.slice(0, k + 1) : '') + '<span style="white-space:nowrap">' + esc(k > 0 ? n.slice(k + 1) : n) + (tier ? '<span class="phb" data-btip="' + esc(p.id) + '">' + U.tierBadge(p, 16) + '</span>' : '') + '</span>'; })() + '</b>' +
         '<div class="phs">' + esc(svcNames(p, 4)) + '</div>' +
         (tier ? '<a data-trust="' + esc(p.id) + '" class="pht">شارة ' + M.tierName(tier) + '  ›</a>' : '') +
         '<div class="phm"><span class="phd' + (av ? ' on' : '') + '"></span>' + esc(availText()) + '<span>' + icon('pin', 14, '#fff') + esc(place() + (p.distance_km != null ? ' · ' + p.distance_km + ' كم' : '')) + '</span>' + (p.is_new === true ? '<span>مستخدم جديد</span>' : '') + '</div>' +
         '<div class="phj">' + U.seenLabel(p) + U.joinedChip(p) + '</div></div></div>' +
-        '<div class="pk">' + kpi(String(jobs), 'مكتملة', 'jobs', 'اضغط للتفاصيل') + kpi(ratePct == null ? '—' : ratePct + '%', 'التقييم', 'reviews', rn > 0 ? 'من ' + rn + ' تقييم' : 'اضغط للتفاصيل') + kpi(replyPct == null ? '—' : replyPct + '%', 'سرعة الرد', 'reply', 'اضغط للشرح') + kpi(String(+p.experience || 0), 'سنة خبرة', '', '') + '</div></div>';
+        '<div class="pk">' + kpi(String(jobs), 'مكتملة', 'jobs', 'اضغط للتفاصيل') + kpi(ratePct == null ? '—' : ratePct + '%', 'التقييم', 'reviews', rn > 0 ? 'من ' + rn + ' تقييم' : 'اضغط للتفاصيل') + kpi(replyPct == null ? '—' : replyPct + '%', 'سرعة الرد', 'reply', 'اضغط للشرح') + kpi(String(+p.experience || 0), 'سنة خبرة', 'portfolio', 'معرض الأعمال') + '</div></div>';
       if (String(p.bio == null ? '' : p.bio)) h += '<div class="pbio">' + esc(p.bio) + '</div>';
       if (p.state_closed === true) h += '<div class="pnote">' + icon('block', 24, '#D64545') + '<span class="grow">الخدمة غير متاحة حاليًا في هذه الولاية.</span></div>';
       if (p.off != null && p.state_closed !== true) h += '<div class="poff">' + icon('clock', 18, '#B45309') + '<span class="grow">' + esc(offTitle()) + '. يمكنك الطلب والاتفاق على وقت آخر.</span></div>';
@@ -502,6 +503,25 @@
       el.innerHTML = pvBack(p, params.id) + '<div class="rp-big"><b>' + (pct == null ? '—' : pct + '%') + '</b><span>' + (pct == null ? 'لم تظهر النسبة بعد' : esc(SQ.shortName(p.name)) + ' يردّ على طلبات الزبائن خلال 15 دقيقة بهذه النسبة') + '</span></div>' +
         ['نحسب كم طلبًا قبِله مقدم الخدمة أو ردّ عليه خلال 15 دقيقة من وصوله.', 'النسبة تظهر بعد 3 طلبات على الأقل حتى تكون عادلة.', 'كلما زادت النسبة فهو أسرع في الرد، وتقلّ فرصة أن تنتظر طويلًا.', 'إن لم يرد بسرعة فيمكنك دائمًا طلب الخدمة من مقدم آخر في نفس الوقت.'].map(function (t) { return '<p class="rp-i">' + icon('check', 18, '#2B8CF0') + '<span>' + t + '</span></p>'; }).join('');
     });
+  };
+
+  SQ.screens.provPortfolio = function (el, params, ctx) {
+    var timer = null;
+    var stop = provHead(el, params, ctx, 'معرض الأعمال', function (p) {
+      SQ.rpc('provider_public_portfolio', { p_id: params.id }).then(function (l) {
+        l = Array.isArray(l) ? l : [];
+        var head = pvBack(p, params.id) + '<div class="rp-big" style="padding:14px"><span>' + esc(p.name) + ' — ' + (+p.experience || 0) + ' سنة خبرة</span></div>';
+        if (!l.length) { el.innerHTML = head + U.empty('لم يضف صور أعمال سابقة بعد'); return; }
+        var i = 0, manual = false;
+        el.innerHTML = head + '<div class="gl-t">أعمال سابقة (داخل التطبيق وخارجه)</div><div class="gl"><button type="button" class="gl-a gl-r" data-gl="-1" aria-label="السابق">' + icon('chevR', 26, '#fff') + '</button><img id="glImg" alt=""><button type="button" class="gl-a gl-l" data-gl="1" aria-label="التالي">' + icon('chevL', 26, '#fff') + '</button></div><div class="gl-n" id="glN"></div><p class="gl-c" id="glC"></p>';
+        function show() { $('#glImg', el).src = String(l[i].img || ''); $('#glN', el).textContent = (i + 1) + ' / ' + l.length; $('#glC', el).textContent = String(l[i].cap || ''); }
+        function step(d) { i = (i + d + l.length) % l.length; show(); }
+        show();
+        on(el, 'click', '[data-gl]', function (e, b) { manual = true; clearInterval(timer); step(+b.getAttribute('data-gl')); });
+        if (l.length > 1) timer = setInterval(function () { if (!manual) step(1); }, 3000);
+      }).catch(function (e) { el.innerHTML = U.errorRetry(e); });
+    });
+    return function () { clearInterval(timer); if (stop) stop(); };
   };
 
   /* =====================================================================

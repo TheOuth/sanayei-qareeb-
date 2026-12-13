@@ -27,7 +27,7 @@ class H(BaseHTTPRequestHandler):
         if p.endswith('/'): p += 'index.html'
         fp = os.path.normpath(os.path.join(ROOT, p.lstrip('/')))
         if not fp.startswith(ROOT) or not os.path.isfile(fp):
-            fp = os.path.join(ROOT, 'index.html') if '.' not in os.path.basename(p) else None
+            fp = os.path.join(ROOT, 'index.html') if ('.' not in os.path.basename(p) or os.path.basename(p) == 'index.html') else None
         if not fp or not os.path.isfile(fp): self.send_response(404); self.end_headers(); return
         b = open(fp, 'rb').read(); self.send_response(200); self.send_header('Content-Type', MIME.get(os.path.splitext(fp)[1], 'application/octet-stream')); self.send_header('Content-Length', str(len(b))); self._cors(); self.end_headers(); self.wfile.write(b)
     def do_POST(self):

@@ -1123,6 +1123,7 @@
     var cfg = {};
     try { cfg = await db.adminGetSettings(code); } catch (e) { return fail(e); }
     var ads = {}; try { ads = await db.adminGetAds(code); } catch (e) {}
+    var hideEmpty = false; try { hideEmpty = await db.adminGetHideEmpty(code); } catch (e) {}
     var closedSet = String(cfg.closed_states || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
     shell('<div class="agrid"><div class="card"><b>بيانات الدعم</b><p class="note">تظهر لمقدم الخدمةة والزبائن في زر "تواصل مع الدعم".</p>' +
       '<label class="field"><span>واتساب الدعم (بصيغة دولية بدون +)</span><input id="c_wa" class="ltr" inputmode="tel" placeholder="249912345678" value="' + esc(cfg.support_whatsapp || '') + '"></label>' +
@@ -1144,6 +1145,7 @@
       '<div class="card"><b>حدود أسعار الخدمات</b><p class="note">أقل وأعلى سعر يستطيع مقدم الخدمة كتابته في ملفه. أي رقم خارج الحدين (مثل 10 جنيه أو مليار) يُرفض عند التسجيل والتعديل. غيّرها متى تغيّر السوق؛ لا تتأثر الأسعار المحفوظة حاليًا حتى يعدّلها صاحبها.</p>' +
       '<div class="row2"><label class="field"><span>أقل سعر (جنيه)</span><input id="p_floor" class="ltr" inputmode="numeric" value="' + esc(String(cfg.price_floor == null ? 10000 : cfg.price_floor)) + '"></label><label class="field"><span>أعلى سعر (جنيه)</span><input id="p_cap" class="ltr" inputmode="numeric" value="' + esc(String(cfg.price_cap == null ? 1000000 : cfg.price_cap)) + '"></label></div>' +
       '<button class="btn primary" id="p_save" style="width:100%">حفظ حدود الأسعار</button></div>' +
+      '<div class="card"><b>إخفاء الخدمات الفارغة</b><p class="note">عند التفعيل لا تظهر للزبائن (في التطبيق والموقع) الخدمات التي ليس فيها أي مقدم خدمة معتمد بعد. تبقى متاحة لمقدمي الخدمة عند التسجيل، وتظهر تلقائيًا حين ينضم أول مقدم خدمة.</p><label class="chk"><input type="checkbox" id="he_on"' + (hideEmpty ? ' checked' : '') + '> إخفاء الخدمات التي بلا مقدمي خدمة</label><button class="btn primary" id="he_save" style="width:100%">حفظ</button></div>' +
       '<div class="card"><b>الولايات المتاحة</b><p class="note">أزل العلامة عن الولاية غير الآمنة؛ تظهر في التطبيق «غير متاحة حاليًا» ولا يظهر مقدم خدمةتها للزبائن ولا يُقبل الطلب منها.</p><div id="st_box">' +
       SQ.COUNTRY.states.map(function (s) { return '<label class="kv" style="cursor:pointer"><span>' + esc(s.name) + '</span><input type="checkbox" data-st="' + esc(s.id) + '"' + (closedSet.indexOf(s.id) < 0 ? ' checked' : '') + ' style="width:22px;height:22px"></label>'; }).join('') + '</div>' +
       '<button class="btn primary mt" id="st_save" style="width:100%">حفظ الولايات</button></div>' +
@@ -1175,6 +1177,7 @@
       '<div class="card"><b>نسخة احتياطية</b><p class="note">نزّل بيانات كل مقدمي الخدمة في ملف يفتح في Excel. أنصح بفعل ذلك أسبوعيا.</p><button class="btn ghost" id="c_csv" style="width:100%">⬇ تنزيل كل مقدمي الخدمة (CSV)</button></div>' +
       '<div class="card"><b>روابط</b><div class="kv"><span>التطبيق</span><a href="' + esc(appUrl()) + '" target="_blank" rel="noopener">فتح</a></div><div class="kv"><span>سياسة الخصوصية</span><a href="' + esc(appUrl()) + 'privacy-policy.html" target="_blank" rel="noopener">فتح</a></div></div></div>');
     function baseCfg() { return { support_whatsapp: cfg.support_whatsapp || '', support_email: cfg.support_email || '', commission_pct: cfg.commission_pct || 0, commission_fixed: cfg.commission_fixed || 0 }; }
+    on('he_save', 'click', async function () { try { await db.adminSetHideEmpty(code, document.getElementById('he_on').checked); toast('تم الحفظ'); viewSettings(); } catch (e) { fail(e); } });
     on('pm_save', 'click', async function () {
       var arr = [];
       document.querySelectorAll('#pm_box .paym').forEach(function (r) {
@@ -1211,7 +1214,7 @@
       } catch (e) { toast('تعذر تحميل السجل'); }
     });
     on('au_hide', 'click', function () { document.getElementById('au_list').innerHTML = ''; document.getElementById('au_hide').style.display = 'none'; var sh = document.getElementById('au_show'); sh.style.display = ''; sh.textContent = 'عرض السجل'; });
-    lockCards([['c_save', 'c_fx'], 'p_save', 'm_save', 'pm_save', 'lg_save', 'st_save', 'u_save', 'k_save']);
+    lockCards([['c_save', 'c_fx'], 'p_save', 'm_save', 'pm_save', 'lg_save', 'st_save', 'u_save', 'k_save', 'he_save', 'dc_save', 'so_save', 'ad_save', 'sp_save', 'apk_save']);
     on('bc_send', 'click', async function () {
       var t = document.getElementById('bc_t').value.trim(), b = document.getElementById('bc_b').value.trim(), links = [];
       if (!t) return toast('اكتب عنوانا للإشعار');
