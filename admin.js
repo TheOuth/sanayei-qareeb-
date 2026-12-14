@@ -10,7 +10,9 @@
   try { code = sessionStorage.getItem('sq_admin') || ''; } catch (e) {}
   document.body.classList.add('admin');
 
-  var TABS = [['overview', 'نظرة عامة'], ['providers', 'مقدمو الخدمة'], ['badges', 'الشارات'], ['reviews', 'التقييمات'], ['names', 'الأسماء المحجوزة'], ['requests', 'الطلبات'], ['stalled', 'معلّقة'], ['counter', 'عداد الخدمات'], ['inactive', 'غير النشطة'], ['confirmed', 'المؤكدة'], ['payments', 'الدفعيات'], ['services', 'الخدمات'], ['custom', 'خدمات مقترحة'], ['bans', 'الحظر'], ['reports', 'البلاغات'], ['namechg', 'طلبات التغيير'], ['promo', 'إشعار مسابقة'], ['issues', 'مشاكل التطبيق'], ['settings', 'الإعدادات']];
+  var TABS = [['overview', 'نظرة عامة'], ['providers', 'مقدمو الخدمة'], ['badges', 'الشارات'], ['reviews', 'التقييمات'], ['names', 'الأسماء المحجوزة'], ['namechg', 'طلبات التغيير'], ['requests', 'الطلبات'], ['stalled', 'معلّقة'], ['confirmed', 'المؤكدة'], ['inactive', 'غير النشطة'], ['counter', 'عداد الخدمات'], ['payments', 'الدفعيات'], ['services', 'الخدمات'], ['custom', 'خدمات مقترحة'], ['promo', 'إشعار مسابقة'], ['bans', 'الحظر'], ['reports', 'البلاغات'], ['issues', 'مشاكل التطبيق'], ['settings', 'الإعدادات']];
+  /* عناوين المجموعات في القائمة (تظهر قبل أول تبويب من كل مجموعة) */
+  var GROUPS = { overview: 'الرئيسية', providers: 'الناس', requests: 'الطلبات', payments: 'المال', services: 'الخدمات والمحتوى', bans: 'الرقابة والدعم', settings: 'النظام' };
   /* الخدمات: كل خدمة جديدة تُضاف هنا بقسمها وتبويباتها المستقلة (ثم دوال العرض في render) */
   var SERVICES = [
     { id: 'sabil', name: 'سبيل', sub: 'المنصة والحسابات', home: 's_overview', tabs: [['s_overview', 'نظرة عامة'], ['s_accounts', 'الحسابات']] },
@@ -100,7 +102,7 @@
     var sw = '<div class="svcsw">' + SERVICES.map(function (x) { return '<button class="' + (svc === x.id ? 'on' : '') + '" data-svc="' + x.id + '"><b>' + esc(x.name) + '</b><small>' + esc(x.sub) + '</small></button>'; }).join('') + '</div>';
     var nav = sw + curSvc().tabs.map(function (t) {
       var n = t[0] === 'providers' && ov && ov.pending ? ov.pending : t[0] === 'reports' && ov && ov.reports_open ? ov.reports_open : t[0] === 'issues' && ov && ov.issues_open ? ov.issues_open : t[0] === 'badges' ? (cn.badges || 0) : t[0] === 'custom' ? (cn.custom || 0) : t[0] === 'payments' ? (cn.unpaid != null ? cn.unpaid : (cn.commissions || 0)) : 0;
-      return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-tab="' + t[0] + '">' + t[1] + (n ? '<span class="cnt">' + n + '</span>' : '') + '</button>';
+      return (svc === 'sanayei' && GROUPS[t[0]] ? '<span class="grp">' + GROUPS[t[0]] + '</span>' : '') + '<button class="' + (tab === t[0] ? 'on' : '') + '" data-tab="' + t[0] + '">' + t[1] + (n ? '<span class="cnt">' + n + '</span>' : '') + '</button>';
     }).join('');
     $app.innerHTML = '<header class="top"><a class="back" href="' + esc(svc === 'sabil' ? location.origin + '/' : appUrl() + 'garib/') + '" title="' + (svc === 'sabil' ? 'فتح بوابة سبيل' : 'فتح التطبيق') + '" aria-label="فتح">' + SQ.I('home', 22) + '</a><h1>إدارة ' + esc(curSvc().name) + '</h1><button class="back" id="out" title="خروج" aria-label="خروج">' + SQ.I('out', 22) + '</button></header>' +
       '<nav class="anav">' + nav + '</nav><main class="main">' + inner + '</main>';
