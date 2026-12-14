@@ -1020,10 +1020,11 @@
 
   /* ---------- الشارات ---------- */
   var TIER_NAMES = { '': 'بدون', gray: 'رمادية', green: 'خضراء', blue: 'زرقاء', gold: 'ذهبية' };
-  var GRAY = { none: 'لم يكتمل الملف', pending: 'بانتظار الموافقة', approved: 'معتمدة', rejected: 'مرفوضة' };
+  var GRAY = { none: 'لم يكتمل الملف', pending: 'بانتظار الموافقة', doc_requested: 'طُلبت الوثيقة', doc_sent: 'وثيقة للمراجعة', approved: 'معتمدة (موثّق)', rejected: 'مرفوضة' };
+  var DOCT = { passport: 'جواز سفر', national_id: 'رقم وطني', license: 'رخصة قيادة', birth_cert: 'شهادة ميلاد' };
   async function viewBadges() {
     shell('<div class="card"><b>الشارات</b><p class="note">الرمادية: ملف مكتمل 100% وتحتاج موافقتك. الخضراء 5 معاملات ناجحة، الزرقاء 25، الذهبية 100 (تلقائية). ويمكنك منح أي شارة يدويًا، مثلًا مكافأة لمن أبلغ عن خطأ أو اقترح ميزة.</p>' +
-      '<div class="btnrow"><button class="btn ' + (bf.filter === 'pending' ? 'primary' : 'ghost') + '" data-f="pending">بانتظار الموافقة' + (cn.badges ? ' (' + cn.badges + ')' : '') + '</button><button class="btn ' + (bf.filter === 'manual' ? 'primary' : 'ghost') + '" data-f="manual">الممنوحة يدويًا</button><button class="btn ' + (bf.filter === 'blocked' ? 'primary' : 'ghost') + '" data-f="blocked">الشارات المسحوبة</button></div>' +
+      '<div class="btnrow"><button class="btn ' + (bf.filter === 'pending' ? 'primary' : 'ghost') + '" data-f="pending">بانتظار الموافقة' + (cn.badges ? ' (' + cn.badges + ')' : '') + '</button><button class="btn ' + (bf.filter === 'docs' ? 'primary' : 'ghost') + '" data-f="docs">وثائق للمراجعة</button><button class="btn ' + (bf.filter === 'requested' ? 'primary' : 'ghost') + '" data-f="requested">طُلبت الوثيقة</button><button class="btn ' + (bf.filter === 'manual' ? 'primary' : 'ghost') + '" data-f="manual">الممنوحة يدويًا</button><button class="btn ' + (bf.filter === 'blocked' ? 'primary' : 'ghost') + '" data-f="blocked">الشارات المسحوبة</button></div>' +
       '<div class="row2" style="margin-top:8px"><label class="field"><span>بحث بالاسم أو الهاتف</span><input id="bq" value="' + esc(bf.q) + '"></label><button class="btn ghost" id="bqgo" style="align-self:end">بحث</button></div></div>' +
       '<div id="bl" class="agrid"><div class="spin">جاري التحميل...</div></div>');
     U.each('[data-f]', function (b) { b.addEventListener('click', function () { bf.filter = b.getAttribute('data-f'); bf.q = ''; viewBadges(); }); });
@@ -1032,9 +1033,11 @@
     try { rows = await db.adminBadges(code, bf.filter, bf.q); } catch (e) { return fail(e); }
     var el = document.getElementById('bl'); if (!el) return;
     el.innerHTML = rows.length ? rows.map(function (r) {
-      return '<div class="card"><div class="pname">' + esc(r.name) + ' ' + pill('الشارة: ' + TIER_NAMES[r.tier || ''], r.tier ? '' : 'bad') + ' ' + (r.blocked ? pill('الشارات مسحوبة', 'bad') + ' ' : '') + (r.gray_status === 'pending' ? pill('الرمادية بانتظارك', 'warn') : '') + '</div>' +
+      return '<div class="card"><div class="pname">' + esc(r.name) + ' ' + pill('الشارة: ' + TIER_NAMES[r.tier || ''], r.tier ? '' : 'bad') + ' ' + (r.blocked ? pill('الشارات مسحوبة', 'bad') + ' ' : '') + (r.gray_status === 'pending' || r.gray_status === 'doc_sent' ? pill('بانتظارك', 'warn') : '') + '</div>' +
         '<div class="psvc">' + esc(r.phone) + ' · ' + esc(SQ.cityName(r.city_id) || r.city_id || '') + ' · أعمال مؤكدة: ' + r.jobs + ' · اكتمال الملف ' + r.pct + '% · الرمادية: ' + GRAY[r.gray_status] + (r.manual ? ' · منح يدوي: ' + TIER_NAMES[r.manual] + (r.reason ? ' (' + esc(r.reason) + ')' : '') : '') + '</div>' +
-        (r.gray_status === 'pending' ? '<div class="btnrow"><button class="btn primary" data-act="ok" data-id="' + r.id + '">✔ اعتماد الشارة الرمادية</button><button class="btn danger" data-act="no" data-id="' + r.id + '">✖ رفض</button></div>' : '') +
+        (r.gray_status === 'pending' ? '<div class="btnrow"><button class="btn primary" data-act="req" data-id="' + r.id + '">📄 طلب وثيقة التوثيق</button><button class="btn ghost" data-act="ok" data-id="' + r.id + '">اعتماد مباشر بدون وثيقة</button><button class="btn danger" data-act="no" data-id="' + r.id + '">✖ رفض</button></div>' : '') +
+        (r.gray_status === 'doc_requested' ? '<div class="btnrow"><button class="btn ghost" data-act="req" data-id="' + r.id + '">إعادة إرسال الطلب</button></div>' : '') +
+        (r.gray_status === 'doc_sent' ? '<div class="btnrow"><button class="btn primary" data-act="view" data-id="' + r.id + '">👁 عرض الوثيقة</button></div><div id="dv_' + r.id + '"></div>' : '') +
         '<div class="row2" style="margin-top:8px"><label class="field"><span>منح يدوي</span><select data-t="' + r.id + '">' + ['gray', 'green', 'blue', 'gold'].map(function (k) { return '<option value="' + k + '">' + TIER_NAMES[k] + '</option>'; }).join('') + '</select></label><label class="field"><span>السبب (يصل لمقدم الخدمة)</span><input data-r="' + r.id + '" maxlength="200" placeholder="مثال: أبلغ عن خطأ في التطبيق"></label></div>' +
         '<div class="btnrow"><button class="btn primary" data-act="grant" data-id="' + r.id + '">🏅 منح</button>' + (r.manual ? '<button class="btn ghost" data-act="revoke" data-id="' + r.id + '">إزالة المنح اليدوي</button>' : '') + (r.blocked ? '<button class="btn primary" data-act="unblock" data-id="' + r.id + '">↩ إعادة الشارات</button>' : '<button class="btn danger" data-act="block" data-id="' + r.id + '">⛔ سحب كل الشارات (عقوبة)</button>') + '</div></div>';
     }).join('') : '<div class="empty"><div class="big">🏅</div>لا توجد نتائج</div>';
@@ -1043,6 +1046,15 @@
       try {
         if (act === 'ok') { b.disabled = true; await db.adminBadgeDecide(code, id, true, ''); toast('تم الاعتماد وأُرسل إشعار تهنئة'); }
         else if (act === 'no') { var note = prompt('سبب الرفض (يصل لمقدم الخدمة):', ''); if (note === null) return; b.disabled = true; await db.adminBadgeDecide(code, id, false, note); toast('تم الرفض'); }
+        else if (act === 'req') { b.disabled = true; await db.adminVerifyRequest(code, id); toast('أُرسل طلب الوثيقة لمقدم الخدمة'); }
+        else if (act === 'view') {
+          var d = await db.adminVerifyDocImg(code, id), box = document.getElementById('dv_' + id);
+          if (!d || !d.img) { toast('لا توجد صورة'); return; }
+          box.innerHTML = '<p class="note">نوع الوثيقة: ' + esc(DOCT[d.doc_type] || d.doc_type) + '</p><img src="' + esc(d.img) + '" style="max-width:100%;border-radius:8px"><div class="btnrow"><button class="btn primary" data-act="vok" data-id="' + id + '">✔ قبول وتوثيق (وتُحذف الصورة)</button><button class="btn danger" data-act="vno" data-id="' + id + '">✖ رفض (وتُحذف الصورة)</button></div>';
+          return;
+        }
+        else if (act === 'vok') { b.disabled = true; await db.adminVerifyDecide(code, id, true, ''); toast('تم التوثيق وحُذفت الصورة'); }
+        else if (act === 'vno') { var n2 = prompt('سبب الرفض (يصل لمقدم الخدمة):', 'الصورة غير واضحة.'); if (n2 === null) return; b.disabled = true; await db.adminVerifyDecide(code, id, false, n2); toast('تم الرفض وحُذفت الصورة'); }
         else if (act === 'grant') {
           var t = document.querySelector('[data-t="' + id + '"]').value, why = document.querySelector('[data-r="' + id + '"]').value.trim();
           if (!confirm('منح الشارة ' + TIER_NAMES[t] + ' لهذا مقدم الخدمة؟')) return; b.disabled = true; await db.adminSetBadge(code, id, t, why); toast('تم المنح وأُرسل إشعار');
@@ -1288,6 +1300,9 @@
           switch (r.action) {
             case 'status': var m = strip(d).split('→'); return 'تغيير حالة الحساب' + w + ': من «' + (ST[(m[0] || '').trim()] || (m[0] || '').trim()) + '» إلى «' + (ST[(m[1] || '').trim()] || (m[1] || '').trim()) + '»';
             case 'verified': return (/^true/.test(d) ? 'تم توثيق الحساب' : 'أُلغي توثيق الحساب') + w;
+            case 'verify_requested': return 'طلب وثيقة التوثيق' + w;
+            case 'verify_rejected': return 'رفض وثيقة التوثيق' + w + (d ? ' (السبب: ' + d + ')' : '');
+            case 'gray_rejected': return 'رفض الشارة الرمادية' + w + (d ? ' (السبب: ' + d + ')' : '');
             case 'gray_approved': return 'اعتماد الشارة الرمادية (ملف مكتمل)' + w;
             case 'badge_manual': var bm = d.split(' - '), t = (bm[0] || '').trim(), why = bm.slice(1).join(' - ').trim(); return (t === 'إزالة' ? 'إزالة الشارة' : 'منح الشارة ' + (TR[t] || t)) + w + (why ? ' (السبب: ' + why + ')' : '');
             case 'badge_block': return 'سحب كل الشارات (عقوبة)' + w + (d ? ' (السبب: ' + d + ')' : '');

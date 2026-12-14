@@ -9,6 +9,7 @@ import 'app_drawer.dart';
 import 'dashboard.dart';
 import 'commission.dart';
 import 'my_profile.dart';
+import 'verify_doc.dart';
 import 'notification_detail.dart';
 import 'notif_group.dart';
 
@@ -151,6 +152,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       case 'name_ok':
       case 'name_no':
         return () => openPage('MyProfileScreen', () => const MyProfileScreen());
+      case 'verify_doc':
+        return () => Navigator.push(context, MaterialPageRoute(builder: (_) => const VerifyDocScreen()));
       case 'service':
       case 'verify':
         return () => openEditProfile(context);
@@ -169,7 +172,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
     final t = _target(k);
     final body = (n['body'] ?? '').toString();
-    const direct = {'commission', 'request', 'confirm', 'review', 'badge', 'badge_down', 'account', 'service', 'verify', 'name_ok', 'name_no'};
+    const direct = {'commission', 'request', 'confirm', 'review', 'badge', 'badge_down', 'account', 'service', 'verify', 'verify_doc', 'name_ok', 'name_no'};
     if (t != null && direct.contains(base) && body.length <= 110 && !NotificationDetailScreen.urlRe.hasMatch(body)) return t();
     Navigator.push(context, MaterialPageRoute(builder: (_) => NotificationDetailScreen(n: n, target: t)));
   }
@@ -180,6 +183,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         'review' => Icons.star_rounded,
         'badge' => Icons.workspace_premium_rounded,
         'verify' => Icons.verified_rounded,
+        'verify_doc' => Icons.verified_rounded,
         'account' => Icons.manage_accounts_rounded,
         'name_ok' => Icons.check_circle_rounded,
         'name_no' => Icons.cancel_rounded,
