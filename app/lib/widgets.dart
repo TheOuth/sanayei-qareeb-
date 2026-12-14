@@ -286,7 +286,7 @@ class _NameWithBadgeState extends State<NameWithBadge> {
                 onTap: _show,
                 behavior: HitTestBehavior.opaque,
                 child: widget.onDark
-                    ? Container(padding: const EdgeInsets.all(1), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white.withOpacity(.65), width: 1)), child: TierBadge(p: p, size: widget.size * .75))
+                    ? Container(padding: const EdgeInsets.all(1.5), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white.withOpacity(.6), width: 1)), child: TierBadge(p: p, size: widget.size * 1.05))
                     : Padding(padding: const EdgeInsets.all(2), child: TierBadge(p: p, size: widget.size)),
               ),
             ),
