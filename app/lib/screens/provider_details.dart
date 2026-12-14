@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../prefs.dart';
 import '../core.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -156,6 +157,7 @@ class _ProviderReviewsState extends State<ProviderReviewsScreen> {
                               const SizedBox(width: 4),
                               Text(r['success'] == true ? 'خدمة ناجحة' : 'لم تنجح', style: TextStyle(fontSize: 12, color: r['success'] == true ? C.green : C.red, fontWeight: FontWeight.w700)),
                             ]),
+                            if ((r['name'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(r['name'].toString(), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: C.navy))),
                             if ((r['comment'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(r['comment'].toString(), style: const TextStyle(height: 1.6))),
                             Padding(padding: const EdgeInsets.only(top: 6), child: Text(_dt(r['ts'] as int), style: const TextStyle(fontSize: 11, color: C.mute))),
                           ]),
@@ -298,7 +300,7 @@ class _PortfolioViewState extends State<PortfolioViewScreen> {
                               final b = photoBytes((l[i]['img'] ?? '').toString());
                               return Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 4),
-                                child: ClipRRect(borderRadius: BorderRadius.circular(18), child: b == null ? Container(color: C.hair, child: const Icon(Icons.image_not_supported_outlined)) : Image.memory(b, fit: BoxFit.cover, width: double.infinity)),
+                                child: ClipRRect(borderRadius: BorderRadius.circular(18), child: b == null ? Container(color: C.hair, child: const Icon(Icons.image_not_supported_outlined)) : Reinvert(child: Image.memory(b, fit: BoxFit.cover, width: double.infinity))),
                               );
                             },
                           ),

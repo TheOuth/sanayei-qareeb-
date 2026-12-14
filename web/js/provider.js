@@ -109,7 +109,7 @@
       byId[String(r.id)] = r;
       var acc = String(r.accept == null ? 'accepted' : r.accept), id = esc(r.id), title = '<b>' + esc(M.serviceName(String(r.service == null ? '' : r.service))) + '</b>', body;
       if (acc === 'pending') {
-        body = '<div class="top">' + title + '<small>' + ago(+r.ts) + '</small></div><div class="sub">عميل يطلب هذه الخدمة. اقبل ليظهر له رقمك.</div><div class="two"><button type="button" class="btn gr" data-acc="' + id + '">قبول</button><button type="button" class="btn btn-o" data-rej="' + id + '">اعتذار</button></div>';
+        body = '<div class="top">' + title + '<small>' + ago(+r.ts) + '</small></div><div class="sub">عميل يطلب هذه الخدمة. اقبل ليظهر له رقمك.</div>' + (r.commission != null ? '<div class="rcm">' + icon('wallet', 14, '#2B8CF0') + '<span>' + esc(U.commissionLine(r.commission)) + '</span></div>' : '') + '<div class="two"><button type="button" class="btn gr" data-acc="' + id + '">قبول</button><button type="button" class="btn btn-o" data-rej="' + id + '">اعتذار</button></div>';
       } else if (acc === 'accepted') {
         var cl = String(r.client == null ? 'new' : r.client), pc = r.confirm == null ? null : String(r.confirm);
         var complete = cl === 'done' && pc === 'done', closed = cl === 'failed' || cl === 'not_agreed' || pc === 'not_done', help, hc = '#5B6F86';
@@ -145,7 +145,7 @@
       var visible = me.available === true;
       var tab = tabSel;
       if (tab < 0) tab = fresh.length ? 0 : (active.length ? 1 : 0);
-      var h = '<div class="dhero"><div class="dh-t">' + U.avatar(me.photo, me.name || '', 54) + '<div class="grow"><h2>أهلًا ' + esc(SQ.shortName(String(me.name || ''))) + ' 👋</h2>';
+      var h = '<div class="dhero"><div class="dh-t">' + U.avatar(me.photo, me.name || '', 54) + '<div class="grow"><h2>أهلًا ' + esc(SQ.shortName(String(me.name || ''))) + (M.tierOfProvider(me) ? ' <span class="phb" data-btip="' + esc(me.id == null ? S.pid : me.id) + '">' + U.tierBadge(me, 15) + '</span>' : ' 👋') + '</h2>';
       if (status === 'approved') {
         h += '<button type="button" class="dh-vis" data-go="/me"><i class="' + (visible ? 'on' : '') + '"></i><span>' +
           esc(visible ? 'ملفك ظاهر للزبائن' : (me.flag === true ? 'ملفك غير ظاهر الآن لأنك خارج ساعات العمل (' + SQ.t12(me.from) + ' - ' + SQ.t12(me.to) + ')' : 'ملفك غير ظاهر لأن حالتك «غير متاح» — فعّلها من «ملفي»')) + '</span></button>';
@@ -180,7 +180,7 @@
     function respond(id, accept) {
       if (!accept) return doRespond(id, false);
       if (!byId[id] || busy[id]) return;
-      U.safetyConfirm(true, 'فهمت، قبول الطلب').then(function (ok) { if (ok && live(el)) doRespond(id, true); });
+      U.safetyConfirm(true, 'فهمت، قبول الطلب', byId[id].commission).then(function (ok) { if (ok && live(el)) doRespond(id, true); });
     }
     function doRespond(id, accept) {
       var r = byId[id]; if (!r || busy[id]) return; busy[id] = 1;

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../prefs.dart';
 import 'name_change.dart';
 import 'delete_account.dart';
 import 'package:image/image.dart' as img;
@@ -139,7 +140,7 @@ class _ProfileFormState extends State<ProfileForm> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(10),
-                child: SizedBox(height: 150, child: photoBytes(_pf[i]['img']) == null ? const ColoredBox(color: C.hair) : Image.memory(photoBytes(_pf[i]['img'])!, fit: BoxFit.cover)),
+                child: SizedBox(height: 150, child: photoBytes(_pf[i]['img']) == null ? const ColoredBox(color: C.hair) : Reinvert(child: Image.memory(photoBytes(_pf[i]['img'])!, fit: BoxFit.cover))),
               ),
               const SizedBox(height: 8),
               TextField(controller: _pf[i]['cap'] as TextEditingController, maxLength: 120, maxLines: 2, decoration: const InputDecoration(labelText: 'شرح مختصر عن العمل')),

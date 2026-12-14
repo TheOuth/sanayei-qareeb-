@@ -19,6 +19,7 @@ class _ListScreenState extends State<ListScreen> {
   Map? _res;
   Object? _err;
   bool _loading = true;
+  String _sort = '';
 
   @override
   void initState() {
@@ -73,22 +74,28 @@ class _ListScreenState extends State<ListScreen> {
         if (_err != null) return ErrorRetry(_err!, _load);
         final tier = _res?['tier'] ?? 'none';
         final items = (_res?['items'] as List?) ?? [];
+        final shown = sortProviders(items, _sort);
         String note = '';
         if (tier == 'nearest_city') note = 'لا يوجد مقدم خدمة ضمن نطاقك الآن، هذه أقرب النتائج في مدينتك.';
         if (tier == 'other_city') note = 'لا يوجد في مدينتك الآن، هؤلاء أقرب مقدمي الخدمة في مدن أخرى.';
         return RefreshIndicator(
           onRefresh: _load,
           child: ListView(padding: const EdgeInsets.all(16), children: [
-            InkWell(
-              onTap: _pick,
-              child: Row(children: [
-                const Icon(Icons.place_rounded, size: 18, color: C.blue),
-                const SizedBox(width: 4),
-                Text(_loc!['label'] ?? '', style: const TextStyle(color: C.blue, fontWeight: FontWeight.w600)),
-                const Spacer(),
-                const Text('تغيير', style: TextStyle(color: C.mute, fontSize: 12)),
-              ]),
-            ),
+            Row(children: [
+              Expanded(
+                child: InkWell(
+                  onTap: _pick,
+                  child: Row(children: [
+                    const Icon(Icons.place_rounded, size: 18, color: C.blue),
+                    const SizedBox(width: 4),
+                    Flexible(child: Text(_loc!['label'] ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.blue, fontWeight: FontWeight.w600))),
+                    const SizedBox(width: 6),
+                    const Text('تغيير', style: TextStyle(color: C.mute, fontSize: 12)),
+                  ]),
+                ),
+              ),
+              if (items.length > 1) SortMenu(value: _sort, onChanged: (v) => setState(() => _sort = v)),
+            ]),
             const SizedBox(height: 10),
             if (items.isEmpty)
               SizedBox(height: 300, child: Empty(Meta.stateClosed((Meta.stateOf((_loc?['city_id'] ?? '').toString())?.id) ?? '') ? 'الخدمة غير متاحة حاليًا في ولايتك. اختر ولاية أخرى من «موقعي».' : 'لا يوجد مقدم خدمة مسجّل لهذه الخدمة في منطقتك بعد. جرّب غيّر المدينة'))
@@ -97,10 +104,10 @@ class _ListScreenState extends State<ListScreen> {
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                itemCount: items.length,
+                itemCount: shown.length,
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 8, crossAxisSpacing: 8, mainAxisExtent: 158),
                 itemBuilder: (_, i) {
-                  final p = items[i] as Map;
+                  final p = shown[i] as Map;
                   return ProviderMini(p: p, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProviderScreen(id: p['id'], service: s.id))));
                 },
               ),

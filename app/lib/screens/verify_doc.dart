@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../prefs.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import '../core.dart';
@@ -102,7 +103,7 @@ class _VerifyDocScreenState extends State<VerifyDocScreen> {
                   onChanged: (v) => setState(() => _type = v ?? _type),
                 ),
                 const SizedBox(height: 12),
-                if (_data != null) ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.memory(base64Decode(_data!.split(',').last))),
+                if (_data != null) ClipRRect(borderRadius: BorderRadius.circular(10), child: Reinvert(child: Image.memory(base64Decode(_data!.split(',').last)))),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(onPressed: _busy ? null : _pick, icon: const Icon(Icons.image_rounded), label: Text(_data == null ? 'اختيار صورة الوثيقة' : 'تغيير الصورة')),
                 const SizedBox(height: 8),

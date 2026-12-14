@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../prefs.dart';
 import '../core.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -72,7 +73,7 @@ class _NotifGroupScreenState extends State<NotifGroupScreen> {
   Widget _lead(String k, Color col) {
     if (k.startsWith('badge:') || k.startsWith('badge_down:')) {
       final t = k.split(':')[1];
-      return Opacity(opacity: k.startsWith('badge_down') ? .55 : 1, child: Image.asset('assets/badges/badge-$t.png', width: 38, height: 38, errorBuilder: (_, __, ___) => Icon(widget.group.icon, color: col)));
+      return Opacity(opacity: k.startsWith('badge_down') ? .55 : 1, child: Reinvert(child: Image.asset('assets/badges/badge-$t.png', width: 38, height: 38, errorBuilder: (_, __, ___) => Icon(widget.group.icon, color: col))));
     }
     final ok = k == 'name_ok';
     final no = k == 'name_no';

@@ -237,7 +237,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('أهلًا ${shortName((me['name'] ?? '').toString())} 👋', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white)),
+                Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: 'أهلًا ${shortName((me['name'] ?? '').toString())}'),
+                    if (Meta.tierOfProvider(me).isNotEmpty) ...[
+                      const TextSpan(text: ' '),
+                      WidgetSpan(alignment: PlaceholderAlignment.middle, child: Container(padding: const EdgeInsets.all(1), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white.withOpacity(.65), width: 1)), child: TierBadge(p: me, size: 15))),
+                    ] else
+                      const TextSpan(text: ' 👋'),
+                  ]),
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white),
+                ),
                 if (status == 'approved')
                   InkWell(
                     onTap: () => openPage('MyProfileScreen', () => const MyProfileScreen()).then((_) => _load()),
@@ -327,7 +337,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _respond(Map r, bool accept) async {
-    if (accept && !await showSafetyConfirm(context, provider: true, ok: 'فهمت، قبول الطلب')) return;
+    if (accept && !await showSafetyConfirm(context, provider: true, ok: 'فهمت، قبول الطلب', commission: r['commission'] as num?)) return;
     try {
       final res = await Api.rpc('provider_respond_request', {'p_id': _id, 'p_token': _tk, 'p_request': r['id'], 'p_accept': accept});
       if (mounted && res is Map) {
@@ -378,6 +388,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _svcHead(r, trailing: left > 0 ? (left >= 60 ? 'تنتهي بعد ${left ~/ 60} س ${left % 60} د' : 'تنتهي بعد $left د') : 'تنتهي الآن', tc: urgent ? C.red : const Color(0xFFB45309)),
         const SizedBox(height: 6),
         Text('طلب ${_ago(r['ts'] as int)}. اقبل ليظهر للزبون رقمك.', style: const TextStyle(color: C.mute, fontSize: 12.5)),
+        if (r['commission'] != null) Padding(padding: const EdgeInsets.only(top: 4), child: Row(children: [const Icon(Icons.payments_rounded, size: 14, color: C.blue), const SizedBox(width: 4), Expanded(child: Text(commissionLine(r['commission'] as num), style: const TextStyle(color: C.blue, fontSize: 12, fontWeight: FontWeight.w700)))])),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(flex: 3, child: FilledButton.icon(style: FilledButton.styleFrom(backgroundColor: C.green, minimumSize: const Size(0, 44)), onPressed: () => _respond(r, true), icon: const Icon(Icons.check_rounded, size: 20), label: const Text('قبول الطلب'))),

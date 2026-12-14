@@ -122,7 +122,8 @@ input:focus,select:focus,textarea:focus,.phone-w:focus-within{border-color:var(-
 
 /* الوضع الليلي: قلب الألوان مع إبقاء الصور والروبوت بألوانها */
 html[data-theme=dark]{filter:invert(1) hue-rotate(180deg);background:#fff;--bg:#E9EDF3}
-html[data-theme=dark] img,html[data-theme=dark] video,html[data-theme=dark] canvas,html[data-theme=dark] iframe,html[data-theme=dark] .mas,html[data-theme=dark] #gd .fab svg,html[data-theme=dark] #gd .pn .hd svg,html[data-theme=dark] .soc,html[data-theme=dark] .dr-av{filter:invert(1) hue-rotate(180deg)}
+html[data-theme=dark] img,html[data-theme=dark] video,html[data-theme=dark] canvas,html[data-theme=dark] iframe,html[data-theme=dark] .mas,html[data-theme=dark] #gd .fab svg,html[data-theme=dark] #gd .pn .hd svg,html[data-theme=dark] .soc,html[data-theme=dark] .dr-av,html[data-theme=dark] .bnr,html[data-theme=dark] .pcard{filter:invert(1) hue-rotate(180deg)}
+html[data-theme=dark] .bnr img,html[data-theme=dark] .pcard img,html[data-theme=dark] .dr-av img{filter:none}
 html.noguide #gd{display:none!important}
 .dr-set{padding:4px 14px 10px}
 .dr-seg{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:12px}
@@ -202,7 +203,7 @@ html.noguide #gd{display:none!important}
 /* ملف مقدم الخدمة */
 .pv{padding:0;max-width:760px;margin-inline:auto}
 .phero{background:linear-gradient(135deg,#1B6EDB,#0B3F8F);border-radius:22px;padding:16px;color:#fff}
-.phb{display:inline-flex;vertical-align:middle;background:#fff;border-radius:50%;padding:2px;margin-inline-start:6px;cursor:pointer}.phb .tier{display:block}
+.phb{display:inline-flex;vertical-align:middle;background:transparent;border:1px solid rgba(255,255,255,.65);border-radius:50%;padding:1px;margin-inline-start:6px;cursor:pointer}.phb .tier{display:block}
 .phn{font-size:19px;font-weight:800;line-height:1.4;color:#fff}.phs{color:rgba(255,255,255,.82);font-size:13px;font-weight:600;margin-top:2px;line-height:1.5}
 .pht{display:inline-block;margin-top:4px;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;opacity:.95}
 .phm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:8px;font-size:12.5px;font-weight:700;color:#fff}.phm span{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:rgba(255,255,255,.88)}
@@ -237,3 +238,13 @@ button.dk{cursor:pointer}.dk.on{background:#fff;color:var(--navy)}
 #navbar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--blue,#2B8CF0);z-index:999;animation:navgo 3.5s cubic-bezier(.1,.7,.2,1) forwards}@keyframes navgo{to{width:92%}}#view.navwait{opacity:.6;transition:opacity .15s;pointer-events:none}[data-go]:active,.btn:active,.chip:active,.st:active{transform:scale(.97)}[data-go],button,a{touch-action:manipulation}.btn.busy{opacity:.6;pointer-events:none}.tapped{opacity:.7}
 
 .sfl{margin:0 0 10px;padding:0 18px 0 0;line-height:1.8;font-weight:600}.sfl li{margin-bottom:6px}.sff{margin:0;padding:10px 12px;border-radius:12px;background:#FFF4D6;color:#6B4A00;font-size:13px;line-height:1.7;font-weight:700}
+
+.sfc{display:flex;gap:8px;align-items:center;margin:8px 0 0;padding:10px;border-radius:12px;background:#E8F2FF;color:#0B3F8F;font-size:13px;font-weight:700;line-height:1.6}
+.rcm{display:flex;gap:4px;align-items:center;margin-top:4px;font-size:12px;font-weight:700;color:#2B8CF0}
+.rvn{display:block;font-size:12.5px;color:#0F3A68;margin-top:6px}
+
+/* فرز مقدمي الخدمة: مدمج وصغير */
+.srt{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;font-size:12px;color:var(--mute,#5B6F86);font-weight:600}
+.srt select{appearance:none;-webkit-appearance:none;border:1px solid var(--hair,#DCE8F5);background:var(--card,#fff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%232B8CF0' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat left 8px center;color:var(--blue,#2B8CF0);font:inherit;font-weight:700;padding:5px 10px 5px 24px;border-radius:999px;min-height:30px;width:auto;max-width:140px;cursor:pointer}
+.lrow{display:flex;align-items:center;gap:8px;margin-bottom:10px}.lrow .lloc{margin-bottom:0;flex:1;min-width:0}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}

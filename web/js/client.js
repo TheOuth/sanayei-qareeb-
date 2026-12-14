@@ -129,7 +129,7 @@
   SQ.screens.home = function (el, params, ctx) {
     ctx.bar({ hide: true }); ctx.flush(true);
     var skipInit = firstHome; firstHome = false;
-    var bnTimer = null, loc = S.loc, tab = 0, query = '', featured = null, hasMore = false, loadingMore = false, err = null, dead = false;
+    var bnTimer = null, loc = S.loc, tab = 0, query = '', featured = null, hasMore = false, loadingMore = false, err = null, dead = false, sortK = '';
     var cached = S.cacheGet('featured', 30); if (cached && Array.isArray(cached)) featured = cached;
 
     el.innerHTML = '<div class="hero"><div class="hero-t"><div class="hh">اطلب الخدمة من أقرب مقدم خدمة ليك</div><p class="hsub">سباكة وكهرباء وتكييف وصيانة وأكثر، في كل ولايات السودان. اختر الخدمة وسنعرض لك الأقرب.</p></div>' +
@@ -190,6 +190,7 @@
       else if (!list) h += U.spinner();
       else if (!list.length) h += U.empty('لا يوجد مقدمو خدمات بهذا الاسم');
       else {
+        h += '<div class="srow"><span class="mute sm">' + (n ? 'نتائج البحث' : 'كل مقدمي الخدمات') + '</span>' + U.sortSelect(sortK) + '</div>';
         h += '<div class="gg">' + list.map(function (p) { return U.providerGridCard(p); }).join('') + '</div><div style="height:8px"></div>';
         if (hasMore && !n) h += '<div style="text-align:center"><button type="button" class="btn btn-o" style="width:auto" data-more' + (loadingMore ? ' disabled' : '') + '>' + (loadingMore ? 'جارٍ التحميل…' : 'عرض المزيد') + '</button></div>';
       }
@@ -200,9 +201,9 @@
     function load(more) {
       if (more) { if (loadingMore) return; loadingMore = true; renderBody(); }
       var off = more ? (featured ? featured.length : 0) : 0;
-      SQ.rpc('featured_providers', { p_lat: loc ? loc.lat : null, p_lng: loc ? loc.lng : null, p_limit: 12, p_offset: off }).then(function (r) {
+      SQ.rpc('featured_providers', { p_lat: loc ? loc.lat : null, p_lng: loc ? loc.lng : null, p_limit: 12, p_offset: off, p_sort: sortK || null }).then(function (r) {
         if (!r || !Array.isArray(r.items)) throw new Error('bad');
-        if (!more) S.cachePut('featured', r.items);
+        if (!more && !sortK) S.cachePut('featured', r.items);
         if (dead) return;
         featured = more ? (featured || []).concat(r.items) : r.items; hasMore = r.more === true; err = null; loadingMore = false; renderBody();
       }).catch(function (e) { if (dead) return; loadingMore = false; if (featured == null) err = e; renderBody(); });
@@ -211,6 +212,7 @@
     on(el, 'click', '[data-loc]', function () { ctx.go('/location'); });
     on(el, 'click', '[data-tab]', function (e, b) { tab = +b.getAttribute('data-tab'); renderTabs(); renderBody(); });
     on(el, 'click', '[data-more]', function () { load(true); });
+    on(el, 'change', '[data-sort]', function (e, sel) { sortK = sel.value; featured = null; hasMore = false; renderBody(); load(false); });
     qEl.addEventListener('input', function () { query = qEl.value; qx.style.display = query ? '' : 'none'; renderBody(); });
     qx.addEventListener('click', function () { qEl.value = ''; query = ''; qx.style.display = 'none'; renderBody(); qEl.focus(); });
     guardTrust(el);
@@ -233,8 +235,20 @@
   SQ.screens.list = function (el, params, ctx) {
     var s = M.service(params.svc) || { id: params.svc, name: params.svc, icon: '' };
     ctx.bar({ title: (s.icon ? s.icon + ' ' : '') + s.name }); ctx.wide(true);
-    var loc = S.loc, dead = false;
+    var loc = S.loc, dead = false, sortK = '', last = null;
     guardTrust(el);
+    function paint() {
+      var r = last, tier = r.tier || 'none', items = r.items || [], note = '';
+      if (tier === 'nearest_city') note = 'لا يوجد مقدم خدمة ضمن نطاقك الآن، هذه أقرب النتائج في مدينتك.';
+      if (tier === 'other_city') note = 'لا يوجد في مدينتك الآن، هؤلاء أقرب مقدمي الخدمة في مدن أخرى.';
+      var st = M.stateOf(String(loc.city_id || '')), h = '<div class="lrow"><button type="button" class="lloc" data-loc>' + icon('pin', 18, '#2B8CF0') + esc(loc.label || '') + '<small>تغيير</small></button>' + (items.length > 1 ? U.sortSelect(sortK) : '') + '</div>';
+      if (!items.length) h += '<div style="min-height:300px;display:grid;place-items:center">' + U.empty(M.stateClosed(st ? st.id : '') ? 'الخدمة غير متاحة حاليًا في ولايتك. اختر ولاية أخرى من «موقعي».' : 'لا يوجد مقدم خدمة مسجّل لهذه الخدمة في منطقتك بعد. جرّب غيّر المدينة') + '</div>';
+      else {
+        if (note) h += '<div style="margin-bottom:10px;color:var(--mute);font-size:13px">' + esc(note) + '</div>';
+        h += '<div class="pcs">' + U.sortItems(items, sortK).map(function (p) { return U.providerCard(p, s.id); }).join('') + '</div>';
+      }
+      el.innerHTML = h + U.adSlot('svc'); U.adInit(el);
+    }
     function load() {
       if (!loc) {
         el.innerHTML = '<div class="lnoloc">' + icon('pin', 56, '#2B8CF0') + '<p>نحتاج موقعك لنعرض لك الأقرب</p><button type="button" class="btn" data-loc>حدّد موقعي</button></div>'; return;
@@ -243,18 +257,10 @@
       SQ.rpc('nearby_providers', { p_lat: loc.lat, p_lng: loc.lng, p_service: s.id, p_city: loc.city_id }).then(function (r) {
         if (dead) return;
         if (!r || typeof r !== 'object' || Array.isArray(r)) throw new Error('bad');
-        var tier = r.tier || 'none', items = r.items || [], note = '';
-        if (tier === 'nearest_city') note = 'لا يوجد مقدم خدمة ضمن نطاقك الآن، هذه أقرب النتائج في مدينتك.';
-        if (tier === 'other_city') note = 'لا يوجد في مدينتك الآن، هؤلاء أقرب مقدمي الخدمة في مدن أخرى.';
-        var st = M.stateOf(String(loc.city_id || '')), h = '<button type="button" class="lloc" data-loc>' + icon('pin', 18, '#2B8CF0') + esc(loc.label || '') + '<small>تغيير</small></button>';
-        if (!items.length) h += '<div style="min-height:300px;display:grid;place-items:center">' + U.empty(M.stateClosed(st ? st.id : '') ? 'الخدمة غير متاحة حاليًا في ولايتك. اختر ولاية أخرى من «موقعي».' : 'لا يوجد مقدم خدمة مسجّل لهذه الخدمة في منطقتك بعد. جرّب غيّر المدينة') + '</div>';
-        else {
-          if (note) h += '<div style="margin-bottom:10px;color:var(--mute);font-size:13px">' + esc(note) + '</div>';
-          h += '<div class="pcs">' + items.map(function (p) { return U.providerCard(p, s.id); }).join('') + '</div>';
-        }
-        el.innerHTML = h + U.adSlot('svc'); U.adInit(el);
+        last = r; paint();
       }).catch(function (e) { if (!dead) el.innerHTML = U.errorRetry(e); });
     }
+    on(el, 'change', '[data-sort]', function (e, sel) { sortK = sel.value; if (last) paint(); });
     on(el, 'click', '[data-loc]', function () { ctx.go('/location'); });
     load();
     return function () { dead = true; };
@@ -409,7 +415,7 @@
         var st = '', i, okk = r.success === true;
         if (r.stars != null) for (i = 0; i < 5; i++) st += icon('star', 18, '#F5A623').replace('fill="none"', i < +r.stars ? 'fill="#F5A623"' : 'fill="none"'); else st = '<span class="mute" style="font-size:12px">بلا تقييم بالنجوم</span>';
         return '<div class="rv"><div class="rv-h">' + st + '<span class="tg" style="color:' + (okk ? '#1FA463' : '#D64545') + '">' + icon(okk ? 'checkCircle' : 'xCircle', 16, okk ? '#1FA463' : '#D64545') + (okk ? 'خدمة ناجحة' : 'لم تنجح') + '</span></div>' +
-          (String(r.comment == null ? '' : r.comment) ? '<p>' + esc(r.comment) + '</p>' : '') + '<small>' + ymd(r.ts) + '</small></div>';
+          (String(r.name == null ? '' : r.name) ? '<b class="rvn">' + esc(r.name) + '</b>' : '') + (String(r.comment == null ? '' : r.comment) ? '<p>' + esc(r.comment) + '</p>' : '') + '<small>' + ymd(r.ts) + '</small></div>';
       }).join('');
       if (reviews.length) h += '<div class="mute" style="text-align:center;font-size:11.5px">تُعرض آخر 5 آراء.</div>';
       return h;
@@ -437,7 +443,7 @@
       U.reg(p);
       function sub(k) { return '/p/' + encodeURIComponent(id) + '/' + k + (p.username ? '?u=' + encodeURIComponent(p.username) : ''); }
       function kpi(v, label, k, hint) { return '<' + (k ? 'a data-go="' + esc(sub(k)) + '" class="kp kl"' : 'div class="kp"') + '><b>' + esc(v) + '</b><span>' + label + '</span><small>' + (hint || '') + '</small></' + (k ? 'a' : 'div') + '>'; }
-      var h = '<div class="pv"><div class="phero"><div class="row" style="align-items:flex-start;gap:14px">' + U.avatar(p.photo, p.name || '', 78) + '<div class="grow"><b class="phn">' + (function () { var n = String(p.name || ''), k = n.lastIndexOf(' '); return esc(k > 0 ? n.slice(0, k + 1) : '') + '<span style="white-space:nowrap">' + esc(k > 0 ? n.slice(k + 1) : n) + (tier ? '<span class="phb" data-btip="' + esc(p.id) + '">' + U.tierBadge(p, 16) + '</span>' : '') + '</span>'; })() + '</b>' +
+      var h = '<div class="pv"><div class="phero"><div class="row" style="align-items:flex-start;gap:14px">' + U.avatar(p.photo, p.name || '', 78) + '<div class="grow"><b class="phn">' + (function () { var n = String(p.name || ''), k = n.lastIndexOf(' '); return esc(k > 0 ? n.slice(0, k + 1) : '') + '<span style="white-space:nowrap">' + esc(k > 0 ? n.slice(k + 1) : n) + (tier ? '<span class="phb" data-btip="' + esc(p.id) + '">' + U.tierBadge(p, 14) + '</span>' : '') + '</span>'; })() + '</b>' +
         '<div class="phs">' + esc(svcNames(p, 4)) + '</div>' +
         (tier ? '<a data-trust="' + esc(p.id) + '" class="pht">شارة ' + M.tierName(tier) + '  ›</a>' : '') +
         '<div class="phm"><span class="phd' + (av ? ' on' : '') + '"></span>' + esc(availText()) + '<span>' + icon('pin', 14, '#fff') + esc(place() + (p.distance_km != null ? ' · ' + p.distance_km + ' كم' : '')) + '</span>' + (p.is_new === true ? '<span>مستخدم جديد</span>' : '') + '</div>' +
@@ -509,7 +515,7 @@
           var st = '', i, okk = r.success === true;
           if (r.stars != null) for (i = 0; i < 5; i++) st += icon('star', 18, '#F5A623').replace('fill="none"', i < +r.stars ? 'fill="#F5A623"' : 'fill="none"'); else st = '<span class="mute" style="font-size:12px">بلا تقييم بالنجوم</span>';
           return '<div class="rv"><div class="rv-h">' + st + '<span class="tg" style="color:' + (okk ? '#1FA463' : '#D64545') + '">' + icon(okk ? 'checkCircle' : 'xCircle', 16, okk ? '#1FA463' : '#D64545') + (okk ? 'خدمة ناجحة' : 'لم تنجح') + '</span></div>' +
-            (String(r.comment == null ? '' : r.comment) ? '<p>' + esc(r.comment) + '</p>' : '') + '<small>' + ymd(r.ts) + '</small></div>';
+            (String(r.name == null ? '' : r.name) ? '<b class="rvn">' + esc(r.name) + '</b>' : '') + (String(r.comment == null ? '' : r.comment) ? '<p>' + esc(r.comment) + '</p>' : '') + '<small>' + ymd(r.ts) + '</small></div>';
         }).join('');
         el.innerHTML = h;
       }).catch(function (e) { el.innerHTML = U.errorRetry(e); });
@@ -614,16 +620,17 @@
       SQ.openUrl('https://wa.me/' + d + '?text=' + encodeURIComponent('السلام عليكم، قبلت طلبي في تطبيق زول قريب لخدمة ' + M.serviceName(String(r.service || ''))));
     }
     function rate(r) {
-      var outcome = 'done', stars = 0, comment = '';
+      var outcome = 'done', stars = 0, comment = '', cname = '';
       function paint(ov) {
         var h = '<div class="chips" style="gap:6px">' + [['done', 'تمت الخدمة'], ['failed', 'لم تنجح'], ['not_agreed', 'لم نتفق']].map(function (o) { return '<button type="button" class="chip' + (outcome === o[0] ? ' on' : '') + '" data-o="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
         if (outcome !== 'not_agreed') {
           h += '<div class="mute" style="font-size:12px;margin-top:12px">التقييم اختياري</div><div class="rt-s">';
           for (var i = 1; i <= 5; i++) h += '<button type="button" data-s="' + i + '" aria-label="' + i + '">' + icon('star', 32, '#E0A21B').replace('fill="none"', i <= stars ? 'fill="#E0A21B"' : 'fill="none"') + '</button>';
-          h += '</div><textarea id="rtC" rows="2" placeholder="تعليق (اختياري)" style="min-height:60px">' + esc(comment) + '</textarea>';
+          h += '</div><input type="text" id="rtN" maxlength="30" placeholder="اسمك (اختياري)" value="' + esc(cname) + '" style="margin-bottom:8px"><textarea id="rtC" rows="2" placeholder="تعليق (اختياري)" style="min-height:60px">' + esc(comment) + '</textarea>';
         }
         $('#rtB', ov).innerHTML = h;
         var c = $('#rtC', ov); if (c) c.addEventListener('input', function () { comment = c.value; });
+        var nn = $('#rtN', ov); if (nn) nn.addEventListener('input', function () { cname = nn.value; });
       }
       U.dialog({
         title: 'كيف كانت الخدمة مع ' + SQ.shortName(String(r.provider_name || '')) + '؟', body: '<div id="rtB"></div>',
@@ -636,7 +643,7 @@
         },
         actions: [{ label: 'إلغاء' }, {
           label: 'إرسال', primary: true, cb: function () {
-            SQ.rpc('add_review', { p_request: r.id, p_anon: S.anon, p_outcome: outcome, p_stars: (outcome === 'not_agreed' || stars === 0) ? null : stars, p_comment: comment.trim() })
+            SQ.rpc('add_review', { p_request: r.id, p_anon: S.anon, p_outcome: outcome, p_stars: (outcome === 'not_agreed' || stars === 0) ? null : stars, p_comment: comment.trim(), p_name: cname.trim() })
               .then(function () { U.toast('شكرًا لك'); load(); }, function (e) { U.toast(SQ.errMsg(e)); });
           }
         }]

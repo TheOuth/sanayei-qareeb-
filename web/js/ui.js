@@ -234,12 +234,34 @@
     return '<div class="sn"><button type="button" class="sn-h" data-sn>' + U.icon('shield', 18, '#9A6B00') + '<span class="grow">حافظ على حقك</span><span class="sn-c">' + U.icon('chevD', 20, '#9A6B00') + '</span></button><div class="sn-b">' + esc(txt) + '</div></div>';
   };
   /* تنبيه واضح قبل طلب الخدمة (للزبون) وقبل قبول الطلب (لمقدم الخدمة): يرجع Promise بقيمة true عند الموافقة */
-  U.safetyConfirm = function (provider, okLabel) {
+  /* الفرز: خيارات موحدة + ترتيب محلي مستقر (المتاحون أولًا ثم المفتاح) */
+  U.SORTS = [['', 'الأنسب'], ['near', 'الأقرب'], ['rating', 'الأعلى تقييمًا'], ['reply', 'الأسرع ردًا'], ['oldest', 'الأقدم انضمامًا'], ['jobs', 'الأكثر تنفيذًا']];
+  U.sortSelect = function (v) {
+    return '<label class="srt"><span>فرز</span><select data-sort aria-label="فرز حسب">' + U.SORTS.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
+  };
+  U.sortItems = function (items, k) {
+    if (!k) return items;
+    var key = function (p) {
+      if (k === 'near') return p.distance_km == null ? 1e9 : +p.distance_km;
+      if (k === 'rating') return p.rating == null ? 1 : -(+p.rating);
+      if (k === 'reply') return p.reply_pct == null ? 1 : -(+p.reply_pct);
+      if (k === 'oldest') return p.joined ? Date.parse(p.joined) || 9e15 : 9e15;
+      return -(+p.jobs || 0);
+    };
+    return items.map(function (p, i) { return { p: p, i: i, a: p.available === true ? 0 : 1, k: key(p) }; })
+      .sort(function (x, y) { return x.a - y.a || x.k - y.k || x.i - y.i; }).map(function (x) { return x.p; });
+  };
+  U.commissionLine = function (c) {
+    if (c == null || c === '') return '';
+    c = +c; if (!(c > 0)) return 'لا توجد عمولة على هذه الخدمة.';
+    return 'عمولة هذه الخدمة: ' + String(Math.round(c)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' جنيه، تُدفع للمنصة بعد إتمام الخدمة.';
+  };
+  U.safetyConfirm = function (provider, okLabel, commission) {
     return new Promise(function (res) {
       var done = false; function fin(v) { if (!done) { done = true; res(v); } }
       U.dialog({
         body: '<div style="text-align:center">' + U.icon('shield', 38, '#B7791F') + '</div><h3 style="text-align:center;margin:8px 0 10px">' + (provider ? 'تنبيه مهم قبل قبول الطلب' : 'تنبيه مهم قبل طلب الخدمة') + '</h3>' +
-          '<ul class="sfl">' + (provider ? SAFE_P : SAFE_C).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p class="sff">' + esc(SAFE_F) + '</p>',
+          '<ul class="sfl">' + (provider ? SAFE_P : SAFE_C).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p class="sff">' + esc(SAFE_F) + '</p>' + (provider && commission != null ? '<p class="sfc">' + U.icon('wallet', 18, '#1B6EDB') + '<span>' + esc(U.commissionLine(commission)) + '</span></p>' : ''),
         onClose: function () { fin(false); },
         actions: [{ label: okLabel, primary: true, cb: function () { fin(true); } }, { label: 'إلغاء', cb: function () { fin(false); } }]
       });
