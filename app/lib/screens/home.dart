@@ -33,6 +33,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final _q = TextEditingController();
   String _query = '';
   List? _featured;
+  String _sort = '';
   bool _more = false, _loadingMore = false;
   int _tab = 0;
   Object? _err;
@@ -85,14 +86,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (_loadingMore) return;
       setState(() => _loadingMore = true);
     } else {
-      final cached = Store.cacheGet('featured', maxAgeMin: 30);
+      final cached = _sort.isEmpty ? Store.cacheGet('featured', maxAgeMin: 30) : null;
       if (cached != null && _featured == null) setState(() => _featured = cached as List);
     }
     try {
       final off = more ? (_featured?.length ?? 0) : 0;
-      final r = await Api.rpc('featured_providers', {'p_lat': _loc?['lat'], 'p_lng': _loc?['lng'], 'p_limit': 12, 'p_offset': off});
+      final r = await Api.rpc('featured_providers', {'p_lat': _loc?['lat'], 'p_lng': _loc?['lng'], 'p_limit': 12, 'p_offset': off, 'p_sort': _sort.isEmpty ? null : _sort});
       final items = (r['items'] as List);
-      if (!more) await Store.cachePut('featured', items);
+      if (!more && _sort.isEmpty) await Store.cachePut('featured', items);
       if (mounted) {
         setState(() {
           _featured = more ? [...?_featured, ...items] : items;
@@ -225,6 +226,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         else if (list == null) const Center(child: Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator()))
         else if (list.isEmpty) const Empty('لا يوجد مقدمو خدمات بهذا الاسم')
         else ...[
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              Text(n.isNotEmpty ? 'نتائج البحث' : 'كل مقدمي الخدمات', style: const TextStyle(color: C.mute, fontSize: 12.5, fontWeight: FontWeight.w600)),
+              SortMenu(value: _sort, onChanged: (v) { setState(() { _sort = v; _featured = null; _more = false; }); _load(); }),
+            ]),
+          ),
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),

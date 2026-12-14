@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../prefs.dart';
 import '../core.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -79,7 +80,7 @@ class _PromoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final b = _brands[l['p']]!;
     final label = (l['l'] ?? '').isNotEmpty ? l['l']! : b.sub;
-    return Material(
+    return Reinvert(child: Material(
       color: Colors.transparent,
       child: Ink(
         decoration: BoxDecoration(
@@ -112,7 +113,7 @@ class _PromoCard extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 
   Widget _glyph(String p) {

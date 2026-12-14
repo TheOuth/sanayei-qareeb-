@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'prefs.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'core.dart';
 import 'theme.dart';
@@ -99,7 +100,7 @@ class _HomeBannerState extends State<HomeBanner> {
         aspectRatio: 3,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
-          child: Stack(children: [
+          child: Reinvert(child: Stack(children: [
             Positioned.fill(
               child: Listener(
                 onPointerDown: (_) => _pausedUntil = DateTime.now().add(const Duration(seconds: 25)),
@@ -124,7 +125,7 @@ class _HomeBannerState extends State<HomeBanner> {
                 ]),
               ),
             ],
-          ]),
+          ])),
         ),
       ),
     );

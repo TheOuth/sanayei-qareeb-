@@ -150,6 +150,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
     String outcome = 'done';
     int stars = 0;
     final c = TextEditingController();
+    final nm = TextEditingController();
     await showDialog(
       context: context,
       builder: (_) => StatefulBuilder(
@@ -167,6 +168,8 @@ class _RequestsScreenState extends State<RequestsScreen> {
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   for (var i = 1; i <= 5; i++) IconButton(onPressed: () => set(() => stars = stars == i ? 0 : i), icon: Icon(i <= stars ? Icons.star_rounded : Icons.star_border_rounded, color: C.gold, size: 32)),
                 ]),
+                TextField(controller: nm, maxLength: 30, decoration: const InputDecoration(hintText: 'اسمك (اختياري)', counterText: '', isDense: true)),
+                const SizedBox(height: 8),
                 TextField(controller: c, maxLines: 2, decoration: const InputDecoration(hintText: 'تعليق (اختياري)')),
               ],
             ]),
@@ -177,7 +180,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
               onPressed: () async {
                 Navigator.pop(ctx);
                 try {
-                  await Api.rpc('add_review', {'p_request': r['id'], 'p_anon': Store.anon, 'p_outcome': outcome, 'p_stars': (outcome == 'not_agreed' || stars == 0) ? null : stars, 'p_comment': c.text.trim()});
+                  await Api.rpc('add_review', {'p_request': r['id'], 'p_anon': Store.anon, 'p_outcome': outcome, 'p_stars': (outcome == 'not_agreed' || stars == 0) ? null : stars, 'p_comment': c.text.trim(), 'p_name': nm.text.trim()});
                   if (mounted) toast(context, 'شكرًا لك');
                   _load();
                 } catch (e) {

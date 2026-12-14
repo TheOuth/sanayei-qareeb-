@@ -277,11 +277,13 @@ class _Socials extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(color: color, gradient: gradient, shape: BoxShape.circle, boxShadow: [BoxShadow(color: (color ?? const Color(0xFFE4405F)).withOpacity(.30), blurRadius: 8, offset: const Offset(0, 3))]),
-              child: Center(child: icon),
+            Reinvert(
+              child: Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(color: color, gradient: gradient, shape: BoxShape.circle, boxShadow: [BoxShadow(color: (color ?? const Color(0xFFE4405F)).withOpacity(.30), blurRadius: 8, offset: const Offset(0, 3))]),
+                child: Center(child: icon),
+              ),
             ),
             const SizedBox(height: 5),
             Text(label, style: const TextStyle(fontSize: 11, color: C.mute, fontWeight: FontWeight.w600)),
@@ -300,7 +302,7 @@ class _Socials extends StatelessWidget {
           _btn('فيسبوك', const Text('f', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900, height: 1.05)), 'https://www.facebook.com/${_u('fb')}', app: 'fb://facewebmodal/f?href=https://www.facebook.com/${_u('fb')}', color: const Color(0xFF1877F2)),
           _btn('إنستغرام', const CustomPaint(size: Size(24, 24), painter: _GlyphPainter('ig')), 'https://www.instagram.com/${_u('ig')}', app: 'instagram://user?username=${_u('ig')}',
               gradient: const LinearGradient(begin: Alignment.bottomLeft, end: Alignment.topRight, colors: [Color(0xFFFEDA75), Color(0xFFFA7E1E), Color(0xFFD62976), Color(0xFF962FBF), Color(0xFF4F5BD5)])),
-          _btn('تيك توك', const Icon(Icons.music_note_rounded, color: Colors.white, size: 25), 'https://www.tiktok.com/@${_u('tt')}', app: 'https://www.tiktok.com/@${_u('tt')}', color: const Color(0xFF111111)),
+          _btn('تيك توك', const Icon(Icons.music_note_rounded, color: Colors.white, size: 25), 'https://www.tiktok.com/@${_u('tt')}', color: const Color(0xFF111111)),
           _btn('X', const CustomPaint(size: Size(22, 22), painter: _GlyphPainter('x')), 'https://x.com/${_u('x')}', app: 'twitter://user?screen_name=${_u('x')}', color: const Color(0xFF111111)),
         ]),
         const SizedBox(height: 6),

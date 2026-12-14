@@ -368,6 +368,12 @@ class _ProviderScreenState extends State<ProviderScreen> {
                   Text(avail ? 'متاح' : (p['off'] == 'hours' ? 'خارج الدوام' : 'غير متاح'), style: const TextStyle(fontSize: 11.5, color: Colors.white, fontWeight: FontWeight.w700)),
                 ]),
                 Text(place + (p['distance_km'] != null ? ' · ${p['distance_km']} كم' : ''), style: const TextStyle(fontSize: 11.5, color: const Color(0xFFEAF2FF), fontWeight: FontWeight.w600)),
+                if (joinedLabel(p['joined']) != null)
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.event_available_rounded, size: 13, color: Color(0xFFEAF2FF)),
+                    const SizedBox(width: 3),
+                    Text('عضو منذ ${joinedLabel(p['joined'])}', style: const TextStyle(fontSize: 11.5, color: Color(0xFFEAF2FF), fontWeight: FontWeight.w600)),
+                  ]),
               ]),
             ]),
           ),
@@ -526,6 +532,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
               const SizedBox(width: 4),
               Text(r['success'] == true ? 'خدمة ناجحة' : 'لم تنجح', style: TextStyle(fontSize: 12, color: r['success'] == true ? C.green : C.red, fontWeight: FontWeight.w700)),
             ]),
+            if ((r['name'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(r['name'].toString(), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: C.navy))),
             if ((r['comment'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(r['comment'].toString(), style: const TextStyle(height: 1.6))),
             Padding(padding: const EdgeInsets.only(top: 6), child: Text(_date(r['ts'] as int), style: const TextStyle(fontSize: 11, color: C.mute))),
           ]),

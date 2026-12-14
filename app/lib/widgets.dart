@@ -286,7 +286,7 @@ class _NameWithBadgeState extends State<NameWithBadge> {
                 onTap: _show,
                 behavior: HitTestBehavior.opaque,
                 child: widget.onDark
-                    ? Container(padding: const EdgeInsets.all(1.5), decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: TierBadge(p: p, size: widget.size))
+                    ? Container(padding: const EdgeInsets.all(1), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white.withOpacity(.65), width: 1)), child: TierBadge(p: p, size: widget.size * .75))
                     : Padding(padding: const EdgeInsets.all(2), child: TierBadge(p: p, size: widget.size)),
               ),
             ),
@@ -733,7 +733,14 @@ const kSafeProvider = ['لا تشترِ أي شيء على حسابك الخاص
 const kSafeFoot = 'التطبيق غير مسؤول عن أي تصرفات أو معاملات تتم خارج هذه التعليمات.';
 
 /// تنبيه واضح قبل طلب الخدمة (للزبون) وقبل قبول الطلب (لمقدم الخدمة). يرجع true عند الموافقة.
-Future<bool> showSafetyConfirm(BuildContext context, {required bool provider, required String ok}) async {
+String commissionLine(num? c) {
+  if (c == null) return '';
+  if (c <= 0) return 'لا توجد عمولة على هذه الخدمة.';
+  final s = c.round().toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
+  return 'عمولة هذه الخدمة: $s جنيه، تُدفع للمنصة بعد إتمام الخدمة.';
+}
+
+Future<bool> showSafetyConfirm(BuildContext context, {required bool provider, required String ok, num? commission}) async {
   final items = provider ? kSafeProvider : kSafeClient;
   final r = await showDialog<bool>(
     context: context,
@@ -749,6 +756,19 @@ Future<bool> showSafetyConfirm(BuildContext context, {required bool provider, re
             decoration: BoxDecoration(color: const Color(0xFFFFF4D6), borderRadius: BorderRadius.circular(12)),
             child: const Text(kSafeFoot, style: TextStyle(color: Color(0xFF6B4A00), height: 1.7, fontSize: 13, fontWeight: FontWeight.w700)),
           ),
+          if (provider && commission != null) ...[
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(color: const Color(0xFFE8F2FF), borderRadius: BorderRadius.circular(12)),
+              child: Row(children: [
+                const Icon(Icons.payments_rounded, size: 18, color: Color(0xFF1B6EDB)),
+                const SizedBox(width: 8),
+                Expanded(child: Text(commissionLine(commission), style: const TextStyle(color: Color(0xFF0B3F8F), height: 1.6, fontSize: 13, fontWeight: FontWeight.w700))),
+              ]),
+            ),
+          ],
         ]),
       ),
       actionsAlignment: MainAxisAlignment.center,
@@ -963,4 +983,73 @@ class JobsByService extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// خيارات فرز مقدمي الخدمة
+const kSortOpts = <List<String>>[
+  ['', 'الأنسب'],
+  ['near', 'الأقرب'],
+  ['rating', 'الأعلى تقييمًا'],
+  ['reply', 'الأسرع ردًا'],
+  ['oldest', 'الأقدم انضمامًا'],
+  ['jobs', 'الأكثر تنفيذًا'],
+];
+
+/// زر «فرز» صغير منسدل (لا يغيّر تخطيط الصفحة)
+class SortMenu extends StatelessWidget {
+  final String value;
+  final ValueChanged<String> onChanged;
+  const SortMenu({super.key, required this.value, required this.onChanged});
+  @override
+  Widget build(BuildContext context) {
+    final cur = kSortOpts.firstWhere((o) => o[0] == value, orElse: () => kSortOpts.first)[1];
+    return PopupMenuButton<String>(
+      tooltip: 'فرز حسب',
+      onSelected: onChanged,
+      position: PopupMenuPosition.under,
+      itemBuilder: (_) => [
+        for (final o in kSortOpts)
+          PopupMenuItem<String>(value: o[0], height: 38, child: Text(o[1], style: TextStyle(fontSize: 13.5, fontWeight: o[0] == value ? FontWeight.w800 : FontWeight.w600, color: o[0] == value ? C.blue : null))),
+      ],
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: C.hair), color: Colors.white),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.swap_vert_rounded, size: 15, color: C.blue),
+          const SizedBox(width: 3),
+          Text('فرز: $cur', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: C.blue)),
+          const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: C.blue),
+        ]),
+      ),
+    );
+  }
+}
+
+/// ترتيب محلي مستقر: المتاحون أولًا ثم مفتاح الفرز
+List sortProviders(List items, String k) {
+  if (k.isEmpty) return items;
+  double key(Map p) {
+    switch (k) {
+      case 'near':
+        return p['distance_km'] == null ? 1e9 : (p['distance_km'] as num).toDouble();
+      case 'rating':
+        return p['rating'] == null ? 1 : -(p['rating'] as num).toDouble();
+      case 'reply':
+        return p['reply_pct'] == null ? 1 : -(p['reply_pct'] as num).toDouble();
+      case 'oldest':
+        return DateTime.tryParse((p['joined'] ?? '').toString())?.millisecondsSinceEpoch.toDouble() ?? 9e15;
+      default:
+        return -((p['jobs'] ?? 0) as num).toDouble();
+    }
+  }
+  final idx = List<int>.generate(items.length, (i) => i);
+  idx.sort((a, b) {
+    final pa = items[a] as Map, pb = items[b] as Map;
+    final av = (pa['available'] == true ? 0 : 1) - (pb['available'] == true ? 0 : 1);
+    if (av != 0) return av;
+    final c = key(pa).compareTo(key(pb));
+    return c != 0 ? c : a - b;
+  });
+  return [for (final i in idx) items[i]];
 }
