@@ -145,7 +145,7 @@
       var visible = me.available === true;
       var tab = tabSel;
       if (tab < 0) tab = fresh.length ? 0 : (active.length ? 1 : 0);
-      var h = '<div class="dhero"><div class="dh-t">' + U.avatar(me.photo, me.name || '', 54) + '<div class="grow"><h2>أهلًا ' + esc(SQ.shortName(String(me.name || ''))) + (M.tierOfProvider(me) ? ' <span class="phb" data-btip="' + esc(me.id == null ? S.pid : me.id) + '">' + U.tierBadge(me, 15) + '</span>' : ' 👋') + '</h2>';
+      var h = '<div class="dhero"><div class="dh-t">' + U.avatar(me.photo, me.name || '', 54) + '<div class="grow"><h2>أهلًا ' + esc(SQ.shortName(String(me.name || ''))) + (M.tierOfProvider(me) ? ' <span class="phb" data-btip="' + esc(me.id == null ? S.pid : me.id) + '">' + U.tierBadge(me, 20) + '</span>' : ' 👋') + '</h2>';
       if (status === 'approved') {
         h += '<button type="button" class="dh-vis" data-go="/me"><i class="' + (visible ? 'on' : '') + '"></i><span>' +
           esc(visible ? 'ملفك ظاهر للزبائن' : (me.flag === true ? 'ملفك غير ظاهر الآن لأنك خارج ساعات العمل (' + SQ.t12(me.from) + ' - ' + SQ.t12(me.to) + ')' : 'ملفك غير ظاهر لأن حالتك «غير متاح» — فعّلها من «ملفي»')) + '</span></button>';
