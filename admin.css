@@ -131,3 +131,6 @@ body.admin .ctbl th,body.admin .ctbl td{padding:8px 3px}
 body.admin button:active:not(:disabled){transform:scale(.97);filter:brightness(.95)}body.admin button{touch-action:manipulation}body.admin button.busy{opacity:.6;pointer-events:none}
 
 .sub{font-weight:800;margin:14px 0 6px}.cr-c{border:1px solid var(--line,#e3e8ef);border-radius:12px;margin:8px 0;padding:6px 10px}.cr-c summary{cursor:pointer;padding:6px 0}.cr-r{display:flex;gap:8px;align-items:center;padding:6px 0;flex-wrap:wrap}.cr-n{flex:1;min-width:130px}.cr-v{width:110px}.cr-f{margin:0;white-space:nowrap}.cr-s{border-top:1px dashed var(--line,#e3e8ef);margin-top:4px}
+
+body.admin .anav .grp{flex:0 0 auto;align-self:center;font-size:11px;font-weight:700;color:#8AA0B8;padding:0 4px 0 8px;white-space:nowrap}
+@media(min-width:900px){body.admin .anav .grp{align-self:stretch;padding:10px 8px 2px;border-top:1px solid var(--hair);margin-top:6px}body.admin .anav .grp:first-of-type{border-top:0;margin-top:0}}
