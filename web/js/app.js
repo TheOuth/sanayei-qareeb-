@@ -30,6 +30,7 @@
     ['/notification/:id', 'provider', 'notificationDetail', ''],
     ['/messages/:g', 'provider', 'notifGroup', ''],
     ['/name-change', 'provider', 'nameChange', ''],
+    ['/verify', 'provider', 'verifyDoc', ''],
     ['/contact-change/:kind', 'provider', 'contactChange', ''],
     ['/about', 'misc', 'about', 'about'],
     ['/update', 'misc', 'updatePage', ''],
@@ -65,6 +66,10 @@
     if (o.actions) { if (typeof o.actions === 'string') phA.innerHTML = o.actions; else phA.appendChild(o.actions); }
     phC.innerHTML = '<a href="' + BASE + '">الرئيسية</a>' + (t ? '<span aria-hidden="true">‹</span><span>' + esc(t.replace(/^[^\u0600-\u06FFA-Za-z0-9]+/, '')) + '</span>' : '');
     document.title = (t ? t.replace(/^[^\u0600-\u06FFA-Za-z0-9]+/, '') + ' | ' : '') + 'زول قريب';
+    try { /* canonical يتبع الصفحة الحالية (خدمة معيّنة تأخذ رابطها الخاص) */
+      var cl = document.querySelector('link[rel=canonical]');
+      if (cl) { var cu = location.origin + location.pathname; if (/\/service\/$/.test(cu)) { var cm = location.search.match(/[?&]id=([^&]+)/); if (cm) cu += '?id=' + cm[1]; } cl.setAttribute('href', cu); }
+    } catch (e) { /* ignore */ }
     bellOn = o.bell !== false;
     $('#barBell').style.display = !bellOn || !S.loggedIn ? 'none' : '';
     renderBell();
@@ -92,7 +97,7 @@
 
   /* ---------- التنقل: صفحات حقيقية، كل رابط يحمّل صفحة جديدة ---------- */
   var BASE = (/^(.*?\/garib\/)/i.exec(location.pathname) || [null, location.pathname.replace(/[^/]*$/, '')])[1];
-  var RESERVED = {}; 'service p requests location login register forgot delete-account banned dash me edit commission notifications notification messages name-change contact-change about update badge legal report admin classic index img js css'.split(' ').forEach(function (k) { RESERVED[k] = 1; });
+  var RESERVED = {}; 'service p requests location login register forgot delete-account banned dash me edit commission notifications notification messages name-change verify contact-change about update badge legal report admin classic index img js css'.split(' ').forEach(function (k) { RESERVED[k] = 1; });
   var UNAME = /^[A-Za-z][A-Za-z0-9_]{2,19}$/;
   var SUBS = { jobs: 'jobs', reviews: 'reviews', reply: 'reply', portfolio: 'portfolio' };
   var UM = {};

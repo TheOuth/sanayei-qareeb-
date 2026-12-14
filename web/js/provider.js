@@ -258,7 +258,7 @@
       if (status === 'approved') {
         h += '<div style="height:4px"></div><div class="pv-c" style="padding-bottom:12px"><div class="pv-sw"><div class="grow"><b>أنا متاح الآن</b><small>' + esc(me.available === true ? 'ملفك ظاهر للزبائن' : me.flag === true ? 'خارج ساعات العمل (' + SQ.t12(me.from) + ' - ' + SQ.t12(me.to) + ')' : 'غير ظاهر في القوائم') + '</small></div><button type="button" class="pv-tg' + (me.flag === true ? ' on' : '') + '" id="pvTg" role="switch" aria-checked="' + (me.flag === true) + '" aria-label="أنا متاح الآن"></button></div><div style="padding:0 16px">' + tip('bulb', 'أوقفه عندما تكون مشغولًا حتى لا تصلك طلبات لا تستطيع تلبيتها. ساعات العمل تُعدَّل من «تعديل الملف».') + '</div></div>';
         h += '<div style="height:4px"></div><div class="pv-c pv-p" id="pvTrust" style="cursor:pointer"><div class="row" style="gap:8px">' + (tier ? '<img src="img/badge-' + esc(tier) + '.png" width="36" height="36" alt="">' : '') + '<b class="grow" style="font-weight:800">' + esc(tier ? 'شارة ' + M.tierName(tier) : 'لم تحصل على شارة بعد') + '</b><span>' + jobs + ' خدمة مكتملة</span>' + icon('info', 18, '#2B8CF0') + '</div>' +
-          (gs === 'pending' ? tip('hourglass', 'ملفك مكتمل ✓ وينتظر موافقة الإدارة على الشارة الرمادية.', '#2B8CF0') : '') + (gs === 'none' && pct < 100 ? tip('bulb', 'أكمل ملفك 100% لتُراجَع للحصول على الشارة الرمادية.') : '') +
+          (gs === 'pending' ? tip('hourglass', 'ملفك مكتمل ✓ وينتظر موافقة الإدارة على الشارة الرمادية.', '#2B8CF0') : '') + (gs === 'doc_requested' ? '<button type="button" class="btn mt8" data-go="/verify" style="min-height:42px">📄 أرسل وثيقة التوثيق</button>' : '') + (gs === 'doc_sent' ? tip('hourglass', 'وثيقتك وصلت وتنتظر مراجعة الإدارة.', '#2B8CF0') : '') + (gs === 'none' && pct < 100 ? tip('bulb', 'أكمل ملفك 100% لتُراجَع للحصول على الشارة الرمادية.') : '') +
           (next != null ? '<div class="pv-bar" style="margin-top:10px"><i style="width:' + Math.max(0, Math.min(100, jobs / next * 100)) + '%"></i></div><div class="mute" style="margin-top:4px;font-size:12px">باقي ' + (next - jobs) + ' خدمة للشارة التالية</div>' : '') +
           tip('touch', 'اضغط لمعرفة كيف تحصل على كل شارة. تُحتسب الخدمة عندما يؤكدها الزبون وتؤكدها أنت.') + '</div>';
       }
@@ -335,7 +335,7 @@
   var NCACHE = {};
   var URL_RE = /https?:\/\/[^\s<>"]+/gi;
   function baseKind(k) { return String(k == null ? '' : k).split(':')[0]; }
-  var N_IC = { request: 'download', confirm: 'checkCircle', review: 'star', badge: 'medal', verify: 'verified', account: 'user', name_ok: 'checkCircle', name_no: 'xCircle', broadcast: 'campaign', promo: 'gift', service: 'tool', commission: 'wallet', commission_thanks: 'heart', completed: 'celebrate', update: 'sysUp' };
+  var N_IC = { request: 'download', confirm: 'checkCircle', review: 'star', badge: 'medal', verify: 'verified', verify_doc: 'verified', account: 'user', name_ok: 'checkCircle', name_no: 'xCircle', broadcast: 'campaign', promo: 'gift', service: 'tool', commission: 'wallet', commission_thanks: 'heart', completed: 'celebrate', update: 'sysUp' };
   var N_CO = { request: '#2B8CF0', confirm: '#1FA463', review: '#E0A21B', badge: '#E0A21B', verify: '#2B8CF0', account: '#0F3A68', name_ok: '#1FA463', name_no: '#D64545', service: '#2B8CF0', commission: '#E67E22', commission_thanks: '#1FA463', completed: '#1FA463', update: '#2B8CF0', promo: '#E91E63' };
   function nIcon(b) { return N_IC[b] || 'mail'; }
   function nColor(b) { return N_CO[b] || '#6D5BEF'; }
@@ -346,10 +346,11 @@
       case 'completed': case 'request': case 'confirm': case 'review': return '/dash';
       case 'badge': case 'badge_down': case 'account': case 'name_ok': case 'name_no': return '/me';
       case 'service': case 'verify': return '/edit';
+      case 'verify_doc': return '/verify';
     }
     return null;
   }
-  var DIRECT = ['commission', 'request', 'confirm', 'review', 'badge', 'badge_down', 'account', 'service', 'verify', 'name_ok', 'name_no'];
+  var DIRECT = ['commission', 'request', 'confirm', 'review', 'badge', 'badge_down', 'account', 'service', 'verify', 'verify_doc', 'name_ok', 'name_no'];
 
   SQ.screens.notifications = function (el, params, ctx) {
     if (!guard(el, ctx, 'الرسائل')) return;
@@ -550,6 +551,56 @@
     var pr = [SQ.rpc('my_name_change', { p_id: S.pid, p_token: S.token }).then(function (r) { last = r && typeof r === 'object' ? r : null; }).catch(function () { })];
     if (!cur) pr.push(SQ.rpc('provider_self', { p_id: S.pid, p_token: S.token }).then(function (m) { cur = String(m.name == null ? '' : m.name); }).catch(function () { }));
     Promise.all(pr).then(function () { if (live(el)) draw(); });
+  };
+
+
+  /* ================= توثيق الحساب بوثيقة ================= */
+  SQ.screens.verifyDoc = function (el, params, ctx) {
+    ctx.bar({ title: 'توثيق الحساب', menu: false });
+    if (!S.loggedIn) { SQ.replace('/login'); return; }
+    var gs = null, type = 'national_id', img = '', busy = false, TY = [['national_id', 'الرقم الوطني'], ['passport', 'جواز سفر'], ['license', 'رخصة قيادة'], ['birth_cert', 'شهادة ميلاد']];
+    el.innerHTML = U.spinner();
+    function draw() {
+      var h = '<div style="padding:4px 4px 0">';
+      if (gs === 'doc_sent') h += '<div class="pv-nm" style="background:#2B8CF01A;border:1px solid #2B8CF066;color:#2B8CF0">' + icon('hourglass', 22, '#2B8CF0') + '<span class="grow">وثيقتك وصلت وتنتظر مراجعة الإدارة. تصلك النتيجة في صندوق الرسائل.</span></div>';
+      else if (gs === 'approved') h += '<div class="pv-nm" style="background:#1FA4631A;border:1px solid #1FA46366;color:#1FA463">' + icon('checkCircle', 22, '#1FA463') + '<span class="grow">حسابك موثّق ✓</span></div>';
+      else if (gs !== 'doc_requested') h += '<div class="pv-nm" style="background:#FFF4D6;color:#B45309"><span class="grow">لا يوجد طلب توثيق حاليًا. أكمل ملفك 100% وستطلب الإدارة وثيقتك.</span></div>';
+      if (gs === 'doc_requested') {
+        h += '<p class="dlg-p">اختر نوع الوثيقة ثم ارفع صورة واحدة واضحة. تُحذف الصورة فور قرار الإدارة ولا يراها أحد غيرها.</p><label class="fld"><span class="fld-l">نوع الوثيقة</span><select id="vdT">' + TY.map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === type ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select></label>' +
+          (img ? '<img src="' + esc(img) + '" style="max-width:100%;border-radius:10px;margin:8px 0" alt="">' : '') +
+          '<input type="file" id="vdF" accept="image/*" hidden><button type="button" class="btn btn-o" id="vdPick">' + (img ? 'تغيير الصورة' : 'اختيار صورة الوثيقة') + '</button>' +
+          '<button type="button" class="btn mt8" id="vdGo"' + (busy || !img ? ' disabled' : '') + '>' + (busy ? 'جارٍ الإرسال…' : 'إرسال للمراجعة') + '</button>';
+      }
+      el.innerHTML = h + '</div>';
+    }
+    on(el, 'click', '#vdPick', function () { $('#vdF', el).click(); });
+    el.addEventListener('change', function (e) {
+      if (e.target.id === 'vdT') { type = e.target.value; return; }
+      if (e.target.id !== 'vdF') return;
+      var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+      var url = URL.createObjectURL(f), im = new Image();
+      im.onerror = function () { URL.revokeObjectURL(url); U.toast('تعذّر اختيار الصورة'); };
+      im.onload = function () {
+        URL.revokeObjectURL(url);
+        try {
+          var w = im.naturalWidth, h = im.naturalHeight, r = Math.min(1, 1280 / Math.max(w, h)), cv = document.createElement('canvas');
+          cv.width = Math.round(w * r); cv.height = Math.round(h * r); var g = cv.getContext('2d'); g.drawImage(im, 0, 0, cv.width, cv.height);
+          var q = 0.8, d = cv.toDataURL('image/jpeg', q);
+          while (d.length > 850000 && q > 0.3) { q -= 0.1; d = cv.toDataURL('image/jpeg', q); }
+          if (d.length > 850000) return U.toast('الصورة كبيرة جدًا، اختر صورة أخرى');
+          img = d; draw();
+        } catch (x) { U.toast('تعذّر اختيار الصورة'); }
+      };
+      im.src = url;
+    });
+    on(el, 'click', '#vdGo', function () {
+      if (!img) return;
+      busy = true; draw();
+      SQ.rpc('provider_submit_verify_doc', { p_id: S.pid, p_token: S.token, p_type: type, p_img: img }).then(function () {
+        if (!live(el)) return; gs = 'doc_sent'; img = ''; U.toast('وصلت الوثيقة وتنتظر المراجعة');
+      }).catch(function (e) { if (live(el)) U.toast(SQ.errMsg(e)); }).then(function () { busy = false; if (live(el)) draw(); });
+    });
+    SQ.rpc('provider_self', { p_id: S.pid, p_token: S.token }).then(function (m) { gs = String(m.gray_status == null ? '' : m.gray_status); if (live(el)) draw(); }).catch(function (e) { if (live(el)) el.innerHTML = U.errorRetry(SQ.errMsg(e)); });
   };
 
   /* ================= طلب تغيير الواتساب / البريد (بموافقة الإدارة) ================= */

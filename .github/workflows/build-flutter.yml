@@ -152,7 +152,7 @@ jobs:
           python3 - <<'PYEOF'
           import json, os, shutil
           root = 'site/garib'
-          routes = ['p','service','requests','location','login','register','forgot','about','update','report','dash','me','edit','commission','notifications','name-change','delete-account','banned',
+          routes = ['p','service','requests','location','login','register','forgot','about','update','report','dash','me','edit','commission','notifications','name-change','verify','delete-account','banned',
                     'legal/terms','legal/privacy','contact-change/whatsapp','contact-change/email','contact-change/birth','messages/badges','messages/changes','messages/services','messages/admin']
           try:
               meta = json.load(open('web/data/meta.json'))
@@ -163,7 +163,41 @@ jobs:
           for r in routes:
               d = os.path.join(root, r); os.makedirs(d, exist_ok=True)
               shutil.copyfile(os.path.join(root, 'index.html'), os.path.join(d, 'index.html')); n += 1
-          shutil.copyfile(os.path.join(root, 'index.html'), os.path.join(root, '404.html'))
+          # --- محركات البحث: كل صفحة تحمل عنوانها ووصفها وcanonical، والصفحات الخاصة تحمل noindex (تمنع «نسخة طبق الأصل» في Search Console)
+          import html as _h, re as _re
+          SITE = 'https://saqapp.net/garib/'
+          shell = open(os.path.join(root, 'index.html'), encoding='utf-8').read()
+          def seo(src, canon, title=None, desc=None, noindex=False):
+              out = src
+              if title: out = _re.sub(r'<title>.*?</title>', lambda m: '<title>' + _h.escape(title) + '</title>', out, count=1)
+              if desc: out = _re.sub(r'(<meta name="description" content=")[^"]*(")', lambda m: m.group(1) + _h.escape(desc, quote=True) + m.group(2), out, count=1)
+              add = '<link rel="canonical" href="' + canon + '">'
+              if noindex: add += '<meta name="robots" content="noindex,follow">'
+              return out.replace('</head>', add + '</head>', 1)
+          PUBLIC = {
+              '': (SITE, None, None),
+              'about': (SITE + 'about/', 'عن زول قريب | خدمتك أسهل وأقرب', 'تعرّف على زول قريب: تطبيق يربطك بأقرب مقدم خدمة موثوق في منطقتك.'),
+              'update': (SITE + 'update/', 'تحميل تطبيق زول قريب', 'حمّل تطبيق زول قريب من Google Play أو App Store أو مباشرة من الموقع.'),
+              'legal/terms': (SITE + 'legal/terms/', 'شروط الاستخدام | زول قريب', 'شروط وقوانين استخدام تطبيق وموقع زول قريب.'),
+              'legal/privacy': (SITE + 'legal/privacy/', 'سياسة الخصوصية | زول قريب', 'سياسة الخصوصية في تطبيق وموقع زول قريب.'),
+              'service': (SITE + 'service/', None, None),
+          }
+          svc_name = {}
+          try:
+              for sv in meta['services']: svc_name[sv['id']] = sv['name']
+          except Exception: pass
+          for r in routes:
+              d = os.path.join(root, r)
+              if r in PUBLIC:
+                  c, t, de = PUBLIC[r]; page = seo(shell, c, t, de)
+              elif r.startswith('service/'):
+                  sid = r.split('/', 1)[1]; nm = svc_name.get(sid, '')
+                  page = seo(shell, SITE + 'service/?id=' + sid, (nm + ' قريب منك | زول قريب') if nm else None, ('اطلب ' + nm + ' من أقرب مقدم خدمة إليك عبر زول قريب.') if nm else None)
+              else:
+                  page = seo(shell, SITE + r + '/', noindex=True)
+              open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(page)
+          open(os.path.join(root, 'index.html'), 'w', encoding='utf-8').write(seo(shell, SITE))
+          open(os.path.join(root, '404.html'), 'w', encoding='utf-8').write(seo(shell, SITE, noindex=True))
           print('route pages', n)
           PYEOF
           grep -c "v=$V" site/garib/index.html; grep -c "'$V'" site/garib/js/app.js
