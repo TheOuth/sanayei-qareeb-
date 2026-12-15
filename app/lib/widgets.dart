@@ -102,7 +102,19 @@ class _AuthFxState extends State<_AuthFx> {
   }
 }
 
+const _extCh = MethodChannel('sq/ext');
+
+/// فتح خارجي في مهمة مستقلة (يعمل على أندرويد)، وإلا الطريقة العادية
+Future<bool> _openExt(String u) async {
+  try {
+    return (await _extCh.invokeMethod<bool>('open', u)) == true;
+  } catch (_) {
+    return false;
+  }
+}
+
 Future<void> openUrl(String u) async {
+  if (await _openExt(u)) return;
   try {
     await launchUrl(Uri.parse(u), mode: LaunchMode.externalApplication);
   } catch (_) {}
@@ -112,6 +124,7 @@ Future<void> openUrl(String u) async {
 Future<void> openSocial(String web, String? app) async {
   if (app != null) {
     try {
+      if (await _openExt(app)) return;
       if (await launchUrl(Uri.parse(app), mode: LaunchMode.externalNonBrowserApplication)) return;
     } catch (_) {}
   }
