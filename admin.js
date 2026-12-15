@@ -625,6 +625,38 @@
     });
   }
 
+  /* نسخة كاملة: تنزّل كل جدول على دفعات صغيرة (الصور داخل الجداول) وتجمعها في ملف JSON واحد */
+  async function fullBackup() {
+    var btn = document.getElementById('c_full'), prog = document.getElementById('bk_prog');
+    if (btn && btn.disabled) return;
+    if (btn) btn.disabled = true;
+    var say = function (m) { if (prog) prog.textContent = m; };
+    try {
+      var list = await db.adminBackupTables(code), out = { format: 'sabil-backup-1', created: new Date().toISOString(), tables: {} }, total = 0, done = 0;
+      list.forEach(function (x) { total += x.n; });
+      for (var i = 0; i < list.length; i++) {
+        var x = list[i], rows = [], off = 0;
+        while (off < x.n) {
+          say('جارٍ تنزيل ' + x.t + ' (' + done + ' من ' + total + ')...');
+          var part = await db.adminBackupRows(code, x.t, off, x.batch);
+          if (!part || !part.length) break;
+          rows = rows.concat(part); off += part.length; done += part.length;
+        }
+        /* تحقق: العدد المنزَّل يجب ألا يقل عن المتوقع، وإلا نخبر المدير بدل أن نسلّمه نسخة ناقصة بصمت */
+        if (rows.length < x.n) throw new Error('جدول ' + x.t + ' ناقص (' + rows.length + ' من ' + x.n + ')، أعد المحاولة');
+        out.tables[x.t] = rows;
+      }
+      out.counts = {}; Object.keys(out.tables).forEach(function (k) { out.counts[k] = out.tables[k].length; });
+      var blob = new Blob([JSON.stringify(out)], { type: 'application/json' }), a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'sabil-backup-' + fmtDate(Date.now()) + '.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      try { localStorage.setItem('sq_last_backup', String(Date.now())); } catch (e) {}
+      say('تم: ' + done + ' سجل في ' + list.length + ' جدول (' + Math.round(blob.size / 1024) + ' ك.ب).');
+      toast('تم تنزيل النسخة الكاملة');
+    } catch (e) { say(''); fail(e); }
+    if (btn) btn.disabled = false;
+  }
+
   async function exportCsv(f) {
     var res;
     try { res = await db.adminProviders(code, { q: f.q || '', status: f.status || '', service: f.service || '', city: f.city || '', limit: 1000, offset: 0 }); } catch (e) { return fail(e); }
@@ -1210,6 +1242,7 @@
       '<div class="card"><div class="rhead"><b>سجل النشاط</b><button class="mini" id="au_hide" style="display:none;width:auto;padding:0 12px" title="تصغير">▲ تصغير</button></div><p class="note">آخر تغييرات الحالة والتوثيق وحذف الحسابات.</p><button class="btn ghost" id="au_show" style="width:100%">عرض السجل</button><div id="au_list"></div></div>' +
       '<div class="card"><b>تغيير رمز المدير</b>' + U.pwHtml('k_new', 'الرمز الجديد', '8 أحرف على الأقل، لا تشاركه') + U.pwHtml('k_new2', 'أعد كتابته') + '<button class="btn primary" id="k_save" style="width:100%">تغيير الرمز</button></div>' +
       '<div class="card"><b>نسخة احتياطية</b><p class="note">نزّل بيانات كل مقدمي الخدمة في ملف يفتح في Excel. أنصح بفعل ذلك أسبوعيا.</p><button class="btn ghost" id="c_csv" style="width:100%">⬇ تنزيل كل مقدمي الخدمة (CSV)</button></div>' +
+      '<div class="card"><b>نسخة احتياطية كاملة (للاسترجاع)</b><p class="note">ملف JSON فيه كل الجداول والصور كما هي، يُستعمل لإعادة البيانات لو فُقدت. <b>فيه بيانات حساسة</b>: احفظه على جهازك فقط ولا ترسله لأحد. <span id="bk_last"></span></p><button class="btn primary" id="c_full" style="width:100%">⬇ نسخة كاملة (JSON)</button><div id="bk_prog" class="note"></div></div>' +
       '<div class="card"><b>روابط</b><div class="kv"><span>التطبيق</span><a href="' + esc(appUrl()) + '" target="_blank" rel="noopener">فتح</a></div><div class="kv"><span>سياسة الخصوصية</span><a href="' + esc(appUrl()) + 'privacy-policy.html" target="_blank" rel="noopener">فتح</a></div></div></div>');
     function baseCfg() { return { support_whatsapp: cfg.support_whatsapp || '', support_email: cfg.support_email || '', commission_pct: cfg.commission_pct || 0, commission_fixed: cfg.commission_fixed || 0 }; }
     on('bn_on', 'change', async function () { try { await db.adminSetBannerOn(code, document.getElementById('bn_on').checked); toast('تم'); } catch (e) { fail(e); } });
@@ -1289,6 +1322,14 @@
       try { await db.adminSaveSettings(code, o); toast('تم حفظ الولايات'); viewSettings(); } catch (e) { fail(e); }
     });
     on('c_csv', 'click', function () { exportCsv({}); });
+    (function () {
+      var el = document.getElementById('bk_last'); if (!el) return;
+      var t = 0; try { t = +localStorage.getItem('sq_last_backup') || 0; } catch (e) {}
+      if (!t) { el.innerHTML = '<b style="color:#c0392b">لم تُنزَّل نسخة كاملة من هذا الجهاز بعد.</b>'; return; }
+      var d = Math.floor((Date.now() - t) / 864e5);
+      el.innerHTML = d >= 7 ? '<b style="color:#c0392b">آخر نسخة قبل ' + d + ' يوم، حان وقت نسخة جديدة.</b>' : 'آخر نسخة من هذا الجهاز: ' + (d ? 'قبل ' + d + ' يوم' : 'اليوم') + '.';
+    })();
+    on('c_full', 'click', fullBackup);
     on('au_show', 'click', async function () {
       var box = document.getElementById('au_list');
       try {
