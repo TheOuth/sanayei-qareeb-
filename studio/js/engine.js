@@ -49,7 +49,8 @@
   var SIZES = {
     p: { w: 1080, h: 1350, n: 'عمودي 4:5', d: '1080×1350' },
     s: { w: 1080, h: 1080, n: 'مربع 1:1', d: '1080×1080' },
-    l: { w: 1200, h: 630, n: 'أفقي', d: '1200×630' }
+    l: { w: 1200, h: 630, n: 'أفقي', d: '1200×630' },
+    b: { w: 1200, h: 400, n: 'بنر التطبيق 3:1', d: '1200×400' }
   };
 
   // ---------------------------------------------------------------- أدوات عامة
@@ -292,6 +293,15 @@
     var asp = W / H, m = Math.round(W * .07), fh = Math.round(H * (H < 700 ? .14 : .105));
     var L = { W: W, H: H, m: m, fh: fh, fy: H - fh };
     L.ctaH = Math.round(Math.min(W, 1080) * (asp > 1.5 ? .085 : .078));
+    if (asp > 2.5) { /* بنر الصفحة الرئيسية 3:1: بلا شريط سفلي، هوامش أصغر، العنوان يمينًا والعنصر يسارًا */
+      m = Math.round(H * .1); L.m = m; L.b = true; L.k = 'l'; L.fh = 0; L.fy = H;
+      L.logo = Math.round(H * .11); L.ctaH = Math.round(H * .17);
+      L.head = { x: W * .44, y: Math.round(m * .55 + L.logo * 1.24 + m * .15), w: W * .56 - m * 1.5, align: 'right' };
+      L.hero = { x: m * 1.2, y: m * .7, w: W * .38 - m * 1.2, h: H - m * 1.4 };
+      L.cta = { x: W * .44, y: H - m * .8 - L.ctaH, w: W * .56 - m * 1.5 };
+      L.headSize = 60; L.subSize = 28;
+      return L;
+    }
     if (asp > 1.5) {
       L.k = 'l';
       L.head = { x: W * .47, y: m * .5 + Math.round(W * .042 * 1.24) + m * .15, w: W * .53 - m, align: 'right' };
@@ -325,8 +335,8 @@
     var y = h.y + m0.h + L.W * .018;
     if (D.sub) {
       var sw = h.w * (align === 'center' ? .88 : .94), sx = align === 'center' ? h.x + (h.w - sw) / 2 : align === 'right' ? h.x + h.w - sw : h.x;
-      var so = { x: sx, y: y, w: sw, align: align, size: L.subSize, min: 18, maxLines: L.k === 'l' ? 2 : 3, lh: 1.5, color: D.sc || 'rgba(255,255,255,.92)', fam: F.body, weight: 500, acc: D.hl || D.th.acc, balance: true };
-      var sub = textBlock(c, D.sub, { x: 0, y: -999, w: sw, align: 'right', size: L.subSize, min: 18, maxLines: L.k === 'l' ? 2 : 3, lh: 1.5, measure: true, fam: F.body, weight: 500, balance: true });
+      var so = { x: sx, y: y, w: sw, align: align, size: L.subSize, min: 18, maxLines: L.b ? 1 : L.k === 'l' ? 2 : 3, lh: 1.5, color: D.sc || 'rgba(255,255,255,.92)', fam: F.body, weight: 500, acc: D.hl || D.th.acc, balance: true };
+      var sub = textBlock(c, D.sub, { x: 0, y: -999, w: sw, align: 'right', size: L.subSize, min: 18, maxLines: L.b ? 1 : L.k === 'l' ? 2 : 3, lh: 1.5, measure: true, fam: F.body, weight: 500, balance: true });
       c.save(); applyOff(c, 'sub', { x: sx, y: y, w: sw, h: sub.h }); textBlock(c, D.sub, so); c.restore();
       y += sub.h;
     }
@@ -361,7 +371,7 @@
     });
   }
   // الشريط السفلي: الرابط + أيقونة جوجل بلاي يمينًا، وكلمة «قريب» فوق أيقونات التواصل يسارًا
-  function footer(c, L, D, mode, play) { grp(c, 'footer', { x: 0, y: L.fy, w: L.W, h: L.fh }, function () { footer0(c, L, D, mode, play); }); }
+  function footer(c, L, D, mode, play) { if (L.b) return; grp(c, 'footer', { x: 0, y: L.fy, w: L.W, h: L.fh }, function () { footer0(c, L, D, mode, play); }); }
   function footer0(c, L, D, mode, play) {
     var W = L.W, y = L.fy, h = L.fh, F = D.F, th = D.th, band = mode === 'band';
     var ink = band ? th.ink : '#fff';

@@ -347,20 +347,29 @@
   // ---------- التحميل والمشاركة (جسر تطبيق الأندرويد)
   function bridge() { return window.StudioApp || null; }
   function toast(t) { var e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { e.hidden = true; }, 2600); }
-  function fname() { var d = cur(); return 'qareeb-' + (st.aud === 'c' ? 'zaboon' : 'muqaddim') + '-' + d.n.replace(/\s+/g, '-') + '-' + S.SIZES[st.size].w + 'x' + S.SIZES[st.size].h + '.png'; }
+  /* البنر 3:1 يُصدَّر JPEG أخف من 540 ك.ب (حد الرفع في لوحة التحكم)، وغيره PNG */
+  function isBn() { return st.size === 'b'; }
+  function encode() {
+    if (!isBn()) return { url: cv.toDataURL('image/png'), ext: 'png', type: 'image/png' };
+    var q = 0.92, u = cv.toDataURL('image/jpeg', q);
+    while (u.length > 540000 && q > 0.4) { q -= 0.07; u = cv.toDataURL('image/jpeg', q); }
+    return { url: u, ext: 'jpg', type: 'image/jpeg' };
+  }
+  function fname(ext) { var d = cur(); return 'qareeb-' + (st.aud === 'c' ? 'zaboon' : 'muqaddim') + '-' + d.n.replace(/\s+/g, '-') + '-' + S.SIZES[st.size].w + 'x' + S.SIZES[st.size].h + '.' + (ext || 'png'); }
   window.__studioDone = function (r) { toast(r === 'ok' ? window.__studioOk : 'تعذّر: ' + r); };
   function act(kind, okMsg) {
     var br = bridge(); if (!br) return false;
-    window.__studioOk = okMsg;
-    br.postMessage(JSON.stringify({ act: kind, data: cv.toDataURL('image/png'), name: fname() }));
+    window.__studioOk = okMsg; var e = encode();
+    br.postMessage(JSON.stringify({ act: kind, data: e.url, name: fname(e.ext) }));
     return true;
   }
   $('#dl').onclick = function () {
-    if (act('save', 'تم الحفظ في المعرض ✓')) return;
-    cv.toBlob(function (b) {
-      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fname();
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-    }, 'image/png');
+    if (act('save', isBn() ? 'تم الحفظ ✓ ارفعه من لوحة التحكم ← الإعدادات ← البنر الإعلاني' : 'تم الحفظ في المعرض ✓')) return;
+    var e = encode(), bin = atob(e.url.split(',')[1]), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    var blob = new Blob([arr], { type: e.type }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname(e.ext);
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    if (isBn()) toast('ارفعه من لوحة التحكم ← الإعدادات ← البنر الإعلاني');
   };
   $('#sh').onclick = function () { act('share', 'تمت المشاركة'); };
   if (bridge()) $('#sh').hidden = false;
