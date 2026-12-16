@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><base href="http://localhost:8767/"><body style="margin:0;background:#888">
+<script src="js/icons.js"></script><script src="js/engine.js"></script><script src="js/icons2.js"></script><script src="js/doc.js"></script><script src="js/trades.js"></script><script src="js/tpl2.js"></script>
+<script>
+var q=new URLSearchParams(location.search), sz=q.get('sz')||'p', tr=+(q.get('t')||0), pal=q.get('pal')||'';
+window.done=false;
+Promise.all(['baloo','tajawal','lalezar'].map(SQS.loadFont).concat([SQS.loadImage('assets/logo.png','logo')])).then(function(){
+  var T=SQS.TEMPLATES2, tw=Math.round(+(q.get('tw')||360)), cvs=[];
+  var wrap=document.createElement('div');wrap.style.cssText='display:flex;flex-wrap:wrap;gap:8px;padding:8px;width:'+(tw+8)*(+(q.get('cols')||4))+'px';document.body.appendChild(wrap);
+  T.forEach(function(tp,i){var d=SQS.buildDoc(tp.id,sz,pal||tp.pal,SQS.TRADES[(tr+i*7)%SQS.TRADES.length]);var c=document.createElement('canvas');SQS.renderDoc(c,d);c.style.cssText='width:'+tw+'px;height:auto;display:block';wrap.appendChild(c)});
+  window.done=true;
+});
+</script>
