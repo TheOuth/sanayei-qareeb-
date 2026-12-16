@@ -236,8 +236,8 @@
     var f = $('#pick'); f.value = ''; f.onchange = function () {
       var file = f.files[0]; if (!file) return; var im = new Image(), url = URL.createObjectURL(file);
       im.onload = function () {
-        var q = Math.min(1, 1500 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * q); c.height = Math.round(im.height * q);
-        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); var data = c.toDataURL('image/jpeg', .86), key = 'u' + S.uid();
+        var q = Math.min(1, (/png|webp|gif|svg/i.test(file.type || '') ? 1200 : 1500) / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * q); c.height = Math.round(im.height * q);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); var png = /png|webp|gif|svg/i.test(file.type || ''), data = png ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .86), key = 'u' + S.uid();
         S.loadImage(data, key).then(function () { cb(key, data); }); URL.revokeObjectURL(url);
       }; im.src = url;
     }; f.click();
