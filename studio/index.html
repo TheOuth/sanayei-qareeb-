@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2E92F5">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0B3FA0">
 <title>ستوديو زول قريب</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/logo.png">
@@ -13,104 +13,41 @@
 </head>
 <body>
 <div id="main">
-<header class="top"><img src="assets/logo.png" alt=""><h1>ستوديو زول قريب</h1><button id="undo" class="ic" aria-label="تراجع" disabled>↶</button><button id="redo" class="ic" aria-label="إعادة" disabled>↷</button><button id="mine" class="ic" aria-label="تصاميمي">🗂</button><button id="exp" class="expb" type="button">تصدير</button><button id="gear" class="ic" aria-label="الإعدادات">⚙</button></header>
+  <header class="top">
+    <img src="assets/logo.png" alt=""><h1>ستوديو زول قريب</h1>
+    <button id="undo" class="ic" aria-label="تراجع" disabled></button>
+    <button id="redo" class="ic" aria-label="إعادة" disabled></button>
+    <button id="mine" class="ic" aria-label="تصاميمي"></button>
+    <button id="exp" class="expb" type="button">تصدير</button>
+  </header>
 
-<div class="shell">
-  <section class="preview">
-    <div class="stage"><canvas id="cv"></canvas><div id="sel" class="sel" hidden></div><div id="busy" class="busy">جارٍ الرسم…</div></div>
-    <div class="selbar">
-      <span id="selHint" class="selhint">اسحب أي عنصر لتحريكه · انقر مرتين لتعديله</span>
-      <span id="selCtl" class="selctl" hidden><b id="selName"></b>
-        <button id="sMinus" type="button"><i>A−</i>أصغر</button><button id="sPlus" type="button"><i>A+</i>أكبر</button><button id="sEdit" type="button"><i>✎</i>تعديل</button><button id="sReset" type="button"><i>↺</i>إرجاع</button><button id="sHide" type="button"><i>🗑</i>إخفاء</button><button id="sDone" type="button"><i>✓</i>تم</button></span>
-    </div>
-  </section>
-
-  <section class="controls" id="controls">
-    <div class="sheet-h"><i class="grab"></i><b id="shTitle"></b><button id="shClose" class="x" type="button" aria-label="إغلاق">▾</button></div>
-    <div class="panes">
-    <div class="pane" data-p="tpl">
-      <input id="tq" type="search" placeholder="ابحث عن خدمة أو قالب…" autocomplete="off">
-      <div class="seg" id="aud"><button data-a="c" class="on">للزبائن</button><button data-a="p">لمقدّمي الخدمة</button></div>
-      <label>الخدمة <small id="svcCount"></small>
-        <div class="pick"><button id="sPrev" type="button" aria-label="الخدمة السابقة">›</button><select id="svc"></select><button id="sNext" type="button" aria-label="الخدمة التالية">‹</button></div>
-      </label>
-      <div class="lbl">قوالب هذه الخدمة <button id="rand" type="button" class="link">⚄ قالب عشوائي</button></div>
-      <div id="tplGrid" class="tgrid"></div>
-      <div class="lbl">المقاس</div>
-      <div class="seg" id="sizes"></div>
-      <button id="resetTpl" class="link" type="button">إرجاع نصوص هذا القالب كما كانت</button>
-    </div>
-
-    <div class="pane" data-p="txt" hidden>
-      <div class="lbl">العنوان</div><div id="headBox" class="wbox"></div>
-      <div class="lbl">السطر الداعم</div><div id="subBox" class="wbox"></div>
-      <label>زر الدعوة<input id="cta"></label>
-      <div id="chipBox" class="grid2"></div>
-      <label id="ghostW">الكلمة الكبيرة في الخلفية<input id="ghost"></label>
-      <div class="lbl">الألوان</div>
-      <div class="colrow"><span>الكلمة المميزة والأزرار</span><div id="hlSw" class="cs"></div></div>
-      <div class="colrow"><span>لون العنوان</span><div id="tcSw" class="cs"></div></div>
-      <div class="colrow"><span>لون السطر الداعم</span><div id="scSw" class="cs"></div></div>
-    </div>
-
-    <div class="pane" data-p="els" hidden>
-      <div class="lbl">عناصر القالب <button id="elAll" type="button" class="link">إظهار الكل</button></div>
-      <p class="hint">علّم العناصر التي تريد ظهورها. اضغط «تعديل» أو انقر العنصر مرتين على المعاينة لتعديله.</p>
-      <div id="elList" class="elist"></div>
-      <div id="backBox" hidden><label>شفافية النص الذي خلف الصورة <b id="vBA">100</b>%<input id="backA" type="range" min="20" max="100" step="5" value="100"></label><p class="hint">لجعل نص خلف الصورة: افتح تعديل العنصر وعلّم «النص خلف الصورة».</p></div>
-      <button id="eResetAll" class="link" type="button">إرجاع كل العناصر لأماكنها</button>
-    </div>
-
-    <div class="pane" data-p="img" hidden>
-      <div class="lbl">صورة الخلفية أو البطاقة</div>
-      <label class="upl"><input type="file" id="photo" accept="image/*"><span>＋ اختر صورة من الجهاز</span></label>
-      <div id="pctl" hidden>
-        <div class="seg" id="pmodeSeg"><button data-m="card" class="on">داخل بطاقة</button><button data-m="bg">خلفية كاملة</button></div>
-        <label>تكبير <b id="zv">100</b>%<input id="pz" type="range" min="100" max="300" step="5" value="100"></label>
-        <label>يمين / يسار<input id="px" type="range" min="-100" max="100" step="1" value="0"></label>
-        <label>أعلى / أسفل<input id="py" type="range" min="-100" max="100" step="1" value="0"></label>
-        <label id="dimw">تعتيم الخلفية <b id="dv">60</b>%<input id="pd" type="range" min="0" max="90" step="5" value="60"></label>
-        <p class="hint">اسحب الصورة على المعاينة (في المكان الفارغ) لتحريكها.</p>
-        <div class="row2"><button id="pReset" class="btn2" type="button">إعادة الموضع</button><button id="rmPhoto" class="btn2 danger" type="button">إزالة الصورة</button></div>
+  <div class="stagebox" id="stagebox">
+    <div class="stage" id="stage">
+      <canvas id="cv"></canvas>
+      <div id="ov">
+        <div id="gx" class="gl v" hidden></div><div id="gy" class="gl h" hidden></div>
+        <div id="fr" class="fr" hidden>
+          <i class="hd" data-h="tl"></i><i class="hd" data-h="tr"></i><i class="hd" data-h="bl"></i><i class="hd" data-h="br"></i>
+          <i class="hd sd" data-h="ml"></i><i class="hd sd" data-h="mr"></i>
+          <i class="hd rot" data-h="rot"></i>
+        </div>
       </div>
-      <div class="lbl">الأيقونات</div>
-      <div class="seg" id="iconSeg"><button data-i="3d" class="on">ثلاثية الأبعاد</button><button data-i="line">خطّية</button><button data-i="off">بدون</button></div>
-      <p class="hint">لاستبدال أيقونة بصورة: انقر الأيقونة مرتين على المعاينة.</p>
+      <div id="busy" class="busy">جارٍ الرسم…</div>
     </div>
+  </div>
 
-    <div class="pane" data-p="look" hidden>
-      <div class="lbl">لون القالب</div>
-      <div class="sw" id="themes"></div>
-      <div class="lbl">الشعار والاسم</div>
-      <div class="chk"><label><input type="checkbox" id="logoS"> إظهار الشعار</label><label><input type="checkbox" id="brandOn"> الاسم بجانبه</label></div>
-      <label>الاسم بجانب الشعار<input id="brand"></label>
-      <div class="lbl">الخطوط</div>
-      <label>خط العناوين<select id="hf"></select></label>
-      <label>خط النصوص<select id="bf"></select></label>
-      <div id="fprev" class="fprev">تسريب مويه؟ <span>زول قريب</span> يلحقك</div>
-      <label>تمطيط حروف الكلمة الملوّنة <b id="kv">0</b><input id="kash" type="range" min="0" max="4" step="1" value="0"></label>
-      <div class="lbl">الشريط السفلي</div>
-      <label>رابط الموقع<input id="site" dir="ltr"></label>
-      <label>الكلمة فوق أيقونات التواصل<input id="label"></label>
-      <label>نص جوجل بلاي<input id="playText"></label>
-      <div class="lbl">وسائل التواصل الظاهرة</div>
-      <div class="chk" id="soc"></div>
-      <p class="hint">هذه هويتك: تُحفظ وتنطبق على كل التصاميم.</p>
-    </div>
-    </div>
+  <div id="strip" class="strip" hidden></div>
+  <section id="sheet" class="sheet2" hidden>
+    <div class="sheet-h"><i class="grab"></i><b id="shTitle"></b><button id="shClose" class="x" type="button" aria-label="إغلاق">▾</button></div>
+    <div id="shBody" class="shbody"></div>
   </section>
   <nav class="tabs" id="tabs">
-    <button data-t="tpl" class="on"><i>▦</i>قوالب</button>
-    <button data-t="txt"><i>✎</i>نص</button>
-    <button data-t="els"><i>✥</i>عناصر</button>
-    <button data-t="img"><i>▣</i>صورة</button>
-    <button data-t="look"><i>❖</i>هويتي</button>
+    <button data-t="tpl"></button><button data-t="add"></button><button data-t="bg"></button><button data-t="layers"></button><button data-t="id"></button>
   </nav>
 </div>
-</div>
 
-<div id="xsheet" class="sheet" hidden><div class="sheetp">
-  <h2>تصدير<button id="xX" class="ic" type="button">✕</button></h2>
+<div id="xsheet" class="modal" hidden><div class="modalp">
+  <h2>تصدير<button id="xX" class="ic dk" type="button">✕</button></h2>
   <button id="dl" class="go">تحميل الصورة</button>
   <button id="sh" class="go alt" hidden>مشاركة</button>
   <div class="row2"><button id="full" type="button" class="btn2">⛶ معاينة كاملة</button><button id="allsz" type="button" class="btn2">⇩ كل المقاسات</button></div>
@@ -120,42 +57,25 @@
   <button id="capCopy" type="button" class="btn2">نسخ النص</button>
 </div></div>
 
-<div id="dsheet" class="sheet" hidden><div class="sheetp">
-  <h2>تصاميمي<button id="dX" class="ic" type="button">✕</button></h2>
+<div id="dsheet" class="modal" hidden><div class="modalp">
+  <h2>تصاميمي<button id="dX" class="ic dk" type="button">✕</button></h2>
   <button id="dSave" type="button" class="go">＋ حفظ التصميم الحالي</button>
   <div id="dGrid" class="dgrid"></div>
-  <p class="hint">تُحفظ التصاميم على هذا الجهاز (النصوص والألوان والعناصر، دون الصورة المرفقة).</p>
+  <p class="hint">تُحفظ التصاميم على هذا الجهاز.</p>
 </div></div>
 
 <div id="bprev" class="fullv bprev" hidden><button id="bpX" class="ic" type="button">✕</button><div class="bpw">
   <div class="mk light"><small>الوضع الفاتح</small><div class="fk"></div><img class="bi" alt=""><div class="fk s"></div></div>
   <div class="mk dark"><small>الوضع الداكن</small><div class="fk"></div><img class="bi" alt=""><div class="fk s"></div></div>
 </div></div>
-
-<div id="settings" class="spage" hidden>
-  <header class="top"><button id="back" class="ic" aria-label="رجوع">‹</button><h1>الإعدادات</h1></header>
-  <div class="sbody">
-    <section class="scard"><h2><i>🖼</i>الافتراضيات</h2>
-      <div class="lbl">المقاس الافتراضي</div>
-      <div class="seg" id="sizes2"></div>
-      <div class="lbl">نوع الأيقونات الافتراضي</div>
-      <div class="seg" id="iconSeg2"><button data-i="3d">ثلاثية الأبعاد</button><button data-i="line">خطّية</button><button data-i="off">بدون</button></div>
-    </section>
-    <section class="scard"><h2><i>🗂</i>البيانات</h2>
-      <button id="clrPos" class="btn2" type="button">إرجاع كل العناصر المحرّكة في كل القوالب</button>
-      <button id="clrTxt" class="btn2" type="button">إرجاع كل النصوص المعدّلة في كل القوالب</button>
-      <button id="clrAll" class="btn2 danger" type="button">مسح كل شيء وإعادة الضبط</button>
-      <p class="hint">تُحفظ الإعدادات وتعديلاتك على هذا الجهاز فقط.</p>
-    </section>
-    <p class="about">ستوديو زول قريب · الإصدار 7 · <span id="tcount"></span></p>
-  </div>
-</div>
-<div id="esheet" class="esheet" hidden></div>
 <div id="fullv" class="fullv" hidden><img id="fullImg" alt=""><button id="fullX" class="ic" type="button">✕</button></div>
+<input type="file" id="pick" accept="image/*" hidden>
 <div id="toast" class="toast" hidden></div>
-<script src="js/icons.js"></script>
-<script src="js/engine.js"></script>
-<script src="js/data.js"></script>
+<script src="js/fonts.js"></script>
+<script src="js/icons2.js"></script>
+<script src="js/doc.js"></script>
+<script src="js/trades.js"></script>
+<script src="js/tpl2.js"></script>
 <script src="js/app.js"></script>
 <script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
 </body>

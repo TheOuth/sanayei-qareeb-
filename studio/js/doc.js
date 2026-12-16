@@ -194,7 +194,7 @@
   /* صندوق الطبقة بعد التدوير: مركزه ونصف أبعاده */
   S.hitLayer = function (L, px, py) {
     var a = -(L.r || 0) * Math.PI / 180, dx = px - L.x, dy = py - L.y, lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a), m = 6;
-    var w = L.w, h = L.h; if (L.t === 'text') { w = Math.max(L._mw || 0, 40) + (L.pill ? (L.pill.pad || 0) * 2 : 0); if (L.al === 'r') lx -= (L.w - w) / 2; else if (L.al === 'l') lx += (L.w - w) / 2; }
+    var w = L.w, h = L.h;
     return Math.abs(lx) <= w / 2 + m && Math.abs(ly) <= h / 2 + m;
   };
   S.loadImage = function (src, key) {
