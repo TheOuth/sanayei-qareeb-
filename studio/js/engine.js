@@ -1,4 +1,4 @@
-/* ستوديو قريب: محرك الرسم (Canvas). كل شيء يُرسم بالبكسل الأصلي ثم يُصدَّر PNG. */
+/* ستوديو زول قريب: محرك الرسم (Canvas). كل شيء يُرسم بالبكسل الأصلي ثم يُصدَّر PNG. */
 (function () {
   'use strict';
   var SQS = window.SQS = window.SQS || {};
@@ -34,7 +34,7 @@
 
   // ---------------------------------------------------------------- الألوان
   var THEMES = {
-    blue:   { n: 'أزرق قريب', c1: '#2E92F5', c2: '#0A3B94', acc: '#FFB020', ink: '#0A2A5E' },
+    blue:   { n: 'أزرق زول قريب', c1: '#2E92F5', c2: '#0A3B94', acc: '#FFB020', ink: '#0A2A5E' },
     navy:   { n: 'كحلي', c1: '#1B3A8C', c2: '#071544', acc: '#FFC21A', ink: '#0A1A4A' },
     sky:    { n: 'سماوي', c1: '#35B6F5', c2: '#0F6FC2', acc: '#FFE066', ink: '#0A3D6E' },
     teal:   { n: 'تركوازي', c1: '#16B7A6', c2: '#0B5C75', acc: '#FFD23F', ink: '#0A4252' },
@@ -370,7 +370,7 @@
       }
     });
   }
-  // الشريط السفلي: الرابط + أيقونة جوجل بلاي يمينًا، وكلمة «قريب» فوق أيقونات التواصل يسارًا
+  // الشريط السفلي: الرابط + أيقونة جوجل بلاي يمينًا، وكلمة «زول قريب» فوق أيقونات التواصل يسارًا
   function footer(c, L, D, mode, play) { if (L.b) return; grp(c, 'footer', { x: 0, y: L.fy, w: L.W, h: L.fh }, function () { footer0(c, L, D, mode, play); }); }
   function footer0(c, L, D, mode, play) {
     var W = L.W, y = L.fy, h = L.fh, F = D.F, th = D.th, band = mode === 'band';
@@ -402,7 +402,7 @@
       c.beginPath(); c.moveTo(gx, cy); c.lineTo(gx + gs, cy); c.stroke();
       c.fillStyle = ink; c.fillText(D.site, gx + gs + h * .12, cy + sf * .04);
     }
-    // اليسار: كلمة قريب فوق أيقونات التواصل، الكتلة كلها متوسّطة عموديًا
+    // اليسار: كلمة زول قريب فوق أيقونات التواصل، الكتلة كلها متوسّطة عموديًا
     var ds = h * .32, gap = h * .09, lf = Math.round(h * .2), lg = h * .07, keys = ['fb', 'ig', 'x', 'tt', 'wa'].filter(function (k) { return D.social.indexOf(k) > -1; });
     var bh = (D.label ? lf + lg : 0) + ds, top = cy - bh / 2, x0 = m;
     if (D.label) { c.font = '800 ' + lf + 'px ' + F.head; c.direction = 'rtl'; c.textAlign = 'left'; c.fillStyle = ink; c.fillText(D.label, x0, top + lf / 2); }
@@ -834,7 +834,7 @@
   T.poster = function (c, L, D, R) {
     var th = D.th, F = D.F, W = L.W, H0 = L.H;
     var g = c.createLinearGradient(0, 0, W, H0); g.addColorStop(0, th.c1); g.addColorStop(1, th.c2); c.fillStyle = g; c.fillRect(0, 0, W, H0);
-    var word = D.ghost || D.head.replace(/[*\n].*$/, '') || 'قريب', fs = Math.round(W * .36);
+    var word = D.ghost || D.head.replace(/[*\n].*$/, '') || 'زول قريب', fs = Math.round(W * .36);
     grp(c, 'rings', { x: 0, y: 0, w: W, h: L.fy, nohit: true }, function () {
       c.save(); c.beginPath(); c.rect(0, 0, W, L.fy); c.clip(); c.translate(W / 2, L.fy * .5); c.rotate(-.12);
       c.font = '900 ' + fs + 'px ' + F.head; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = Math.max(3, W * .004); c.strokeStyle = hexA('#ffffff', .3);
