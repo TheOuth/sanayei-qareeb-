@@ -55,7 +55,7 @@ class StudioApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'ستوديو قريب',
+        title: 'ستوديو زول قريب',
         locale: const Locale('ar'),
         theme: ThemeData(useMaterial3: true, colorSchemeSeed: const Color(0xFF2E92F5)),
         home: const StudioPage(),

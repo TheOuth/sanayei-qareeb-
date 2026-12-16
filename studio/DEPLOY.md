@@ -1,4 +1,4 @@
-# نشر ستوديو قريب (Plesk)
+# نشر ستوديو زول قريب (Plesk)
 1. أنشئ نطاقًا فرعيًا `studio.saqapp.net` من Plesk (Websites & Domains ← Add Subdomain).
 2. ارفع محتوى `qareeb-studio.zip` إلى مجلد النطاق الفرعي (httpdocs) وفكّ الضغط، بحيث يكون `index.html` في الجذر مباشرة.
 3. تأكد من تفعيل HTTPS (Let's Encrypt)، فهو شرط لتثبيت التطبيق على الجوال.

@@ -212,6 +212,13 @@ NEW=['sticker','split','burst','phone','poster']
 for _i,_o in enumerate(out):
     if _o['layout'] in ('glass','ghost','trio','arch','rings') and _i%3!=2:
         _o['layout']=NEW[(_i//3+_i)%5]
-js='/* قوالب ستوديو قريب (مولَّدة بـ tools/gen_data.py). a: c = للزبائن، p = لاستقطاب مقدّمي الخدمة، g = المجموعة. النص: *كلمة* = لون التمييز */\nwindow.SQS = window.SQS || {};\nSQS.DATA = '+json.dumps(out,ensure_ascii=False)+';\n'
+import re as _re
+def _brand(t):
+    # اسم الخدمة «زول قريب»: كل كلمة «قريب» مستقلة تصبح «زول قريب» (الصفات مثل قريبة/قريبين تبقى)
+    return _re.sub(r'(?<![ء-ي])(و?)قريب(?![ء-ي])', lambda m: m.group(1) + 'زول قريب', t) if isinstance(t, str) else t
+for _o in out:
+    for _k in ('head', 'sub', 'cta', 'ghost'):
+        if _k in _o: _o[_k] = _brand(_o[_k])
+js='/* قوالب ستوديو زول قريب (مولَّدة بـ tools/gen_data.py). a: c = للزبائن، p = لاستقطاب مقدّمي الخدمة، g = المجموعة. النص: *كلمة* = لون التمييز */\nwindow.SQS = window.SQS || {};\nSQS.DATA = '+json.dumps(out,ensure_ascii=False)+';\n'
 open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'js','data.js'),'w',encoding='utf8').write(js)
 print(len(R),len(out))

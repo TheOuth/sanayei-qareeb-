@@ -1,8 +1,9 @@
 (function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); }, $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }, S = window.SQS, LS = 'sqs_v1';
-  var st = { aud: 'c', idx: 0, size: 'p', headFont: 'baloo', bodyFont: 'tajawal', theme: 'blue', iconSet: '3d', custom: {}, showLogo: true, brandOn: true, brand: 'قريب', photoMode: 'card', kash: 0, social: ['fb', 'ig', 'x', 'tt'], site: 'saqapp.net/garib', label: 'قريب', playText: 'متوفر على Google Play', fields: {}, tab: 'tpl' };
+  var st = { aud: 'c', idx: 0, size: 'p', headFont: 'baloo', bodyFont: 'tajawal', theme: 'blue', iconSet: '3d', custom: {}, showLogo: true, brandOn: true, brand: 'زول قريب', photoMode: 'card', kash: 0, social: ['fb', 'ig', 'x', 'tt'], site: 'saqapp.net/garib', label: 'زول قريب', playText: 'متوفر على Google Play', fields: {}, tab: 'tpl' };
   try { Object.assign(st, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) { }
+  if (st.brand === 'قريب') st.brand = 'زول قريب'; if (st.label === 'قريب') st.label = 'زول قريب';
   if (st.icons === false) { st.iconSet = 'off'; delete st.icons; }
   var photo = null, customImg = null, pos = { x: 0, y: 0, z: 1 }, dim = 0.6, busy = $('#busy'), cv = $('#cv'), timer = 0, sel = null, hits = [];
   var NCHIP = { glass: 2, rings: 0, ghost: 3, trio: 3, arch: 3, photo: 3, hub: 6, cards: 4 };
@@ -424,7 +425,7 @@
   };
 
   // ---------- التصدير
-  function caption() { var h = txt('head').replace(/\n/g, ' '), s_ = txt('sub').replace(/\n/g, ' '); return h + '\n' + s_ + '\n\n🔗 ' + st.site + '\n#قريب #السودان'; }
+  function caption() { var h = txt('head').replace(/\n/g, ' '), s_ = txt('sub').replace(/\n/g, ' '); return h + '\n' + s_ + '\n\n🔗 ' + st.site + '\n#زول_قريب #السودان'; }
   $('#exp').onclick = function () { $('#cap').value = caption(); ui(); $('#xsheet').hidden = false; };
   $('#xX').onclick = function () { $('#xsheet').hidden = true; };
   $('#capCopy').onclick = function () {

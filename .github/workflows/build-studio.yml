@@ -37,7 +37,7 @@ jobs:
           import re
           p='android/app/src/main/AndroidManifest.xml'
           s=open(p,encoding='utf8').read()
-          s=re.sub(r'android:label="[^"]*"','android:label="ستوديو قريب"',s,count=1)
+          s=re.sub(r'android:label="[^"]*"','android:label="ستوديو زول قريب"',s,count=1)
           perms='''<uses-permission android:name="android.permission.INTERNET"/>
               <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29"/>
               <queries>
@@ -98,4 +98,4 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           cp studio_app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk qareeb-studio.apk
-          gh release create "studio-${{ github.run_number }}" qareeb-studio.apk --title "ستوديو قريب #${{ github.run_number }}" --notes "تطبيق ستوديو قريب لصناعة الصور الترويجية."
+          gh release create "studio-${{ github.run_number }}" qareeb-studio.apk --title "ستوديو زول قريب #${{ github.run_number }}" --notes "تطبيق ستوديو زول قريب لصناعة الصور الترويجية."
