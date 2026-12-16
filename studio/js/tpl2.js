@@ -351,9 +351,27 @@
   S.CATS = { download: 'حمّل التطبيق', engage: 'تفاعل', provider: 'مقدّمو الخدمة' };
 
   /* بناء مستند من قالب */
+  // ربط الطبقات: شكل + نصوص/أيقونات داخله = مجموعة واحدة، وكذلك الشعار + اسم الخدمة
+  function groupLayers(ls, W, H) {
+    var n = 0, nmG = { 'خلفية جوجل بلاي': 'جوجل بلاي', 'زر الدعوة': 'زر التحميل', 'بلاطة': 'بطاقة', 'وسم': 'وسم', 'الشعار': 'الشعار' };
+    function gid(L, name) { n++; return 'g' + n + (L.id || ''); }
+    for (var i = 0; i < ls.length; i++) {
+      var A = ls[i]; if (A.grp) continue;
+      if (A.nm === 'الشعار' && ls[i + 1] && ls[i + 1].nm === 'اسم الخدمة') { A.grp = ls[i + 1].grp = 'g' + (++n); A.gname = ls[i + 1].gname = 'الشعار'; continue; }
+      if (A.t !== 'shape' || A.nm === 'زخرفة' || A.nm === 'نجمة' || A.w * A.h > W * H * .5) continue;
+      var mem = [];
+      for (var j = i + 1; j < ls.length; j++) {
+        var B = ls[j]; if (B.t === 'shape' || B.t === 'img' || B.grp) break;
+        if (Math.abs(B.x - A.x) > A.w / 2 || Math.abs(B.y - A.y) > A.h / 2 + 4) break;
+        mem.push(B);
+      }
+      if (mem.length) { var id = 'g' + (++n); A.grp = id; A.gname = nmG[A.nm] || 'مجموعة'; mem.forEach(function (m) { m.grp = id; m.gname = A.gname; }); }
+    }
+  }
   S.buildDoc = function (tplId, sz, pal, trade, opt) {
     var tp = S.tplById(tplId) || T[0], c = Ctx(sz, pal || tp.pal, trade, opt);
     tp.mk(c, trade);
+    groupLayers(c.layers, c.W, c.H);
     return { v: 2, tpl: tplId, sz: sz, pal: pal || tp.pal, tr: trade.n, w: c.W, h: c.H, bg: c.bgd, pat: c.pat, layers: c.layers };
   };
 })();
