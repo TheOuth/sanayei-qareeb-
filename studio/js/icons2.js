@@ -98,8 +98,17 @@
   };
   /* رسم أيقونة داخل مربع x,y,s بلونين. style: duo (تعبئة + خط) | line | solid */
   function drawIcon(c, name, x, y, s, ink, accent, style, lw) {
+    var md = window.SQS.MDI && window.SQS.MDI[name], k = s / 24;
+    if (md) {
+      var P = new Path2D(md); c.save(); c.translate(x, y); c.scale(k, k);
+      if (style === 'line') { c.strokeStyle = ink; c.lineWidth = .9; c.lineJoin = 'round'; c.stroke(P); }
+      else {
+        if (style !== 'solid') { c.globalAlpha = .9; c.fillStyle = accent; c.beginPath(); c.arc(12.9, 12.9, 8.6, 0, 6.2832); c.fill(); c.globalAlpha = 1; c.translate(-.5, -.5); c.scale(1.04, 1.04); }
+        c.fillStyle = ink; c.fill(P);
+      }
+      c.restore(); return;
+    }
     var ops = I[name]; if (!ops) return;
-    var k = s / 24;
     c.save(); c.translate(x, y); c.scale(k, k);
     c.lineWidth = lw || 1.7; c.lineCap = 'round'; c.lineJoin = 'round';
     ops.forEach(function (o) {

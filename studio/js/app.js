@@ -19,6 +19,7 @@
   };
   function svg(name, sz) {
     sz = sz || 24; var a = 'width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+    if (S.MDI && S.MDI[name]) return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="currentColor"><path d="' + S.MDI[name] + '"/></svg>';
     if (UI[name]) return '<svg ' + a + '><path d="' + UI[name] + '"/></svg>';
     var ic = S.ICONS[name]; if (!ic) return '';
     return '<svg ' + a + '>' + ic.map(function (o) { return o[0] === 'f' ? '<path d="' + o[1] + '" fill="currentColor" fill-opacity=".18" stroke="none"/>' : o[0] === 'm' ? '<path d="' + o[1] + '" fill="currentColor" stroke="none"/>' : '<path d="' + o[1] + '"/>'; }).join('') + '</svg>';
@@ -360,7 +361,7 @@
   PANELS.iconAdd = function (body) { iconGrid(body, null, function (name) { var P = S.PAL[D.pal] || S.PAL.sky; addLayer({ t: 'icon', name: name, w: D.w * .22, h: D.w * .22, x: D.w / 2, y: D.h / 2, r: 0, ink: P.light ? P.ink : P.pale, acc: P.acc, style: 'duo', nm: 'أيقونة' }); }); };
   TITLES.iconAdd = 'اختر أيقونة';
   function iconGrid(body, cur, on) {
-    var n = el('<div class="icgrid">' + Object.keys(S.ICONS).map(function (k) { return '<button type="button" data-n="' + k + '" class="' + (k === cur ? 'on' : '') + '">' + svg(k, 30) + '</button>'; }).join('') + '</div>');
+    var n = el('<div class="icgrid">' + (S.MDI_LIST || Object.keys(S.ICONS)).map(function (k) { return '<button type="button" data-n="' + k + '" class="' + (k === cur ? 'on' : '') + '">' + svg(k, 30) + '</button>'; }).join('') + '</div>');
     n.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; $$('button', n).forEach(function (x) { x.classList.toggle('on', x === b); }); on(b.dataset.n); }; body.appendChild(n);
   }
 
