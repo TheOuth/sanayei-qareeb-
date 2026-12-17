@@ -69,7 +69,7 @@
   /* في الأفقي والبنر: عنوان بعرض كامل وتحته صف من العناصر */
   function fullRow(c, R) {
     var W = c.W, H = c.H;
-    if (c.k === 'wide') { R.txt = { x: c.m, y: 104, w: W - c.m * 2, h: 140, full: 1 }; R.art = { x: c.m, y: 258, w: W - c.m * 2, h: H - 62 - 258 - 14 }; R.cta = null; }
+    if (c.k === 'wide') { R.txt = { x: c.m, y: 118, w: W - c.m * 2, h: 128, full: 1 }; R.art = { x: c.m, y: 262, w: W - c.m * 2, h: H - 62 - 258 - 14 }; R.cta = null; }
     else if (c.k === 'ban') { R.txt = { x: 40, y: 28, w: W - 80, h: 84, full: 1 }; R.art = { x: 40, y: 124, w: W - 80, h: H - 124 - 28 }; R.cta = null; }
     return R;
   }
@@ -344,6 +344,191 @@
     c.text({ txt: 'متاح الآن', font: 'baloo', wt: 800, fs: s * .08, col: P.acc, w: s * .5, al: 'c', cx: cx + s * .02, top: cy + s * .46 - s * .052, r: -4, nm: 'نص الشريط' });
     brandMark(c, R);
     var h = head(c, R, t.h, { col: P.pale, hl: P.acc }); sub(c, R, h, t.s); cta(c, R, 'حمّل تطبيق زول قريب', { fill: P.pale, col: P.acc2 === '#0B3FA0' ? P.ink : P.ink }); footer(c, R);
+  });
+
+  /* ====================== قوالب الدفعة الثانية ====================== */
+  function cells(a, n, cols, gap) {
+    gap = gap == null ? 16 : gap; var rows = Math.ceil(n / cols), cw = (a.w - gap * (cols - 1)) / cols, ch = (a.h - gap * (rows - 1)) / rows, o = [];
+    for (var i = 0; i < n; i++) { var r = Math.floor(i / cols), k = i % cols; o.push({ x: a.x + a.w - cw / 2 - k * (cw + gap), y: a.y + ch / 2 + r * (ch + gap), w: cw, h: ch }); }
+    return o;
+  }
+  function other(c, k) { var L = S.TRADES, i = L.indexOf(c.T); return L[((i < 0 ? 0 : i) + k * 11 + 3) % L.length]; }
+  function card(c, x, y, w, h, o) { o = o || {}; return c.shape({ k: 'rect', rad: o.rad == null ? Math.min(w, h) * .2 : o.rad, w: w, h: h, x: x, y: y, fill: o.fill || 'rgba(255,255,255,.96)', stroke: o.stroke || null, sh: o.sh === 0 ? null : softSh(.2, 28, 10), nm: o.nm || 'بطاقة' }); }
+
+  // 13) عرض وخصم
+  add('offer', 'عرض وخصم', 'download', 'sunset', function (c, t) {
+    var P = c.P, R = regions(c), a = R.art, cx = a.x + a.w / 2, cy = a.y + a.h / 2, s = Math.min(a.w, a.h) * .98;
+    c.bg(P.a, P.b, 150); c.pat = { k: 'rings', c: '#ffffff', a: .08, cx: .5, cy: .3 };
+    c.shape({ k: 'burst', w: s * 1.04, h: s * 1.04, x: cx + 10, y: cy + 14, fill: P.ink, o: .35, nm: 'ظل الشارة' });
+    c.shape({ k: 'burst', w: s, h: s, x: cx, y: cy, fill: P.acc, r: 8, sh: softSh(.25, 30, 12), nm: 'شارة' });
+    c.text({ txt: 'خصم', font: 'baloo', wt: 800, fs: s * .17, col: P.ink, w: s * .7, al: 'c', cx: cx, cy: cy - s * .21, r: -6, nm: 'خصم' });
+    c.text({ txt: '٪', font: 'lalezar', wt: 400, fs: s * .2, col: P.ink, w: s * .3, al: 'c', cx: cx - s * .27, cy: cy + s * .12, r: -6, nm: 'علامة النسبة' });
+    c.text({ txt: '٢٠', font: 'lalezar', wt: 400, fs: s * .42, col: P.ink, w: s * .6, al: 'c', cx: cx + s * .06, cy: cy + s * .05, r: -6, sh: { c: 'rgba(255,255,255,.9)', b: 0, x: 4, y: 4 }, nm: 'نسبة الخصم' });
+    c.text({ txt: 'على أول طلب', font: 'baloo', wt: 800, fs: s * .1, col: P.ink, w: s * .7, al: 'c', cx: cx, cy: cy + s * .31, r: -6, nm: 'على أول طلب' });
+    tile(c, a.x + a.w * .1, a.y + a.h * .1, s * .2, t.ic, { r: -12, fill: { c1: P.pale } });
+    brandMark(c, R); var h = head(c, R, 'أول طلب *' + t.n + '*\nبسعر أحسن'); sub(c, R, h, 'عرض لفترة محدودة لمن يحمّل التطبيق'); cta(c, R, 'اطلب الآن', { fill: P.ink, col: P.pale }); footer(c, R);
+  });
+
+  // 14) قبل وبعد
+  add('before', 'قبل وبعد', 'engage', 'navy', function (c, t) {
+    var P = c.P, R = fullRow(c, regions(c, { textFirst: true })), a = R.art, cs = cells(a, 2, 2, 22);
+    c.bg(P.a, P.b, 165); c.pat = { k: 'grid', c: '#ffffff', a: .05, s: 80 }; brandMark(c, R);
+    var h = head(c, R, t.n + ' تعطّلت؟\nخلّيها *زي الجديدة*', { max: c.W * .1 });
+    [['قبل', '#FF5C5C', 'alert-circle', cs[0]], ['بعد', '#2FCB78', 'check-circle', cs[1]]].forEach(function (o, i) {
+      var q = o[3], ic = Math.min(q.w, q.h) * .5;
+      card(c, q.x, q.y, q.w, q.h, { fill: i ? 'rgba(255,255,255,.97)' : 'rgba(255,255,255,.14)', stroke: i ? null : { c: 'rgba(255,255,255,.5)', w: 3, dash: [14, 10] } });
+      c.shape({ k: 'pill', w: q.w * .42, h: q.h * .17, x: q.x, y: q.y - q.h / 2 + q.h * .12, fill: o[1], nm: 'وسم' });
+      c.text({ txt: o[0], font: 'baloo', wt: 800, fs: q.h * .11, col: '#fff', w: q.w * .42, al: 'c', cx: q.x, cy: q.y - q.h / 2 + q.h * .12, nm: 'وسم' });
+      c.icon({ name: t.ic, s: ic, x: q.x, y: q.y + q.h * .08, ink: i ? P.ink : 'rgba(255,255,255,.55)', acc: i ? P.acc : 'rgba(255,255,255,.25)', style: i ? 'duo' : 'solid', o: i ? 1 : .8, nm: 'أيقونة' });
+      c.icon({ name: o[2], s: ic * .46, x: q.x + ic * .42, y: q.y + q.h * .08 - ic * .4, ink: o[1], acc: '#fff', style: 'solid', nm: 'علامة' });
+    });
+    c.shape({ k: 'circle', w: Math.min(cs[0].w, cs[0].h) * .24, x: a.x + a.w / 2, y: a.y + a.h / 2, fill: P.acc, sh: softSh(.3, 20, 8), nm: 'سهم' });
+    c.icon({ name: 'arrow-left-bold', s: Math.min(cs[0].w, cs[0].h) * .14, x: a.x + a.w / 2, y: a.y + a.h / 2, ink: P.ink, style: 'solid', nm: 'سهم' });
+    cta(c, R, 'اطلب أقرب ' + t.p, { fill: P.acc, skipWide: true }); footer(c, R);
+  });
+
+  // 15) لماذا زول قريب؟ (قائمة تحقق)
+  add('why', 'لماذا زول قريب؟', 'download', 'mint', function (c, t) {
+    var P = c.P, R = fullRow(c, regions(c, { textFirst: true })), a = R.art, vert = c.k === 'tall' || c.k === 'sq', cs = cells(a, 4, vert ? 1 : c.k === 'ban' ? 4 : 2, 14);
+    c.bg(P.a, P.b, 160); c.pat = { k: 'dots', c: '#ffffff', a: .1 }; brandMark(c, R);
+    var h = head(c, R, 'ليه *زول قريب* ؟', { max: c.W * .115 });
+    var L = [['أقرب ' + t.p + ' ليك', 'map-marker-check'], ['تواصل مباشر بدون وسيط', 'phone-in-talk'], ['تقييمات حقيقية من الناس', 'star-circle'], ['التطبيق مجاني', 'gift-open']];
+    cs.forEach(function (q, i) {
+      card(c, q.x, q.y, q.w, q.h, { rad: q.h * .3 }); var d = Math.min(q.h * .66, 96), ix = q.x + q.w / 2 - d * .75;
+      c.shape({ k: 'circle', w: d, x: ix, y: q.y, fill: P.ink, nm: 'دائرة' }); c.icon({ name: L[i][1], s: d * .58, x: ix, y: q.y, ink: P.pale, acc: P.acc, style: 'solid', nm: 'أيقونة' });
+      var tw = q.w - d - 60; c.text({ txt: L[i][0], font: 'baloo', wt: 800, fs: 40, col: P.ink, w: tw, al: 'r', cx: ix - d / 2 - 18 - tw / 2, cy: q.y, fit: [c.k === 'ban' ? 26 : Math.round(q.h * .44), 16, q.h * .8], nm: 'ميزة' });
+    });
+    cta(c, R, 'حمّل التطبيق مجاناً', { fill: P.ink, col: P.pale, skipWide: true }); footer(c, R);
+  });
+
+  // 16) مقارنة
+  add('compare', 'الطريقة القديمة وزول قريب', 'engage', 'violet', function (c, t) {
+    var P = c.P, R = fullRow(c, regions(c, { textFirst: true })), a = R.art, cs = cells(a, 2, 2, 20);
+    c.bg(P.a, P.b, 170); c.pat = { k: 'dots', c: '#ffffff', a: .08 }; brandMark(c, R);
+    var h = head(c, R, 'بدل ما تدوّر على ' + t.p + '…\n*زول قريب* يلقاه ليك', { max: c.W * .09 });
+    var cols = [['زمان', ['تسأل وتتصل بناس كتار', 'تنتظر وتضيع وقت', 'ما في تقييمات'], 'close-circle', '#FF6B6B', 'rgba(255,255,255,.12)', '#fff'], ['زول قريب', ['تلقى الأقرب في ثواني', 'تكلّمه مباشرة', 'تقييمات حقيقية'], 'check-circle', '#2FCB78', 'rgba(255,255,255,.97)', P.ink]];
+    cols.forEach(function (o, i) {
+      var q = cs[i]; card(c, q.x, q.y, q.w, q.h, { fill: o[4], sh: i ? undefined : 0, stroke: i ? { c: P.acc, w: 5 } : { c: 'rgba(255,255,255,.35)', w: 2 }, rad: 34 });
+      c.text({ txt: o[0], font: 'baloo', wt: 800, fs: q.h * .11, col: i ? P.b : P.acc, w: q.w - 40, al: 'c', cx: q.x, cy: q.y - q.h * .38, nm: 'عنوان العمود' });
+      for (var k = 0; k < 3; k++) { var yy = q.y - q.h * .14 + k * q.h * .25;
+        c.icon({ name: o[2], s: q.h * .12, x: q.x + q.w / 2 - q.h * .12, y: yy, ink: o[3], style: 'solid', nm: 'علامة' });
+        c.text({ txt: o[1][k], font: 'tajawal', wt: 800, fs: 30, col: o[5], w: q.w - q.h * .3, al: 'r', cx: q.x - q.h * .08, cy: yy, fit: [Math.round(q.h * .085), 14, q.h * .2], nm: 'نقطة' }); }
+    });
+    cta(c, R, 'جرّب زول قريب', { fill: P.acc, skipWide: true }); footer(c, R);
+  });
+
+  // 17) رمضان
+  add('ramadan', 'رمضان كريم', 'download', 'night', function (c, t) {
+    var P = c.P, R = regions(c), a = R.art, cx = a.x + a.w / 2, cy = a.y + a.h / 2, s = Math.min(a.w, a.h);
+    c.bg('#1B2F6B', '#070B1F', 170); c.pat = { k: 'dots', c: '#FFD76A', a: .07 }; sparkles(c, { x: 0, y: 0, w: c.W, h: c.H * .55 }, 16, 5, '#FFD76A'); brandMark(c, R);
+    c.shape({ k: 'circle', w: s * 1.2, x: cx, y: cy, fill: 'rgba(255,215,106,.09)', nm: 'هالة' });
+    c.icon({ name: 'moon-waning-crescent', s: s * .95, x: cx + s * .06, y: cy, ink: '#FFD76A', style: 'solid', sh: { c: 'rgba(255,200,60,.55)', b: 60, x: 0, y: 0 }, nm: 'هلال' });
+    c.icon({ name: 'mosque', s: s * .38, x: cx - s * .3, y: cy + s * .34, ink: '#FFFFFF', style: 'solid', o: .95, nm: 'مسجد' });
+    c.icon({ name: 'star-four-points', s: s * .2, x: cx + s * .28, y: cy - s * .26, ink: '#FFFFFF', style: 'solid', nm: 'نجمة' });
+    var h = head(c, R, 'رمضان *كريم*', { font: 'ruqaa', wt: 700, max: c.W * .15, hl: '#FFD76A', col: '#FFFFFF' }); sub(c, R, h, 'كل عام وأنتم بخير، وزول قريب جاهز لخدمتك في أي وقت'); cta(c, R, 'حمّل تطبيق زول قريب', { fill: '#FFD76A', col: '#1B2F6B' }); footer(c, R);
+  });
+
+  // 18) عيد
+  add('eid', 'عيد مبارك', 'download', 'violet', function (c, t) {
+    var P = c.P, R = regions(c), a = R.art, cx = a.x + a.w / 2, cy = a.y + a.h / 2, s = Math.min(a.w, a.h);
+    c.bg('#9A4DE0', '#37116F', 160); c.pat = { k: 'rings', c: '#ffffff', a: .08, cx: .5, cy: .3 }; sparkles(c, { x: 0, y: 0, w: c.W, h: c.H * .6 }, 18, 9, '#FFE08A'); brandMark(c, R);
+    c.shape({ k: 'circle', w: s * 1.05, x: cx, y: cy, fill: 'rgba(255,255,255,.12)', nm: 'هالة' });
+    c.icon({ name: 'party-popper', s: s * .55, x: cx, y: cy, ink: '#FFFFFF', acc: '#FFC83D', style: 'duo', sh: softSh(.3, 30, 14), nm: 'احتفال' });
+    c.icon({ name: 'balloon', s: s * .3, x: cx - s * .42, y: cy - s * .12, ink: '#FF5CA8', style: 'solid', r: -14, nm: 'بالون' });
+    c.icon({ name: 'balloon', s: s * .26, x: cx + s * .44, y: cy - s * .18, ink: '#FFC83D', style: 'solid', r: 12, nm: 'بالون' });
+    c.icon({ name: 'gift', s: s * .26, x: cx + s * .38, y: cy + s * .34, ink: '#FFFFFF', style: 'solid', r: 8, nm: 'هدية' });
+    var h = head(c, R, 'عيد *مبارك*', { font: 'ruqaa', wt: 700, max: c.W * .15, hl: '#FFE08A' }); sub(c, R, h, 'كل عام وأنتم بخير. زول قريب يهنّئكم ويخدمكم طوال العيد'); cta(c, R, 'حمّل تطبيق زول قريب', { fill: '#FFE08A', col: '#37116F' }); footer(c, R);
+  });
+
+  // 19) صح أم خطأ
+  add('myth', 'صح أم خطأ؟', 'engage', 'rose', function (c, t) {
+    var P = c.P, R = fullRow(c, regions(c, { textFirst: true })), a = R.art, cs = cells(a, 2, 2, 22);
+    c.bg(P.a, P.b, 160); c.pat = { k: 'rings', c: '#ffffff', a: .07, cx: .5, cy: .2 }; brandMark(c, R);
+    var h = head(c, R, 'تقدر تلقى ' + t.p + '\n*في دقايق* من موبايلك؟', { max: c.W * .095 });
+    [['صح', 'check-circle', '#19A65B'], ['خطأ', 'close-circle', '#E5322D']].forEach(function (o, i) {
+      var q = cs[i], d = Math.min(q.h * .5, q.w * .4);
+      card(c, q.x, q.y, q.w, q.h, { rad: 40 }); c.shape({ k: 'circle', w: d * 1.35, x: q.x, y: q.y - q.h * .08, fill: o[2], o: .14, nm: 'هالة' });
+      c.icon({ name: o[1], s: d, x: q.x, y: q.y - q.h * .08, ink: o[2], style: 'solid', nm: 'أيقونة' });
+      c.text({ txt: o[0], font: 'baloo', wt: 800, fs: q.h * .15, col: o[2], w: q.w, al: 'c', cx: q.x, cy: q.y + q.h * .3, nm: 'الخيار' });
+    });
+    if (c.k === 'tall' || c.k === 'sq') c.text({ txt: 'اكتب إجابتك في التعليقات', font: 'tajawal', wt: 800, fs: c.W * .034, col: P.pale, w: c.W * .8, al: 'c', cx: c.W / 2, top: R.cta.y + R.cta.h * .2, nm: 'دعوة' });
+    footer(c, R);
+  });
+
+  // 20) للمقدّمين: اكسب
+  add('earn', 'اكسب من مهارتك', 'provider', 'forest', function (c, t) {
+    var P = c.P, R = regions(c), a = R.art, cx = a.x + a.w / 2, cy = a.y + a.h / 2, s = Math.min(a.w, a.h);
+    c.bg(P.a, P.b, 160); c.pat = { k: 'dots', c: '#ffffff', a: .1 }; brandMark(c, R);
+    c.shape({ k: 'circle', w: s * 1.1, x: cx, y: cy, fill: 'rgba(255,255,255,.12)', nm: 'هالة' });
+    tile(c, cx, cy, s * .72, 'cash-multiple', { r: -5, fill: { c1: P.acc }, ink: P.ink, acc: P.pale });
+    tile(c, cx - s * .55, cy - s * .22, s * .3, t.ic, { r: -10 }); tile(c, cx + s * .52, cy + s * .26, s * .28, 'account-star', { r: 10 });
+    var h = head(c, R, 'حوّل مهارتك في *' + t.n + '*\nإلى دخل', { max: c.W * .09 }); sub(c, R, h, 'سجّل مجاناً، استقبل الطلبات القريبة، واكسب بدون عمولة'); cta(c, R, 'سجّل كمقدّم خدمة', { fill: P.acc, col: P.ink }); footer(c, R);
+  });
+
+  // 21) مقدّم الخدمة المميز
+  add('spotlight', 'مقدّم مميّز', 'provider', 'cloud', function (c, t) {
+    var P = c.P, R = fullRow(c, regions(c, { textFirst: true })), a = R.art; c.bg(P.a, P.b, 170); c.pat = { k: 'dots', c: P.acc, a: .1 }; brandMark(c, R, true);
+    var h = head(c, R, 'مقدّم الأسبوع\n*في ' + t.n + '*', { col: P.ink, max: c.W * .095 });
+    var w = Math.min(a.w, a.h * 1.5, 900), q = { x: a.x + a.w / 2, y: a.y + a.h / 2, w: w, h: a.h * .98 };
+    card(c, q.x, q.y, q.w, q.h, { rad: 44, fill: '#FFFFFF' }); var d = Math.min(q.h * .5, q.w * .3), ax = q.x + q.w / 2 - d * .62 - 26;
+    c.shape({ k: 'circle', w: d * 1.1, x: ax, y: q.y, fill: P.acc, nm: 'إطار الصورة' }); c.shape({ k: 'circle', w: d, x: ax, y: q.y, fill: P.soft, nm: 'خلفية الصورة' });
+    c.icon({ name: 'account', s: d * .82, x: ax, y: q.y + d * .04, ink: P.acc, style: 'solid', nm: 'صورة المقدّم (استبدلها)' });
+    var rt = ax - d * .55 - 24, lf = q.x - q.w / 2 + 28, tw = rt - lf, tx = (rt + lf) / 2, sz = Math.min(q.h * .1, tw / 6.5);
+    c.text({ txt: 'اسم المقدّم', font: 'baloo', wt: 800, fs: q.h * .13, col: P.ink, w: tw, al: 'r', cx: tx, cy: q.y - q.h * .26, fit: [Math.round(q.h * .14), 16, q.h * .22], nm: 'اسم المقدّم' });
+    c.text({ txt: t.p + ' موثّق', font: 'tajawal', wt: 800, fs: q.h * .08, col: P.acc, w: tw, al: 'r', cx: tx, cy: q.y - q.h * .05, fit: [Math.round(q.h * .085), 14, q.h * .14], nm: 'التخصص' });
+    for (var i = 0; i < 5; i++) c.icon({ name: 'star', s: sz, x: rt - sz / 2 - i * sz * 1.08, y: q.y + q.h * .17, ink: '#FFB400', style: 'solid', nm: 'نجمة' });
+    var pw = Math.min(tw, q.h * .62); c.shape({ k: 'pill', w: pw, h: q.h * .15, x: rt - pw / 2, y: q.y + q.h * .35, fill: P.soft, nm: 'وسم' });
+    c.icon({ name: 'check-decagram', s: q.h * .1, x: rt - q.h * .09, y: q.y + q.h * .35, ink: '#19A65B', style: 'solid', nm: 'توثيق' });
+    c.text({ txt: 'عمل متقن', font: 'tajawal', wt: 800, fs: q.h * .07, col: P.ink, w: pw - q.h * .22, al: 'r', cx: rt - q.h * .17 - (pw - q.h * .22) / 2, cy: q.y + q.h * .35, nm: 'وسم' });
+    cta(c, R, 'تواصل عبر زول قريب', { fill: P.ink, col: P.pale, skipWide: true }); footer(c, R, true);
+  });
+
+  // 22) الأقرب إليك
+  add('map', 'الأقرب إليك', 'download', 'mint', function (c, t) {
+    var P = c.P, R = regions(c), a = R.art, cx = a.x + a.w / 2, cy = a.y + a.h / 2, s = Math.min(a.w, a.h);
+    c.bg(P.a, P.b, 170); c.pat = { k: 'grid', c: '#ffffff', a: .1, s: 70 }; brandMark(c, R);
+    [1.5, 1.08, .66].forEach(function (k, i) { c.shape({ k: 'circle', w: s * k, x: cx, y: cy, fill: 'rgba(255,255,255,' + (.06 + i * .05) + ')', stroke: { c: 'rgba(255,255,255,.35)', w: 3, dash: [12, 10] }, nm: 'دائرة المسافة' }); });
+    [[-.5, -.28], [.46, -.34], [-.4, .4], [.5, .32]].forEach(function (p, i) { c.icon({ name: 'map-marker', s: s * .17, x: cx + p[0] * s, y: cy + p[1] * s, ink: i % 2 ? P.acc : P.pale, style: 'solid', o: .85, nm: 'موقع' }); });
+    c.shape({ k: 'circle', w: s * .5, x: cx, y: cy + s * .04, fill: P.acc, sh: softSh(.3, 30, 12), nm: 'دبوس' }); c.icon({ name: 'map-marker', s: s * .42, x: cx, y: cy - s * .06, ink: P.ink, acc: P.pale, style: 'solid', sh: softSh(.3, 20, 8), nm: 'دبوس' });
+    c.icon({ name: t.ic, s: s * .17, x: cx, y: cy - s * .1, ink: P.pale, style: 'solid', nm: 'أيقونة' });
+    c.shape({ k: 'pill', w: s * .5, h: s * .13, x: cx + s * .06, y: cy + s * .36, fill: P.pale, sh: softSh(.25, 20, 8), nm: 'وسم المسافة' }); c.text({ txt: 'على بعد ٥٠٠ متر', font: 'baloo', wt: 800, fs: s * .065, col: P.ink, w: s * .5, al: 'c', cx: cx + s * .06, cy: cy + s * .36, nm: 'وسم المسافة' });
+    var h = head(c, R, 'أقرب ' + t.p + '\n*على بعد خطوات* منك'); sub(c, R, h, 'زول قريب يعرض لك الأقرب إلى موقعك مباشرة'); cta(c, R, 'اعرف الأقرب الآن', { fill: P.ink, col: P.pale }); footer(c, R);
+  });
+
+  // 23) كل الخدمات (شبكة)
+  add('grid6', 'شبكة الخدمات', 'download', 'sky', function (c, t) {
+    var P = c.P, R = fullRow(c, regions(c, { textFirst: true })), a = R.art, cs = cells(a, 6, c.k === 'ban' ? 6 : 3, 14);
+    c.bg(P.a, P.b, 160); c.pat = { k: 'dots', c: '#ffffff', a: .1 }; brandMark(c, R);
+    var h = head(c, R, 'كل خدماتك في *تطبيق واحد*', { max: c.W * .1 });
+    cs.forEach(function (q, i) {
+      var tr = i === 0 ? t : other(c, i); card(c, q.x, q.y, q.w, q.h, { rad: 28, fill: i === 0 ? P.acc : 'rgba(255,255,255,.96)' });
+      var d = Math.min(q.w * .5, q.h * (c.k === 'ban' ? .55 : .48)); c.icon({ name: tr.ic, s: d, x: q.x, y: q.y - q.h * (c.k === 'ban' ? .13 : .13), ink: P.ink, acc: i === 0 ? P.pale : P.acc, nm: 'أيقونة' });
+      c.text({ txt: tr.n, font: 'baloo', wt: 800, fs: 30, col: P.ink, w: q.w - 14, al: 'c', cx: q.x, cy: q.y + q.h * .32, fit: [Math.round(q.h * .14), 12, q.h * .26], nm: 'اسم الخدمة' });
+    });
+    cta(c, R, '+٨٠ خدمة، حمّل التطبيق', { fill: P.ink, col: P.pale, skipWide: true }); footer(c, R);
+  });
+
+  // 24) محادثة
+  add('chat', 'محادثة', 'engage', 'cloud', function (c, t) {
+    var P = c.P, R = fullRow(c, regions(c, { textFirst: true })), a = R.art; c.bg(P.a, P.b, 175); c.pat = { k: 'dots', c: P.acc, a: .12 }; brandMark(c, R, true);
+    var h = head(c, R, 'تعرف ' + t.p + ' كويس؟\n*اسأل زول قريب*', { col: P.ink, max: c.W * .095 });
+    var bw = a.w * (c.k === 'ban' ? .46 : .78), bh = a.h * .42, ru = a.x + a.w, yy = [a.y + a.h * .24, a.y + a.h * .76];
+    c.shape({ k: 'rect', rad: bh * .3, w: bw, h: bh, x: ru - bw / 2, y: yy[0], fill: '#FFFFFF', sh: softSh(.14, 22, 8), nm: 'فقاعة الزبون' });
+    c.text({ txt: 'محتاج ' + t.p + ' كويس وقريب مني', font: 'baloo', wt: 800, fs: 44, col: P.ink, w: bw - 50, al: 'r', cx: ru - bw / 2, cy: yy[0], fit: [Math.round(bh * .3), 16, bh * .72], nm: 'سؤال الزبون' });
+    c.shape({ k: 'rect', rad: bh * .3, w: bw, h: bh, x: a.x + bw / 2, y: yy[1], fill: P.acc, sh: softSh(.2, 22, 8), nm: 'فقاعة الرد' });
+    c.text({ txt: 'لقيت ليك ٣ في منطقتك، كلّمهم الآن', font: 'baloo', wt: 800, fs: 44, col: '#fff', w: bw - 50, al: 'r', cx: a.x + bw / 2, cy: yy[1], fit: [Math.round(bh * .3), 16, bh * .72], nm: 'رد التطبيق' });
+    c.shape({ k: 'circle', w: bh * .5, x: a.x + bw + bh * .3, y: yy[1], fill: P.ink, nm: 'أفاتار' }); c.icon({ name: t.ic, s: bh * .3, x: a.x + bw + bh * .3, y: yy[1], ink: '#fff', style: 'solid', nm: 'أيقونة' });
+    cta(c, R, 'جرّبها الآن', { fill: P.ink, col: P.pale, skipWide: true }); footer(c, R, true);
+  });
+
+  // 25) عطل طارئ
+  add('urgent', 'عطل طارئ', 'download', 'sunset', function (c, t) {
+    var P = c.P, R = regions(c), a = R.art, cx = a.x + a.w / 2, cy = a.y + a.h / 2, s = Math.min(a.w, a.h);
+    c.bg('#E5322D', '#7A0F18', 165); c.pat = { k: 'lines', c: '#ffffff', a: .06 }; brandMark(c, R);
+    [1.5, 1.1, .8].forEach(function (k, i) { c.shape({ k: 'circle', w: s * k, x: cx, y: cy, fill: 'rgba(255,255,255,' + (.05 + i * .04) + ')', nm: 'نبض' }); });
+    c.icon({ name: 'alert', s: s * .46, x: cx, y: cy - s * .08, ink: '#FFC83D', style: 'solid', sh: softSh(.35, 30, 10), nm: 'تحذير' });
+    c.text({ txt: '٢٤/٧', font: 'lalezar', wt: 400, fs: s * .3, col: '#FFFFFF', w: s * 1.1, al: 'c', cx: cx, cy: cy + s * .32, sh: softSh(.35, 14, 6), nm: 'الأرقام' });
+    var h = head(c, R, t.n + ' طارئة؟\n*زول قريب* يلحقك', { hl: '#FFC83D' }); sub(c, R, h, 'أقرب ' + t.p + ' متاح الآن، كلّمه مباشرة'); cta(c, R, 'اطلب الآن', { fill: '#FFC83D', col: '#4A1308' }); footer(c, R);
   });
 
   S.TEMPLATES2 = T;
