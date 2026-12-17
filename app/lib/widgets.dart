@@ -443,6 +443,24 @@ class SeenLabel extends StatelessWidget {
   }
 }
 
+/// عدد مشاهدات ملف مقدم الخدمة (آخر 30 يومًا). يظهر من أول مشاهدة
+class ViewsLabel extends StatelessWidget {
+  final Map p;
+  final double size;
+  final bool short;
+  const ViewsLabel({super.key, required this.p, this.size = 12, this.short = false});
+  @override
+  Widget build(BuildContext context) {
+    final v = ((p['views'] ?? 0) as num).toInt();
+    if (v <= 0) return const SizedBox.shrink();
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(Icons.visibility_outlined, size: size + 2, color: C.mute),
+      const SizedBox(width: 3),
+      Text(short ? '$v' : '$v مشاهدة', style: TextStyle(fontSize: size, color: C.mute)),
+    ]);
+  }
+}
+
 class ProviderCard extends StatelessWidget {
   final Map p;
   final VoidCallback onTap;
@@ -480,6 +498,7 @@ class ProviderCard extends StatelessWidget {
                   if (d != null) Text('$d كم', style: const TextStyle(fontSize: 12, color: C.mute)),
                   if (p['age'] != null) Text('${p['age']} سنة', style: const TextStyle(fontSize: 12, color: C.mute)),
                   ReplyRing(p: p, size: 30),
+                  ViewsLabel(p: p),
                 ]),
               ]),
             ),
@@ -531,6 +550,7 @@ class ProviderGridCard extends StatelessWidget {
             const SizedBox(height: 6),
             Stars(rating: p['rating'] as num?, n: (p['rating_n'] ?? 0) as int, isNew: p['is_new'] == true),
             if (p['reply_pct'] != null) Padding(padding: const EdgeInsets.only(top: 4), child: ReplyRing(p: p, size: 30)),
+            if (((p['views'] ?? 0) as num) > 0) Padding(padding: const EdgeInsets.only(top: 3), child: ViewsLabel(p: p, size: 11)),
             const SizedBox(height: 2),
             Text(avail ? (d != null ? 'متاح · $d كم' : 'متاح') : (p['off'] == 'hours' ? 'خارج وقت العمل' : 'غير متاح الآن'), style: TextStyle(fontSize: 11, color: avail ? C.green : C.mute)),
           ]),
@@ -588,6 +608,7 @@ class ProviderMini extends StatelessWidget {
               const SizedBox(height: 14),
             const SizedBox(height: 2),
             Text(d != null ? '$d كم' : '', maxLines: 1, style: const TextStyle(fontSize: 10.5, color: C.mute)),
+            ViewsLabel(p: p, size: 10, short: true),
           ]),
         ),
       ),

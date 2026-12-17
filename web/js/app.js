@@ -197,7 +197,7 @@
 
   /* ---------- القائمة الجانبية ---------- */
   var dr = $('#drawer'), dov = $('#dr-ov');
-  function openDrawer() { renderDrawer(); dr.classList.add('open'); dov.classList.add('open'); document.body.classList.add('noscroll'); }
+  function openDrawer() { loadMe(); renderDrawer(); dr.classList.add('open'); dov.classList.add('open'); document.body.classList.add('noscroll'); }
   function closeDrawer() { dr.classList.remove('open'); dov.classList.remove('open'); if (!U.$('.ov')) document.body.classList.remove('noscroll'); }
   SQ.openDrawer = openDrawer; SQ.closeDrawer = closeDrawer;
   function ditem(key, icon, title, o) {
@@ -220,10 +220,22 @@
     return '<div class="donec">' + U.icon('verified', 20, '#1FA463') + '<span>' + n + ' خدمة نُفّذت عبر ساهلة</span></div>';
   }
   function playItem() { var u = SQ.meta.cfg.show_play === true ? String(SQ.meta.cfg.play_url || '') : ''; return /^https:\/\/play\.google\.com\//.test(u) ? ditem('dl', 'download', 'حمّل التطبيق') : ''; }
+  var meCache = null, meAt = 0;
+  function provCard() {
+    var m = meCache || {}, nm = m.name || S.meName || S.aName || '', sv = Array.isArray(m.services) && SQ.meta && SQ.meta.serviceName ? m.services.slice(0, 2).map(function (x) { return SQ.meta.serviceName(String(x)); }).join('، ') : '';
+    var photo = m.photo || S.mePhoto || '', n = +m.views || 0, ready = !!meCache;
+    return '<button type="button" class="dr-pc" data-dk="me"><span class="dr-pav" style="padding:0">' + (photo ? U.avatar(photo, nm, 50) : esc(nm ? nm.charAt(0) : '👤')) + '</span><div class="grow"><b>' + esc(SQ.shortName ? SQ.shortName(nm) : nm) + (ready ? U.tierBadge(m, 16) : '') + '</b><small>' + esc(sv || 'مقدم خدمة') + '</small>' +
+      (ready ? '<div class="dr-chips"><i>' + (n > 0 ? n + ' مشاهدة · 30 يوم' : 'لا مشاهدات بعد') + '</i><i class="' + (m.available === true ? 'on' : 'off') + '">' + (m.available === true ? 'متاح الآن' : 'غير متاح الآن') + '</i></div>' : '') + '</div></button>';
+  }
+  function loadMe() {
+    if (!S.loggedIn) return;
+    if (meCache && Date.now() - meAt < 60000) return;
+    SQ.rpc('provider_self', { p_id: S.pid, p_token: S.token }).then(function (m) { if (m && typeof m === 'object') { meCache = m; meAt = Date.now(); if (dr.classList.contains('open')) renderDrawer(); } }).catch(function () { });
+  }
   function renderDrawer() {
     var name = S.aName || S.meName || '';
     var head = '<div class="dr-head"><div class="dr-top"><span class="dr-logo"><img src="img/icon-192.png" width="40" height="40" alt=""></span><b class="grow">ساهلة</b><button type="button" class="bt" data-dk="close" aria-label="إغلاق">' + U.icon('x', 22, '#fff') + '</button></div><div class="dr-tag">خدمتك أسهل وأقرب</div>' +
-      (S.hasAccount ? '<div class="dr-acc"><span class="dr-av">' + esc(name ? name.charAt(0) : '👤') + '</span><div class="grow"><b>' + esc(name || 'حسابي') + '</b><small>' + (S.loggedIn ? 'مقدم خدمة' : 'زبون') + '</small></div></div>' : '<div class="dr-sub">اطلب الخدمة من أقرب مقدم خدمة ليك</div>') + '</div>';
+      (S.loggedIn ? provCard() : S.hasAccount ? '<div class="dr-acc"><span class="dr-av">' + esc(name ? name.charAt(0) : '👤') + '</span><div class="grow"><b>' + esc(name || 'حسابي') + '</b><small>' + (S.loggedIn ? 'مقدم خدمة' : 'زبون') + '</small></div></div>' : '<div class="dr-sub">اطلب الخدمة من أقرب مقدم خدمة ليك</div>') + '</div>';
     var ri = S.reqInfo, body = '<div class="dr-cap">التصفح</div>' + ditem('home', 'home', 'الرئيسية') + ditem('requests', 'clock', 'طلباتي', { badge: ri[1] > 0 ? ri[1] : 0 });
     if (!S.hasAccount) body += '<div class="dr-cap">حسابي</div>' + ditem('login', 'login', 'تسجيل الدخول');
     body += '<div class="dr-cap">أنا مقدم خدمة</div>' + (S.loggedIn ? ditem('dash', 'briefcase', 'لوحة الخدمات') + ditem('me', 'user', 'ملفي') : ditem('register', 'userPlus', S.aid ? 'التسجيل كمقدم خدمة' : 'إنشاء حساب', { sub: 'اعرض خدمتك حسب المهارات العندك' }));
