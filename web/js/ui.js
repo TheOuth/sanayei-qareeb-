@@ -191,6 +191,10 @@
     var on = t === 'نشط الآن';
     return '<span class="seen' + (on ? ' on' : '') + '">' + (on ? '<i class="dot-g"></i>' : '') + esc(t) + '</span>';
   };
+  U.views = function (p, short) {
+    var n = +p.views || 0; if (n <= 0) return '';
+    return '<span class="vw">' + U.icon('eye', 12, 'currentColor') + n + (short ? '' : ' مشاهدة') + '</span>';
+  };
   U.empty = function (text, icon) { return '<div class="empty">' + U.icon(icon || 'search', 56, '#DCE8F5') + '<p>' + esc(text) + '</p></div>'; };
   U.errorRetry = function (err) { return '<div class="empty err">' + U.icon('wifiOff', 48, '#5B6F86') + '<p>' + esc(SQ.errMsg(err)) + '</p><button type="button" class="btn btn-o" data-retry>إعادة المحاولة</button></div>'; };
   U.spinner = function () { return '<div class="spin-w"><i class="spin"></i></div>'; };

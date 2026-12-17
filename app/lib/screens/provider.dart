@@ -78,12 +78,14 @@ class _ProviderScreenState extends State<ProviderScreen> {
     );
   }
 
+  bool _viewed = false;
   Future<void> _load() async {
     setState(() => _err = null);
     try {
       final l = Store.loc;
       final r = await Api.rpc('get_provider', {'p_id': widget.id, 'p_lat': l?['lat'], 'p_lng': l?['lng']});
       if (mounted) setState(() => _p = (r is Map) ? r : {});
+      if (!_viewed && r is Map && widget.id != Store.pid) { _viewed = true; Api.rpc('record_view', {'p_id': widget.id, 'p_viewer': Store.anon}).catchError((_) {}); }
       if (kIsWeb && r is Map && r['username'] != null && mounted) setBrowserPath('/sahla/${r['username']}');
     } catch (e) {
       if (mounted) setState(() => _err = e);
@@ -385,6 +387,8 @@ class _ProviderScreenState extends State<ProviderScreen> {
           _kpi(ratePct == null ? '—' : '$ratePct%', 'التقييم', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProviderReviewsScreen(id: widget.id, pct: ratePct)))),
           const SizedBox(width: 6),
           _kpi(replyPct == null ? '—' : '$replyPct%', 'سرعة الرد', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ReplySpeedScreen(pct: replyPct, name: name)))),
+          const SizedBox(width: 6),
+          _kpi('${p['views'] ?? 0}', 'مشاهدة'),
           const SizedBox(width: 6),
           _kpi('${p['experience'] ?? 0}', 'سنة خبرة', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PortfolioViewScreen(id: widget.id, name: name, years: (p['experience'] ?? 0).toString())))),
         ]),

@@ -111,7 +111,7 @@
     U.reg(p); var d = p.distance_km, av = p.available === true;
     return '<div class="pc" role="link" data-go="' + esc(goUrl(p.id, svc, p.username)) + '"><div class="pc-a">' + U.avatar(p.photo, p.name || '', 60) + U.seenLabel(p) + '</div>' +
       '<div class="pc-m grow"><div class="row" style="gap:6px"><b class="pc-n">' + esc(SQ.shortName(p.name)) + '</b>' + U.tierBadge(p) + '</div><div class="pc-s">' + esc(svcNames(p, 3)) + '</div>' +
-      '<div class="pc-w">' + U.stars(p) + (d != null ? '<span class="pc-x">' + esc(d) + ' كم</span>' : '') + (p.age != null ? '<span class="pc-x">' + esc(p.age) + ' سنة</span>' : '') + U.reply(p, 30) + '</div></div>' +
+      '<div class="pc-w">' + U.stars(p) + (d != null ? '<span class="pc-x">' + esc(d) + ' كم</span>' : '') + (p.age != null ? '<span class="pc-x">' + esc(p.age) + ' سنة</span>' : '') + U.reply(p, 30) + U.views(p) + '</div></div>' +
       '<div class="pc-st' + (av ? ' on' : '') + '"><i class="pc-d' + (av ? ' on' : '') + '"></i><span>' + statusText(p) + '</span></div></div>';
   };
   /* ---------- بطاقة مقدم الخدمة (شبكة) ---------- */
@@ -119,7 +119,7 @@
     U.reg(p); var d = p.distance_km, av = p.available === true;
     return '<div class="gc" role="link" data-go="' + esc(goUrl(p.id, null, p.username)) + '"><div class="gc-av">' + U.avatar(p.photo, p.name || '', 64) + '<i class="gc-d' + (av ? ' on' : '') + '"></i></div>' + U.seenLabel(p) +
       '<div class="gc-n"><b>' + esc(SQ.shortName(p.name)) + '</b>' + U.tierBadge(p, 16) + '</div><div class="gc-s">' + esc(svcNames(p, 2)) + '</div><div class="gc-r">' + U.stars(p) + '</div>' +
-      (p.reply_pct != null ? '<div class="gc-q">' + U.reply(p, 30) + '</div>' : '') + '<div class="gc-t' + (av ? ' on' : '') + '">' + (av ? (d != null ? 'متاح · ' + esc(d) + ' كم' : 'متاح') : (p.off === 'hours' ? 'خارج وقت العمل' : 'غير متاح الآن')) + '</div></div>';
+      (p.reply_pct != null ? '<div class="gc-q">' + U.reply(p, 30) + '</div>' : '') + (+p.views > 0 ? '<div class="gc-v">' + U.views(p) + '</div>' : '') + '<div class="gc-t' + (av ? ' on' : '') + '">' + (av ? (d != null ? 'متاح · ' + esc(d) + ' كم' : 'متاح') : (p.off === 'hours' ? 'خارج وقت العمل' : 'غير متاح الآن')) + '</div></div>';
   };
 
   /* =====================================================================
@@ -447,7 +447,7 @@
         '<div class="phs">' + esc(svcNames(p, 4)) + '</div>' +
         (tier ? '<a data-trust="' + esc(p.id) + '" class="pht">شارة ' + M.tierName(tier) + '  ›</a>' : '') +
         '<div class="phm"><span class="phd' + (av ? ' on' : '') + '"></span>' + esc(availText()) + '<span>' + icon('pin', 14, '#fff') + esc(place() + (p.distance_km != null ? ' · ' + p.distance_km + ' كم' : '')) + '</span>' + (p.is_new === true ? '<span>مستخدم جديد</span>' : '') + '</div>' +
-        '<div class="phj">' + U.seenLabel(p) + U.joinedChip(p) + '</div></div></div>' +
+        '<div class="phj">' + U.seenLabel(p) + U.joinedChip(p) + U.views(p) + '</div></div></div>' +
         '<div class="pk">' + kpi(String(jobs), 'مكتملة', 'jobs', 'اضغط للتفاصيل') + kpi(ratePct == null ? '—' : ratePct + '%', 'التقييم', 'reviews', rn > 0 ? 'من ' + rn + ' تقييم' : 'اضغط للتفاصيل') + kpi(replyPct == null ? '—' : replyPct + '%', 'سرعة الرد', 'reply', 'اضغط للشرح') + kpi(String(+p.experience || 0), 'سنة خبرة', 'portfolio', 'معرض الأعمال') + '</div></div>';
       if (String(p.bio == null ? '' : p.bio)) h += '<div class="pbio">' + esc(p.bio) + '</div>';
       if (p.state_closed === true) h += '<div class="pnote">' + icon('block', 24, '#D64545') + '<span class="grow">الخدمة غير متاحة حاليًا في هذه الولاية.</span></div>';
@@ -462,11 +462,13 @@
       if (p && p.state_closed !== true && !sending) request();
     });
 
+    var viewed = false;
     function load() {
       var l = S.loc;
       SQ.rpc('get_provider', { p_id: id, p_lat: l ? l.lat : null, p_lng: l ? l.lng : null }).then(function (r) {
         if (dead) return;
         p = (r && typeof r === 'object' && !Array.isArray(r)) ? r : {}; err = null;
+        if (!viewed && p.id && String(id) !== String(S.pid)) { viewed = true; SQ.rpc('record_view', { p_id: id, p_viewer: S.anon }).catch(function () { }); }
         if (p.username) SQ.showUsername(p.username, id); ctx.bar({ title: 'مقدم الخدمة', actions: Object.keys(p).length ? barActions() : '' });
         renderBody(); renderBan(); renderBot();
       }).catch(function (e) { if (!dead) { err = e; renderBody(); } });

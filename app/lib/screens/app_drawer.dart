@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../prefs.dart';
-import '../widgets.dart' show openUrl, openSocial, authFx;
+import '../widgets.dart' show openUrl, openSocial, authFx, Avatar, TierBadge, shortName;
 import '../core.dart';
 import '../push.dart';
 import '../theme.dart';
@@ -71,6 +71,89 @@ class BellBtn extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// بطاقة مقدم الخدمة في رأس القائمة: الصورة والاسم والشارة والمشاهدات وحالة التوفر (للعرض فقط، التعديل من «ملفي»)
+class _ProvCard extends StatefulWidget {
+  const _ProvCard();
+  @override
+  State<_ProvCard> createState() => _ProvCardState();
+}
+
+class _ProvCardState extends State<_ProvCard> {
+  static Map? _cache;
+  Map? _me;
+  @override
+  void initState() {
+    super.initState();
+    _me = _cache;
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final r = await Api.rpc('provider_self', {'p_id': Store.pid, 'p_token': Store.token});
+      if (r is Map) {
+        _cache = r;
+        if (mounted) setState(() => _me = r);
+      }
+    } catch (_) {}
+  }
+
+  Widget _chip(IconData ic, String t, {Color? dot}) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        decoration: BoxDecoration(color: Colors.white.withOpacity(.18), borderRadius: BorderRadius.circular(20)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (dot != null) Container(width: 8, height: 8, margin: const EdgeInsetsDirectional.only(end: 6), decoration: BoxDecoration(color: dot, shape: BoxShape.circle)) else ...[Icon(ic, size: 14, color: Colors.white), const SizedBox(width: 5)],
+          Text(t, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600)),
+        ]),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final me = _me ?? const {};
+    final name = (me['name'] ?? Store.meName).toString();
+    final photo = (me['photo'] ?? Store.mePhoto).toString();
+    final avail = me['available'] == true;
+    final views = ((me['views'] ?? 0) as num).toInt();
+    final svc = (me['services'] as List?) ?? const [];
+    final sub = svc.isEmpty ? 'مقدم خدمة' : svc.take(2).map((e) => Meta.serviceName(e.toString())).join('، ');
+    return Material(
+      color: Colors.white.withOpacity(.16),
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () {
+          Navigator.pop(context);
+          openPage('MyProfileScreen', () => const MyProfileScreen());
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Avatar(photo: photo.isEmpty ? null : photo, name: name, size: 54),
+              const SizedBox(width: 12),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Flexible(child: Text(name.isEmpty ? 'حسابي' : shortName(name), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16))),
+                  const SizedBox(width: 5),
+                  TierBadge(p: me, size: 19),
+                ]),
+                const SizedBox(height: 2),
+                Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+              ])),
+              const Icon(Icons.chevron_left_rounded, color: Colors.white70),
+            ]),
+            const SizedBox(height: 10),
+            Wrap(spacing: 8, runSpacing: 6, children: [
+              _chip(Icons.visibility_outlined, views > 0 ? '$views مشاهدة · 30 يوم' : 'لا مشاهدات بعد'),
+              _chip(Icons.circle, avail ? 'متاح الآن' : 'غير متاح الآن', dot: avail ? const Color(0xFF4ADE80) : Colors.white54),
+            ]),
+          ]),
+        ),
+      ),
     );
   }
 }
@@ -157,7 +240,9 @@ class AppDrawer extends StatelessWidget {
         const SizedBox(height: 6),
         const Text('خدمتك أسهل وأقرب', style: TextStyle(color: Colors.white70, fontSize: 12.5)),
         const SizedBox(height: 12),
-        if (Store.hasAccount)
+        if (Store.loggedIn)
+          const _ProvCard()
+        else if (Store.hasAccount)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(color: Colors.white.withOpacity(.16), borderRadius: BorderRadius.circular(14)),
