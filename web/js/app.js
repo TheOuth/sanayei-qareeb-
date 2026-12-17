@@ -65,7 +65,7 @@
     phT.textContent = t; phA.innerHTML = '';
     if (o.actions) { if (typeof o.actions === 'string') phA.innerHTML = o.actions; else phA.appendChild(o.actions); }
     phC.innerHTML = '<a href="' + BASE + '">الرئيسية</a>' + (t ? '<span aria-hidden="true">‹</span><span>' + esc(t.replace(/^[^\u0600-\u06FFA-Za-z0-9]+/, '')) + '</span>' : '');
-    document.title = (t ? t.replace(/^[^\u0600-\u06FFA-Za-z0-9]+/, '') + ' | ' : '') + 'زول قريب';
+    document.title = (t ? t.replace(/^[^\u0600-\u06FFA-Za-z0-9]+/, '') + ' | ' : '') + 'ساهلة';
     try { /* canonical يتبع الصفحة الحالية (خدمة معيّنة تأخذ رابطها الخاص) */
       var cl = document.querySelector('link[rel=canonical]');
       if (cl) { var cu = location.origin + location.pathname; if (/\/service\/$/.test(cu)) { var cm = location.search.match(/[?&]id=([^&]+)/); if (cm) cu += '?id=' + cm[1]; } cl.setAttribute('href', cu); }
@@ -81,7 +81,7 @@
   function renderNav() {
     var ri = S.reqInfo, h = '';
     function a(href, label, key, extra) { return '<a href="' + BASE + href + '" class="' + (cur.nav === key ? 'on' : '') + '">' + label + (extra || '') + '</a>'; }
-    h += a('', 'الرئيسية', 'home') + a('requests', 'طلباتي', 'requests', ri[1] > 0 ? '<i class="nb">' + ri[1] + '</i>' : '') + a('about', 'عن زول قريب', 'about') + a('report', 'الإبلاغ', 'report');
+    h += a('', 'الرئيسية', 'home') + a('requests', 'طلباتي', 'requests', ri[1] > 0 ? '<i class="nb">' + ri[1] + '</i>' : '') + a('about', 'عن ساهلة', 'about') + a('report', 'الإبلاغ', 'report');
     if (S.loggedIn) h += '<span class="nav-sp"></span>' + a('dash', 'لوحة الخدمات', 'dash') + a('me', 'ملفي', 'me');
     else if (S.hasAccount) h += '<span class="nav-sp"></span>' + a('register', 'التسجيل كمقدم خدمة', 'register');
     else h += '<span class="nav-sp"></span>' + a('login', 'دخول', 'login') + '<a class="nav-cta" href="' + BASE + 'register">إنشاء حساب</a>';
@@ -89,14 +89,14 @@
   }
   function renderFoot() {
     function soc(k) { var v = String((SQ.meta && SQ.meta.cfg && SQ.meta.cfg['soc_' + k]) || '').replace(/^@/, ''); return /^[A-Za-z0-9._]{1,40}$/.test(v) ? v : 'SanayeiSD'; }
-    $('#foot').innerHTML = '<div class="wrap ft"><a class="brand" href="' + BASE + '"><img src="img/icon-192.png" width="30" height="30" alt=""><b>زول قريب</b></a><p>خدمتك أسهل وأقرب. اطلب الخدمة من أقرب مقدم خدمة ليك في كل ولايات السودان.</p>' +
-      '<nav class="ft-n"><a href="' + BASE + 'about">عن زول قريب</a><a href="' + BASE + 'report">الإبلاغ</a><a href="' + BASE + 'legal/terms">قوانين الاستخدام</a><a href="' + BASE + 'legal/privacy">الخصوصية</a><a href="' + BASE + 'update">تحميل التطبيق</a></nav>' +
+    $('#foot').innerHTML = '<div class="wrap ft"><a class="brand" href="' + BASE + '"><img src="img/icon-192.png" width="30" height="30" alt=""><b>ساهلة</b></a><p>خدمتك أسهل وأقرب. اطلب الخدمة من أقرب مقدم خدمة ليك في كل ولايات السودان.</p>' +
+      '<nav class="ft-n"><a href="' + BASE + 'about">عن ساهلة</a><a href="' + BASE + 'report">الإبلاغ</a><a href="' + BASE + 'legal/terms">قوانين الاستخدام</a><a href="' + BASE + 'legal/privacy">الخصوصية</a><a href="' + BASE + 'update">تحميل التطبيق</a></nav>' +
       '<div class="ft-s"><a href="https://www.facebook.com/' + soc('fb') + '" target="_blank" rel="noopener" aria-label="فيسبوك">f</a><a href="https://www.instagram.com/' + soc('ig') + '" target="_blank" rel="noopener" aria-label="إنستغرام">ig</a><a href="https://www.tiktok.com/@' + soc('tt') + '" target="_blank" rel="noopener" aria-label="تيك توك">tt</a><a href="https://x.com/' + soc('x') + '" target="_blank" rel="noopener" aria-label="X">X</a></div></div>' +
-      '<div class="wrap ft-c">© ' + new Date().getFullYear() + ' زول قريب — أحد خدمات منصة <a href="/">سبيل</a></div>';
+      '<div class="wrap ft-c">© ' + new Date().getFullYear() + ' ساهلة — أحد خدمات منصة <a href="/">سبيل</a></div>';
   }
 
   /* ---------- التنقل: صفحات حقيقية، كل رابط يحمّل صفحة جديدة ---------- */
-  var BASE = (/^(.*?\/garib\/)/i.exec(location.pathname) || [null, location.pathname.replace(/[^/]*$/, '')])[1];
+  var BASE = (/^(.*?\/sahla\/)/i.exec(location.pathname) || [null, location.pathname.replace(/[^/]*$/, '')])[1];
   var RESERVED = {}; 'service p requests location login register forgot delete-account banned dash me edit commission notifications notification messages name-change verify contact-change about update badge legal report admin classic index img js css'.split(' ').forEach(function (k) { RESERVED[k] = 1; });
   var UNAME = /^[A-Za-z][A-Za-z0-9_]{2,19}$/;
   var SUBS = { jobs: 'jobs', reviews: 'reviews', reply: 'reply', portfolio: 'portfolio' };
@@ -212,17 +212,17 @@
       '<a class="soc-a" href="https://www.instagram.com/' + soc('ig') + '" target="_blank" rel="noopener"><i class="soc" style="background:linear-gradient(45deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5)"><svg ' + G + '><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.6" cy="6.4" r="1.1" fill="#fff" stroke="none"/></svg></i><span>إنستغرام</span></a>' +
       '<a class="soc-a" href="https://www.tiktok.com/@' + soc('tt') + '" target="_blank" rel="noopener"><i class="soc" style="background:#111"><svg ' + G + '><path d="M9 18V5l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="15" r="3"/></svg></i><span>تيك توك</span></a>' +
       '<a class="soc-a" href="https://x.com/' + soc('x') + '" target="_blank" rel="noopener"><i class="soc" style="background:#111"><svg ' + G + '><path d="M3 2.6l18 18.8" stroke-width="3"/><path d="M21 2.6L3 21.4" stroke-width="2"/></svg></i><span>X</span></a>' +
-      '</div><div class="soc-u">زول قريب</div></div>';
+      '</div><div class="soc-u">ساهلة</div></div>';
   }
   function doneCounter() {
     var c = SQ.meta.cfg, n = +c.done_count || 0;
     if (c.show_done_count !== true || n <= 0) return '';
-    return '<div class="donec">' + U.icon('verified', 20, '#1FA463') + '<span>' + n + ' خدمة نُفّذت عبر زول قريب</span></div>';
+    return '<div class="donec">' + U.icon('verified', 20, '#1FA463') + '<span>' + n + ' خدمة نُفّذت عبر ساهلة</span></div>';
   }
   function playItem() { var u = SQ.meta.cfg.show_play === true ? String(SQ.meta.cfg.play_url || '') : ''; return /^https:\/\/play\.google\.com\//.test(u) ? ditem('dl', 'download', 'حمّل التطبيق') : ''; }
   function renderDrawer() {
     var name = S.aName || S.meName || '';
-    var head = '<div class="dr-head"><div class="dr-top"><span class="dr-logo"><img src="img/icon-192.png" width="40" height="40" alt=""></span><b class="grow">زول قريب</b><button type="button" class="bt" data-dk="close" aria-label="إغلاق">' + U.icon('x', 22, '#fff') + '</button></div><div class="dr-tag">خدمتك أسهل وأقرب</div>' +
+    var head = '<div class="dr-head"><div class="dr-top"><span class="dr-logo"><img src="img/icon-192.png" width="40" height="40" alt=""></span><b class="grow">ساهلة</b><button type="button" class="bt" data-dk="close" aria-label="إغلاق">' + U.icon('x', 22, '#fff') + '</button></div><div class="dr-tag">خدمتك أسهل وأقرب</div>' +
       (S.hasAccount ? '<div class="dr-acc"><span class="dr-av">' + esc(name ? name.charAt(0) : '👤') + '</span><div class="grow"><b>' + esc(name || 'حسابي') + '</b><small>' + (S.loggedIn ? 'مقدم خدمة' : 'زبون') + '</small></div></div>' : '<div class="dr-sub">اطلب الخدمة من أقرب مقدم خدمة ليك</div>') + '</div>';
     var ri = S.reqInfo, body = '<div class="dr-cap">التصفح</div>' + ditem('home', 'home', 'الرئيسية') + ditem('requests', 'clock', 'طلباتي', { badge: ri[1] > 0 ? ri[1] : 0 });
     if (!S.hasAccount) body += '<div class="dr-cap">حسابي</div>' + ditem('login', 'login', 'تسجيل الدخول');
@@ -262,7 +262,7 @@
 
   /* ---------- البدء ---------- */
   function deepLink() {
-    // saqapp.net/garib/اسم_المستخدم[/jobs|/reviews|/reply]  (أو ?u=اسم قديم)
+    // saqapp.net/sahla/اسم_المستخدم[/jobs|/reviews|/reply]  (أو ?u=اسم قديم)
     var parts = relPath().split('/'), name = new URLSearchParams(location.search).get('u');
     if (!name && parts[0] && parts.length <= 2 && (parts.length === 1 || SUBS[parts[1]]) && isUser(parts[0])) name = parts[0];
     if (!name || !isUser(name)) return Promise.resolve(false);

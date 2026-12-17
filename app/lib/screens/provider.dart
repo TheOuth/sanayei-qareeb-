@@ -84,7 +84,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
       final l = Store.loc;
       final r = await Api.rpc('get_provider', {'p_id': widget.id, 'p_lat': l?['lat'], 'p_lng': l?['lng']});
       if (mounted) setState(() => _p = (r is Map) ? r : {});
-      if (kIsWeb && r is Map && r['username'] != null && mounted) setBrowserPath('/garib/${r['username']}');
+      if (kIsWeb && r is Map && r['username'] != null && mounted) setBrowserPath('/sahla/${r['username']}');
     } catch (e) {
       if (mounted) setState(() => _err = e);
     }
@@ -93,7 +93,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
   @override
   void dispose() {
     _reqT?.cancel();
-    if (kIsWeb) setBrowserPath('/garib/');
+    if (kIsWeb) setBrowserPath('/sahla/');
     super.dispose();
   }
 
@@ -231,7 +231,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
           if (p != null && p.isNotEmpty && p['username'] != null)
             IconButton(
               icon: const Icon(Icons.share_rounded),
-              onPressed: () => Share.share('${p['name']} على زول قريب\n${Config.profileLink(p['username'])}'),
+              onPressed: () => Share.share('${p['name']} على ساهلة\n${Config.profileLink(p['username'])}'),
             ),
           if (p != null && p.isNotEmpty) IconButton(icon: const Icon(Icons.flag_outlined), onPressed: _report),
         ],

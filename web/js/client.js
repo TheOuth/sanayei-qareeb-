@@ -225,7 +225,7 @@
     if (S.loggedIn && !S.meName) S.refreshMe();
     if (!skipInit) M.refresh().then(function () { if (!dead && tab === 0 && !query) renderBody(); });
     load(false);
-    if (SQ.hooks.missingUser) { var mu = SQ.hooks.missingUser; SQ.hooks.missingUser = null; U.toast('لا يوجد مقدم خدمة باسم @' + mu + ' في زول قريب'); }
+    if (SQ.hooks.missingUser) { var mu = SQ.hooks.missingUser; SQ.hooks.missingUser = null; U.toast('لا يوجد مقدم خدمة باسم @' + mu + ' في ساهلة'); }
     return function () { dead = true; clearInterval(bnTimer); clearInterval(poll); var i = S.listeners.indexOf(onTick); if (i >= 0) S.listeners.splice(i, 1); };
   };
 
@@ -339,7 +339,7 @@
     }
     function barActions() {
       var n = document.createElement('span'); n.style.cssText = 'display:flex';
-      if (p.username != null) { var s = document.createElement('button'); s.type = 'button'; s.className = 'bt'; s.setAttribute('aria-label', 'مشاركة'); s.innerHTML = icon('share', 22); s.onclick = function () { var t = p.name + ' على زول قريب\n' + SQ.profileLink(p.username); U.share({ text: t }); }; n.appendChild(s); }
+      if (p.username != null) { var s = document.createElement('button'); s.type = 'button'; s.className = 'bt'; s.setAttribute('aria-label', 'مشاركة'); s.innerHTML = icon('share', 22); s.onclick = function () { var t = p.name + ' على ساهلة\n' + SQ.profileLink(p.username); U.share({ text: t }); }; n.appendChild(s); }
       var f = document.createElement('button'); f.type = 'button'; f.className = 'bt'; f.setAttribute('aria-label', 'إبلاغ'); f.innerHTML = icon('flag', 22); f.onclick = report; n.appendChild(f);
       return n;
     }
@@ -617,7 +617,7 @@
     function cancel(r) { SQ.rpc('cancel_request', { p_request: r.id, p_anon: S.anon }).then(load, function (e) { U.toast(SQ.errMsg(e)); }); }
     function wa(r) {
       var d = String(r.whatsapp != null ? r.whatsapp : r.phone).replace(/\D/g, '');
-      SQ.openUrl('https://wa.me/' + d + '?text=' + encodeURIComponent('السلام عليكم، قبلت طلبي في تطبيق زول قريب لخدمة ' + M.serviceName(String(r.service || ''))));
+      SQ.openUrl('https://wa.me/' + d + '?text=' + encodeURIComponent('السلام عليكم، قبلت طلبي في تطبيق ساهلة لخدمة ' + M.serviceName(String(r.service || ''))));
     }
     function rate(r) {
       var outcome = 'done', stars = 0, comment = '', cname = '';

@@ -234,7 +234,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              Expanded(child: FilledButton.icon(onPressed: () => Share.share('${me['name']} على زول قريب\n$link'), icon: const Icon(Icons.share_rounded, size: 18), label: const Text('مشاركة'))),
+              Expanded(child: FilledButton.icon(onPressed: () => Share.share('${me['name']} على ساهلة\n$link'), icon: const Icon(Icons.share_rounded, size: 18), label: const Text('مشاركة'))),
             ]),
           ]),
         ),

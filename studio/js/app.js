@@ -1,9 +1,9 @@
-/* ستوديو زول قريب: المحرر (طبقات + مقابض + شريط أدوات سياقي + لوحات نصف شاشة) */
+/* ستوديو ساهلة: المحرر (طبقات + مقابض + شريط أدوات سياقي + لوحات نصف شاشة) */
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }, S = window.SQS, LS = 'sqs2';
   var cv = $('#cv'), stage = $('#stage'), ov = $('#ov'), fr = $('#fr');
-  var D = null, st = { sel: null, trade: 0, sz: 'p', pal: null, dirty: false, tab: 'tpl', tool: null, open: true, cat: 'all', id: { site: 'saqapp.net/garib', logo: true, foot: true } };
+  var D = null, st = { sel: null, trade: 0, sz: 'p', pal: null, dirty: false, tab: 'tpl', tool: null, open: true, cat: 'all', id: { site: 'saqapp.net/sahla', logo: true, foot: true } };
 
   /* ---------- أيقونات الواجهة ---------- */
   var UI = {
@@ -431,7 +431,7 @@
   PANELS.font = function (body, L) {
     lbl(body, 'الوزن'); seg(body, [[500, 'عادي'], [700, 'عريض'], [900, 'ثقيل']], L.wt >= 850 ? 900 : L.wt >= 650 ? 700 : 500, function (v) { L.wt = +v; change({ keepStrip: true }); });
     var list = el('<div class="flist"></div>'); body.appendChild(list);
-    S.FONTS.forEach(function (f) { var b = el('<button type="button" data-f="' + f.id + '" class="' + (L.font === f.id ? 'on' : '') + '"><span style="font-family:\'' + f.f + '\'">زول قريب · خدمتك أسهل</span><small>' + f.n + '</small></button>'); list.appendChild(b); S.loadFont(f.id); });
+    S.FONTS.forEach(function (f) { var b = el('<button type="button" data-f="' + f.id + '" class="' + (L.font === f.id ? 'on' : '') + '"><span style="font-family:\'' + f.f + '\'">ساهلة · خدمتك أسهل</span><small>' + f.n + '</small></button>'); list.appendChild(b); S.loadFont(f.id); });
     list.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; $$('button', list).forEach(function (x) { x.classList.toggle('on', x === b); }); L.font = b.dataset.f; S.loadFont(L.font).then(function () { change({ keepStrip: true }); }); };
   };
   PANELS.color = function (body, L) {
@@ -499,10 +499,10 @@
   function bridge() { return window.StudioApp || null; }
   window.__studioDone = function (r) { toast(r === 'ok' ? (window.__studioOk || 'تم') : 'تعذّر: ' + r); };
   function enc(c, bn) { if (!bn) return { url: c.toDataURL('image/png'), ext: 'png', type: 'image/png' }; var q = .92, u = c.toDataURL('image/jpeg', q); while (u.length > 540000 && q > .4) { q -= .07; u = c.toDataURL('image/jpeg', q); } return { url: u, ext: 'jpg', type: 'image/jpeg' }; }
-  function fname(ext, z) { var n = S.SZ[z || st.sz]; return 'zol-qareeb-' + trade().n.replace(/\s+/g, '-') + '-' + n.w + 'x' + n.h + '.' + ext; }
+  function fname(ext, z) { var n = S.SZ[z || st.sz]; return 'sahla-' + trade().n.replace(/\s+/g, '-') + '-' + n.w + 'x' + n.h + '.' + ext; }
   function renderFull(doc) { var c = document.createElement('canvas'); S.renderDoc(c, doc); return c; }
   function dlUrl(e, name) { var bin = atob(e.url.split(',')[1]), arr = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([arr], { type: e.type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
-  function caption() { var h = '', s = ''; D.layers.forEach(function (L) { if (L.t === 'text' && L.bind === 'head') h = L.txt; if (L.t === 'text' && L.bind === 'sub') s = L.txt; }); return (h.replace(/[*]/g, '').replace(/\n/g, ' ') + '\n' + s.replace(/\n/g, ' ') + '\n\n🔗 ' + st.id.site + '\n#زول_قريب #السودان').trim(); }
+  function caption() { var h = '', s = ''; D.layers.forEach(function (L) { if (L.t === 'text' && L.bind === 'head') h = L.txt; if (L.t === 'text' && L.bind === 'sub') s = L.txt; }); return (h.replace(/[*]/g, '').replace(/\n/g, ' ') + '\n' + s.replace(/\n/g, ' ') + '\n\n🔗 ' + st.id.site + '\n#ساهلة #السودان').trim(); }
   $('#exp').onclick = function () { hpush(); $('#cap').value = caption(); $('#bpBtn').hidden = st.sz !== 'b'; $('#sh').hidden = !bridge(); $('#xsheet').hidden = false; };
   $('#xX').onclick = function () { $('#xsheet').hidden = true; };
   $('#dl').onclick = function () {
@@ -552,7 +552,7 @@
     var saved = null; try { saved = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { }
     var fonts = Promise.all(['baloo', 'tajawal', 'lalezar'].map(S.loadFont)), logo = S.loadImage('assets/logo.png', 'logo').catch(function () { });
     Promise.all([fonts, logo]).then(function () {
-      if (saved && saved.D && saved.D.v === 2) { Object.assign(st, saved.st || {}); return setDoc(saved.D); }
+      if (saved && saved.D && saved.D.v === 2) { Object.assign(st, saved.st || {}); if (st.id && /garib/.test(st.id.site || '')) st.id.site = st.id.site.replace('garib', 'sahla'); (saved.D.layers || []).forEach(function (L) { if (L.t === 'text') { if (/garib/.test(L.txt || '')) L.txt = L.txt.replace('garib', 'sahla'); L.txt = (L.txt || '').replace(/زول قريب/g, 'ساهلة'); } }); return setDoc(saved.D); }
       return newFromTpl('hero');
     }).then(function () { window.SQS.debug = { st: st, D: function () { return D; } }; });
   }

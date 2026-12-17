@@ -13,7 +13,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
-    /* يفتح الرابط في مهمة (Task) مستقلة كي يظهر تيك توك وغيره كتطبيقات منفصلة لا داخل زول قريب */
+    /* يفتح الرابط في مهمة (Task) مستقلة كي يظهر تيك توك وغيره كتطبيقات منفصلة لا داخل ساهلة */
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sq/ext").setMethodCallHandler { call, result ->

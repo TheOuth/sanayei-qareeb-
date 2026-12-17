@@ -31,7 +31,7 @@ jobs:
           import re,glob
           p='android/app/src/main/AndroidManifest.xml'
           s=open(p,encoding='utf8').read()
-          s=re.sub(r'android:label="[^"]*"','android:label="زول قريب"',s,count=1)
+          s=re.sub(r'android:label="[^"]*"','android:label="ساهلة"',s,count=1)
           perms='''<uses-permission android:name="android.permission.INTERNET"/>
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
               <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
@@ -122,36 +122,36 @@ jobs:
           p='web/index.html'
           s=open(p,encoding='utf8').read()
           s=re.sub(r'<html[^>]*>','<html lang="ar" dir="rtl">',s,count=1)
-          s=re.sub(r'<title>.*?</title>','<title>زول قريب</title>',s,flags=re.S)
-          s=re.sub(r'<meta name="description"[^>]*>','<meta name="description" content="زول قريب - خدمتك أسهل وأقرب">',s)
+          s=re.sub(r'<title>.*?</title>','<title>ساهلة</title>',s,flags=re.S)
+          s=re.sub(r'<meta name="description"[^>]*>','<meta name="description" content="ساهلة - خدمتك أسهل وأقرب">',s)
           s=s.replace('<head>','<head>\n  <meta name="theme-color" content="#2B8CF0">',1)
-          s=re.sub(r'<meta name="apple-mobile-web-app-title"[^>]*>','<meta name="apple-mobile-web-app-title" content="زول قريب">',s)
+          s=re.sub(r'<meta name="apple-mobile-web-app-title"[^>]*>','<meta name="apple-mobile-web-app-title" content="ساهلة">',s)
           boot = open('../web_boot.html',encoding='utf8').read()
           s=s.replace('</head>', boot.split('<!--BODY-->')[0]+'</head>',1)
           s=re.sub(r'<body[^>]*>', lambda m: m.group(0)+boot.split('<!--BODY-->')[1], s, count=1)
           open(p,'w',encoding='utf8').write(s)
           m=json.load(open('web/manifest.json',encoding='utf8'))
-          m.update({'name':'زول قريب','short_name':'زول قريب','lang':'ar','dir':'rtl','theme_color':'#2B8CF0','background_color':'#F3F8FF','description':'خدمتك أسهل وأقرب'})
+          m.update({'name':'ساهلة','short_name':'ساهلة','lang':'ar','dir':'rtl','theme_color':'#2B8CF0','background_color':'#F3F8FF','description':'خدمتك أسهل وأقرب'})
           m['icons']=[{'src':'icons/Icon-192.png','sizes':'192x192','type':'image/png'},{'src':'icons/Icon-512.png','sizes':'512x512','type':'image/png'},{'src':'icons/Icon-maskable-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]
           json.dump(m,open('web/manifest.json','w',encoding='utf8'),ensure_ascii=False,indent=2)
           PY3
-          flutter build web --release --base-href /garib/classic/ --pwa-strategy=none --no-web-resources-cdn
+          flutter build web --release --base-href /sahla/classic/ --pwa-strategy=none --no-web-resources-cdn
       - name: Assemble website zip
         run: |
-          rm -rf site && mkdir -p site/garib/classic && cp -r app/build/web/. site/garib/classic/
+          rm -rf site && mkdir -p site/sahla/classic && cp -r app/build/web/. site/sahla/classic/
           V=${{ github.run_number }}
-          # النسخة القديمة (Flutter) تبقى احتياطًا في /garib/classic/
-          sed -i "s#main.dart.js#main.dart.js?v=$V#g" site/garib/classic/flutter_bootstrap.js
-          sed -i "s#flutter_bootstrap.js#flutter_bootstrap.js?v=$V#g" site/garib/classic/index.html
-          # الموقع الخفيف الجديد في /garib/
-          cp -r web/index.html web/sq.css web/js web/img web/data site/garib/
-          sed -i -E "s#(sq\.css|js/(core|ui|app)\.js)\?v=[0-9]+#\1?v=$V#g" site/garib/index.html
-          sed -i "s#(SQ.ver || '1')#'$V'#" site/garib/js/app.js
-          echo "build $V" > site/garib/BUILD.txt
+          # النسخة القديمة (Flutter) تبقى احتياطًا في /sahla/classic/
+          sed -i "s#main.dart.js#main.dart.js?v=$V#g" site/sahla/classic/flutter_bootstrap.js
+          sed -i "s#flutter_bootstrap.js#flutter_bootstrap.js?v=$V#g" site/sahla/classic/index.html
+          # الموقع الخفيف الجديد في /sahla/
+          cp -r web/index.html web/sq.css web/js web/img web/data site/sahla/
+          sed -i -E "s#(sq\.css|js/(core|ui|app)\.js)\?v=[0-9]+#\1?v=$V#g" site/sahla/index.html
+          sed -i "s#(SQ.ver || '1')#'$V'#" site/sahla/js/app.js
+          echo "build $V" > site/sahla/BUILD.txt
           # صفحات حقيقية لكل مسار معروف (لا نعتمد على إعادة الكتابة في الخادم): نسخة من index.html في كل مجلد
           python3 - <<'PYEOF'
           import json, os, shutil
-          root = 'site/garib'
+          root = 'site/sahla'
           routes = ['p','service','requests','location','login','register','forgot','about','update','report','dash','me','edit','commission','notifications','name-change','verify','delete-account','banned',
                     'legal/terms','legal/privacy','contact-change/whatsapp','contact-change/email','contact-change/birth','messages/badges','messages/changes','messages/services','messages/admin']
           try:
@@ -165,7 +165,7 @@ jobs:
               shutil.copyfile(os.path.join(root, 'index.html'), os.path.join(d, 'index.html')); n += 1
           # --- محركات البحث: كل صفحة تحمل عنوانها ووصفها وcanonical، والصفحات الخاصة تحمل noindex (تمنع «نسخة طبق الأصل» في Search Console)
           import html as _h, re as _re
-          SITE = 'https://saqapp.net/garib/'
+          SITE = 'https://saqapp.net/sahla/'
           shell = open(os.path.join(root, 'index.html'), encoding='utf-8').read()
           def seo(src, canon, title=None, desc=None, noindex=False):
               out = src
@@ -176,10 +176,10 @@ jobs:
               return out.replace('</head>', add + '</head>', 1)
           PUBLIC = {
               '': (SITE, None, None),
-              'about': (SITE + 'about/', 'عن زول قريب | خدمتك أسهل وأقرب', 'تعرّف على زول قريب: تطبيق يربطك بأقرب مقدم خدمة موثوق في منطقتك.'),
-              'update': (SITE + 'update/', 'تحميل تطبيق زول قريب', 'حمّل تطبيق زول قريب من Google Play أو App Store أو مباشرة من الموقع.'),
-              'legal/terms': (SITE + 'legal/terms/', 'شروط الاستخدام | زول قريب', 'شروط وقوانين استخدام تطبيق وموقع زول قريب.'),
-              'legal/privacy': (SITE + 'legal/privacy/', 'سياسة الخصوصية | زول قريب', 'سياسة الخصوصية في تطبيق وموقع زول قريب.'),
+              'about': (SITE + 'about/', 'عن ساهلة | خدمتك أسهل وأقرب', 'تعرّف على ساهلة: تطبيق يربطك بأقرب مقدم خدمة موثوق في منطقتك.'),
+              'update': (SITE + 'update/', 'تحميل تطبيق ساهلة', 'حمّل تطبيق ساهلة من Google Play أو App Store أو مباشرة من الموقع.'),
+              'legal/terms': (SITE + 'legal/terms/', 'شروط الاستخدام | ساهلة', 'شروط وقوانين استخدام تطبيق وموقع ساهلة.'),
+              'legal/privacy': (SITE + 'legal/privacy/', 'سياسة الخصوصية | ساهلة', 'سياسة الخصوصية في تطبيق وموقع ساهلة.'),
               'service': (SITE + 'service/', None, None),
           }
           svc_name = {}
@@ -192,7 +192,7 @@ jobs:
                   c, t, de = PUBLIC[r]; page = seo(shell, c, t, de)
               elif r.startswith('service/'):
                   sid = r.split('/', 1)[1]; nm = svc_name.get(sid, '')
-                  page = seo(shell, SITE + 'service/?id=' + sid, (nm + ' قريب منك | زول قريب') if nm else None, ('اطلب ' + nm + ' من أقرب مقدم خدمة إليك عبر زول قريب.') if nm else None)
+                  page = seo(shell, SITE + 'service/?id=' + sid, (nm + ' قريب منك | ساهلة') if nm else None, ('اطلب ' + nm + ' من أقرب مقدم خدمة إليك عبر ساهلة.') if nm else None)
               else:
                   page = seo(shell, SITE + r + '/', noindex=True)
               open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(page)
@@ -200,10 +200,12 @@ jobs:
           open(os.path.join(root, '404.html'), 'w', encoding='utf-8').write(seo(shell, SITE, noindex=True))
           print('route pages', n)
           PYEOF
-          grep -c "v=$V" site/garib/index.html; grep -c "'$V'" site/garib/js/app.js
+          grep -c "v=$V" site/sahla/index.html; grep -c "'$V'" site/sahla/js/app.js
           cp -r portal/. site/
-          cp garib.htaccess site/garib/.htaccess
-          # الرابط القديم /sanayei/: تحويل دائم إلى /garib/ مع إبقاء ملف إنهاء الـ service worker القديم
+          cp sahla.htaccess site/sahla/.htaccess
+          # الرابط القديم /garib/: تحويل دائم إلى /sahla/ مع حفظ بقية المسار (أسماء المستخدمين)
+          mkdir -p site/garib && printf 'RewriteEngine On\nRewriteRule ^(.*)$ /sahla/$1 [R=301,L]\n' > site/garib/.htaccess
+          # الرابط القديم /sanayei/: تحويل دائم إلى /sahla/ مع إبقاء ملف إنهاء الـ service worker القديم
           mkdir -p site/sanayei && cp sanayei-redirect.htaccess site/sanayei/.htaccess && cp web/flutter_service_worker.js site/sanayei/
           cp admin.html admin.js admin.css styles.css theme.css common.js data.js db.js icons.js sw.js icon.svg .htaccess site/
           (cd site && zip -qr ../saqapp-site.zip .)
@@ -231,7 +233,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          cp app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk sanayei-qareeb-native.apk
-          cp app/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk sanayei-qareeb-native-32bit.apk
-          gh release create "native-${{ github.run_number }}" sanayei-qareeb-native.apk sanayei-qareeb-native-32bit.apk saqapp-site.zip --title "التطبيق الأصلي #${{ github.run_number }}" --notes "تطبيق أندرويد أصلي (Flutter) للتجربة."
+          cp app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk Sahla.apk
+          cp app/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk Sahla-32bit.apk
+          gh release create "native-${{ github.run_number }}" Sahla.apk Sahla-32bit.apk saqapp-site.zip --title "التطبيق الأصلي #${{ github.run_number }}" --notes "تطبيق أندرويد أصلي (Flutter) للتجربة."
 # اختبار توقيع الفرع 1795931876

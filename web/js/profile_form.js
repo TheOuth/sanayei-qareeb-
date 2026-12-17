@@ -257,7 +257,7 @@
       }
       function rename() {
         U.dialog({ title: 'تغيير اسم المستخدم',
-          body: '<p class="dlg-p" style="font-size:12px;line-height:1.6">يمكن تغييره مرة واحدة فقط. حروف إنجليزية وأرقام و _ فقط (3 إلى 20)، يبدأ بحرف، وتتحول تلقائيًا إلى حروف صغيرة.</p><div class="pf-pre"><span>saqapp.net/garib/</span><input type="text" id="pfUn" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="username" value="' + esc(user) + '"></div>',
+          body: '<p class="dlg-p" style="font-size:12px;line-height:1.6">يمكن تغييره مرة واحدة فقط. حروف إنجليزية وأرقام و _ فقط (3 إلى 20)، يبدأ بحرف، وتتحول تلقائيًا إلى حروف صغيرة.</p><div class="pf-pre"><span>saqapp.net/sahla/</span><input type="text" id="pfUn" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="username" value="' + esc(user) + '"></div>',
           onOpen: function (ov) { var i = $('#pfUn', ov); i.addEventListener('input', function () { var t = i.value.toLowerCase().replace(/[^a-z0-9_]/g, '').substring(0, 20); if (t !== i.value) i.value = t; }); },
           actions: [{ label: 'إلغاء' }, { label: 'حفظ', primary: true, cb: function (h) {
             var nv = $('#pfUn', h.el).value.trim();
@@ -391,7 +391,7 @@
       on(el, 'click', '#pfChk', checkCode);
       on(el, 'click', '#pfRen', rename);
       on(el, 'click', '#pfCopy', function () { U.copy(link()).then(function () { U.toast('تم نسخ الرابط'); }); });
-      on(el, 'click', '#pfShare', function () { U.share({ text: val(me.name) + ' على زول قريب\n' + link() }); });
+      on(el, 'click', '#pfShare', function () { U.share({ text: val(me.name) + ' على ساهلة\n' + link() }); });
       on(el, 'click', '#pfSave', submit);
       el.addEventListener('change', function (e) {
         var id = e.target.id;
