@@ -490,7 +490,7 @@ class _EditScreenState extends State<_EditScreen> {
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           const Text('يمكن تغييره مرة واحدة فقط. حروف إنجليزية وأرقام و _ فقط (3 إلى 20)، يبدأ بحرف، وتتحول تلقائيًا إلى حروف صغيرة.', style: TextStyle(fontSize: 12)),
           const SizedBox(height: 8),
-          TextField(controller: c, textDirection: TextDirection.ltr, autocorrect: false, enableSuggestions: false, keyboardType: TextInputType.visiblePassword, inputFormatters: [UsernameFormatter()], decoration: const InputDecoration(prefixText: 'saqapp.net/garib/', hintText: 'username')),
+          TextField(controller: c, textDirection: TextDirection.ltr, autocorrect: false, enableSuggestions: false, keyboardType: TextInputType.visiblePassword, inputFormatters: [UsernameFormatter()], decoration: const InputDecoration(prefixText: 'saqapp.net/sahla/', hintText: 'username')),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
@@ -544,7 +544,7 @@ class _EditScreenState extends State<_EditScreen> {
           const SizedBox(width: 8),
           Expanded(
             child: FilledButton.icon(
-              onPressed: () => Share.share('${widget.me['name']} على زول قريب\n$_link'),
+              onPressed: () => Share.share('${widget.me['name']} على ساهلة\n$_link'),
               icon: const Icon(Icons.share_rounded, size: 18),
               label: const Text('مشاركة'),
             ),

@@ -272,7 +272,7 @@
     });
     on(el, 'click', '#pvTrust', function () { if (me) { var id = me.id == null ? S.pid : me.id; U._p[id] = me; SQ.badgeFrom = { id: String(id), own: true }; SQ.go('/badge/' + encodeURIComponent(id)); } });
     on(el, 'click', '#pvCopy', function () { copyText(link(), 'تم نسخ الرابط'); });
-    on(el, 'click', '#pvShare', function () { U.share({ text: String(me.name) + ' على زول قريب\n' + link() }); });
+    on(el, 'click', '#pvShare', function () { U.share({ text: String(me.name) + ' على ساهلة\n' + link() }); });
     loadMe();
   };
 
@@ -325,7 +325,7 @@
     on(el, 'click', '[data-cp]', function (e, b) { copyText(b.getAttribute('data-cp'), 'تم نسخ ' + b.getAttribute('data-w')); });
     on(el, 'click', '#pvWa', function () {
       var due = Array.isArray(d.due) ? d.due : [], total = +d.total || 0, wa = waNumber(d.whatsapp); if (!wa) return;
-      var msg = 'السلام عليكم، أنا ' + (S.meName || 'مقدم خدمة') + '. أرسلت عمولة ' + n(total) + ' جنيه عن ' + due.length + ' ' + (due.length === 1 ? 'خدمة مكتملة' : 'خدمات مكتملة') + ' في تطبيق زول قريب، وهذا إشعار التحويل.';
+      var msg = 'السلام عليكم، أنا ' + (S.meName || 'مقدم خدمة') + '. أرسلت عمولة ' + n(total) + ' جنيه عن ' + due.length + ' ' + (due.length === 1 ? 'خدمة مكتملة' : 'خدمات مكتملة') + ' في تطبيق ساهلة، وهذا إشعار التحويل.';
       SQ.openUrl('https://wa.me/' + wa + '?text=' + encodeURIComponent(msg));
     });
     loadC();

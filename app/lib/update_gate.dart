@@ -54,7 +54,7 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
   int _n(String k) => int.tryParse((Meta.cfg[k] ?? '0').toString()) ?? 0;
   String get _url {
     final u = (Meta.cfg['update_url'] ?? '').toString();
-    return u.isNotEmpty ? u : 'https://github.com/TheOuth/sanayei-qareeb-/releases/latest/download/sanayei-qareeb-native.apk';
+    return u.isNotEmpty ? u : 'https://github.com/TheOuth/sanayei-qareeb-/releases/latest/download/Sahla.apk';
   }
 
   bool get _playOn => Meta.cfg['show_play'] == true && (Meta.cfg['play_url'] ?? '').toString().startsWith('https://play.google.com/');

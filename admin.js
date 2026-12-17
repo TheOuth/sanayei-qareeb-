@@ -104,7 +104,7 @@
       var n = t[0] === 'providers' && ov && ov.pending ? ov.pending : t[0] === 'reports' && ov && ov.reports_open ? ov.reports_open : t[0] === 'issues' && ov && ov.issues_open ? ov.issues_open : t[0] === 'badges' ? (cn.badges || 0) : t[0] === 'custom' ? (cn.custom || 0) : t[0] === 'payments' ? (cn.unpaid != null ? cn.unpaid : (cn.commissions || 0)) : 0;
       return (svc === 'sanayei' && GROUPS[t[0]] ? '<span class="grp">' + GROUPS[t[0]] + '</span>' : '') + '<button class="' + (tab === t[0] ? 'on' : '') + '" data-tab="' + t[0] + '">' + t[1] + (n ? '<span class="cnt">' + n + '</span>' : '') + '</button>';
     }).join('');
-    $app.innerHTML = '<header class="top"><a class="back" href="' + esc(svc === 'sabil' ? location.origin + '/' : appUrl() + 'garib/') + '" title="' + (svc === 'sabil' ? 'فتح بوابة سبيل' : 'فتح التطبيق') + '" aria-label="فتح">' + SQ.I('home', 22) + '</a><h1>إدارة ' + esc(curSvc().name) + '</h1><button class="back" id="out" title="خروج" aria-label="خروج">' + SQ.I('out', 22) + '</button></header>' +
+    $app.innerHTML = '<header class="top"><a class="back" href="' + esc(svc === 'sabil' ? location.origin + '/' : appUrl() + 'sahla/') + '" title="' + (svc === 'sabil' ? 'فتح بوابة سبيل' : 'فتح التطبيق') + '" aria-label="فتح">' + SQ.I('home', 22) + '</a><h1>إدارة ' + esc(curSvc().name) + '</h1><button class="back" id="out" title="خروج" aria-label="خروج">' + SQ.I('out', 22) + '</button></header>' +
       '<nav class="anav">' + nav + '</nav><main class="main">' + inner + '</main>';
     on('out', 'click', logout);
     U.each('.anav button[data-tab]', function (b) { b.addEventListener('click', function () { if (b.getAttribute('data-tab') === tab && b.classList.contains('on')) return; tab = b.getAttribute('data-tab'); mp = null; pending(b); render(); }); });
@@ -969,7 +969,7 @@
     ['telegram', 'تيليجرام', 'linear-gradient(135deg,#2AABEE,#1C93D6)', 'https://t.me/...'],
     ['whatsapp', 'واتساب', 'linear-gradient(135deg,#25D366,#128C7E)', 'https://wa.me/... أو https://chat.whatsapp.com/...'],
     ['play', 'Google Play', 'linear-gradient(135deg,#00C26E,#0A7AFF)', 'https://play.google.com/store/apps/details?id=...'],
-    ['apk', 'تحميل التطبيق (صفحة التحديث)', 'linear-gradient(135deg,#FF9F1C,#E4572E)', 'https://saqapp.net/garib/update'],
+    ['apk', 'تحميل التطبيق (صفحة التحديث)', 'linear-gradient(135deg,#FF9F1C,#E4572E)', 'https://saqapp.net/sahla/update'],
     ['link', 'رابط آخر', 'linear-gradient(135deg,#5B6F8C,#2B3C57)', 'https://...']
   ];
   function promoMem(k, v) { try { if (v === undefined) return localStorage.getItem('sq_promo_' + k) || ''; localStorage.setItem('sq_promo_' + k, v); } catch (e) { return ''; } }
@@ -1225,7 +1225,7 @@
       '<label class="chk"><input type="checkbox" id="ad_on"' + (ads.on ? ' checked' : '') + '> إظهار الإعلانات في الموقع</label>' +
       '<button class="btn primary mt" id="ad_save" style="width:100%">حفظ الإعلانات</button></div>' +
       '<div class="card"><b>روابط تحميل التطبيق (المتاجر)</b><p class="note">تظهر في صفحة «تحميل التطبيق» بالموقع (من القائمة وأسفل الصفحة). كل خيار غير مفعّل يظهر للزوار «غير متاح حالياً». لا يُرفع أي ملف من هنا.</p><label class="field"><span>رابط التطبيق في Google Play</span><input id="sp_url" class="ltr" maxlength="300" placeholder="https://play.google.com/store/apps/details?id=..." value="' + esc(cfg.admin_play_url || '') + '"></label><label class="chk"><input type="checkbox" id="sp_on"' + (cfg.admin_show_play ? ' checked' : '') + '> إتاحة التحميل من Google Play</label><label class="field"><span>رابط التطبيق في App Store (آيفون)</span><input id="ip_url" class="ltr" maxlength="300" placeholder="https://apps.apple.com/app/..." value="' + esc(cfg.admin_ios_url || '') + '"></label><label class="chk"><input type="checkbox" id="ip_on"' + (cfg.admin_show_ios ? ' checked' : '') + '> إتاحة التحميل من App Store</label><button class="btn primary" id="sp_save" style="width:100%">حفظ</button></div>' +
-      '<div class="card"><b>تحديث التطبيق</b><p class="note">رقم النسخة يظهر في صفحة «عن التطبيق». «الحد الأدنى» أي نسخة أقل منه تُمنع من العمل حتى تتحدث (استخدمه للتحديثات الحرجة فقط). «الأحدث» يعرض تنبيهًا يمكن تجاوزه.</p><div class="row2"><label class="field"><span>الحد الأدنى الإجباري</span><input id="u_min" class="ltr" inputmode="numeric" value="' + esc(String(cfg.min_build || 0)) + '"></label><label class="field"><span>أحدث نسخة</span><input id="u_last" class="ltr" inputmode="numeric" value="' + esc(String(cfg.latest_build || 0)) + '"></label></div><label class="field"><span>رابط التحديث (https)</span><input id="u_url" class="ltr" value="' + esc(cfg.update_url || '') + '" placeholder="https://github.com/TheOuth/sanayei-qareeb-/releases/latest/download/sanayei-qareeb-native.apk"></label><label class="field"><span>رسالة للمستخدم (اختياري)</span><input id="u_msg" maxlength="300" value="' + esc(cfg.update_msg || '') + '"></label><button class="btn primary" id="u_save" style="width:100%">حفظ إعدادات التحديث</button></div>' +
+      '<div class="card"><b>تحديث التطبيق</b><p class="note">رقم النسخة يظهر في صفحة «عن التطبيق». «الحد الأدنى» أي نسخة أقل منه تُمنع من العمل حتى تتحدث (استخدمه للتحديثات الحرجة فقط). «الأحدث» يعرض تنبيهًا يمكن تجاوزه.</p><div class="row2"><label class="field"><span>الحد الأدنى الإجباري</span><input id="u_min" class="ltr" inputmode="numeric" value="' + esc(String(cfg.min_build || 0)) + '"></label><label class="field"><span>أحدث نسخة</span><input id="u_last" class="ltr" inputmode="numeric" value="' + esc(String(cfg.latest_build || 0)) + '"></label></div><label class="field"><span>رابط التحديث (https)</span><input id="u_url" class="ltr" value="' + esc(cfg.update_url || '') + '" placeholder="https://github.com/TheOuth/sanayei-qareeb-/releases/latest/download/Sahla.apk"></label><label class="field"><span>رسالة للمستخدم (اختياري)</span><input id="u_msg" maxlength="300" value="' + esc(cfg.update_msg || '') + '"></label><button class="btn primary" id="u_save" style="width:100%">حفظ إعدادات التحديث</button></div>' +
       '<div class="card"><b>ملف التطبيق على الموقع (APK)</b><p class="note">يظهر في صفحة «تحديث التطبيق» بالموقع وفي رسالة التحديث الإجبارية. ارفع ملف التطبيق من هنا مباشرة، أو ضع رابطًا جاهزًا. إن لم يكن الخيار جاهزًا (مثل متجر Google قبل النشر) أوقفه فيظهر «غير متاح حالياً».</p>' +
       '<div class="kv"><span>الملف الحالي</span><b class="ltr" style="word-break:break-all;font-size:12px">' + esc(cfg.admin_apk_url || 'لا يوجد') + '</b></div>' +
       '<label class="field"><span>رفع ملف جديد (.apk)</span><input type="file" id="apk_file" accept=".apk,application/vnd.android.package-archive"></label><div id="apk_pct" class="note" style="display:none"></div>' +
@@ -1368,7 +1368,7 @@
     on('bc_send', 'click', async function () {
       var t = document.getElementById('bc_t').value.trim(), b = document.getElementById('bc_b').value.trim(), links = [];
       if (!t) return toast('اكتب عنوانا للإشعار');
-      var lbl = document.getElementById('bc_lbl').value.trim(), url = document.getElementById('bc_url').value.trim(), site = 'https://saqapp.net/garib/';
+      var lbl = document.getElementById('bc_lbl').value.trim(), url = document.getElementById('bc_url').value.trim(), site = 'https://saqapp.net/sahla/';
       if (document.getElementById('bc_play').checked) { if (!/^https:\/\/play\.google\.com\//.test(cfg.admin_play_url || '')) return toast('ضع رابط Google Play أولًا في بطاقة «تنزيل التطبيق من المتجر»'); links.push({ p: 'play', u: cfg.admin_play_url, l: '' }); }
       if (document.getElementById('bc_apk').checked) links.push({ p: 'apk', u: site + 'update', l: '' });
       if (url) { if (!/^https:\/\//i.test(url)) return toast('الرابط يجب أن يبدأ بـ https://'); links.push({ p: 'link', u: url, l: lbl }); }
@@ -1383,7 +1383,7 @@
       var pc = document.getElementById('apk_pct'); pc.style.display = 'block'; pc.textContent = 'جاري الرفع... 0%';
       try {
         var hd = new Uint8Array(await f.slice(0, 4).arrayBuffer());
-        if (hd[0] !== 0x50 || hd[1] !== 0x4B) { pc.textContent = 'هذا الملف ليس حزمة تطبيق صالحة (APK). تأكد أنك تختار sanayei-qareeb-native.apk نفسه وليس ملفًا مضغوطًا أو منزّلًا بشكل ناقص.'; return; }
+        if (hd[0] !== 0x50 || hd[1] !== 0x4B) { pc.textContent = 'هذا الملف ليس حزمة تطبيق صالحة (APK). تأكد أنك تختار Sahla.apk نفسه وليس ملفًا مضغوطًا أو منزّلًا بشكل ناقص.'; return; }
         var u = await db.adminApkUpload(code, f, function (n) { pc.textContent = 'جاري الرفع... ' + n + '%'; }, function (m) { pc.textContent = m; });
         document.getElementById('apk_url').value = u; pc.textContent += ' ✓ اضغط «حفظ خيارات التحديث» لاعتماده';
       } catch (e) { pc.textContent = e && e.message === 'apk_mismatch' ? 'الملف المرفوع لا يطابق الأصلي (تلف أثناء الرفع). أعد المحاولة.' : 'تعذر الرفع: ' + (e && e.message || ''); }

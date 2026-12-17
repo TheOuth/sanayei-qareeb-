@@ -814,12 +814,12 @@
       if (!r.ok || !j.signedUrl) throw new Error(j.error || 'sign_failed');
       await new Promise(function (res, rej) {
         var x = new XMLHttpRequest(); x.open('PUT', j.signedUrl); x.setRequestHeader('x-upsert', 'true');
-        var fd = new FormData(); fd.append('cacheControl', '3600'); fd.append('', new Blob([file], { type: 'application/vnd.android.package-archive' }), 'qareeb.apk');
+        var fd = new FormData(); fd.append('cacheControl', '3600'); fd.append('', new Blob([file], { type: 'application/vnd.android.package-archive' }), 'sahla.apk');
         x.upload.onprogress = function (e) { if (e.lengthComputable && onPct) onPct(Math.round(e.loaded * 100 / e.total)); };
         x.onload = function () { x.status >= 200 && x.status < 300 ? res() : rej(new Error('upload_' + x.status)); }; x.onerror = function () { rej(new Error('network')); };
         x.send(fd);
       });
-      var url = j.publicUrl + '?download=zol-qareeb.apk&v=' + Date.now().toString(36);
+      var url = j.publicUrl + '?download=Sahla.apk&v=' + Date.now().toString(36);
       /* تحقق: نحمّل الملف المرفوع ونقارن بصمته (SHA-256) مع الملف الأصلي، فنعرف أن الرفع سليم */
       if (onMsg) onMsg('جاري التحقق من سلامة الملف...');
       try {

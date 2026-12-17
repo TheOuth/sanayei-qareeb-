@@ -33,9 +33,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     if (!mounted) return;
     String? deepId, missing;
     if (kIsWeb) {
-      // رابط الملف الشخصي: /garib/اسم  أو  /garib/?u=اسم (احتياطي إن لم تعمل إعادة الكتابة)
+      // رابط الملف الشخصي: /sahla/اسم  أو  /sahla/?u=اسم (احتياطي إن لم تعمل إعادة الكتابة)
       final seg = Uri.base.pathSegments.where((x) => x.isNotEmpty).toList();
-      if (seg.isNotEmpty && seg.first.toLowerCase() == 'garib') seg.removeAt(0);
+      if (seg.isNotEmpty && (seg.first.toLowerCase() == 'garib' || seg.first.toLowerCase() == 'sahla')) seg.removeAt(0);
       String? name = Uri.base.queryParameters['u'];
       if ((name == null || name.isEmpty) && seg.length == 1) name = seg[0];
       if (name != null && RegExp(r'^[A-Za-z][A-Za-z0-9_]{2,19}$').hasMatch(name) && !RegExp(r'^(index|admin)$', caseSensitive: false).hasMatch(name)) {
@@ -114,7 +114,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
               ),
             ),
             const SizedBox(height: 26),
-            rise(name, const Text('زول قريب', style: TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: .3))),
+            rise(name, const Text('ساهلة', style: TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: .3))),
             const SizedBox(height: 18),
             rise(tag1, Text('داير مقدم خدمة؟   انت مقدم خدمة؟', textAlign: TextAlign.center, style: TextStyle(color: Colors.white.withOpacity(.92), fontSize: 17, height: 1.6))),
             rise(tag2, const Text('انت في المكان المناسب', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFFFFD66B), fontSize: 19, fontWeight: FontWeight.w800, height: 1.8))),

@@ -37,7 +37,7 @@ jobs:
           import re
           p='android/app/src/main/AndroidManifest.xml'
           s=open(p,encoding='utf8').read()
-          s=re.sub(r'android:label="[^"]*"','android:label="ستوديو زول قريب"',s,count=1)
+          s=re.sub(r'android:label="[^"]*"','android:label="ستوديو ساهلة"',s,count=1)
           perms='''<uses-permission android:name="android.permission.INTERNET"/>
               <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29"/>
               <queries>
@@ -91,11 +91,11 @@ jobs:
         run: flutter build apk --release --split-per-abi --build-number=${{ github.run_number }}
       - uses: actions/upload-artifact@v4
         with:
-          name: qareeb-studio-apk
+          name: sahla-studio-apk
           path: studio_app/build/app/outputs/flutter-apk/*.apk
       - name: Publish release (main only)
         if: github.ref == 'refs/heads/main'
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          cp studio_app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk qareeb-studio.apk
-          gh release create "studio-${{ github.run_number }}" qareeb-studio.apk --title "ستوديو زول قريب #${{ github.run_number }}" --notes "تطبيق ستوديو زول قريب لصناعة الصور الترويجية."
+          cp studio_app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk Sahla-Studio.apk
+          gh release create "studio-${{ github.run_number }}" Sahla-Studio.apk --title "ستوديو ساهلة #${{ github.run_number }}" --notes "تطبيق ستوديو ساهلة لصناعة الصور الترويجية."
