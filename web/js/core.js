@@ -85,8 +85,10 @@
     if (!S.loggedIn) { S.unread = 0; S.tick(); return Promise.resolve(); }
     return SQ.rpc('provider_notif_count', { p_id: S.pid, p_token: S.token }).then(function (c) { S.unread = typeof c === 'number' ? c : 0; S.tick(); }).catch(function () { });
   };
+  S.notMine = function (r) { return Array.isArray(r) && S.loggedIn ? r.filter(function (x) { return String(x.provider_id) !== String(S.pid); }) : r; };
   S.refreshReqBadge = function () {
     return SQ.rpc('my_requests', { p_anon: S.anon }).then(function (r) {
+      r = S.notMine(r);
       var seen = S.json('req_seen') || {}, first = S.get('req_seen') === null, badge = 0, pend = 0, cutoff = Date.now() - 3 * 86400000;
       r.forEach(function (x) {
         var a = String(x.accept || '');

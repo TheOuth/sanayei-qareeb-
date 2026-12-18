@@ -38,7 +38,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
 
   Future<void> _loadMyReq() async {
     try {
-      final r = await Api.rpc('my_requests', {'p_anon': Store.anon}) as List;
+      final r = Store.notMine(await Api.rpc('my_requests', {'p_anon': Store.anon}) as List);
       Map? found;
       for (final x in r) {
         final m = x as Map;

@@ -318,7 +318,7 @@
     /* --- طلبي الحالي عند مقدم الخدمة --- */
     function loadMyReq() {
       SQ.rpc('my_requests', { p_anon: S.anon }).then(function (r) {
-        var found = null;
+        r = S.notMine(r); var found = null;
         (r || []).some(function (m) {
           if (String(m.provider_id) !== id) return false;
           var a = String(m.accept == null ? '' : m.accept), st = String(m.status == null ? 'new' : m.status);
@@ -637,7 +637,7 @@
       }).then(function (r) {
         if (dead) return;
         if (!Array.isArray(r)) throw new Error('bad');
-        items = r; render(); S.markReqsSeen(r);
+        items = S.notMine(r); render(); S.markReqsSeen(items);
         clearTimeout(timer);
         if (r.some(function (x) { return x.accept === 'pending'; })) timer = setTimeout(load, 20000);
       }).catch(function (e) { if (!dead) { err = e; render(); } });
