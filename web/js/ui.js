@@ -191,8 +191,8 @@
     var on = t === 'نشط الآن';
     return '<span class="seen' + (on ? ' on' : '') + '">' + (on ? '<i class="dot-g"></i>' : '') + esc(t) + '</span>';
   };
-  U.views = function (p, short) {
-    var n = +p.views || 0; if (n <= 0) return '';
+  U.views = function (p, short, force) {
+    var n = +p.views || 0; if (n <= 0 && !force) return '';
     return '<span class="vw">' + U.icon('eye', 12, 'currentColor') + n + (short ? '' : ' مشاهدة') + '</span>';
   };
   U.empty = function (text, icon) { return '<div class="empty">' + U.icon(icon || 'search', 56, '#DCE8F5') + '<p>' + esc(text) + '</p></div>'; };
@@ -344,6 +344,62 @@
   U.copy = function (text) {
     return (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { U.toast('تم النسخ'); }, function () {
       var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); U.toast('تم النسخ'); } catch (e) { /* ignore */ } t.remove();
+    });
+  };
+  /* تذكير موسمي للرئيسية */
+  U.season = function (now) {
+    var d = now || new Date(), m = d.getMonth() + 1, y = d.getFullYear(), t0 = Date.UTC(y, d.getMonth(), d.getDate());
+    var ram = [[2027, 2, 8], [2028, 1, 28], [2029, 1, 17], [2030, 1, 6]];
+    for (var i = 0; i < ram.length; i++) { var diff = Math.round((Date.UTC(ram[i][0], ram[i][1] - 1, ram[i][2]) - t0) / 864e5); if (diff >= 0 && diff <= 14) return { key: 'ram' + ram[i][0], emoji: '🌙', title: 'رمضان قريب', text: 'جهّز بيتك: نظافة عميقة، دهان، وفحص الأجهزة قبل الزحمة.', svc: 'cleaning' }; }
+    if (m >= 3 && m <= 4) return { key: 'hot' + y, emoji: '❄️', title: 'الصيف قادم', text: 'حان وقت صيانة وتنظيف المكيفات قبل أن تشتد الحرارة.', svc: 'ac' };
+    if (m >= 5 && m <= 6) return { key: 'rain' + y, emoji: '🌧️', title: 'قبل الخريف', text: 'افحص الأسطح والتسريبات وتصريف المياه قبل الأمطار.', svc: 'plumbing' };
+    if (m >= 7 && m <= 9) return { key: 'wet' + y, emoji: '⚡', title: 'موسم الأمطار', text: 'تأكد من سلامة التوصيلات الكهربائية والأسلاك المكشوفة.', svc: 'electric' };
+    return null;
+  };
+  U.seasonCard = function () {
+    var s = U.season(); if (!s || SQ.store.get('season_x') === s.key) return '';
+    var sv = SQ.meta.service(s.svc);
+    return '<div class="seas"' + (sv ? ' data-go="/service/' + esc(s.svc) + '" role="link"' : '') + '><span class="seas-e">' + s.emoji + '</span><div class="grow"><b>' + esc(s.title) + '</b><p>' + esc(s.text) + '</p>' + (sv ? '<small>اعرض ' + esc(sv.name) + ' ›</small>' : '') + '</div><button type="button" class="seas-x" data-seasx="' + esc(s.key) + '" aria-label="إخفاء">' + U.icon('x', 18, '#6B4A00') + '</button></div>';
+  };
+  /* بطاقة مقدم الخدمة كصورة قابلة للمشاركة */
+  U.shareCard = function (p) {
+    var link = SQ.profileLink(p.username), W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d'), M = SQ.meta, jobs = +p.jobs || 0, rt = p.rating == null ? '—' : Math.round(p.rating / 5 * 100) + '%';
+    var svc = (p.services || []).slice(0, 3).map(function (e) { return M.serviceName(String(e)); }).join(' · '), tier = M.tierOfProvider(p);
+    function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+    function img(src) { return new Promise(function (res) { if (!src) return res(null); var i = new Image(); i.crossOrigin = 'anonymous'; i.onload = function () { res(i); }; i.onerror = function () { res(null); }; i.src = src; }); }
+    function wrapName(t, max) { return t.length > max ? t.slice(0, max - 1) + '…' : t; }
+    var ph = String(p.photo || ''), photoUrl = ph && !/^https?:|^data:/.test(ph) ? '' : ph;
+    return Promise.all([img(photoUrl), img(tier ? 'img/badge-' + tier + '.png' : '')]).then(function (im) {
+      var gr = g.createLinearGradient(W, 0, 0, H); gr.addColorStop(0, '#2B8CF0'); gr.addColorStop(1, '#1B5FC4'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      g.direction = 'rtl'; g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = '900 64px Readex Pro, Tahoma, sans-serif'; g.fillText('ساهلة', W - 70, 120);
+      g.textAlign = 'left'; g.fillStyle = 'rgba(255,255,255,.8)'; g.font = '700 32px Readex Pro, Tahoma, sans-serif'; g.fillText('خدمتك أسهل وأقرب', 70, 112);
+      g.fillStyle = '#fff'; rr(60, 190, W - 120, 900, 50); g.fill();
+      var cx = W / 2, cy = 360, R = 120; g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip();
+      if (im[0]) g.drawImage(im[0], cx - R, cy - R, R * 2, R * 2); else { g.fillStyle = '#EAF3FE'; g.fillRect(cx - R, cy - R, R * 2, R * 2); g.fillStyle = '#2B8CF0'; g.textAlign = 'center'; g.font = '800 120px Readex Pro, Tahoma, sans-serif'; g.fillText(String(p.name || '').charAt(0), cx, cy + 42); }
+      g.restore(); g.textAlign = 'center'; g.fillStyle = '#0F2A4A'; g.font = '800 54px Readex Pro, Tahoma, sans-serif'; g.fillText(wrapName(String(p.name || ''), 22), cx - (im[1] ? 30 : 0), 560);
+      if (im[1]) { var nw = g.measureText(wrapName(String(p.name || ''), 22)).width; g.drawImage(im[1], cx - (im[1] ? 30 : 0) - nw / 2 - 64, 520, 52, 52); }
+      g.fillStyle = '#2B8CF0'; g.font = '700 38px Readex Pro, Tahoma, sans-serif'; g.fillText(wrapName(svc, 34), cx, 630);
+      var st = [[String(jobs), 'خدمة مكتملة'], [rt, 'التقييم'], [String(+p.views || 0), 'مشاهدة']];
+      st.forEach(function (s, i) { var x = 890 - i * 350; g.fillStyle = '#0F2A4A'; g.font = '800 64px Readex Pro, Tahoma, sans-serif'; g.fillText(s[0], x + 0, 790); g.fillStyle = '#5B6F86'; g.font = '600 30px Readex Pro, Tahoma, sans-serif'; g.fillText(s[1], x, 840); });
+      g.fillStyle = '#EAF3FE'; rr(120, 910, W - 240, 110, 30); g.fill(); g.fillStyle = '#1B5FC4'; g.direction = 'ltr'; g.font = '700 36px Readex Pro, Tahoma, sans-serif'; g.fillText(link.replace(/^https?:\/\//, ''), cx, 980);
+      g.direction = 'rtl'; g.fillStyle = '#fff'; g.font = '700 38px Readex Pro, Tahoma, sans-serif'; g.fillText('اطلب الخدمة من أقرب مقدم خدمة ليك', cx, 1210);
+      return c;
+    });
+  };
+  U.shareCardDialog = function (p) {
+    var text = String(p.name) + ' على ساهلة\n' + SQ.profileLink(p.username);
+    U.shareCard(p).then(function (c) {
+      c.style.cssText = 'width:100%;max-width:340px;border-radius:14px;display:block;margin:0 auto';
+      c.toBlob(function (blob) {
+        var file = blob ? new File([blob], 'sahla-card.png', { type: 'image/png' }) : null;
+        U.dialog({ title: 'بطاقة للمشاركة', body: '<div id="scHost"></div>', onOpen: function (ov) { ov.querySelector('#scHost').appendChild(c); }, actions: [
+          { label: 'مشاركة الصورة', primary: true, cb: function () {
+            if (file && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], text: text }).catch(function () { });
+            else if (blob) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sahla-card.png'; document.body.appendChild(a); a.click(); a.remove(); }
+          } },
+          { label: 'مشاركة الرابط فقط', cb: function () { U.share({ text: text }); } }] });
+      }, 'image/png');
     });
   };
   U.share = function (o) { if (navigator.share) { return navigator.share(o).catch(function () { }); } return U.copy(o.url || o.text || ''); };

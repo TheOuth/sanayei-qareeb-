@@ -105,11 +105,15 @@
     function finished(r) { var cl = String(r.client == null ? 'new' : r.client), pc = r.confirm == null ? null : String(r.confirm); return (cl === 'done' && pc === 'done') || cl === 'failed' || cl === 'not_agreed' || pc === 'not_done'; }
     function csText(s) { return { 'new': 'لم يؤكد', done: 'تمت الخدمة', failed: 'لم تنجح', not_agreed: 'لم نتفق' }[s] || s; }
     function section(ic, c, title, n) { return '<div class="pv-sec">' + icon(ic, 19, c) + '<span>' + title + '</span>' + (n > 0 ? '<b style="background:' + c + '">' + n + '</b>' : '') + '</div>'; }
+    function placeLine(r) {
+      var h = String(r.hood || '').trim(), l = String(r.landmark || '').trim(); if (!h && !l) return '';
+      return '<div class="sub" style="display:flex;gap:4px;align-items:flex-start;font-weight:700;color:var(--navy)">' + icon('pin', 14, '#2B8CF0') + '<span>' + esc([h ? 'الحي: ' + h : '', l ? 'قرب ' + l : ''].filter(Boolean).join(' · ')) + '</span></div>';
+    }
     function reqCard(r) {
       byId[String(r.id)] = r;
       var acc = String(r.accept == null ? 'accepted' : r.accept), id = esc(r.id), title = '<b>' + esc(M.serviceName(String(r.service == null ? '' : r.service))) + '</b>', body;
       if (acc === 'pending') {
-        body = '<div class="top">' + title + '<small>' + ago(+r.ts) + '</small></div><div class="sub">عميل يطلب هذه الخدمة. اقبل ليظهر له رقمك.</div>' + (r.commission != null ? '<div class="rcm">' + icon('wallet', 14, '#2B8CF0') + '<span>' + esc(U.commissionLine(r.commission)) + '</span></div>' : '') + '<div class="two"><button type="button" class="btn gr" data-acc="' + id + '">قبول</button><button type="button" class="btn btn-o" data-rej="' + id + '">اعتذار</button></div>';
+        body = '<div class="top">' + title + '<small>' + ago(+r.ts) + '</small></div><div class="sub">عميل يطلب هذه الخدمة. اقبل ليظهر له رقمك.</div>' + placeLine(r) + (r.commission != null ? '<div class="rcm">' + icon('wallet', 14, '#2B8CF0') + '<span>' + esc(U.commissionLine(r.commission)) + '</span></div>' : '') + '<div class="two"><button type="button" class="btn gr" data-acc="' + id + '">قبول</button><button type="button" class="btn btn-o" data-rej="' + id + '">اعتذار</button></div>';
       } else if (acc === 'accepted') {
         var cl = String(r.client == null ? 'new' : r.client), pc = r.confirm == null ? null : String(r.confirm);
         var complete = cl === 'done' && pc === 'done', closed = cl === 'failed' || cl === 'not_agreed' || pc === 'not_done', help, hc = '#5B6F86';
@@ -118,7 +122,7 @@
         else if (pc == null) { help = cl === 'done' ? 'الزبون أكّد إنجاز الخدمة. أكّدها أنت الآن لتُضاف إلى ملفك.' : 'أنجزت الخدمة؟ أكّدها الآن. لا تُحتسب لك إلا بتأكيد الطرفين.'; hc = '#2B8CF0'; }
         else { help = 'بانتظار تأكيد الزبون. الخدمة لا تُضاف إلى ملفك وشارتك حتى يؤكد.'; hc = '#B45309'; }
         var step = function (who, ok, no) { return '<span class="' + (ok ? 'ok' : '') + '">' + (ok ? fi('ok', 18, '#1FA463') : no ? fi('no', 18, '#D64545') : icon('circle', 18, '#5B6F86')) + esc(who) + '</span>'; };
-        body = '<div class="top">' + title + '<small>' + ago(+r.ts) + '</small></div><div class="pv-steps">' +
+        body = '<div class="top">' + title + '<small>' + ago(+r.ts) + '</small></div>' + placeLine(r) + '<div class="pv-steps">' +
           step('الزبون: ' + (cl === 'done' ? 'أكّد' : cl === 'new' ? 'لم يؤكد' : csText(cl)), cl === 'done', cl === 'failed' || cl === 'not_agreed') +
           step('أنت: ' + (pc === 'done' ? 'أكّدت' : pc === 'not_done' ? 'لم تتم' : 'لم تؤكد'), pc === 'done', pc === 'not_done') + '</div>' +
           '<div class="pv-help" style="color:' + hc + '">' + esc(help) + '</div>';
@@ -246,7 +250,7 @@
       var jobs = +me.jobs || 0, tier = M.tierOfProvider(me), rk0 = ['', 'gray', 'green', 'blue', 'gold'].indexOf(tier), next = rk0 >= 4 ? null : rk0 >= 3 ? 100 : rk0 >= 2 ? 25 : 5, gs = String(me.gray_status == null ? '' : me.gray_status);
       var pct = +me.pct || 0, missing = Array.isArray(me.missing) ? me.missing : [], user = String(me.username == null ? '' : me.username), lk = link();
       var h = '<div class="pv-c pv-p" style="padding:16px"><div class="row" style="gap:12px">' + U.avatar(me.photo, me.name || '', 74) + '<div class="grow"><div class="row" style="gap:6px"><b style="font-size:18px;font-weight:800;min-width:0;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + esc(me.name || '') + '</b>' + U.tierBadge(me, 18, true) + '</div>' + (tier ? '<div class="btip-box" data-for="' + esc(me.id) + '"></div>' : '') +
-        (user ? '<div class="ltr" style="color:#2B8CF0;font-weight:600;font-size:13px;direction:ltr;text-align:start">@' + esc(user) + '</div>' : '') + '<div style="margin-top:2px">' + U.seenLabel({ seen_s: 0 }) + '</div><div style="margin-top:6px">' + U.joinedChip(me) + '</div></div></div>' +
+        (user ? '<div class="ltr" style="color:#2B8CF0;font-weight:600;font-size:13px;direction:ltr;text-align:start">@' + esc(user) + '</div>' : '') + '<div style="margin-top:2px">' + U.seenLabel({ seen_s: 0 }) + '</div><div style="margin-top:4px"><span class="vw">' + icon('eye', 13, 'currentColor') + (+me.views || 0) + ' مشاهدة · آخر 30 يوم</span></div><div style="margin-top:6px">' + U.joinedChip(me) + '</div></div></div>' +
         '<button type="button" class="btn mt12" data-go="/edit" style="min-height:46px">' + icon('edit', 18, '#fff') + 'تعديل الملف</button>' +
         (status === 'approved' ? '<button type="button" class="btn btn-o mt8" data-go="/p/' + esc(S.pid) + '" style="min-height:44px">' + icon('eye', 18) + 'شاهد ملفك كما يراه الزبون</button>' : '') + '</div><div style="height:10px"></div>';
       if (status === 'pending') h += '<div class="pv-note" style="background:#E3F0FD">حسابك قيد المراجعة. سنتواصل معك على الواتساب للتحقق ثم يظهر ملفك للزبائن.</div>';
@@ -272,7 +276,7 @@
     });
     on(el, 'click', '#pvTrust', function () { if (me) { var id = me.id == null ? S.pid : me.id; U._p[id] = me; SQ.badgeFrom = { id: String(id), own: true }; SQ.go('/badge/' + encodeURIComponent(id)); } });
     on(el, 'click', '#pvCopy', function () { copyText(link(), 'تم نسخ الرابط'); });
-    on(el, 'click', '#pvShare', function () { U.share({ text: String(me.name) + ' على ساهلة\n' + link() }); });
+    on(el, 'click', '#pvShare', function () { U.shareCardDialog(me); });
     loadMe();
   };
 

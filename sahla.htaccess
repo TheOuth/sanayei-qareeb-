@@ -45,7 +45,6 @@ ErrorDocument 404 /sahla/index.html
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "geolocation=(self), camera=(), microphone=(), payment=()"
-  Header always set Strict-Transport-Security "max-age=31536000"
   Header always set Content-Security-Policy "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'"
 </IfModule>
 # لا فهرسة للمجلدات، ومنع الوصول للملفات المخفية وملفات SQL والنسخ الاحتياطية

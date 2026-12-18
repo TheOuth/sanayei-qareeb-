@@ -11,6 +11,7 @@ import '../widgets.dart';
 import '../push.dart';
 import 'requests.dart';
 import 'provider_details.dart';
+import 'share_card.dart';
 
 class ProviderScreen extends StatefulWidget {
   final String id;
@@ -161,7 +162,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
     setState(() => _sending = true);
     try {
       final l = Store.loc;
-      final r = await Api.rpc('create_request', {'p': {'provider_id': p['id'], 'anon_id': Store.anon, 'client_pid': Store.pid, 'account_id': Store.aid, 'account_token': Store.atoken, 'service': sid, 'city_id': l?['city_id'] ?? p['city_id']}});
+      final r = await Api.rpc('create_request', {'p': {'provider_id': p['id'], 'anon_id': Store.anon, 'client_pid': Store.pid, 'account_id': Store.aid, 'account_token': Store.atoken, 'service': sid, 'hood': Store.hood, 'landmark': Store.landmark, 'city_id': l?['city_id'] ?? p['city_id']}});
       final existing = r is Map && r['existing'] == true;
       Push.syncClient();
       Store.refreshReqBadge();
@@ -233,7 +234,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
           if (p != null && p.isNotEmpty && p['username'] != null)
             IconButton(
               icon: const Icon(Icons.share_rounded),
-              onPressed: () => Share.share('${p['name']} على ساهلة\n${Config.profileLink(p['username'])}'),
+              onPressed: () => showShareCard(context, p),
             ),
           if (p != null && p.isNotEmpty) IconButton(icon: const Icon(Icons.flag_outlined), onPressed: _report),
         ],

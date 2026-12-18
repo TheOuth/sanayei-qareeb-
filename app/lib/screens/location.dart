@@ -13,6 +13,33 @@ class LocationScreen extends StatefulWidget {
 class _LocationScreenState extends State<LocationScreen> {
   StateG? _st;
   bool _busy = false;
+  late final TextEditingController _hood = TextEditingController(text: Store.hood);
+  late final TextEditingController _lm = TextEditingController(text: Store.landmark);
+
+  void _saveNote() => Store.setPlaceNote(_hood.text, _lm.text);
+
+  @override
+  void dispose() {
+    _saveNote();
+    _hood.dispose();
+    _lm.dispose();
+    super.dispose();
+  }
+
+  Widget _noteCard() => Card(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('وصف أدق لمكانك (اختياري)', style: TextStyle(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 2),
+            const Text('يساعد مقدم الخدمة على الوصول إليك بسرعة. الحي يراه مع طلبك، وأقرب معلم يراه بعد قبوله فقط.', style: TextStyle(color: C.mute, fontSize: 12.5, height: 1.5)),
+            const SizedBox(height: 10),
+            TextField(controller: _hood, maxLength: 40, onChanged: (_) => _saveNote(), decoration: const InputDecoration(labelText: 'الحي أو المربع', hintText: 'مثال: الصحافة زلط', counterText: '')),
+            const SizedBox(height: 8),
+            TextField(controller: _lm, maxLength: 60, onChanged: (_) => _saveNote(), decoration: const InputDecoration(labelText: 'أقرب معلم', hintText: 'مثال: بالقرب من مسجد النور', counterText: '')),
+          ]),
+        ),
+      );
 
   Future<void> _gps() async {
     setState(() => _busy = true);
@@ -32,6 +59,8 @@ class _LocationScreenState extends State<LocationScreen> {
       floatingActionButton: const GuideFab('موقعي'), floatingActionButtonLocation: GuideFab.loc, appBar: AppBar(automaticallyImplyLeading: false, title: Text(_st == null ? 'موقعي' : _st!.name), leading: BackButton(onPressed: () { if (_st == null) { Navigator.pop(context); } else { setState(() => _st = null); } })),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         if (_st == null) ...[
+          _noteCard(),
+          const SizedBox(height: 6),
           FilledButton.icon(
             onPressed: _busy ? null : _gps,
             icon: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.my_location_rounded),
