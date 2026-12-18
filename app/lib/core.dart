@@ -197,10 +197,13 @@ class Store {
     return {};
   }
 
+  /// طلبات هذا الجهاز التي أرسلها صاحبه وهو غير مسجّل لا تظهر له كزبون بعد دخوله بحساب مقدم الخدمة نفسه (لا يطلب من نفسه)
+  static List notMine(List l) => loggedIn ? l.where((x) => x is Map && x['provider_id'].toString() != pid).toList() : l;
+
   /// يحدّث عدّاد ردود مقدمي الخدمة على طلبات هذا الجهاز (قبول/اعتذار لم يرها الزبون بعد)
   static Future<void> refreshReqBadge() async {
     try {
-      final r = await Api.rpc('my_requests', {'p_anon': anon}) as List;
+      final r = notMine(await Api.rpc('my_requests', {'p_anon': anon}) as List);
       final first = !p.containsKey('req_seen');
       final seen = _seenReqs();
       var badge = 0, pend = 0;

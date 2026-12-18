@@ -30,7 +30,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
   Future<void> _load() async {
     setState(() => _err = null);
     try {
-      final r = await Api.rpc('my_requests', {'p_anon': Store.anon});
+      final r = Store.notMine(await Api.rpc('my_requests', {'p_anon': Store.anon}) as List);
       if (Store.loggedIn) {
         try {
           _recv = await Api.rpc('provider_requests', {'p_id': Store.pid, 'p_token': Store.token}) as List;
