@@ -362,28 +362,58 @@
     return '<div class="seas"' + (sv ? ' data-go="/service/' + esc(s.svc) + '" role="link"' : '') + '><span class="seas-e">' + s.emoji + '</span><div class="grow"><b>' + esc(s.title) + '</b><p>' + esc(s.text) + '</p>' + (sv ? '<small>اعرض ' + esc(sv.name) + ' ›</small>' : '') + '</div><button type="button" class="seas-x" data-seasx="' + esc(s.key) + '" aria-label="إخفاء">' + U.icon('x', 18, '#6B4A00') + '</button></div>';
   };
   /* بطاقة مقدم الخدمة كصورة قابلة للمشاركة */
+  U.loadQr = function () {
+    return new Promise(function (res) {
+      if (SQ.qr) return res(true);
+      var sc = document.createElement('script'); sc.src = 'js/qr.js?v=' + (SQ.ver || '1'); sc.onload = function () { res(!!SQ.qr); }; sc.onerror = function () { res(false); }; document.head.appendChild(sc);
+    });
+  };
   U.shareCard = function (p) {
     var link = SQ.profileLink(p.username), W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
     var g = c.getContext('2d'), M = SQ.meta, jobs = +p.jobs || 0, rt = p.rating == null ? '—' : Math.round(p.rating / 5 * 100) + '%';
-    var svc = (p.services || []).slice(0, 3).map(function (e) { return M.serviceName(String(e)); }).join(' · '), tier = M.tierOfProvider(p);
+    var F = 'Readex Pro, Tahoma, sans-serif', NAVY = '#0F2A4A', BLUE = '#2B8CF0', tier = M.tierOfProvider(p);
+    var sv0 = (p.services || [])[0], head = [sv0 ? M.serviceName(String(sv0)) : '', M.cityName ? M.cityName(p.city_id) : ''].filter(Boolean).join(' · ');
     function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
     function img(src) { return new Promise(function (res) { if (!src) return res(null); var i = new Image(); i.crossOrigin = 'anonymous'; i.onload = function () { res(i); }; i.onerror = function () { res(null); }; i.src = src; }); }
-    function wrapName(t, max) { return t.length > max ? t.slice(0, max - 1) + '…' : t; }
+    function fit(t, px, wt, max) { g.font = wt + ' ' + px + 'px ' + F; t = String(t); while (g.measureText(t).width > max && t.length > 2) t = t.slice(0, -2) + '…'; return t; }
     var ph = String(p.photo || ''), photoUrl = ph && !/^https?:|^data:/.test(ph) ? '' : ph;
-    return Promise.all([img(photoUrl), img(tier ? 'img/badge-' + tier + '.png' : '')]).then(function (im) {
-      var gr = g.createLinearGradient(W, 0, 0, H); gr.addColorStop(0, '#2B8CF0'); gr.addColorStop(1, '#1B5FC4'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-      g.direction = 'rtl'; g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = '900 64px Readex Pro, Tahoma, sans-serif'; g.fillText('ساهلة', W - 70, 120);
-      g.textAlign = 'left'; g.fillStyle = 'rgba(255,255,255,.8)'; g.font = '700 32px Readex Pro, Tahoma, sans-serif'; g.fillText('خدمتك أسهل وأقرب', 70, 112);
-      g.fillStyle = '#fff'; rr(60, 190, W - 120, 900, 50); g.fill();
-      var cx = W / 2, cy = 360, R = 120; g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip();
-      if (im[0]) g.drawImage(im[0], cx - R, cy - R, R * 2, R * 2); else { g.fillStyle = '#EAF3FE'; g.fillRect(cx - R, cy - R, R * 2, R * 2); g.fillStyle = '#2B8CF0'; g.textAlign = 'center'; g.font = '800 120px Readex Pro, Tahoma, sans-serif'; g.fillText(String(p.name || '').charAt(0), cx, cy + 42); }
-      g.restore(); g.textAlign = 'center'; g.fillStyle = '#0F2A4A'; g.font = '800 54px Readex Pro, Tahoma, sans-serif'; g.fillText(wrapName(String(p.name || ''), 22), cx - (im[1] ? 30 : 0), 560);
-      if (im[1]) { var nw = g.measureText(wrapName(String(p.name || ''), 22)).width; g.drawImage(im[1], cx - (im[1] ? 30 : 0) - nw / 2 - 64, 520, 52, 52); }
-      g.fillStyle = '#2B8CF0'; g.font = '700 38px Readex Pro, Tahoma, sans-serif'; g.fillText(wrapName(svc, 34), cx, 630);
+    return Promise.all([img(photoUrl), img(tier ? 'img/badge-' + tier + '.png' : ''), U.loadQr()]).then(function (im) {
+      /* الخلفية: تدرّج أزرق مع دوائر زخرفية */
+      var gr = g.createLinearGradient(W, 0, 0, H); gr.addColorStop(0, '#2B8CF0'); gr.addColorStop(1, '#154FA8'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      g.fillStyle = 'rgba(255,255,255,.07)'; [[1000, 120, 260], [80, 1180, 330], [980, 1250, 170], [60, 260, 120]].forEach(function (a) { g.beginPath(); g.arc(a[0], a[1], a[2], 0, 7); g.fill(); });
+      g.fillStyle = 'rgba(255,255,255,.14)'; for (var x = 0; x < 6; x++) for (var y = 0; y < 3; y++) { g.beginPath(); g.arc(120 + x * 26, 1270 + y * 22, 3, 0, 7); g.fill(); }
+      g.direction = 'rtl'; g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = '900 66px ' + F; g.fillText('ساهلة', W - 70, 118);
+      g.textAlign = 'left'; g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '700 30px ' + F; g.fillText('خدمتك أسهل وأقرب', 70, 112);
+      /* البطاقة البيضاء */
+      g.save(); g.shadowColor = 'rgba(8,30,70,.35)'; g.shadowBlur = 50; g.shadowOffsetY = 18; g.fillStyle = '#fff'; rr(60, 165, W - 120, 1030, 56); g.fill(); g.restore();
+      /* الصورة يمينًا */
+      var R = 112, cx = W - 60 - 52 - R, cy = 165 + 52 + R;
+      g.beginPath(); g.arc(cx, cy, R + 12, 0, 7); g.fillStyle = tier === 'gold' ? '#F2B40C' : tier === 'green' ? '#34B25A' : BLUE; g.fill();
+      g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip();
+      if (im[0]) { var iw = im[0].width, ih = im[0].height, sc = Math.max(R * 2 / iw, R * 2 / ih); g.drawImage(im[0], cx - iw * sc / 2, cy - ih * sc / 2, iw * sc, ih * sc); }
+      else { g.fillStyle = '#EAF3FE'; g.fillRect(cx - R, cy - R, R * 2, R * 2); g.fillStyle = BLUE; g.textAlign = 'center'; g.font = '800 120px ' + F; g.fillText(String(p.name || '').charAt(0), cx, cy + 42); }
+      g.restore();
+      /* الاسم وعلامة التوثيق ثم الخدمة */
+      var tx = cx - R - 46, maxW = tx - 120 - (im[1] ? 64 : 0); g.textAlign = 'right'; g.fillStyle = NAVY;
+      var nm = fit(p.name || '', 54, 800, maxW); g.font = '800 54px ' + F; g.fillText(nm, tx, cy - 14);
+      if (im[1]) { var nw = g.measureText(nm).width; g.drawImage(im[1], tx - nw - 64, cy - 14 - 46, 52, 52); }
+      g.fillStyle = BLUE; g.fillText(fit(head, 36, 700, tx - 100), tx, cy + 44);
+      if (p.username) { g.fillStyle = '#7A8CA3'; g.font = '600 30px ' + F; g.direction = 'ltr'; g.textAlign = 'right'; g.fillText('@' + p.username, tx, cy + 98); g.direction = 'rtl'; }
+      /* الإحصاءات */
+      var sy = 165 + 52 + R * 2 + 56; g.fillStyle = '#F2F7FE'; rr(100, sy, W - 200, 150, 34); g.fill();
       var st = [[String(jobs), 'خدمة مكتملة'], [rt, 'التقييم'], [String(+p.views || 0), 'مشاهدة']];
-      st.forEach(function (s, i) { var x = 890 - i * 350; g.fillStyle = '#0F2A4A'; g.font = '800 64px Readex Pro, Tahoma, sans-serif'; g.fillText(s[0], x + 0, 790); g.fillStyle = '#5B6F86'; g.font = '600 30px Readex Pro, Tahoma, sans-serif'; g.fillText(s[1], x, 840); });
-      g.fillStyle = '#EAF3FE'; rr(120, 910, W - 240, 110, 30); g.fill(); g.fillStyle = '#1B5FC4'; g.direction = 'ltr'; g.font = '700 36px Readex Pro, Tahoma, sans-serif'; g.fillText(link.replace(/^https?:\/\//, ''), cx, 980);
-      g.direction = 'rtl'; g.fillStyle = '#fff'; g.font = '700 38px Readex Pro, Tahoma, sans-serif'; g.fillText('اطلب الخدمة من أقرب مقدم خدمة ليك', cx, 1210);
+      g.textAlign = 'center'; st.forEach(function (a, i) { var x = 880 - i * 340; g.fillStyle = NAVY; g.font = '800 60px ' + F; g.fillText(a[0], x, sy + 72); g.fillStyle = '#5B6F86'; g.font = '600 28px ' + F; g.fillText(a[1], x, sy + 120); if (i < 2) { g.fillStyle = '#D5E3F5'; g.fillRect(x - 170 - 1, sy + 30, 2, 90); } });
+      /* باركود الملف */
+      var q = im[2] && SQ.qr ? SQ.qr(link) : null, qy = sy + 150 + 44, QS = 330;
+      if (q) {
+        var pad = 24, cell = Math.floor(QS / q.n), qs = cell * q.n, qx = (W - qs) / 2;
+        g.fillStyle = '#fff'; g.strokeStyle = '#D5E3F5'; g.lineWidth = 3; rr(qx - pad, qy - pad, qs + pad * 2, qs + pad * 2, 28); g.fill(); g.stroke();
+        g.fillStyle = NAVY; for (var r2 = 0; r2 < q.n; r2++) for (var c2 = 0; c2 < q.n; c2++) if (q.dark(r2, c2)) g.fillRect(qx + c2 * cell, qy + r2 * cell, cell, cell);
+        qy += qs + pad + 44;
+      } else qy += 60;
+      g.textAlign = 'center'; g.fillStyle = NAVY; g.font = '800 34px ' + F; g.fillText('امسح الرمز لفتح ملفي في ساهلة', W / 2, qy);
+      g.direction = 'ltr'; g.fillStyle = '#1B5FC4'; g.font = '700 30px ' + F; g.fillText(link.replace(/^https?:\/\//, ''), W / 2, qy + 50); g.direction = 'rtl';
+      g.fillStyle = '#fff'; g.font = '700 38px ' + F; g.fillText('اطلب الخدمة من أقرب مقدم خدمة ليك', W / 2, 1278);
       return c;
     });
   };
