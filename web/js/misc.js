@@ -178,6 +178,9 @@
       ctx.bar({ title: st ? st.name : 'موقعي' }); setBack(!!st);
       var h = '';
       if (!st) {
+        h += '<div class="card" style="padding:12px;margin-bottom:12px"><b style="font-weight:800">وصف أدق لمكانك (اختياري)</b><p class="mute" style="margin:2px 0 10px;font-size:12.5px;line-height:1.5">يساعد مقدم الخدمة على الوصول إليك بسرعة. الحي يراه مع طلبك، وأقرب معلم يراه بعد قبوله فقط.</p>' +
+          '<label class="fld"><span class="fld-l">الحي أو المربع</span><input id="lcHood" maxlength="40" placeholder="مثال: الصحافة زلط" value="' + esc(S.get('hood') || '') + '"></label>' +
+          '<label class="fld"><span class="fld-l">أقرب معلم</span><input id="lcLm" maxlength="60" placeholder="مثال: بالقرب من مسجد النور" value="' + esc(S.get('landmark') || '') + '"></label></div>';
         h += '<button type="button" class="btn" id="lcGps"' + (busy ? ' disabled' : '') + '>' + (busy ? '<i class="spin" style="width:18px;height:18px;border-width:2px;border-color:rgba(255,255,255,.5);border-top-color:#fff"></i>' : U.icon('target', 22, '#fff')) + 'حدّد موقعي تلقائيًا (GPS)</button>' +
           '<p class="mute" style="margin:6px 0 10px;font-size:13px">الـ GPS يعطيك الأقرب بدقة. أو اختر ولايتك ثم مدينتك:</p>';
         M.states.forEach(function (s) {
@@ -189,6 +192,10 @@
       }
       el.innerHTML = h; window.scrollTo(0, 0);
     }
+    el.addEventListener('input', function (e) {
+      var t = e.target; if (!t || (t.id !== 'lcHood' && t.id !== 'lcLm')) return;
+      S.set(t.id === 'lcHood' ? 'hood' : 'landmark', t.value.trim());
+    });
     U.on(el, 'click', '#lcGps', function () {
       if (busy) return; busy = true; draw();
       U.detectLocation().then(function (l) {

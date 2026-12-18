@@ -134,8 +134,7 @@
 
     el.innerHTML = '<div class="hero"><div class="hero-t"><div class="hh">اطلب الخدمة من أقرب مقدم خدمة ليك</div><p class="hsub">سباكة وكهرباء وتكييف وصيانة وأكثر، في كل ولايات السودان. اختر الخدمة وسنعرض لك الأقرب.</p></div>' +
       '<div class="hs">' + icon('search', 24) + '<input type="text" id="hQ" placeholder="ابحث: سباك، كهربائي، تكييف…" autocomplete="off" enterkeyhint="search"><button type="button" class="hs-x" id="hQx" style="display:none" aria-label="مسح">' + icon('x', 22) + '</button><span class="hs-d"></span>' +
-      '<button type="button" class="hs-l" data-loc>' + icon(loc && loc.gps === true ? 'gps' : 'pin', 24, '#2B8CF0') + '<small>اختيار موقعي</small></button></div></div><div id="hBn"></div>' +
-      '<div class="htabs" id="hT"></div><div id="hB"></div>' +
+      '<button type="button" class="hs-l" data-loc>' + icon(loc && loc.gps === true ? 'gps' : 'pin', 24, '#2B8CF0') + '<small>اختيار موقعي</small></button></div></div><div id="hBn"></div>' + U.seasonCard() + '<div class="htabs" id="hT"></div><div id="hB"></div>' +
       '<a class="ppb" href="/" data-sabil><img src="img/sabil-logo.png" alt="سبيل" height="44"><b>أحد خدمات منصة سبيل</b><small>طرق أكثر لحياة أسهل</small><span>زيارة سبيل ' + icon('arrowLeft', 17, '#fff') + '</span></a><div style="height:30px"></div>';
 
     /* بنر إعلاني: صور بلا نص من لوحة المدير، تحريك تلقائي وأزرار يمين/يسار، والتحريك اليدوي يوقف التلقائي */
@@ -209,6 +208,7 @@
       }).catch(function (e) { if (dead) return; loadingMore = false; if (featured == null) err = e; renderBody(); });
     }
 
+    on(el, 'click', '[data-seasx]', function (e, b) { e.stopPropagation(); S.set('season_x', b.getAttribute('data-seasx')); var c = b.closest('.seas'); if (c) c.remove(); });
     on(el, 'click', '[data-loc]', function () { ctx.go('/location'); });
     on(el, 'click', '[data-tab]', function (e, b) { tab = +b.getAttribute('data-tab'); renderTabs(); renderBody(); });
     on(el, 'click', '[data-more]', function () { load(true); });
@@ -235,19 +235,23 @@
   SQ.screens.list = function (el, params, ctx) {
     var s = M.service(params.svc) || { id: params.svc, name: params.svc, icon: '' };
     ctx.bar({ title: (s.icon ? s.icon + ' ' : '') + s.name }); ctx.wide(true);
-    var loc = S.loc, dead = false, sortK = '', last = null;
+    var loc = S.loc, dead = false, sortK = '', last = null, multi = false, sel = [], sending = false, MAXM = 3;
     guardTrust(el);
     function paint() {
       var r = last, tier = r.tier || 'none', items = r.items || [], note = '';
       if (tier === 'nearest_city') note = 'لا يوجد مقدم خدمة ضمن نطاقك الآن، هذه أقرب النتائج في مدينتك.';
       if (tier === 'other_city') note = 'لا يوجد في مدينتك الآن، هؤلاء أقرب مقدمي الخدمة في مدن أخرى.';
-      var st = M.stateOf(String(loc.city_id || '')), h = '<div class="lrow"><button type="button" class="lloc" data-loc>' + icon('pin', 18, '#2B8CF0') + esc(loc.label || '') + '<small>تغيير</small></button>' + (items.length > 1 ? U.sortSelect(sortK) : '') + '</div>';
+      var st = M.stateOf(String(loc.city_id || '')), h = '<div class="lrow"><button type="button" class="lloc" data-loc>' + icon('pin', 18, '#2B8CF0') + esc(loc.label || '') + '<small>تغيير</small></button>' + (items.length > 1 ? U.sortSelect(sortK) : '') + '</div>' + (items.length > 1 ? '<div class="mrow"><button type="button" class="btn btn-o" data-multi>' + (multi ? 'إلغاء الاختيار' : 'أرسل الطلب لأكثر من مقدم خدمة') + '</button>' + (multi ? '<small>اختر حتى ' + MAXM + ' من مقدمي الخدمة وأرسل لهم دفعة واحدة، وأول من يقبل يتواصل معك.</small>' : '') + '</div>' : '');
       if (!items.length) h += '<div style="min-height:300px;display:grid;place-items:center">' + U.empty(M.stateClosed(st ? st.id : '') ? 'الخدمة غير متاحة حاليًا في ولايتك. اختر ولاية أخرى من «موقعي».' : 'لا يوجد مقدم خدمة مسجّل لهذه الخدمة في منطقتك بعد. جرّب غيّر المدينة') + '</div>';
       else {
         if (note) h += '<div style="margin-bottom:10px;color:var(--mute);font-size:13px">' + esc(note) + '</div>';
-        h += '<div class="pcs">' + U.sortItems(items, sortK).map(function (p) { return U.providerCard(p, s.id); }).join('') + '</div>';
+        h += '<div class="pcs">' + U.sortItems(items, sortK).map(function (p) {
+          var c = U.providerCard(p, s.id); if (!multi) return c;
+          var on_ = sel.indexOf(String(p.id)) >= 0;
+          return c.replace('data-go="', 'data-pick="' + esc(p.id) + '" data-x="').replace('class="pc"', 'class="pc' + (on_ ? ' sel' : '') + '"').replace('role="link"', 'role="checkbox" aria-checked="' + on_ + '"');
+        }).join('') + '</div>';
       }
-      el.innerHTML = h + U.adSlot('svc'); U.adInit(el);
+      el.innerHTML = h + (multi && sel.length ? '<div class="mbar"><button type="button" class="btn" data-msend' + (sending ? ' disabled' : '') + '>أرسل الطلب إلى ' + sel.length + (sel.length === 1 ? ' مقدم خدمة' : ' من مقدمي الخدمة') + '</button></div>' : '') + U.adSlot('svc'); U.adInit(el);
     }
     function load() {
       if (!loc) {
@@ -262,6 +266,28 @@
     }
     on(el, 'change', '[data-sort]', function (e, sel) { sortK = sel.value; if (last) paint(); });
     on(el, 'click', '[data-loc]', function () { ctx.go('/location'); });
+    on(el, 'click', '[data-multi]', function () { multi = !multi; sel = []; if (last) paint(); });
+    on(el, 'click', '[data-pick]', function (e, c) {
+      var id = c.getAttribute('data-pick'), i = sel.indexOf(id);
+      if (i >= 0) sel.splice(i, 1); else if (sel.length >= MAXM) { U.toast('الحد الأقصى ' + MAXM + ' مقدمي خدمة في المرة الواحدة'); return; } else sel.push(id);
+      var y = window.pageYOffset; paint(); window.scrollTo(0, y);
+    });
+    on(el, 'click', '[data-msend]', function () {
+      if (sending || !sel.length) return;
+      U.safetyConfirm(false, 'فهمت، أرسل الطلبات').then(function (go) {
+        if (go !== true || dead) return;
+        sending = true; paint();
+        var l = S.loc, ids = sel.slice(), ok = 0, old = 0, fail = 0;
+        return Promise.all(ids.map(function (pid) {
+          return SQ.rpc('create_request', { p: { provider_id: pid, anon_id: S.anon, client_pid: S.pid, account_id: S.aid, account_token: S.atoken, service: s.id, hood: S.get('hood') || '', landmark: S.get('landmark') || '', city_id: (l && l.city_id) || ((last.items || []).filter(function (x) { return String(x.id) === String(pid); })[0] || {}).city_id } })
+            .then(function (r) { if (r && r.existing === true) old++; else ok++; }, function () { fail++; });
+        })).then(function () {
+          sending = false; multi = false; sel = []; S.refreshReqBadge(); if (!dead) paint();
+          var msg = (ok ? 'أُرسل طلبك إلى ' + ok + (ok === 1 ? ' مقدم خدمة' : ' من مقدمي الخدمة') + '.' : '') + (old ? '\nلديك طلب قائم سابقًا عند ' + old + '.' : '') + (fail ? '\nتعذّر الإرسال إلى ' + fail + '، حاول لاحقًا.' : '');
+          U.dialog({ title: ok ? 'تم إرسال طلبك' : 'لم يُرسل طلب جديد', body: '<p class="dlg-p" style="white-space:pre-line;line-height:1.6">' + esc(msg.trim()) + '</p>', actions: [{ label: 'البقاء هنا' }, { label: 'طلباتي', primary: true, cb: function () { ctx.go('/requests'); } }] });
+        });
+      });
+    });
     load();
     return function () { dead = true; };
   };
@@ -339,7 +365,7 @@
     }
     function barActions() {
       var n = document.createElement('span'); n.style.cssText = 'display:flex';
-      if (p.username != null) { var s = document.createElement('button'); s.type = 'button'; s.className = 'bt'; s.setAttribute('aria-label', 'مشاركة'); s.innerHTML = icon('share', 22); s.onclick = function () { var t = p.name + ' على ساهلة\n' + SQ.profileLink(p.username); U.share({ text: t }); }; n.appendChild(s); }
+      if (p.username != null) { var s = document.createElement('button'); s.type = 'button'; s.className = 'bt'; s.setAttribute('aria-label', 'مشاركة'); s.innerHTML = icon('share', 22); s.onclick = function () { U.shareCardDialog(p); }; n.appendChild(s); }
       var f = document.createElement('button'); f.type = 'button'; f.className = 'bt'; f.setAttribute('aria-label', 'إبلاغ'); f.innerHTML = icon('flag', 22); f.onclick = report; n.appendChild(f);
       return n;
     }
@@ -372,7 +398,7 @@
           if (go !== true || dead) return;
           sending = true; renderBot();
           var l = S.loc;
-          return SQ.rpc('create_request', { p: { provider_id: p.id, anon_id: S.anon, client_pid: S.pid, account_id: S.aid, account_token: S.atoken, service: sid, city_id: (l && l.city_id) || p.city_id } }).then(function (r) {
+          return SQ.rpc('create_request', { p: { provider_id: p.id, anon_id: S.anon, client_pid: S.pid, account_id: S.aid, account_token: S.atoken, service: sid, hood: S.get('hood') || '', landmark: S.get('landmark') || '', city_id: (l && l.city_id) || p.city_id } }).then(function (r) {
             var existing = !!r && r.existing === true;
             sending = false; S.refreshReqBadge(); loadMyReq(); renderBot();
             if (dead) return;
@@ -447,7 +473,7 @@
         '<div class="phs">' + esc(svcNames(p, 4)) + '</div>' +
         (tier ? '<a data-trust="' + esc(p.id) + '" class="pht">شارة ' + M.tierName(tier) + '  ›</a>' : '') +
         '<div class="phm"><span class="phd' + (av ? ' on' : '') + '"></span>' + esc(availText()) + '<span>' + icon('pin', 14, '#fff') + esc(place() + (p.distance_km != null ? ' · ' + p.distance_km + ' كم' : '')) + '</span>' + (p.is_new === true ? '<span>مستخدم جديد</span>' : '') + '</div>' +
-        '<div class="phj">' + U.seenLabel(p) + U.joinedChip(p) + U.views(p) + '</div></div></div>' +
+        '<div class="phj">' + U.seenLabel(p) + U.joinedChip(p) + U.views(p, false, true) + '</div></div></div>' +
         '<div class="pk">' + kpi(String(jobs), 'مكتملة', 'jobs', 'اضغط للتفاصيل') + kpi(ratePct == null ? '—' : ratePct + '%', 'التقييم', 'reviews', rn > 0 ? 'من ' + rn + ' تقييم' : 'اضغط للتفاصيل') + kpi(replyPct == null ? '—' : replyPct + '%', 'سرعة الرد', 'reply', 'اضغط للشرح') + kpi(String(+p.experience || 0), 'سنة خبرة', 'portfolio', 'معرض الأعمال') + '</div></div>';
       if (String(p.bio == null ? '' : p.bio)) h += '<div class="pbio">' + esc(p.bio) + '</div>';
       if (p.state_closed === true) h += '<div class="pnote">' + icon('block', 24, '#D64545') + '<span class="grow">الخدمة غير متاحة حاليًا في هذه الولاية.</span></div>';

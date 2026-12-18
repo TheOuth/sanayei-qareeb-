@@ -376,6 +376,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Row(children: [dot(cl, clNo, cl ? 'الزبون أكّد' : (clNo ? 'الزبون: لا' : 'الزبون')), dot(me, meNo, me ? 'أنت أكّدت' : (meNo ? 'أنت: لا' : 'أنت')), dot(done, false, 'مكتملة')]);
   }
 
+  Widget _placeLine(Map r) {
+    final h = (r['hood'] ?? '').toString().trim();
+    final l = (r['landmark'] ?? '').toString().trim();
+    if (h.isEmpty && l.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Icon(Icons.place_outlined, size: 15, color: C.blue),
+        const SizedBox(width: 4),
+        Expanded(child: Text([if (h.isNotEmpty) 'الحي: $h', if (l.isNotEmpty) 'قرب $l'].join(' · '), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, height: 1.5))),
+      ]),
+    );
+  }
+
   Widget _reqCard(Map r) {
     final acc = (r['accept'] ?? 'accepted').toString();
     Widget body;
@@ -388,6 +402,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _svcHead(r, trailing: left > 0 ? (left >= 60 ? 'تنتهي بعد ${left ~/ 60} س ${left % 60} د' : 'تنتهي بعد $left د') : 'تنتهي الآن', tc: urgent ? C.red : const Color(0xFFB45309)),
         const SizedBox(height: 6),
         Text('طلب ${_ago(r['ts'] as int)}. اقبل ليظهر للزبون رقمك.', style: const TextStyle(color: C.mute, fontSize: 12.5)),
+        _placeLine(r),
         if (r['commission'] != null) Padding(padding: const EdgeInsets.only(top: 4), child: Row(children: [const Icon(Icons.payments_rounded, size: 14, color: C.blue), const SizedBox(width: 4), Expanded(child: Text(commissionLine(r['commission'] as num), style: const TextStyle(color: C.blue, fontSize: 12, fontWeight: FontWeight.w700)))])),
         const SizedBox(height: 10),
         Row(children: [
@@ -417,6 +432,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       }
       body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _svcHead(r),
+        _placeLine(r),
         const SizedBox(height: 10),
         _stepper(cl == 'done', cl == 'failed' || cl == 'not_agreed', pc == 'done', pc == 'not_done', complete),
         const SizedBox(height: 8),

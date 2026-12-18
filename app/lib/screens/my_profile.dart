@@ -11,6 +11,7 @@ import 'dashboard.dart';
 import 'banned.dart';
 import 'verify_doc.dart';
 import 'provider.dart';
+import 'share_card.dart';
 
 /// ملفي: الهوية والإعدادات (الحالة، الشارة، تعديل الملف، الرابط). أما الخدمات والطلبات ففي «لوحة الخدمات».
 class MyProfileScreen extends StatefulWidget {
@@ -133,6 +134,12 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 NameWithBadge(p: me, own: true, size: 20, maxLines: 1, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800)),
                 if (user.isNotEmpty) Text('@$user', textDirection: TextDirection.ltr, style: const TextStyle(color: C.blue, fontWeight: FontWeight.w600, fontSize: 12.5)),
+                const SizedBox(height: 3),
+                Row(children: [
+                  const Icon(Icons.visibility_outlined, size: 14, color: C.mute),
+                  const SizedBox(width: 4),
+                  Text('${me['views'] ?? 0} مشاهدة · آخر 30 يوم', style: const TextStyle(color: C.mute, fontSize: 12, fontWeight: FontWeight.w700)),
+                ]),
                 const SizedBox(height: 5),
                 Row(children: [
                   Flexible(child: JoinedChip(p: me)),
@@ -234,7 +241,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              Expanded(child: FilledButton.icon(onPressed: () => Share.share('${me['name']} على ساهلة\n$link'), icon: const Icon(Icons.share_rounded, size: 18), label: const Text('مشاركة'))),
+              Expanded(child: FilledButton.icon(onPressed: () => showShareCard(context, me), icon: const Icon(Icons.share_rounded, size: 18), label: const Text('مشاركة'))),
             ]),
           ]),
         ),

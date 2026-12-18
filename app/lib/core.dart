@@ -319,6 +319,13 @@ class Store {
     return s == null ? null : (jsonDecode(s) as Map<String, dynamic>);
   }
 
+  static String get hood => p.getString('hood') ?? '';
+  static String get landmark => p.getString('landmark') ?? '';
+  static Future<void> setPlaceNote(String hood, String landmark) async {
+    await p.setString('hood', hood.trim());
+    await p.setString('landmark', landmark.trim());
+  }
+
   static Future<void> setLoc(Map<String, dynamic>? l) async {
     if (l == null) {
       await p.remove('loc');
