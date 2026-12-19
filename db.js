@@ -330,6 +330,8 @@
       return this.d.reports.filter(function (r) { return r.status === 'open'; }).sort(function (a, b) { return b.ts - a.ts; })
         .map(function (r) { var p = self.find(r.provider_id); return { id: r.id, provider_id: r.provider_id, provider_name: p ? p.name : '—', provider_status: p ? p.status : '', reason: r.reason, ts: r.ts }; });
     },
+    adminDisputes: async function (code) { this.admin(code); return []; },
+    adminDisputeDecide: async function (code) { this.admin(code); return true; },
     adminIssues: async function (code) { this.admin(code); return []; },
     adminIssueSet: async function (code) { this.admin(code); return true; },
     adminReportCounts: async function (code) { this.admin(code); return []; },
@@ -786,6 +788,8 @@
       if (!r.ok) throw new Error(j.error || 'failed');
       return j;
     },
+    adminDisputes: function (code, st) { return SB.rpc('admin_disputes', { p_code: code, p_status: st || 'pending' }); },
+    adminDisputeDecide: function (code, id, accept, note) { return SB.rpc('admin_dispute_decide', { p_code: code, p_id: id, p_accept: !!accept, p_note: note || null }); },
     adminIssues: function (code, closed) { return SB.rpc('admin_issues', { p_code: code, p_closed: !!closed }); },
     adminIssueSet: async function (code, id, status, note, mail) {
       await SB.rpc('admin_issue_set', { p_code: code, p_id: id, p_status: status, p_note: note || '' });

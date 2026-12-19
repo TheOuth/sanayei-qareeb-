@@ -126,6 +126,12 @@
           step('الزبون: ' + (cl === 'done' ? 'أكّد' : cl === 'new' ? 'لم يؤكد' : csText(cl)), cl === 'done', cl === 'failed' || cl === 'not_agreed') +
           step('أنت: ' + (pc === 'done' ? 'أكّدت' : pc === 'not_done' ? 'لم تتم' : 'لم تؤكد'), pc === 'done', pc === 'not_done') + '</div>' +
           '<div class="pv-help" style="color:' + hc + '">' + esc(help) + '</div>';
+        if (r.dispute) {
+          var dt = { pending: ['⏳ اعتراضك قيد المراجعة من الإدارة.', '#2B8CF0'], accepted: ['✓ قُبل اعتراضك واحتُسبت الخدمة.', '#1FA463'], rejected: ['✕ رُفض الاعتراض.' + (r.dispute_note ? ' ' + r.dispute_note : ''), '#D64545'] }[r.dispute] || ['', '#5B6F86'];
+          body += '<div class="pv-help" style="color:' + dt[1] + ';font-weight:700;margin-top:6px">' + esc(dt[0]) + '</div>';
+        } else if (r.can_dispute === true) {
+          body += '<button type="button" class="btn btn-o mt8" data-ds="' + id + '" style="min-height:40px">' + icon('info', 18) + 'اعتراض وطلب مراجعة الإدارة</button>';
+        }
         if (!complete && !closed) {
           body += '<div class="two" style="margin-top:8px">' + (pc == null ? '<button type="button" class="btn" data-cf="' + id + '">أكّدت إنجاز الخدمة</button>' : '') +
             (pc === 'done' && cl === 'new' ? '<button type="button" class="btn btn-o" data-rm="' + id + '">' + icon('bell', 18) + 'ذكّر الزبون بالتأكيد</button>' : '') + '</div>';
@@ -273,6 +279,20 @@
     on(el, 'click', '#pvTg', function (e, b) {
       var v = !(me && me.flag === true); b.classList.toggle('on', v);
       SQ.rpc('set_available', { p_id: S.pid, p_token: S.token, p_value: v }).then(function () { if (live(el)) loadMe(); }).catch(function (er) { U.toast(SQ.errMsg(er)); if (live(el)) draw(); });
+    });
+    on(el, 'click', '[data-ds]', function (e, t) {
+      var rid = t.getAttribute('data-ds');
+      U.dialog({ title: 'اعتراض على الخدمة',
+        body: '<p class="dlg-p" style="font-size:12.5px;line-height:1.7">اشرح للإدارة ماذا حدث (10 أحرف على الأقل). ستراجع الإدارة الطلب وتبلغك بالنتيجة، وإذا قبلته تُحتسب الخدمة وتُضاف إلى ملفك. يمكنك الاعتراض خلال 14 يومًا، بحد أقصى 5 اعتراضات في الشهر.</p><textarea id="dsTx" rows="4" maxlength="600" style="width:100%" placeholder="مثال: أنجزت الخدمة والزبون لم يؤكد"></textarea><div id="dsEr" style="color:#D64545;font-size:12.5px;font-weight:700;margin-top:6px"></div>',
+        actions: [{ label: 'إلغاء' }, { label: 'إرسال الاعتراض', primary: true, cb: function (h) {
+          var tx = h.el.querySelector('#dsTx').value.trim(), er = h.el.querySelector('#dsEr');
+          if (tx.length < 10) { er.textContent = 'اكتب 10 أحرف على الأقل'; return false; }
+          SQ.rpc('provider_open_dispute', { p_id: S.pid, p_token: S.token, p_request: rid, p_reason: tx }).then(function (r) {
+            if (r === 'ok') { h.close(); U.toast('وصل اعتراضك للإدارة'); if (live(el)) loadAll(); return; }
+            er.textContent = { short: 'اكتب 10 أحرف على الأقل', not_eligible: 'لا يمكن الاعتراض على هذا الطلب', too_early: 'انتظر 3 أيام من تأكيدك قبل الاعتراض', expired: 'انتهت مهلة الاعتراض (14 يومًا)', exists: 'سبق أن اعترضت على هذا الطلب', limit: 'وصلت الحد الأقصى للاعتراضات هذا الشهر' }[r] || 'تعذّر الإرسال';
+          }).catch(function (e2) { er.textContent = SQ.errMsg(e2); });
+          return false;
+        } }] });
     });
     on(el, 'click', '#pvComp', function () {
       if (!me) return;

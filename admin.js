@@ -1,4 +1,4 @@
-/* قريب - لوحة المدير (صفحة منفصلة، غير مرتبطة بالتطبيق العام) */
+/* ساهلة - لوحة المدير (صفحة منفصلة، غير مرتبطة بالتطبيق العام) */
 (function () {
   'use strict';
   var SQ = window.SQ, C = SQ.CONFIG, db = SQ.db, U = SQ.ui, esc = U.esc, toast = U.toast, on = U.on, modal = U.modal, closeModal = U.closeModal;
@@ -10,13 +10,16 @@
   try { code = sessionStorage.getItem('sq_admin') || ''; } catch (e) {}
   document.body.classList.add('admin');
 
-  var TABS = [['overview', 'نظرة عامة'], ['providers', 'مقدمو الخدمة'], ['badges', 'الشارات'], ['reviews', 'التقييمات'], ['names', 'الأسماء المحجوزة'], ['namechg', 'طلبات التغيير'], ['requests', 'الطلبات'], ['stalled', 'معلّقة'], ['confirmed', 'المؤكدة'], ['inactive', 'غير النشطة'], ['counter', 'عداد الخدمات'], ['payments', 'الدفعيات'], ['services', 'الخدمات'], ['custom', 'خدمات مقترحة'], ['promo', 'إشعار مسابقة'], ['bans', 'الحظر'], ['reports', 'البلاغات'], ['issues', 'مشاكل التطبيق'], ['settings', 'الإعدادات']];
+  var TABS = [['overview', 'نظرة عامة'], ['providers', 'مقدمو الخدمة'], ['badges', 'الشارات'], ['reviews', 'التقييمات'], ['names', 'الأسماء المحجوزة'], ['namechg', 'طلبات التغيير'], ['requests', 'الطلبات'], ['stalled', 'معلّقة'], ['confirmed', 'المؤكدة'], ['disputes', 'الاعتراضات'], ['inactive', 'غير النشطة'], ['counter', 'عداد الخدمات'], ['payments', 'الدفعيات'], ['services', 'الخدمات'], ['custom', 'خدمات مقترحة'], ['promo', 'إشعار مسابقة'], ['bans', 'الحظر'], ['reports', 'البلاغات'], ['issues', 'مشاكل التطبيق'], ['settings', 'الإعدادات']];
   /* عناوين المجموعات في القائمة (تظهر قبل أول تبويب من كل مجموعة) */
+  /* المجموعات الرئيسية للجوال: شريط مجموعات ثم شريط فرعي لتبويبات المجموعة المختارة */
+  var GDEF = [['الرئيسية', ['overview']], ['الناس', ['providers', 'badges', 'reviews', 'names', 'namechg', 'inactive']], ['الطلبات', ['requests', 'stalled', 'confirmed', 'disputes', 'counter']], ['المال', ['payments']], ['المحتوى', ['services', 'custom', 'promo']], ['الدعم', ['bans', 'reports', 'issues']], ['النظام', ['settings']]];
+  function groupOf(t) { for (var i = 0; i < GDEF.length; i++) if (GDEF[i][1].indexOf(t) >= 0) return i; return 0; }
   var GROUPS = { overview: 'الرئيسية', providers: 'الناس', requests: 'الطلبات', payments: 'المال', services: 'الخدمات والمحتوى', bans: 'الرقابة والدعم', settings: 'النظام' };
   /* الخدمات: كل خدمة جديدة تُضاف هنا بقسمها وتبويباتها المستقلة (ثم دوال العرض في render) */
   var SERVICES = [
     { id: 'sabil', name: 'سبيل', sub: 'المنصة والحسابات', home: 's_overview', tabs: [['s_overview', 'نظرة عامة'], ['s_accounts', 'الحسابات']] },
-    { id: 'sanayei', name: 'قريب', sub: 'خدمة', home: 'overview', tabs: TABS }
+    { id: 'sanayei', name: 'ساهلة', sub: 'خدمة', home: 'overview', tabs: TABS }
   ];
   var svc = 'sanayei';
   try { svc = sessionStorage.getItem('sq_admin_svc') || 'sanayei'; } catch (e) {}
@@ -85,7 +88,7 @@
 
   /* ---------- الدخول ---------- */
   function login() {
-    $app.innerHTML = '<header class="top"><span class="back ghost"></span><h1>إدارة قريب</h1><span class="back ghost"></span></header><main class="main" style="max-width:420px;margin:0 auto">' +
+    $app.innerHTML = '<header class="top"><span class="back ghost"></span><h1>إدارة ساهلة</h1><span class="back ghost"></span></header><main class="main" style="max-width:420px;margin:0 auto">' +
       '<div class="h2" style="margin-top:20px">دخول المدير</div>' + U.pwHtml('code', 'رمز المدير') +
       (SQ.demo ? '<p class="note">وضع تجريبي: الرمز ' + esc(C.adminCode) + '</p>' : '') + '<button class="btn primary" id="ok" style="width:100%">دخول</button></main>';
     var go = async function () {
@@ -98,14 +101,37 @@
   }
 
   /* ---------- الهيكل ---------- */
+  function tabCount(k) {
+    return k === 'providers' && ov && ov.pending ? ov.pending : k === 'reports' && ov && ov.reports_open ? ov.reports_open : k === 'issues' && ov && ov.issues_open ? ov.issues_open : k === 'badges' ? (cn.badges || 0) : k === 'custom' ? (cn.custom || 0) : k === 'disputes' ? (cn.disputes || 0) : k === 'payments' ? (cn.unpaid != null ? cn.unpaid : (cn.commissions || 0)) : 0;
+  }
   function shell(inner) {
+    /* حفظ مواضع تمرير الأشرطة حتى لا ترجع للبداية عند تبديل القسم */
+    var oldG = document.querySelector('.gnav'), oldA = document.querySelector('.anav'), sg = oldG ? oldG.scrollLeft : 0, sa = oldA ? oldA.scrollLeft : 0, sw0 = oldA ? oldA.scrollTop : 0;
     var sw = '<div class="svcsw">' + SERVICES.map(function (x) { return '<button class="' + (svc === x.id ? 'on' : '') + '" data-svc="' + x.id + '"><b>' + esc(x.name) + '</b><small>' + esc(x.sub) + '</small></button>'; }).join('') + '</div>';
+    var curG = groupOf(tab), isS = svc === 'sanayei';
+    var gnav = isS ? '<nav class="gnav">' + GDEF.map(function (g, i) {
+      var n = g[1].reduce(function (a, k) { return a + (+tabCount(k) || 0); }, 0);
+      return '<button class="' + (i === curG ? 'on' : '') + '" data-grp="' + i + '">' + g[0] + (n ? '<span class="cnt">' + n + '</span>' : '') + '</button>';
+    }).join('') + '</nav>' : '';
+    var qs = isS ? '<div class="qs"><input id="qs" type="search" placeholder="ابحث عن قسم…" autocomplete="off"><div id="qsr"></div></div>' : '';
     var nav = sw + curSvc().tabs.map(function (t) {
-      var n = t[0] === 'providers' && ov && ov.pending ? ov.pending : t[0] === 'reports' && ov && ov.reports_open ? ov.reports_open : t[0] === 'issues' && ov && ov.issues_open ? ov.issues_open : t[0] === 'badges' ? (cn.badges || 0) : t[0] === 'custom' ? (cn.custom || 0) : t[0] === 'payments' ? (cn.unpaid != null ? cn.unpaid : (cn.commissions || 0)) : 0;
-      return (svc === 'sanayei' && GROUPS[t[0]] ? '<span class="grp">' + GROUPS[t[0]] + '</span>' : '') + '<button class="' + (tab === t[0] ? 'on' : '') + '" data-tab="' + t[0] + '">' + t[1] + (n ? '<span class="cnt">' + n + '</span>' : '') + '</button>';
+      var n = tabCount(t[0]);
+      return (isS && GROUPS[t[0]] ? '<span class="grp">' + GROUPS[t[0]] + '</span>' : '') + '<button class="' + (tab === t[0] ? 'on' : '') + (isS && groupOf(t[0]) === curG ? ' cur' : '') + '" data-tab="' + t[0] + '"' + (isS ? ' data-g="' + groupOf(t[0]) + '"' : '') + '>' + t[1] + (n ? '<span class="cnt">' + n + '</span>' : '') + '</button>';
     }).join('');
     $app.innerHTML = '<header class="top"><a class="back" href="' + esc(svc === 'sabil' ? location.origin + '/' : appUrl() + 'sahla/') + '" title="' + (svc === 'sabil' ? 'فتح بوابة سبيل' : 'فتح التطبيق') + '" aria-label="فتح">' + SQ.I('home', 22) + '</a><h1>إدارة ' + esc(curSvc().name) + '</h1><button class="back" id="out" title="خروج" aria-label="خروج">' + SQ.I('out', 22) + '</button></header>' +
-      '<nav class="anav">' + nav + '</nav><main class="main">' + inner + '</main>';
+      qs + gnav + '<nav class="anav">' + nav + '</nav><main class="main">' + inner + '</main>';
+    var na = document.querySelector('.anav'), ng = document.querySelector('.gnav');
+    if (na) { na.scrollLeft = sa; na.scrollTop = sw0; }
+    if (ng) { ng.scrollLeft = sg; var gb = ng.querySelector('.on'); if (gb && (gb.offsetLeft < ng.scrollLeft || gb.offsetLeft + gb.offsetWidth > ng.scrollLeft + ng.clientWidth)) gb.scrollIntoView({ inline: 'center', block: 'nearest' }); }
+    var ab = na && na.querySelector('button.on'); if (ab && na.scrollWidth > na.clientWidth && (ab.offsetLeft < na.scrollLeft || ab.offsetLeft + ab.offsetWidth > na.scrollLeft + na.clientWidth)) ab.scrollIntoView({ inline: 'center', block: 'nearest' });
+    U.each('.gnav button[data-grp]', function (b) { b.addEventListener('click', function () { var g = GDEF[+b.getAttribute('data-grp')]; if (!g || +b.getAttribute('data-grp') === groupOf(tab)) return; tab = g[1][0]; mp = null; pending(b); render(); }); });
+    var qi = document.getElementById('qs'), qr = document.getElementById('qsr');
+    if (qi) qi.addEventListener('input', function () {
+      var v = qi.value.trim(); if (!v) { qr.innerHTML = ''; return; }
+      var hits = curSvc().tabs.filter(function (t) { return t[1].indexOf(v) >= 0; }).slice(0, 8);
+      qr.innerHTML = hits.length ? hits.map(function (t) { return '<button type="button" data-q="' + t[0] + '">' + esc(t[1]) + '</button>'; }).join('') : '<span>لا يوجد قسم بهذا الاسم</span>';
+    });
+    if (qr) qr.addEventListener('click', function (e) { var b = e.target.closest('[data-q]'); if (!b) return; tab = b.getAttribute('data-q'); mp = null; render(); });
     on('out', 'click', logout);
     U.each('.anav button[data-tab]', function (b) { b.addEventListener('click', function () { if (b.getAttribute('data-tab') === tab && b.classList.contains('on')) return; tab = b.getAttribute('data-tab'); mp = null; pending(b); render(); }); });
     U.each('.anav button[data-svc]', function (b) { b.addEventListener('click', function () { if (b.classList.contains('on')) return; setSvc(b.getAttribute('data-svc')); pending(b); render(); }); });
@@ -129,7 +155,7 @@
     try {
       var o = await db.adminOverview(code), c = await db.adminCounts(code); ov = o; cn = c;
       U.each('.anav button[data-tab]', function (b) {
-        var t = b.getAttribute('data-tab'), n = t === 'providers' ? o.pending : t === 'reports' ? o.reports_open : t === 'issues' ? o.issues_open : t === 'badges' ? c.badges : t === 'custom' ? c.custom : t === 'payments' ? (c.unpaid != null ? c.unpaid : c.commissions) : 0;
+        var t = b.getAttribute('data-tab'), n = t === 'providers' ? o.pending : t === 'reports' ? o.reports_open : t === 'issues' ? o.issues_open : t === 'disputes' ? c.disputes : t === 'badges' ? c.badges : t === 'custom' ? c.custom : t === 'payments' ? (c.unpaid != null ? c.unpaid : c.commissions) : 0;
         var sp = b.querySelector('.cnt'); if (n) { if (!sp) { sp = document.createElement('span'); sp.className = 'cnt'; b.appendChild(sp); } sp.textContent = n; } else if (sp) sp.remove();
       });
     } catch (e) { /* تجاهل */ }
@@ -145,7 +171,7 @@
     try { if (ov) ov.totals = await db.adminTotals(code); } catch (e) {}
     try { cn = await db.adminCounts(code); } catch (e) { cn = { badges: 0, custom: 0 }; }
     if (my !== rtok) return; /* ضغطة أحدث بدأت: تجاهل هذا العرض القديم */
-    ({ overview: viewOverview, custom: viewCustom, badges: viewBadges, providers: viewProviders, requests: viewRequests, confirmed: viewConfirmed, payments: viewPayments, services: viewServices, reports: viewReports, namechg: viewNameChg, promo: viewPromo, issues: viewIssues, settings: viewSettings, bans: viewBans, reviews: viewReviews, names: viewNames, stalled: viewStalled, counter: viewCounter, inactive: viewInactive })[tab]();
+    ({ overview: viewOverview, custom: viewCustom, badges: viewBadges, providers: viewProviders, requests: viewRequests, confirmed: viewConfirmed, payments: viewPayments, services: viewServices, reports: viewReports, namechg: viewNameChg, promo: viewPromo, issues: viewIssues, settings: viewSettings, bans: viewBans, reviews: viewReviews, names: viewNames, stalled: viewStalled, counter: viewCounter, inactive: viewInactive, disputes: viewDisputes })[tab]();
   }
 
 
@@ -873,6 +899,38 @@
       try {
         await db.adminIssueSet(code, id, el.querySelector('[data-st="' + id + '"]').value, el.querySelector('[data-nt="' + id + '"]').value, true);
         toast('تم الحفظ وأُرسل البريد'); try { ov = await db.adminOverview(code); } catch (_) {} viewIssues();
+      } catch (x) { b.disabled = false; fail(x); }
+    };
+  }
+
+  var DSP = { pending: ['بانتظار القرار', 'warn'], accepted: ['مقبول', ''], rejected: ['مرفوض', 'bad'] };
+  async function viewDisputes() {
+    var st = window.__dspSt || 'pending';
+    shell('<div style="margin-bottom:10px"><button class="btn ' + (st === 'pending' ? 'primary' : 'ghost') + '" id="dp_p">بانتظار القرار</button> <button class="btn ' + (st === 'all' ? 'primary' : 'ghost') + '" id="dp_a">الكل</button></div><div id="dplist" class="agrid"><div class="spin">جاري التحميل...</div></div>');
+    on('dp_p', 'click', function () { window.__dspSt = 'pending'; viewDisputes(); });
+    on('dp_a', 'click', function () { window.__dspSt = 'all'; viewDisputes(); });
+    var rows;
+    try { rows = await db.adminDisputes(code, st); } catch (e) { return fail(e); }
+    var el = document.getElementById('dplist'); if (!el) return;
+    var CS = { 'new': 'لم يؤكد', done: 'أكّد', failed: 'قال لم تنجح', not_agreed: 'قال لم نتفق' };
+    el.innerHTML = rows.length ? rows.map(function (r) {
+      var d = DSP[r.status] || [r.status, ''];
+      return '<div class="card"><div class="pname">' + esc(r.provider || '—') + ' ' + pill(d[0], d[1]) + '</div>' +
+        '<div class="psvc">الخدمة: <b>' + esc(r.service || '') + '</b> · الطلب: ' + U.timeAgo(new Date(r.req_created).getTime()) + (r.amount ? ' · المبلغ المذكور: ' + esc(r.amount) : '') + '</div>' +
+        '<div class="psvc">الزبون: <b>' + esc(CS[r.client_status] || r.client_status) + '</b> · المزوّد: <b>' + (r.prov_confirm === 'done' ? 'أكّد الإنجاز' : esc(r.prov_confirm || '—')) + '</b></div>' +
+        '<div class="psvc">واتساب المزوّد: ' + esc(r.whatsapp || r.phone || '—') + ' · ' + U.timeAgo(new Date(r.created).getTime()) + '</div>' +
+        '<p style="white-space:pre-wrap;margin:8px 0;background:#F6FAFF;border-radius:10px;padding:10px">' + esc(r.reason) + '</p>' +
+        (r.status === 'pending' ? '<textarea data-nt="' + r.id + '" rows="2" maxlength="300" placeholder="ملاحظة تصل للمزوّد (اختياري)" style="width:100%;margin:6px 0;padding:10px;border:1px solid #cfdcec;border-radius:10px"></textarea>' +
+          '<div class="btnrow"><button class="btn primary" data-ok="' + r.id + '">احتساب الخدمة (قبول)</button><button class="btn ghost" data-no="' + r.id + '">رفض الاعتراض</button></div>'
+          : (r.admin_note ? '<div class="psvc">ملاحظة الإدارة: ' + esc(r.admin_note) + '</div>' : '')) + '</div>';
+    }).join('') : '<div class="empty"><div class="big">✔</div>لا توجد اعتراضات</div>';
+    el.onclick = async function (e) {
+      var b = e.target.closest('[data-ok],[data-no]'); if (!b) return;
+      var acc = b.hasAttribute('data-ok'), id = b.getAttribute(acc ? 'data-ok' : 'data-no'); b.disabled = true;
+      try {
+        await db.adminDisputeDecide(code, id, acc, (el.querySelector('[data-nt="' + id + '"]') || {}).value || '');
+        toast(acc ? 'احتُسبت الخدمة وأُبلغ المزوّد' : 'رُفض الاعتراض وأُبلغ المزوّد');
+        try { cn = await db.adminCounts(code); } catch (_) {} viewDisputes();
       } catch (x) { b.disabled = false; fail(x); }
     };
   }
