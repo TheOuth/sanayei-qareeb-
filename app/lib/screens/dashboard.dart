@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../guide.dart';
 import 'package:flutter/services.dart';
@@ -497,82 +498,119 @@ class _EditScreenState extends State<_EditScreen> {
 
   String get _link => Config.profileLink(_user);
 
-  Future<void> _rename() async {
-    final c = TextEditingController(text: _user);
-    await showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('تغيير اسم المستخدم'),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text('يمكن تغييره مرة واحدة فقط. حروف إنجليزية وأرقام و _ فقط (3 إلى 20)، يبدأ بحرف، وتتحول تلقائيًا إلى حروف صغيرة.', style: TextStyle(fontSize: 12)),
-          const SizedBox(height: 8),
-          TextField(controller: c, textDirection: TextDirection.ltr, autocorrect: false, enableSuggestions: false, keyboardType: TextInputType.visiblePassword, inputFormatters: [UsernameFormatter()], decoration: const InputDecoration(prefixText: 'saqapp.net/sahla/', hintText: 'username')),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
-          FilledButton(
-            onPressed: () async {
-              Navigator.pop(context);
-              try {
-                final r = await Api.rpc('set_username', {'p_id': Store.pid, 'p_token': Store.token, 'p_username': c.text.trim()});
-                if (mounted) setState(() { _user = r.toString(); _changed = true; });
-              } catch (e) {
-                if (mounted) toast(context, errMsg(e));
-              }
-            },
-            child: const Text('حفظ'),
-          ),
-        ],
-      ),
-    );
+  static String _unMsg(String st) {
+    switch (st) {
+      case 'short': return 'قصير جدًا، الحد الأدنى 3 أحرف';
+      case 'long': return 'طويل جدًا، الحد الأقصى 20 حرفًا';
+      case 'start': return 'يجب أن يبدأ بحرف إنجليزي';
+      case 'chars': return 'حروف غير مسموحة: استخدم حروفًا إنجليزية وأرقامًا و _ فقط';
+      case 'taken': return 'اسم المستخدم هذا غير متاح';
+      case 'reserved': return 'هذا الاسم محجوز';
+      case 'same': return 'هذا هو اسمك الحالي';
+      case 'already': return 'سبق أن غيّرت اسم المستخدم';
+      default: return 'تعذّر التحقق، حاول مرة أخرى';
+    }
   }
 
+  Future<void> _rename() async {
+    final c = TextEditingController(text: _user);
+    String st = 'same';
+    bool checking = false, saving = false;
+    String? serverErr;
+    int seq = 0;
+    Timer? deb;
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dctx) => StatefulBuilder(builder: (dctx, setS) {
+        void check(String v) {
+          deb?.cancel();
+          final t = v.trim().toLowerCase();
+          serverErr = null;
+          // فحوص فورية محلية ثم فحص التوفر من الخادم بعد توقف الكتابة
+          if (t == _user.toLowerCase()) { setS(() { st = 'same'; checking = false; }); return; }
+          if (t.length < 3) { setS(() { st = 'short'; checking = false; }); return; }
+          if (t.length > 20) { setS(() { st = 'long'; checking = false; }); return; }
+          if (!RegExp(r'^[a-z]').hasMatch(t)) { setS(() { st = 'start'; checking = false; }); return; }
+          if (!RegExp(r'^[a-z0-9_]+$').hasMatch(t)) { setS(() { st = 'chars'; checking = false; }); return; }
+          setS(() { st = 'wait'; checking = true; });
+          final my = ++seq;
+          deb = Timer(const Duration(milliseconds: 450), () async {
+            try {
+              final r = await Api.rpc('username_status', {'p_id': Store.pid, 'p_token': Store.token, 'p_username': t});
+              if (my != seq) return;
+              setS(() { st = r.toString(); checking = false; });
+            } catch (_) {
+              if (my != seq) return;
+              setS(() { st = 'error'; checking = false; });
+            }
+          });
+        }
+
+        final ok = st == 'ok';
+        final msg = serverErr ?? (st == 'ok' ? '✓ متاح' : st == 'wait' ? 'جارٍ التحقق…' : _unMsg(st));
+        final col = serverErr != null ? C.red : st == 'ok' ? C.green : st == 'wait' ? C.mute : C.red;
+        return AlertDialog(
+          title: const Text('تغيير اسم المستخدم'),
+          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('يمكن تغييره مرة واحدة فقط، فاختره بعناية. حروف إنجليزية وأرقام و _ (3 إلى 20) ويبدأ بحرف. الحروف الكبيرة تتحول تلقائيًا إلى صغيرة.', style: TextStyle(fontSize: 12.5, color: C.mute, height: 1.6)),
+            const SizedBox(height: 10),
+            TextField(
+              controller: c,
+              autofocus: true,
+              textDirection: TextDirection.ltr,
+              autocorrect: false,
+              enableSuggestions: false,
+              keyboardType: TextInputType.visiblePassword,
+              inputFormatters: [UsernameFormatter()],
+              onChanged: check,
+              decoration: InputDecoration(prefixText: '@', counterText: '', errorText: null, enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: st == 'same' || st == 'wait' ? C.hair : col)), focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: st == 'same' || st == 'wait' ? C.blue : col, width: 2))),
+            ),
+            const SizedBox(height: 6),
+            if (st != 'same' || serverErr != null)
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (checking) const Padding(padding: EdgeInsets.only(top: 2, left: 6), child: SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 2))),
+                Expanded(child: Text(msg, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: col, height: 1.5))),
+              ]),
+          ]),
+          actions: [
+            TextButton(onPressed: saving ? null : () { deb?.cancel(); Navigator.pop(dctx); }, child: const Text('إلغاء')),
+            FilledButton(
+              onPressed: (!ok || saving)
+                  ? null
+                  : () async {
+                      setS(() => saving = true);
+                      try {
+                        final r = await Api.rpc('set_username', {'p_id': Store.pid, 'p_token': Store.token, 'p_username': c.text.trim()});
+                        deb?.cancel();
+                        if (mounted) setState(() { _user = r.toString(); _changed = true; });
+                        if (dctx.mounted) Navigator.pop(dctx);
+                      } catch (e) {
+                        setS(() { saving = false; serverErr = errMsg(e); });
+                      }
+                    },
+              child: Text(saving ? 'جارٍ الحفظ…' : 'حفظ'),
+            ),
+          ],
+        );
+      }),
+    );
+    deb?.cancel();
+  }
+
+  /// صف مختصر لاسم المستخدم (المشاركة والنسخ في «ملفي» فقط حتى لا يُدفع زر الحفظ للأسفل)
   Widget _box() {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(color: const Color(0xFFE3F0FD), borderRadius: BorderRadius.circular(16), border: Border.all(color: C.blue.withOpacity(.3))),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('رابط ملفك واسم المستخدم', style: TextStyle(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 8),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('@$_user', textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: C.blue)),
-            const SizedBox(height: 4),
-            Text(_link, textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 12, color: C.mute)),
-          ]),
-        ),
-        const SizedBox(height: 10),
-        Row(children: [
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: _link));
-                if (mounted) toast(context, 'تم نسخ الرابط');
-              },
-              icon: const Icon(Icons.copy_rounded, size: 18),
-              label: const Text('نسخ'),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: FilledButton.icon(
-              onPressed: () => Share.share('${widget.me['name']} على ساهلة\n$_link'),
-              icon: const Icon(Icons.share_rounded, size: 18),
-              label: const Text('مشاركة'),
-            ),
-          ),
-        ]),
-        const SizedBox(height: 6),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: _changed
-              ? const Text('تم استخدام تغيير الاسم. للتعديل تواصل مع الدعم.', style: TextStyle(fontSize: 12, color: C.mute))
-              : TextButton.icon(onPressed: _rename, icon: const Icon(Icons.edit_rounded, size: 16), label: const Text('تغيير اسم المستخدم (مرة واحدة)')),
-        ),
+      child: Row(children: [
+        const Icon(Icons.alternate_email_rounded, size: 18, color: C.blue),
+        const SizedBox(width: 6),
+        Expanded(child: Text(_user, textDirection: TextDirection.ltr, textAlign: TextAlign.start, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: C.blue))),
+        _changed
+            ? const Text('تم استخدام التغيير', style: TextStyle(fontSize: 12, color: C.mute))
+            : TextButton.icon(onPressed: _rename, icon: const Icon(Icons.edit_rounded, size: 16), label: const Text('تغيير (مرة واحدة)')),
       ]),
     );
   }

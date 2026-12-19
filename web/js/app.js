@@ -193,7 +193,7 @@
   });
   U.on(document, 'auxclick', '[data-go]', function (e, el) { if (e.button === 1) { e.preventDefault(); window.open(SQ.url(el.getAttribute('data-go')), '_blank'); } });
   U.on(document, 'keydown', '[data-go]', function (e, el) { if ((e.key === 'Enter' || e.key === ' ') && el.tagName !== 'BUTTON' && el.tagName !== 'A') { e.preventDefault(); SQ.go(el.getAttribute('data-go')); } });
-  U.on(document, 'click', '[data-btip]', function (e, el) { e.stopPropagation(); var id = el.getAttribute('data-btip'); var own = !!(S.pid != null && String(S.pid) === String(id)); if (U.badgeTip) U.badgeTip(id, own); });
+  U.on(document, 'click', '[data-btip]', function (e, el) { e.stopPropagation(); var id = el.getAttribute('data-btip'); var own = !!(S.pid != null && String(S.pid) === String(id)); if (U.badgeTip) U.badgeTip(id, own, el); });
 
   /* ---------- القائمة الجانبية ---------- */
   var dr = $('#drawer'), dov = $('#dr-ov');

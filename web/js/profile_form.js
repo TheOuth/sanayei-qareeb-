@@ -103,8 +103,10 @@
         '<button type="button" class="btn-t pf-nm" data-go="/name-change">' + icon('editNote', 16) + 'طلب تغيير الاسم</button>' +
         '<div class="fld pf-lock"><span class="fld-l">رقم الواتساب</span><input type="text" id="pfWa" dir="ltr" value="' + esc(me.whatsapp ? '0' + SQ.phoneBody(val(me.whatsapp)) : '') + '" readonly>' + icon('lock', 18, '#5B6F86') + '</div>' +
         '<button type="button" class="btn-t pf-nm" data-go="/contact-change/whatsapp">' + icon('editNote', 16) + 'طلب تغيير رقم الواتساب</button>' +
-        '<div class="fld pf-lock"><span class="fld-l">البريد الإلكتروني</span><input type="text" id="pfEm" dir="ltr" value="' + esc(val(me.email)) + '" readonly>' + icon('lock', 18, '#5B6F86') + '</div>' +
-        '<button type="button" class="btn-t pf-nm" data-go="/contact-change/email">' + icon('editNote', 16) + 'طلب تغيير البريد الإلكتروني</button>' +
+        (val(me.email) === ''
+          ? '<div class="fld"><span class="fld-l">البريد الإلكتروني</span><input type="email" id="pfEm" dir="ltr" value="" autocomplete="email" autocapitalize="off"></div><div class="fld-h" style="font-size:12px;color:#5B6F86;margin:-4px 4px 6px">أضفه الآن وأكّده برمز يصلك، وبعد حفظه يتغير بطلب وموافقة الإدارة</div>'
+          : '<div class="fld pf-lock"><span class="fld-l">البريد الإلكتروني</span><input type="text" id="pfEm" dir="ltr" value="' + esc(val(me.email)) + '" readonly>' + icon('lock', 18, '#5B6F86') + '</div>' +
+            '<button type="button" class="btn-t pf-nm" data-go="/contact-change/email">' + icon('editNote', 16) + 'طلب تغيير البريد الإلكتروني</button>') +
         '<div id="pfEmSt" class="pf-em"></div>' +
         '<button type="button" class="btn btn-o" id="pfPw" style="min-height:42px;margin-top:6px">' + icon('lock', 18) + (me.has_password === true ? 'تغيير كلمة السر' : 'إنشاء كلمة سر') + '</button>' +
         (bdLocked
@@ -251,17 +253,44 @@
       /* ---- رابط الملف واسم المستخدم ---- */
       function link() { return SQ.profileLink(user); }
       function drawBox() {
-        $('#pfBox', el).innerHTML = '<div class="pf-bx"><b>رابط ملفك واسم المستخدم</b><div class="pf-lk"><div class="u">@' + esc(user) + '</div><div class="l">' + esc(link()) + '</div></div>' +
-          '<div class="pf-two"><button type="button" class="btn btn-o" id="pfCopy" style="min-height:44px">' + icon('copy', 18) + 'نسخ</button><button type="button" class="btn" id="pfShare" style="min-height:44px">' + icon('share', 18, '#fff') + 'مشاركة</button></div>' +
-          (changed ? '<div class="pf-hint">تم استخدام تغيير الاسم. للتعديل تواصل مع الدعم.</div>' : '<button type="button" class="btn-t" id="pfRen" style="font-size:13px">' + icon('edit', 16) + 'تغيير اسم المستخدم (مرة واحدة)</button>') + '</div>';
+        $('#pfBox', el).innerHTML = '<div class="pf-bx" style="display:flex;align-items:center;gap:8px;padding:8px 14px"><div class="u" dir="ltr" style="flex:1;font-weight:800;color:#1F6FD0;font-size:16px;text-align:start">@' + esc(user) + '</div>' +
+          (changed ? '<span style="font-size:12px;color:#5B6F86">تم استخدام التغيير</span>' : '<button type="button" class="btn-t" id="pfRen" style="font-size:13px">' + icon('edit', 16) + 'تغيير (مرة واحدة)</button>') + '</div>';
       }
+      var UN_MSG = { short: 'قصير جدًا، الحد الأدنى 3 أحرف', long: 'طويل جدًا، الحد الأقصى 20 حرفًا', start: 'يجب أن يبدأ بحرف إنجليزي', chars: 'حروف غير مسموحة: استخدم حروفًا إنجليزية وأرقامًا و _ فقط', taken: 'اسم المستخدم هذا غير متاح', reserved: 'هذا الاسم محجوز', same: 'هذا هو اسمك الحالي', already: 'سبق أن غيّرت اسم المستخدم', error: 'تعذّر التحقق، حاول مرة أخرى' };
       function rename() {
+        var st = 'same', seq = 0, timer = null, saving = false;
         U.dialog({ title: 'تغيير اسم المستخدم',
-          body: '<p class="dlg-p" style="font-size:12px;line-height:1.6">يمكن تغييره مرة واحدة فقط. حروف إنجليزية وأرقام و _ فقط (3 إلى 20)، يبدأ بحرف، وتتحول تلقائيًا إلى حروف صغيرة.</p><div class="pf-pre"><span>saqapp.net/sahla/</span><input type="text" id="pfUn" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="username" value="' + esc(user) + '"></div>',
-          onOpen: function (ov) { var i = $('#pfUn', ov); i.addEventListener('input', function () { var t = i.value.toLowerCase().replace(/[^a-z0-9_]/g, '').substring(0, 20); if (t !== i.value) i.value = t; }); },
+          body: '<p class="dlg-p" style="font-size:12px;line-height:1.6">يمكن تغييره مرة واحدة فقط، فاختره بعناية. حروف إنجليزية وأرقام و _ (3 إلى 20)، يبدأ بحرف، وتتحول تلقائيًا إلى حروف صغيرة.</p><div class="pf-pre"><span>@</span><input type="text" id="pfUn" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="username" value="' + esc(user) + '"></div><div id="pfUnM" style="font-size:12.5px;font-weight:700;margin-top:6px;min-height:18px"></div>',
+          onOpen: function (ov) {
+            var i = $('#pfUn', ov), m = $('#pfUnM', ov), ok = $('.dlg-a .btn:last-child', ov) || null;
+            function paint(txt, col) { m.textContent = txt || ''; m.style.color = col || '#D64545'; i.style.borderColor = txt ? col : ''; }
+            function setBtn() { var bs = ov.querySelectorAll('button'), b = bs[bs.length - 1]; if (b) { b.disabled = st !== 'ok' || saving; b.style.opacity = b.disabled ? .5 : 1; } }
+            function check() {
+              clearTimeout(timer);
+              var t = i.value.trim().toLowerCase();
+              if (t === user.toLowerCase()) { st = 'same'; paint('', ''); return setBtn(); }
+              if (t.length < 3) st = 'short'; else if (t.length > 20) st = 'long'; else if (!/^[a-z]/.test(t)) st = 'start'; else if (!/^[a-z0-9_]+$/.test(t)) st = 'chars'; else st = '';
+              if (st) { paint(UN_MSG[st], '#D64545'); return setBtn(); }
+              st = 'wait'; paint('جارٍ التحقق…', '#5B6F86'); setBtn();
+              var my = ++seq;
+              timer = setTimeout(function () {
+                SQ.rpc('username_status', { p_id: S.pid, p_token: S.token, p_username: t }).then(function (r) {
+                  if (my !== seq) return; st = val(r);
+                  if (st === 'ok') paint('✓ متاح', '#1E9E5A'); else paint(UN_MSG[st] || UN_MSG.error, '#D64545');
+                  setBtn();
+                }).catch(function () { if (my !== seq) return; st = 'error'; paint(UN_MSG.error, '#D64545'); setBtn(); });
+              }, 450);
+            }
+            i.addEventListener('input', function () { var t = i.value.toLowerCase().replace(/[^a-z0-9_]/g, '').substring(0, 20); if (t !== i.value) i.value = t; check(); });
+            ov._unChk = function () { saving = true; setBtn(); }; ov._unBad = function (t) { saving = false; st = 'ok'; paint(t, '#D64545'); setBtn(); };
+            setTimeout(function () { setBtn(); i.focus(); }, 0);
+          },
           actions: [{ label: 'إلغاء' }, { label: 'حفظ', primary: true, cb: function (h) {
+            if (st !== 'ok' || saving) return false;
             var nv = $('#pfUn', h.el).value.trim();
-            SQ.rpc('set_username', { p_id: S.pid, p_token: S.token, p_username: nv }).then(function (r) { if (!live()) return; user = val(r); changed = true; drawBox(); }).catch(function (e) { if (live()) U.toast(SQ.errMsg(e)); });
+            h.el._unChk && h.el._unChk();
+            SQ.rpc('set_username', { p_id: S.pid, p_token: S.token, p_username: nv }).then(function (r) { if (!live()) return; user = val(r); changed = true; drawBox(); h.close(); }).catch(function (e) { h.el._unBad && h.el._unBad(SQ.errMsg(e)); });
+            return false;
           } }] });
       }
 
@@ -390,8 +419,6 @@
       on(el, 'click', '#pfHave', function () { codeOpen = true; drawEmail(); });
       on(el, 'click', '#pfChk', checkCode);
       on(el, 'click', '#pfRen', rename);
-      on(el, 'click', '#pfCopy', function () { U.copy(link()).then(function () { U.toast('تم نسخ الرابط'); }); });
-      on(el, 'click', '#pfShare', function () { U.share({ text: val(me.name) + ' على ساهلة\n' + link() }); });
       on(el, 'click', '#pfSave', submit);
       el.addEventListener('change', function (e) {
         var id = e.target.id;

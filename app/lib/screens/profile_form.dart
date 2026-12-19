@@ -649,8 +649,20 @@ class _ProfileFormState extends State<ProfileForm> {
           _lockedField('رقم الواتساب', _wa.text.isEmpty ? '' : '0${_wa.text}', () => Navigator.push(context, MaterialPageRoute(builder: (_) => ContactChangeScreen(kind: 'whatsapp', current: _wa.text.isEmpty ? '' : '0${_wa.text}'))), sub: 'يتغير بطلب وموافقة الإدارة'),
         if (!reg) ...[
           const SizedBox(height: 6),
-          _lockedField('البريد الإلكتروني', _savedEmail, () => Navigator.push(context, MaterialPageRoute(builder: (_) => ContactChangeScreen(kind: 'email', current: _savedEmail))), sub: 'يتغير بطلب وموافقة الإدارة'),
-          if (_savedEmail.isNotEmpty) _emailStatus(),
+          if (_savedEmail.isEmpty) ...[
+            TextField(
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              textDirection: TextDirection.ltr,
+              autocorrect: false,
+              onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(labelText: 'البريد الإلكتروني', helperText: 'أضفه الآن وأكّده برمز يصلك، وبعد حفظه يتغير بطلب وموافقة الإدارة'),
+            ),
+            _emailStatus(),
+          ] else ...[
+            _lockedField('البريد الإلكتروني', _savedEmail, () => Navigator.push(context, MaterialPageRoute(builder: (_) => ContactChangeScreen(kind: 'email', current: _savedEmail))), sub: 'يتغير بطلب وموافقة الإدارة'),
+            _emailStatus(),
+          ],
           const SizedBox(height: 6),
           OutlinedButton.icon(onPressed: _passwordDialog, icon: const Icon(Icons.lock_reset_rounded, size: 18), label: Text(widget.initial?['has_password'] == true ? 'تغيير كلمة السر' : 'إنشاء كلمة سر')),
         ],
