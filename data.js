@@ -5,7 +5,7 @@
   var SQ = (window.SQ = window.SQ || {});
 
   SQ.CONFIG = {
-    appName: 'قريب',
+    appName: 'ساهلة',
     tagline: 'خدمتك لحدي بيتك',
     countryCode: 'SD',
     // 'demo' = يعمل محليا على الجهاز ببيانات تجريبية | 'supabase' = قاعدة بيانات حقيقية

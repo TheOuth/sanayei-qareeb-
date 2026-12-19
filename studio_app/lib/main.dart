@@ -105,7 +105,7 @@ class _StudioPageState extends State<StudioPage> {
       if (m['act'] == 'share') {
         await Share.shareXFiles([XFile(path)]);
       } else {
-        await Gal.putImage(path, album: 'قريب');
+        await Gal.putImage(path, album: 'ساهلة');
       }
     } catch (e) {
       res = e.toString().replaceAll("'", ' ').replaceAll('\n', ' ');
