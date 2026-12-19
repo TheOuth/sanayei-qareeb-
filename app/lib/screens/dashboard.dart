@@ -92,6 +92,46 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
+  Future<void> _dispute(Map r) async {
+    final tx = TextEditingController();
+    String? err;
+    bool busy = false;
+    await showDialog(
+      context: context,
+      builder: (dctx) => StatefulBuilder(builder: (dctx, setS) => AlertDialog(
+        title: const Text('اعتراض على الخدمة'),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('اشرح للإدارة ماذا حدث (10 أحرف على الأقل). ستراجع الإدارة الطلب وتبلغك بالنتيجة، وإذا قبلته تُحتسب الخدمة وتُضاف إلى ملفك. يمكنك الاعتراض خلال 14 يومًا، بحد أقصى 5 اعتراضات في الشهر.', style: TextStyle(fontSize: 12.5, color: C.mute, height: 1.6)),
+          const SizedBox(height: 10),
+          TextField(controller: tx, maxLines: 4, maxLength: 600, decoration: const InputDecoration(hintText: 'مثال: أنجزت الخدمة والزبون لم يؤكد')),
+          if (err != null) Text(err!, style: const TextStyle(color: C.red, fontSize: 12.5, fontWeight: FontWeight.w700)),
+        ]),
+        actions: [
+          TextButton(onPressed: busy ? null : () => Navigator.pop(dctx), child: const Text('إلغاء')),
+          FilledButton(
+            onPressed: busy ? null : () async {
+              final t = tx.text.trim();
+              if (t.length < 10) { setS(() => err = 'اكتب 10 أحرف على الأقل'); return; }
+              setS(() { busy = true; err = null; });
+              try {
+                final res = (await Api.rpc('provider_open_dispute', {'p_id': _id, 'p_token': _tk, 'p_request': r['id'], 'p_reason': t})).toString();
+                if (res == 'ok') {
+                  if (dctx.mounted) Navigator.pop(dctx);
+                  if (mounted) { toast(context, 'وصل اعتراضك للإدارة'); _load(); }
+                  return;
+                }
+                setS(() { busy = false; err = const {'short': 'اكتب 10 أحرف على الأقل', 'not_eligible': 'لا يمكن الاعتراض على هذا الطلب', 'too_early': 'انتظر 3 أيام من تأكيدك قبل الاعتراض', 'expired': 'انتهت مهلة الاعتراض (14 يومًا)', 'exists': 'سبق أن اعترضت على هذا الطلب', 'limit': 'وصلت الحد الأقصى للاعتراضات هذا الشهر'}[res] ?? 'تعذّر الإرسال'; });
+              } catch (e) {
+                setS(() { busy = false; err = errMsg(e); });
+              }
+            },
+            child: Text(busy ? 'جارٍ الإرسال…' : 'إرسال الاعتراض'),
+          ),
+        ],
+      )),
+    );
+  }
+
   Future<void> _remind(Map r) async {
     try {
       final res = await Api.rpc('provider_remind_client', {'p_id': _id, 'p_token': _tk, 'p_request': r['id']});
@@ -438,6 +478,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _stepper(cl == 'done', cl == 'failed' || cl == 'not_agreed', pc == 'done', pc == 'not_done', complete),
         const SizedBox(height: 8),
         Text(help, style: TextStyle(color: hc, fontSize: 12.5, height: 1.5, fontWeight: FontWeight.w600)),
+        if (r['dispute'] != null)
+          Padding(padding: const EdgeInsets.only(top: 6), child: Text(
+            '${const {'pending': '⏳ اعتراضك قيد المراجعة من الإدارة.', 'accepted': '✓ قُبل اعتراضك واحتُسبت الخدمة.', 'rejected': '✕ رُفض الاعتراض.'}[r['dispute']] ?? ''}${(r['dispute'] == 'rejected' && (r['dispute_note'] ?? '').toString().isNotEmpty) ? ' ${r['dispute_note']}' : ''}',
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: r['dispute'] == 'accepted' ? C.green : r['dispute'] == 'rejected' ? C.red : C.blue)))
+        else if (r['can_dispute'] == true)
+          Padding(padding: const EdgeInsets.only(top: 8), child: OutlinedButton.icon(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40)), onPressed: () => _dispute(r), icon: const Icon(Icons.gavel_rounded, size: 18), label: const Text('اعتراض وطلب مراجعة الإدارة'))),
         if (!complete && !closed) ...[
           const SizedBox(height: 8),
           Row(children: [
