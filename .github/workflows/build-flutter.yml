@@ -49,7 +49,7 @@ jobs:
               '''
           s=s.replace('<application',perms+'<application',1)
           s=s.replace('<application','<application android:allowBackup="false" android:usesCleartextTraffic="false"',1)
-          s=s.replace('</application>','<meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="sq_alerts"/></application>',1)
+          s=s.replace('</application>','<meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="sq_alerts"/><meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat"/><meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/sq_notif"/></application>',1)
           open(p,'w',encoding='utf8').write(s)
           print(s)
           PY
@@ -63,6 +63,9 @@ jobs:
           KTS
           mkdir -p android/app/src/main/res/raw
           cp native/raw/*.ogg android/app/src/main/res/raw/
+          cp -r native/res/* android/app/src/main/res/
+          mkdir -p android/app/src/main/res/values
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="sq_notif">#2B8CF0</color></resources>\n' > android/app/src/main/res/values/sq_colors.xml
           cp native/MainActivity.kt android/app/src/main/kotlin/sd/sanayei/qareeb/MainActivity.kt
           # مفتاح التوقيع الرسمي يُفك من GitHub Secrets (لا يُحفظ في المستودع أبدًا)
           if [ -z "$SQ_KEYSTORE_B64" ] || [ -z "$SQ_STORE_PASS" ] || [ -z "$SQ_KEY_ALIAS" ] || [ -z "$SQ_KEY_PASS" ]; then echo '::error::أسرار التوقيع ناقصة (SQ_KEYSTORE_B64, SQ_STORE_PASS, SQ_KEY_ALIAS, SQ_KEY_PASS). لن يُبنى APK بمفتاح غير رسمي.'; exit 1; fi

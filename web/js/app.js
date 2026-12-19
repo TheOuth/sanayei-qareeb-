@@ -89,7 +89,7 @@
   }
   function renderFoot() {
     function soc(k) { var v = String((SQ.meta && SQ.meta.cfg && SQ.meta.cfg['soc_' + k]) || '').replace(/^@/, ''); return /^[A-Za-z0-9._]{1,40}$/.test(v) ? v : 'SanayeiSD'; }
-    $('#foot').innerHTML = '<div class="wrap ft"><a class="brand" href="' + BASE + '"><img src="img/icon-192.png" width="30" height="30" alt=""><b>ساهلة</b></a><p>خدمتك أسهل وأقرب. اطلب الخدمة من أقرب مقدم خدمة ليك في كل ولايات السودان.</p>' +
+    $('#foot').innerHTML = '<div class="wrap ft"><a class="brand" href="' + BASE + '"><img src="img/icon-192.png?v=2" width="30" height="30" alt=""><b>ساهلة</b></a><p>خدمتك أسهل وأقرب. اطلب الخدمة من أقرب مقدم خدمة ليك في كل ولايات السودان.</p>' +
       '<nav class="ft-n"><a href="' + BASE + 'about">عن ساهلة</a><a href="' + BASE + 'report">الإبلاغ</a><a href="' + BASE + 'legal/terms">قوانين الاستخدام</a><a href="' + BASE + 'legal/privacy">الخصوصية</a><a href="' + BASE + 'update">تحميل التطبيق</a></nav>' +
       '<div class="ft-s"><a href="https://www.facebook.com/' + soc('fb') + '" target="_blank" rel="noopener" aria-label="فيسبوك">f</a><a href="https://www.instagram.com/' + soc('ig') + '" target="_blank" rel="noopener" aria-label="إنستغرام">ig</a><a href="https://www.tiktok.com/@' + soc('tt') + '" target="_blank" rel="noopener" aria-label="تيك توك">tt</a><a href="https://x.com/' + soc('x') + '" target="_blank" rel="noopener" aria-label="X">X</a></div></div>' +
       '<div class="wrap ft-c">© ' + new Date().getFullYear() + ' ساهلة — أحد خدمات منصة <a href="/">سبيل</a></div>';
@@ -234,7 +234,7 @@
   }
   function renderDrawer() {
     var name = S.aName || S.meName || '';
-    var head = '<div class="dr-head"><div class="dr-top"><span class="dr-logo"><img src="img/icon-192.png" width="40" height="40" alt=""></span><b class="grow">ساهلة</b><button type="button" class="bt" data-dk="close" aria-label="إغلاق">' + U.icon('x', 22, '#fff') + '</button></div><div class="dr-tag">خدمتك أسهل وأقرب</div>' +
+    var head = '<div class="dr-head"><div class="dr-top"><span class="dr-logo"><img src="img/icon-192.png?v=2" width="40" height="40" alt=""></span><b class="grow">ساهلة</b><button type="button" class="bt" data-dk="close" aria-label="إغلاق">' + U.icon('x', 22, '#fff') + '</button></div><div class="dr-tag">خدمتك أسهل وأقرب</div>' +
       (S.loggedIn ? provCard() : S.hasAccount ? '<div class="dr-acc"><span class="dr-av">' + esc(name ? name.charAt(0) : '👤') + '</span><div class="grow"><b>' + esc(name || 'حسابي') + '</b><small>' + (S.loggedIn ? 'مقدم خدمة' : 'زبون') + '</small></div></div>' : '<div class="dr-sub">اطلب الخدمة من أقرب مقدم خدمة ليك</div>') + '</div>';
     var ri = S.reqInfo, body = '<div class="dr-cap">التصفح</div>' + ditem('home', 'home', 'الرئيسية') + ditem('requests', 'clock', 'طلباتي', { badge: ri[1] > 0 ? ri[1] : 0 });
     if (!S.hasAccount) body += '<div class="dr-cap">حسابي</div>' + ditem('login', 'login', 'تسجيل الدخول');
