@@ -455,7 +455,7 @@
     function acc(key, ic, title, body, open) { return '<div class="acc' + (open ? ' open' : '') + '" data-k="' + key + '"><button class="acch" aria-expanded="' + (!!open) + '"><i>' + SQ.I(ic, 20) + '</i><span>' + title + '</span><b class="chev"></b></button><div class="accb"><div>' + body + '</div></div></div>'; }
     var steps = '<ol class="dsteps"><li>حدد موقعك أو اختر مدينتك.</li><li>اختر الخدمة التي تحتاجها.</li><li>سنعرض لك الأقرب والأعلى تقييما أولا.</li><li>اتصل أو راسل عبر واتساب، ثم قيّم الصنايعي بعد انتهاء العمل.</li></ol>';
     var html = '<div class="scrim" id="dScrim"></div><aside class="dpanel" role="dialog" aria-label="القائمة">' +
-      '<div class="dhead"><span class="dlogo">' + SVG_LOGO + '</span><div><b>قريب</b><small>خدمتك لحدي بيتك</small></div><button class="dclose" id="dClose" aria-label="إغلاق">' + SQ.I('plus', 20) + '</button></div>' +
+      '<div class="dhead"><span class="dlogo">' + SVG_LOGO + '</span><div><b>ساهلة</b><small>خدمتك أسهل وأقرب</small></div><button class="dclose" id="dClose" aria-label="إغلاق">' + SQ.I('plus', 20) + '</button></div>' +
       '<div class="dbody">' +
         (isP ? '' : '<div class="dauth"><button class="btn primary" id="dLogin">تسجيل الدخول</button><button class="btn ghost" id="dJoin">إنشاء حساب صنايعي</button><small>الدخول والتسجيل لمقدمي الخدمة. طلب الخدمة متاح للجميع بلا حساب.</small></div>') +
         item('dHome', 'home', 'الرئيسية') + item('dReq', 'clock', 'طلباتي') +
@@ -481,7 +481,7 @@
     q('dPHome', function () { close(function () { go('#/p/home'); }); });
     q('dOut', function () { close(confirmLogout); });
     q('dSup', function () { setTimeout(function () { close(); }, 100); });
-    q('dShare', function () { var u = location.origin + location.pathname, t = 'قريب: اعثر على أقرب مقدم خدمة لك'; if (navigator.share) navigator.share({ title: 'قريب', text: t, url: u }).catch(function () {}); else { try { navigator.clipboard.writeText(u); } catch (e) {} toast('تم نسخ رابط التطبيق'); } });
+    q('dShare', function () { var u = location.origin + location.pathname, t = 'ساهلة: اعثر على أقرب مقدم خدمة لك'; if (navigator.share) navigator.share({ title: 'قريب', text: t, url: u }).catch(function () {}); else { try { navigator.clipboard.writeText(u); } catch (e) {} toast('تم نسخ رابط التطبيق'); } });
     q('dReset', function () { close(function () { db.resetDemo(); ['pid', 'ptoken', 'loc'].forEach(store.del); loc = null; toast('تمت إعادة الضبط'); go('#/'); }); });
   }
 
