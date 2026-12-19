@@ -10,8 +10,9 @@
 <script>/* تنظيف worker النسخة القديمة (Flutter) إن وُجد على هذا المسار، مرة واحدة */
 try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){var k=0;rs.forEach(function(r){var u=(r.active||r.waiting||r.installing||{}).scriptURL||'';if(u.indexOf('/classic/')<0){k++;r.unregister()}});if(k&&window.caches)caches.keys().then(function(ks){ks.forEach(function(x){caches.delete(x)})});if(k&&!sessionStorage.getItem('sw_clean')){sessionStorage.setItem('sw_clean','1');location.reload()}})}}catch(e){}</script>
 <title>ساهلة | خدمتك أسهل وأقرب</title>
-<link rel="icon" href="img/favicon.png" type="image/png">
-<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="icon" href="img/favicon.png?v=2" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch.png?v=2">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ساهلة"><meta property="og:title" content="ساهلة | خدمتك أسهل وأقرب"><meta property="og:description" content="اطلب الخدمة من أقرب مقدم خدمة ليك. سباكة وكهرباء وتكييف وصيانة وأكثر."><meta property="og:image" content="https://saqapp.net/sahla/img/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://saqapp.net/sahla/img/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="sq.css?v=3">
@@ -21,7 +22,7 @@ try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().
   <header id="site">
     <div class="wrap hd">
       <button type="button" class="bt" id="barMenu" aria-label="القائمة"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg></button>
-      <a class="brand" href="/sahla/" aria-label="ساهلة - الرئيسية"><img src="img/icon-192.png" width="38" height="38" alt=""><b>ساهلة</b></a>
+      <a class="brand" href="/sahla/" aria-label="ساهلة - الرئيسية"><img src="img/icon-192.png?v=2" width="38" height="38" alt=""><b>ساهلة</b></a>
       <nav id="nav" aria-label="التنقل الرئيسي"></nav>
       <div class="hd-end">
         <button type="button" class="bt" id="barBell" aria-label="الرسائل" style="display:none"></button>
