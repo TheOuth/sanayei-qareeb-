@@ -50,10 +50,10 @@
     '.pc-w{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin-top:4px}.pc-x{font-size:12px;color:var(--mute)}' +
     '.pc-st{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;text-align:center;flex:none;max-width:70px}.pc-st span{color:var(--mute)}.pc-st.on span{color:var(--green)}' +
     '.pc-d,.gc-d{width:10px;height:10px;border-radius:50%;background:#9E9E9E}.pc-d.on,.gc-d.on{background:var(--green)}' +
-    '.gg{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:214px;gap:10px}' +
-    '.gc{height:214px;overflow:hidden;padding:10px;background:#fff;border:1px solid var(--hair);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;min-width:0}.gc:active{background:#f6faff}' +
-    '.gc-av{position:relative;display:grid}.gc-d{position:absolute;bottom:0;left:0;width:14px;height:14px;border:2px solid #fff}' +
-    '.gc .seen{margin-top:3px;white-space:nowrap}.gc-n{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:5px;max-width:100%}.gc-n b{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}' +
+    '.gg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:172px;gap:8px}' +
+    '.gc{height:172px;overflow:hidden;padding:8px 4px 6px;background:#fff;border:1px solid var(--hair);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;min-width:0}.gc:active{background:#f6faff}' +
+    '.gc-av{position:relative;display:grid}.gc-d{position:absolute;bottom:1px;left:1px;width:15px;height:15px;border:2px solid #fff}.gc-star{display:inline-flex;align-items:center;gap:2px;font-size:11.5px;font-weight:700}.gc-r{min-height:16px}.gc-v .vw{font-size:10.5px;gap:2px}.gc-v{font-size:10.5px}' +
+    '.gc .seen{margin-top:3px;white-space:nowrap}.gc-n{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:5px;max-width:100%}.gc-n b{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}' +
     '.gc-s{margin-top:2px;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.gc-r{margin-top:6px}.gc-q{margin-top:4px}.gc-t{margin-top:2px;font-size:11px;color:var(--mute)}.gc-t.on{color:var(--green)}' +
     /* القائمة وطلباتي */
     '.lloc{display:flex;align-items:center;gap:4px;width:100%;border:0;background:none;padding:0;cursor:pointer;color:var(--blue);font-weight:600;margin-bottom:10px}.lloc small{margin-inline-start:auto;color:var(--mute);font-size:12px;font-weight:400}' +
@@ -111,15 +111,16 @@
     U.reg(p); var d = p.distance_km, av = p.available === true;
     return '<div class="pc" role="link" data-go="' + esc(goUrl(p.id, svc, p.username)) + '"><div class="pc-a">' + U.avatar(p.photo, p.name || '', 60) + U.seenLabel(p) + '</div>' +
       '<div class="pc-m grow"><div class="row" style="gap:6px"><b class="pc-n">' + esc(SQ.shortName(p.name)) + '</b>' + U.tierBadge(p) + '</div><div class="pc-s">' + esc(svcNames(p, 3)) + '</div>' +
-      '<div class="pc-w">' + U.stars(p) + (d != null ? '<span class="pc-x">' + esc(d) + ' كم</span>' : '') + (p.age != null ? '<span class="pc-x">' + esc(p.age) + ' سنة</span>' : '') + U.reply(p, 30) + U.views(p) + '</div></div>' +
+      '<div class="pc-w">' + U.stars(p) + (d != null ? '<span class="pc-x">يبعد عنك ' + esc(d) + ' كم</span>' : '') + (p.age != null ? '<span class="pc-x">' + esc(p.age) + ' سنة</span>' : '') + U.reply(p, 30) + U.views(p) + '</div></div>' +
       '<div class="pc-st' + (av ? ' on' : '') + '"><i class="pc-d' + (av ? ' on' : '') + '"></i><span>' + statusText(p) + '</span></div></div>';
   };
   /* ---------- بطاقة مقدم الخدمة (شبكة) ---------- */
   U.providerGridCard = function (p) {
-    U.reg(p); var d = p.distance_km, av = p.available === true;
-    return '<div class="gc" role="link" data-go="' + esc(goUrl(p.id, null, p.username)) + '"><div class="gc-av">' + U.avatar(p.photo, p.name || '', 64) + '<i class="gc-d' + (av ? ' on' : '') + '"></i></div>' + U.seenLabel(p) +
-      '<div class="gc-n"><b>' + esc(SQ.shortName(p.name)) + '</b>' + U.tierBadge(p, 16) + '</div><div class="gc-s">' + esc(svcNames(p, 2)) + '</div><div class="gc-r">' + U.stars(p) + '</div>' +
-      (p.reply_pct != null ? '<div class="gc-q">' + U.reply(p, 30) + '</div>' : '') + (+p.views > 0 ? '<div class="gc-v">' + U.views(p) + '</div>' : '') + '<div class="gc-t' + (av ? ' on' : '') + '">' + (av ? (d != null ? 'متاح · ' + esc(d) + ' كم' : 'متاح') : (p.off === 'hours' ? 'خارج وقت العمل' : 'غير متاح الآن')) + '</div></div>';
+    U.reg(p); var d = p.distance_km, av = p.available === true, sv = p.services || [], first = sv.length ? M.serviceName(String(sv[0])) : '', more = sv.length > 1 ? ' +' + (sv.length - 1) : '', n = +p.rating_n || 0;
+    return '<div class="gc" role="link" data-go="' + esc(goUrl(p.id, null, p.username)) + '"><div class="gc-av">' + U.avatar(p.photo, p.name || '', 62) + '<i class="gc-d' + (av ? ' on' : '') + '"></i></div>' +
+      '<div class="gc-n"><b>' + esc(SQ.shortName(p.name)) + '</b>' + U.tierBadge(p, 14) + '</div><div class="gc-s">' + esc(first + more) + '</div>' +
+      '<div class="gc-r">' + (p.rating != null && n > 0 ? '<span class="gc-star"><i style="color:#F5A623;font-style:normal">★</i>' + (+p.rating).toFixed(1) + '</span>' : '') + '</div>' +
+      (d != null ? '<div class="gc-km">يبعد عنك ' + esc(d) + ' كم</div>' : '') + (+p.views > 0 ? '<div class="gc-v">' + U.views(p) + '</div>' : '') + '</div>';
   };
 
   /* =====================================================================
@@ -471,7 +472,6 @@
       function kpi(v, label, k, hint) { return '<' + (k ? 'a data-go="' + esc(sub(k)) + '" class="kp kl"' : 'div class="kp"') + '><b>' + esc(v) + '</b><span>' + label + '</span><small>' + (hint || '') + '</small></' + (k ? 'a' : 'div') + '>'; }
       var h = '<div class="pv"><div class="phero"><div class="row" style="align-items:flex-start;gap:14px">' + U.avatar(p.photo, p.name || '', 78) + '<div class="grow"><b class="phn">' + (function () { var n = String(p.name || ''), k = n.lastIndexOf(' '); return esc(k > 0 ? n.slice(0, k + 1) : '') + '<span style="white-space:nowrap">' + esc(k > 0 ? n.slice(k + 1) : n) + (tier ? '<span class="phb" data-btip="' + esc(p.id) + '">' + U.tierBadge(p, 20) + '</span>' : '') + '</span>'; })() + '</b>' +
         '<div class="phs">' + esc(svcNames(p, 4)) + '</div>' +
-        (tier ? '<a data-trust="' + esc(p.id) + '" class="pht">شارة ' + M.tierName(tier) + '  ›</a>' : '') +
         '<div class="phm"><span class="phd' + (av ? ' on' : '') + '"></span>' + esc(availText()) + '<span>' + icon('pin', 14, '#fff') + esc(place() + (p.distance_km != null ? ' · ' + p.distance_km + ' كم' : '')) + '</span>' + (p.is_new === true ? '<span>مستخدم جديد</span>' : '') + '</div>' +
         '<div class="phj">' + U.seenLabel(p) + U.joinedChip(p) + U.views(p, false, true) + '</div></div></div>' +
         '<div class="pk">' + kpi(String(jobs), 'مكتملة', 'jobs', 'اضغط للتفاصيل') + kpi(ratePct == null ? '—' : ratePct + '%', 'التقييم', 'reviews', rn > 0 ? 'من ' + rn + ' تقييم' : 'اضغط للتفاصيل') + kpi(replyPct == null ? '—' : replyPct + '%', 'سرعة الرد', 'reply', 'اضغط للشرح') + kpi(String(+p.experience || 0), 'سنة خبرة', 'portfolio', 'معرض الأعمال') + '</div></div>';

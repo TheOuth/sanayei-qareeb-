@@ -495,7 +495,7 @@ class ProviderCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Wrap(spacing: 10, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   Stars(rating: p['rating'] as num?, n: (p['rating_n'] ?? 0) as int, isNew: p['is_new'] == true),
-                  if (d != null) Text('$d كم', style: const TextStyle(fontSize: 12, color: C.mute)),
+                  if (d != null) Text('يبعد عنك $d كم', style: const TextStyle(fontSize: 12, color: C.mute)),
                   if (p['age'] != null) Text('${p['age']} سنة', style: const TextStyle(fontSize: 12, color: C.mute)),
                   ReplyRing(p: p, size: 30),
                   ViewsLabel(p: p),
@@ -552,7 +552,8 @@ class ProviderGridCard extends StatelessWidget {
             if (p['reply_pct'] != null) Padding(padding: const EdgeInsets.only(top: 4), child: ReplyRing(p: p, size: 30)),
             if (((p['views'] ?? 0) as num) > 0) Padding(padding: const EdgeInsets.only(top: 3), child: ViewsLabel(p: p, size: 11)),
             const SizedBox(height: 2),
-            Text(avail ? (d != null ? 'متاح · $d كم' : 'متاح') : (p['off'] == 'hours' ? 'خارج وقت العمل' : 'غير متاح الآن'), style: TextStyle(fontSize: 11, color: avail ? C.green : C.mute)),
+            Text(avail ? 'متاح الآن' : (p['off'] == 'hours' ? 'خارج وقت العمل' : 'غير متاح الآن'), style: TextStyle(fontSize: 11, color: avail ? C.green : C.mute)),
+            if (d != null) Text('يبعد عنك $d كم', style: const TextStyle(fontSize: 11, color: C.mute)),
           ]),
         ),
       ),
@@ -607,7 +608,7 @@ class ProviderMini extends StatelessWidget {
             else
               const SizedBox(height: 14),
             const SizedBox(height: 2),
-            Text(d != null ? '$d كم' : '', maxLines: 1, style: const TextStyle(fontSize: 10.5, color: C.mute)),
+            Text(d != null ? 'يبعد عنك $d كم' : '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10.5, color: C.mute)),
             ViewsLabel(p: p, size: 10, short: true),
           ]),
         ),
@@ -1080,10 +1081,10 @@ List sortProviders(List items, String k) {
   final idx = List<int>.generate(items.length, (i) => i);
   idx.sort((a, b) {
     final pa = items[a] as Map, pb = items[b] as Map;
-    final av = (pa['available'] == true ? 0 : 1) - (pb['available'] == true ? 0 : 1);
-    if (av != 0) return av;
     final c = key(pa).compareTo(key(pb));
-    return c != 0 ? c : a - b;
+    if (c != 0) return c;
+    final av = (pa['available'] == true ? 0 : 1) - (pb['available'] == true ? 0 : 1);
+    return av != 0 ? av : a - b;
   });
   return [for (final i in idx) items[i]];
 }

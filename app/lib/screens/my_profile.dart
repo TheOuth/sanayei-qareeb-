@@ -12,6 +12,7 @@ import 'banned.dart';
 import 'verify_doc.dart';
 import 'provider.dart';
 import 'share_card.dart';
+import 'completion.dart';
 
 /// ملفي: الهوية والإعدادات (الحالة، الشارة، تعديل الملف، الرابط). أما الخدمات والطلبات ففي «لوحة الخدمات».
 class MyProfileScreen extends StatefulWidget {
@@ -167,8 +168,9 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(child: _tile(Icons.visibility_rounded, 'شاهد ملفك', 'كما يراه الزبون', () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProviderScreen(id: Store.pid.toString()))))),
           const SizedBox(width: 8),
-          Expanded(child: _tile(pct >= 100 ? Icons.check_circle_rounded : Icons.donut_large_rounded, 'اكتمال الملف', '$pct%', () {
-            toast(context, pct >= 100 ? 'ملفك مكتمل. الملفات المكتملة تظهر أعلى في القوائم.' : 'ينقصك: ${missing.map((k) => const {'photo': 'الصورة', 'bio': 'الوصف (20 حرفًا)', 'hood': 'الحي', 'price': 'أدنى سعر', 'price_max': 'أعلى سعر', 'experience': 'الخبرة'}[k] ?? k).join('، ')}');
+          Expanded(child: _tile(pct >= 100 ? Icons.check_circle_rounded : Icons.donut_large_rounded, 'اكتمال الملف', '$pct%', () async {
+            await Navigator.push(context, MaterialPageRoute(builder: (_) => CompletionScreen(pct: pct, missing: missing)));
+            _load();
           }, color: pct >= 100 ? C.green : C.blue, bar: pct / 100)),
           const SizedBox(width: 8),
           Expanded(child: _tile(me['available'] == true ? Icons.toggle_on_rounded : Icons.toggle_off_rounded, 'أنا متاح الآن', me['available'] == true ? 'ظاهر للزبائن' : (me['flag'] == true ? 'خارج الدوام' : 'مخفي'), () => _toggle(me['flag'] != true), color: me['flag'] == true ? C.green : C.mute, busy: _togBusy)),

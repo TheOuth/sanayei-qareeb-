@@ -253,7 +253,7 @@
       return -(+p.jobs || 0);
     };
     return items.map(function (p, i) { return { p: p, i: i, a: p.available === true ? 0 : 1, k: key(p) }; })
-      .sort(function (x, y) { return x.a - y.a || x.k - y.k || x.i - y.i; }).map(function (x) { return x.p; });
+      .sort(function (x, y) { return x.k - y.k || x.a - y.a || x.i - y.i; }).map(function (x) { return x.p; });
   };
   U.commissionLine = function (c) {
     if (c == null || c === '') return '';
@@ -285,13 +285,17 @@
   };
   /* الضغط على الشارة في ملف مقدم الخدمة: تلميحة زرقاء صغيرة 3 ثوانٍ «كيف أحصل على التوثيق؟» تفتح الصفحة المستقلة (لا تُفتح إلا من هنا) */
   var _btT = 0;
-  U.badgeTip = function (id, own) {
-    var box = document.querySelector('.btip-box[data-for="' + id + '"]'); if (!box) return;
-    clearTimeout(_btT);
-    box.innerHTML = '<a class="btip" role="link" tabindex="0">كيف أحصل على التوثيق؟ ›</a>';
-    var a = box.firstChild;
-    a.addEventListener('click', function () { clearTimeout(_btT); box.innerHTML = ''; SQ.badgeFrom = { id: String(id), own: !!own }; SQ.go('/badge/' + encodeURIComponent(id)); });
-    _btT = setTimeout(function () { box.innerHTML = ''; }, 3000);
+  U.badgeTip = function (id, own, anchor) {
+    clearTimeout(_btT); var old = document.querySelector('.btipf'); if (old) old.remove();
+    var tip = document.createElement('a'); tip.className = 'btipf'; tip.setAttribute('role', 'link'); tip.textContent = 'كيف أحصل عليها؟'; document.body.appendChild(tip);
+    var r = anchor ? anchor.getBoundingClientRect() : { top: 120, left: 40, right: 60, width: 20 }, w = tip.offsetWidth, vw = document.documentElement.clientWidth;
+    var left = Math.max(8, Math.min(r.left - 6, vw - w - 8)); tip.style.left = left + 'px'; tip.style.top = Math.max(8, r.top - tip.offsetHeight - 10) + 'px';
+    tip.style.setProperty('--ax', Math.max(10, Math.min(w - 16, r.left + r.width / 2 - left - 5)) + 'px');
+    function kill() { clearTimeout(_btT); tip.remove(); document.removeEventListener('click', away, true); }
+    function away(e) { if (e.target !== tip) kill(); }
+    tip.addEventListener('click', function (e) { e.stopPropagation(); kill(); SQ.badgeFrom = { id: String(id), own: !!own }; SQ.go('/badge/' + encodeURIComponent(id)); });
+    setTimeout(function () { document.addEventListener('click', away, true); }, 0);
+    _btT = setTimeout(kill, 3500);
   };
   /* محتوى صفحة «كيف حصل على الشارة» */
   U.badgeHowHtml = function (p, own) {

@@ -257,8 +257,8 @@
       if (status !== 'pending' && status !== 'approved') h += '<div class="pv-note" style="background:#FFE3E3">حسابك غير مفعّل حاليًا. تواصل مع الدعم.</div>';
       if (me.birth_date == null) h += '<div class="pv-note" style="background:#FFF4D6;padding:12px">أضف تاريخ ميلادك الحقيقي من "تعديل الملف" (مطلوب 18+).</div>';
       var ful = pct >= 100;
-      h += '<div class="pv-c pv-p"><div class="row"><b style="font-weight:800">اكتمال الملف</b><span class="grow"></span><b style="font-weight:800;color:' + (ful ? '#1FA463' : '#2B8CF0') + '">' + pct + '%</b></div><div class="pv-bar' + (ful ? ' g' : '') + '"><i style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></div>' +
-        (pct < 100 && missing.length ? tip('bulb', 'ينقصك: ' + missing.map(function (k) { return MISS[k] || k; }).join('، '), '#B45309') : tip('checkCircle', 'ملفك مكتمل. الملفات المكتملة تظهر أعلى في القوائم.', '#1FA463')) + '</div>';
+      h += '<div class="pv-c pv-p" id="pvComp" style="cursor:pointer"><div class="row"><b style="font-weight:800">اكتمال الملف</b><span class="grow"></span><b style="font-weight:800;color:' + (ful ? '#1FA463' : '#2B8CF0') + '">' + pct + '%</b></div><div class="pv-bar' + (ful ? ' g' : '') + '"><i style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></div>' +
+        (pct < 100 && missing.length ? tip('bulb', 'ينقصك: ' + missing.map(function (k) { return MISS[k] || k; }).join('، '), '#B45309') : tip('checkCircle', 'ملفك مكتمل. الملفات المكتملة تظهر أعلى في القوائم.', '#1FA463')) + '<div class="mute" style="margin-top:6px;font-size:12px">اضغط لعرض التفاصيل ›</div></div>';
       if (status === 'approved') {
         h += '<div style="height:4px"></div><div class="pv-c" style="padding-bottom:12px"><div class="pv-sw"><div class="grow"><b>أنا متاح الآن</b><small>' + esc(me.available === true ? 'ملفك ظاهر للزبائن' : me.flag === true ? 'خارج ساعات العمل (' + SQ.t12(me.from) + ' - ' + SQ.t12(me.to) + ')' : 'غير ظاهر في القوائم') + '</small></div><button type="button" class="pv-tg' + (me.flag === true ? ' on' : '') + '" id="pvTg" role="switch" aria-checked="' + (me.flag === true) + '" aria-label="أنا متاح الآن"></button></div><div style="padding:0 16px">' + tip('bulb', 'أوقفه عندما تكون مشغولًا حتى لا تصلك طلبات لا تستطيع تلبيتها. ساعات العمل تُعدَّل من «تعديل الملف».') + '</div></div>';
         h += '<div style="height:4px"></div><div class="pv-c pv-p" id="pvTrust" style="cursor:pointer"><div class="row" style="gap:8px">' + (tier ? '<img src="img/badge-' + esc(tier) + '.png" width="36" height="36" alt="">' : '') + '<b class="grow" style="font-weight:800">' + esc(tier ? 'شارة ' + M.tierName(tier) : 'لم تحصل على شارة بعد') + '</b><span>' + jobs + ' خدمة مكتملة</span>' + icon('info', 18, '#2B8CF0') + '</div>' +
@@ -273,6 +273,19 @@
     on(el, 'click', '#pvTg', function (e, b) {
       var v = !(me && me.flag === true); b.classList.toggle('on', v);
       SQ.rpc('set_available', { p_id: S.pid, p_token: S.token, p_value: v }).then(function () { if (live(el)) loadMe(); }).catch(function (er) { U.toast(SQ.errMsg(er)); if (live(el)) draw(); });
+    });
+    on(el, 'click', '#pvComp', function () {
+      if (!me) return;
+      var ms = {}; (Array.isArray(me.missing) ? me.missing : []).forEach(function (k) { ms[k] = 1; });
+      var ord = [['photo', 'الصورة الشخصية (30%)'], ['bio', 'الوصف، 20 حرفًا على الأقل (25%)'], ['hood', 'اسم الحي (15%)'], ['price', 'أدنى سعر'], ['price_max', 'أعلى سعر'], ['experience', 'سنوات الخبرة'], ['email', 'تأكيد البريد الإلكتروني'], ['password', 'كلمة السر']];
+      var known = {}; ord.forEach(function (o) { known[o[0]] = 1; });
+      Object.keys(ms).forEach(function (k) { if (!known[k]) ord.push([k, MISS[k] || k]); });
+      var rows = ord.filter(function (o) { return o[0] !== 'email' && o[0] !== 'password' || ms[o[0]]; }).map(function (o) {
+        var done = !ms[o[0]], c = done ? '#1FA463' : '#E08A00';
+        return '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:6px;border-radius:12px;border:1px solid ' + c + '55;background:' + c + '14;font-size:13px;font-weight:700"><span style="color:' + c + '">' + (done ? '✓' : '!') + '</span><span style="flex:1;' + (done ? 'color:' + c : '') + '">' + esc(o[1]) + '</span>' + (done ? '' : '<button type="button" class="btn" data-ed="1" style="min-height:28px;height:28px;padding:0 12px;font-size:12px;background:' + c + '">تعديل</button>') + '</div>';
+      }).join('');
+      var hd = U.dialog({ title: 'اكتمال الملف ' + pct + '%', body: '<div style="max-height:60vh;overflow:auto">' + rows + '</div>', actions: [{ label: 'إغلاق' }] });
+      hd.el.addEventListener('click', function (e) { if (e.target.closest('[data-ed]')) { hd.close(); SQ.go('/edit'); } });
     });
     on(el, 'click', '#pvTrust', function () { if (me) { var id = me.id == null ? S.pid : me.id; U._p[id] = me; SQ.badgeFrom = { id: String(id), own: true }; SQ.go('/badge/' + encodeURIComponent(id)); } });
     on(el, 'click', '#pvCopy', function () { copyText(link(), 'تم نسخ الرابط'); });
