@@ -86,7 +86,7 @@ class _VerifyDocScreenState extends State<VerifyDocScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: bar('توثيق الحساب', menu: false),
+      appBar: bar('الحصول على شارة التوثيق', menu: false),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(padding: const EdgeInsets.all(20), children: [
@@ -94,7 +94,7 @@ class _VerifyDocScreenState extends State<VerifyDocScreen> {
               if (_gs == 'approved') _note(C.green, 'حسابك موثّق ✓'),
               if (_gs != 'doc_requested' && _gs != 'doc_sent' && _gs != 'approved') _note(C.blue, 'لا يوجد طلب توثيق حاليًا. أكمل ملفك 100% وستطلب الإدارة وثيقتك.'),
               if (_gs == 'doc_requested') ...[
-                const Text('اختر نوع الوثيقة ثم ارفع صورة واحدة واضحة. تُحذف الصورة فور قرار الإدارة ولا يراها أحد غيرها.', style: TextStyle(height: 1.6)),
+                const Text('اختر نوع الوثيقة ثم ارفع صورة واحدة واضحة. تُحذف الصورة بشكل فوري بعد المراجعة، والهدف منها حماية مستخدمي التطبيق من المحتالين.', style: TextStyle(height: 1.6)),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   value: _type,

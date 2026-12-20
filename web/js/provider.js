@@ -268,7 +268,7 @@
       if (status === 'approved') {
         h += '<div style="height:4px"></div><div class="pv-c" style="padding-bottom:12px"><div class="pv-sw"><div class="grow"><b>أنا متاح الآن</b><small>' + esc(me.available === true ? 'ملفك ظاهر للزبائن' : me.flag === true ? 'خارج ساعات العمل (' + SQ.t12(me.from) + ' - ' + SQ.t12(me.to) + ')' : 'غير ظاهر في القوائم') + '</small></div><button type="button" class="pv-tg' + (me.flag === true ? ' on' : '') + '" id="pvTg" role="switch" aria-checked="' + (me.flag === true) + '" aria-label="أنا متاح الآن"></button></div><div style="padding:0 16px">' + tip('bulb', 'أوقفه عندما تكون مشغولًا حتى لا تصلك طلبات لا تستطيع تلبيتها. ساعات العمل تُعدَّل من «تعديل الملف».') + '</div></div>';
         h += '<div style="height:4px"></div><div class="pv-c pv-p" id="pvTrust" style="cursor:pointer"><div class="row" style="gap:8px">' + (tier ? '<img src="img/badge-' + esc(tier) + '.png" width="36" height="36" alt="">' : '') + '<b class="grow" style="font-weight:800">' + esc(tier ? 'شارة ' + M.tierName(tier) : 'لم تحصل على شارة بعد') + '</b><span>' + jobs + ' خدمة مكتملة</span>' + icon('info', 18, '#2B8CF0') + '</div>' +
-          (gs === 'pending' ? tip('hourglass', 'ملفك مكتمل ✓ وينتظر موافقة الإدارة على الشارة الرمادية.', '#2B8CF0') : '') + (gs === 'doc_requested' ? '<button type="button" class="btn mt8" data-go="/verify" style="min-height:42px">📄 أرسل وثيقة التوثيق</button>' : '') + (gs === 'doc_sent' ? tip('hourglass', 'وثيقتك وصلت وتنتظر مراجعة الإدارة.', '#2B8CF0') : '') + (gs === 'none' && pct < 100 ? tip('bulb', 'أكمل ملفك 100% لتُراجَع للحصول على الشارة الرمادية.') : '') +
+          (gs === 'pending' ? tip('hourglass', 'ملفك مكتمل ✓ وينتظر موافقة الإدارة على الشارة الرمادية.', '#2B8CF0') : '') + (gs === 'doc_requested' ? '<button type="button" class="btn mt8" data-go="/verify" style="min-height:42px">🪪 الحصول على شارة التوثيق التوثيق</button>' : '') + (gs === 'doc_sent' ? tip('hourglass', 'وثيقتك وصلت وتنتظر مراجعة الإدارة.', '#2B8CF0') : '') + (gs === 'none' && pct < 100 ? tip('bulb', 'أكمل ملفك 100% لتُراجَع للحصول على الشارة الرمادية.') : '') +
           (next != null ? '<div class="pv-bar" style="margin-top:10px"><i style="width:' + Math.max(0, Math.min(100, jobs / next * 100)) + '%"></i></div><div class="mute" style="margin-top:4px;font-size:12px">باقي ' + (next - jobs) + ' خدمة للشارة التالية</div>' : '') +
           tip('touch', 'اضغط لمعرفة كيف تحصل على كل شارة. تُحتسب الخدمة عندما يؤكدها الزبون وتؤكدها أنت.') + '</div>';
       }
@@ -316,8 +316,21 @@
   /* ======================= العمولة ======================= */
   SQ.screens.commission = function (el, params, ctx) {
     if (!guard(el, ctx, 'رسالة من الإدارة')) return;
-    var d = null, err = null, pick = null;
+    var d = null, err = null, pick = null, rimg = '', rref = '', ramt = '', rbusy = false;
     el.innerHTML = U.spinner();
+    function keepIn() {}
+    function rbox(total) {
+      var r = d.receipt && typeof d.receipt === 'object' ? d.receipt : null, st = r ? String(r.status) : '';
+      if (st === 'pending') return '<div class="pv-note" style="background:#E3F0FD;color:#2B8CF0;font-weight:700">إيصالك بمبلغ ' + n(r.amount) + ' جنيه قيد المراجعة. تصلك النتيجة في صندوق الرسائل، وتُحذف صورة الإيصال فور القرار.</div>';
+      if (!ramt) ramt = String(Math.round(total));
+      return '<div class="pv-c pv-p"><b style="font-weight:800;font-size:16px">أرسل إيصال التحويل</b><div class="mute" style="font-size:12.5px;line-height:1.6;margin:4px 0 8px">بعد التحويل ارفع صورة الإيصال هنا. تُحذف الصورة بشكل فوري بعد المراجعة، والهدف منها حماية مستخدمي التطبيق من المحتالين.</div>' +
+        (st === 'rejected' ? '<div style="color:#D64545;font-weight:700;font-size:13px;margin-bottom:6px">لم يُقبل إيصالك السابق' + (r.note ? ': ' + esc(r.note) : '') + '. أعد الإرسال.</div>' : '') +
+        '<label class="field"><span>المبلغ المحوَّل (جنيه)</span><input id="rcA" inputmode="numeric" value="' + esc(ramt) + '"></label>' +
+        '<label class="field"><span>رقم العملية (من كشف الحساب)</span><input id="rcR" dir="ltr" value="' + esc(rref) + '"></label>' +
+        (rimg ? '<img src="' + esc(rimg) + '" style="max-width:100%;max-height:200px;border-radius:10px;margin:8px 0" alt="">' : '') +
+        '<input type="file" id="rcF" accept="image/*" hidden><button type="button" class="btn btn-o" id="rcPick">' + (rimg ? 'تغيير الصورة' : 'اختيار صورة الإيصال') + '</button>' +
+        '<button type="button" class="btn mt8" id="rcGo"' + (rbusy ? ' disabled' : '') + '>' + (rbusy ? 'جارٍ الإرسال…' : 'إرسال الإيصال') + '</button></div>';
+    }
     function loadC() {
       return SQ.rpc('provider_commissions', { p_id: S.pid, p_token: S.token }).then(function (r) { if (live(el)) { d = r || {}; err = null; draw(); } }).catch(function (e) { if (live(el)) { err = e; draw(); } });
     }
@@ -341,7 +354,7 @@
     function draw() {
       if (err) { el.innerHTML = U.errorRetry(err); return; }
       var due = Array.isArray(d.due) ? d.due : [], methods = Array.isArray(d.methods) ? d.methods : [], total = +d.total || 0, amt = +d.amount || 0;
-      var acct = String(d.account_no == null ? '' : d.account_no), name = String(d.account_name == null ? '' : d.account_name), wa = waNumber(d.whatsapp);
+      var acct = String(d.account_no == null ? '' : d.account_no), name = String(d.account_name == null ? '' : d.account_name);
       var text = String(d.text == null ? '' : d.text).split('{amount}').join(n(due.length > 1 ? total : due.length === 1 ? due[0].amount : amt));
       if (!due.length) { el.innerHTML = '<div style="padding:60px 8px 0;text-align:center">' + icon('verified', 72, '#1FA463') + '<div style="margin-top:12px;font-size:18px;font-weight:800">لا توجد عمولة مستحقة</div><div class="mute" style="margin-top:6px">استلمت الإدارة عمولتك. شكرًا لالتزامك!</div></div>'; return; }
       var h = '<div class="pv-hero"><h3>' + icon('celebrate', 24, '#fff') + 'تهانينا على إكمال الخدمة</h3><p>' + esc(text) + '</p>' + (due.length > 1 ? '<p>عدد الخدمات المستحقة: ' + due.length + ' — الإجمالي ' + n(total) + ' جنيه</p>' : '') + '</div><div style="height:16px"></div>';
@@ -350,8 +363,7 @@
         h += '<div style="font-weight:800;font-size:16px">طريقة الدفع</div><div class="mute" style="font-size:12.5px;margin:4px 0 10px">اختر التطبيق الذي ستحوّل منه ليظهر لك رقم الحساب</div><div style="display:flex;flex-wrap:wrap;gap:8px">' + methods.map(tile).join('') + '</div>' +
           (cur ? '<div class="pv-acc" style="margin-top:12px;border:1.5px solid ' + (TINT[cur.id] || '#2B8CF0') + '66;background:' + (TINT[cur.id] || '#2B8CF0') + '12;border-radius:16px;padding:10px"><div style="font-weight:800;margin:0 4px 8px">الدفع عبر ' + esc(cur.name) + '</div>' + field('رقم الحساب (' + cur.name + ')', String(cur.account_no == null ? '' : cur.account_no)) + field('اسم الحساب', String(cur.account_name == null ? '' : cur.account_name)) + '</div>' : '');
       } else h += field('رقم الحساب', acct) + field('اسم الحساب', name);
-      h += '<div style="height:14px"></div><button type="button" class="btn" id="pvWa" style="background:#1FA463;border-color:#1FA463;min-height:52px"' + (wa ? '' : ' disabled') + '>' + icon('chat', 22, '#fff') + 'إرسال الإشعار عبر واتساب</button>' +
-        (wa ? '' : '<div class="mute" style="text-align:center;font-size:12px;margin-top:6px">رقم واتساب الإدارة لم يُضف بعد.</div>') + '<div style="height:16px"></div><div style="font-weight:800">الخدمات المستحقة</div><div style="height:2px"></div>' +
+      h += '<div style="height:14px"></div>' + rbox(total) + '<div style="height:16px"></div><div style="font-weight:800">الخدمات المستحقة</div><div style="height:2px"></div>' +
         due.map(function (x) {
           var t = new Date(+x.ts);
           return '<div class="pv-due">' + icon('checkCircle', 24, '#1FA463') + '<div class="grow"><b>' + esc(x.service == null ? 'خدمة' : x.service) + '</b><small>' + t.getDate() + '/' + (t.getMonth() + 1) + '/' + t.getFullYear() + '</small></div><b>' + n(x.amount) + ' جنيه</b></div>';
@@ -360,10 +372,37 @@
     }
     on(el, 'click', '[data-pick]', function (e, b) { var id = b.getAttribute('data-pick'); pick = pick === id ? null : id; draw(); });
     on(el, 'click', '[data-cp]', function (e, b) { copyText(b.getAttribute('data-cp'), 'تم نسخ ' + b.getAttribute('data-w')); });
-    on(el, 'click', '#pvWa', function () {
-      var due = Array.isArray(d.due) ? d.due : [], total = +d.total || 0, wa = waNumber(d.whatsapp); if (!wa) return;
-      var msg = 'السلام عليكم، أنا ' + (S.meName || 'مقدم خدمة') + '. أرسلت عمولة ' + n(total) + ' جنيه عن ' + due.length + ' ' + (due.length === 1 ? 'خدمة مكتملة' : 'خدمات مكتملة') + ' في تطبيق ساهلة، وهذا إشعار التحويل.';
-      SQ.openUrl('https://wa.me/' + wa + '?text=' + encodeURIComponent(msg));
+    on(el, 'click', '#rcPick', function () { $('#rcF', el).click(); });
+    el.addEventListener('change', function (e) {
+      if (e.target.id !== 'rcF') return;
+      var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+      var url = URL.createObjectURL(f), im = new Image();
+      im.onerror = function () { URL.revokeObjectURL(url); U.toast('تعذّر اختيار الصورة'); };
+      im.onload = function () {
+        URL.revokeObjectURL(url);
+        try {
+          var w = im.naturalWidth, h = im.naturalHeight, r = Math.min(1, 1280 / Math.max(w, h)), cv = document.createElement('canvas');
+          cv.width = Math.round(w * r); cv.height = Math.round(h * r); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+          var q = 0.8, x = cv.toDataURL('image/jpeg', q);
+          while (x.length > 850000 && q > 0.3) { q -= 0.1; x = cv.toDataURL('image/jpeg', q); }
+          if (x.length > 850000) return U.toast('الصورة كبيرة جدًا، اختر صورة أخرى');
+          rimg = x; keepIn(); draw();
+        } catch (z) { U.toast('تعذّر اختيار الصورة'); }
+      };
+      im.src = url;
+    });
+    el.addEventListener('input', function (e) { if (e.target.id === 'rcA') ramt = e.target.value; if (e.target.id === 'rcR') rref = e.target.value; });
+    on(el, 'click', '#rcGo', function () {
+      var a = parseFloat(String(ramt).replace(/,/g, '')) || (+d.total || 0), ref = String(rref).trim();
+      if (!rimg) return U.toast('أرفق صورة إيصال التحويل');
+      if (ref.length < 4) return U.toast('اكتب رقم العملية كما في كشف الحساب');
+      rbusy = true; draw();
+      SQ.rpc('provider_submit_receipt', { p_id: S.pid, p_token: S.token, p_amount: a, p_ref: ref, p_img: rimg }).then(function () {
+        rimg = ''; rref = ''; U.toast('وصل الإيصال وسنراجعه قريبًا'); return loadC();
+      }).catch(function (e) {
+        var m = String((e && e.message) || e);
+        U.toast(m.indexOf('dup_ref') >= 0 ? 'رقم العملية هذا مستخدم من قبل' : m.indexOf('already_pending') >= 0 ? 'لديك إيصال قيد المراجعة بالفعل' : m.indexOf('bad_ref') >= 0 ? 'رقم العملية غير صحيح' : SQ.errMsg(e));
+      }).then(function () { rbusy = false; if (live(el)) draw(); });
     });
     loadC();
   };
@@ -536,7 +575,7 @@
       links.filter(function (u) { return !(kind === 'update' && u === upUrl); }).forEach(function (u) {
         h += '<div class="pv-ln"><a class="btn btn-o" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + icon('external', 20) + '<span style="direction:ltr;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">' + esc(u.replace(/^https?:\/\//i, '')) + '</span></a></div>';
       });
-      if (t) h += '<button type="button" class="btn btn-o" style="margin-top:10px" data-go="' + esc(t) + '">فتح القسم</button>';
+      if (t) h += '<button type="button" class="btn btn-o" style="margin-top:10px" data-go="' + esc(t) + '">' + (kind === 'verify_doc' ? 'الحصول على شارة التوثيق' : 'فتح القسم') + '</button>';
       el.innerHTML = h;
     }
     if (NCACHE[id]) { show(NCACHE[id]); return; }
@@ -593,7 +632,7 @@
 
   /* ================= توثيق الحساب بوثيقة ================= */
   SQ.screens.verifyDoc = function (el, params, ctx) {
-    ctx.bar({ title: 'توثيق الحساب', menu: false });
+    ctx.bar({ title: 'الحصول على شارة التوثيق', menu: false });
     if (!S.loggedIn) { SQ.replace('/login'); return; }
     var gs = null, type = 'national_id', img = '', busy = false, TY = [['national_id', 'الرقم الوطني'], ['passport', 'جواز سفر'], ['license', 'رخصة قيادة'], ['birth_cert', 'شهادة ميلاد']];
     el.innerHTML = U.spinner();
@@ -603,7 +642,7 @@
       else if (gs === 'approved') h += '<div class="pv-nm" style="background:#1FA4631A;border:1px solid #1FA46366;color:#1FA463">' + icon('checkCircle', 22, '#1FA463') + '<span class="grow">حسابك موثّق ✓</span></div>';
       else if (gs !== 'doc_requested') h += '<div class="pv-nm" style="background:#FFF4D6;color:#B45309"><span class="grow">لا يوجد طلب توثيق حاليًا. أكمل ملفك 100% وستطلب الإدارة وثيقتك.</span></div>';
       if (gs === 'doc_requested') {
-        h += '<p class="dlg-p">اختر نوع الوثيقة ثم ارفع صورة واحدة واضحة. تُحذف الصورة فور قرار الإدارة ولا يراها أحد غيرها.</p><label class="fld"><span class="fld-l">نوع الوثيقة</span><select id="vdT">' + TY.map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === type ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select></label>' +
+        h += '<p class="dlg-p">اختر نوع الوثيقة ثم ارفع صورة واحدة واضحة. تُحذف الصورة بشكل فوري بعد المراجعة، والهدف منها حماية مستخدمي التطبيق من المحتالين.</p><label class="fld"><span class="fld-l">نوع الوثيقة</span><select id="vdT">' + TY.map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === type ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select></label>' +
           (img ? '<img src="' + esc(img) + '" style="max-width:100%;border-radius:10px;margin:8px 0" alt="">' : '') +
           '<input type="file" id="vdF" accept="image/*" hidden><button type="button" class="btn btn-o" id="vdPick">' + (img ? 'تغيير الصورة' : 'اختيار صورة الوثيقة') + '</button>' +
           '<button type="button" class="btn mt8" id="vdGo"' + (busy || !img ? ' disabled' : '') + '>' + (busy ? 'جارٍ الإرسال…' : 'إرسال للمراجعة') + '</button>';
