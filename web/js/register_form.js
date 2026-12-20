@@ -46,7 +46,7 @@
     function live() { return alive && el.isConnected; }
     function v(id) { return $('#' + id, el).value; }
 
-    var chips = M.cats.map(function (c) { var l = M.services.filter(function (s) { return s.cat === c.id; }); if (!l.length) return ''; return '<div style="font-weight:800;font-size:13px;margin:12px 0 6px;color:' + esc(c.color) + '">' + esc(c.icon + ' ' + c.name) + '</div><div style="display:flex;flex-wrap:wrap;gap:6px">' + l.map(function (s) { return '<button type="button" class="chip" data-sv="' + esc(s.id) + '">' + esc(s.icon + ' ' + s.name) + '</button>'; }).join('') + '</div>'; }).join('');
+    var chips = U.svcPicker(M, services);
     var rads = [['5', '5 كم'], ['10', '10 كم'], ['20', '20 كم'], ['all', 'كل المدينة']].map(function (r) { return '<button type="button" class="chip' + (radius === r[0] ? ' on' : '') + '" data-rd="' + r[0] + '">' + esc(r[1]) + '</button>'; }).join('');
 
     el.innerHTML = (o.header || '') +
@@ -62,7 +62,7 @@
       '<div class="rg-s">موقعك</div>' +
       fld('الولاية', '<select id="rgSt">' + opts(states, '', 'الولاية') + '</select>') + fld('المدينة / المنطقة', '<select id="rgCt">' + opts([], '', 'المدينة / المنطقة') + '</select>') +
       '<button type="button" class="btn btn-o" id="rgGps"></button>' +
-      '<div class="rg-s">خدماتك (حتى 3 خدمات)</div><div class="rg-sv">' + chips + '</div>' +
+      '<div class="rg-s">خدماتك (حتى 3 خدمات)</div>' + chips +
       '<div style="margin-top:8px"><button type="button" class="btn btn-o" id="rgCu" style="min-height:40px">' + icon('addCircle', 18) + 'خدمتي غير موجودة؟ اقترح خدمة خاصة</button><div id="rgCl"></div></div>' +
       '<div class="rg-s">نطاق التغطية</div><div class="rg-rd" id="rgRd">' + rads + '</div>' +
       '<div class="rg-s">العمل</div>' + fld('سنوات الخبرة', '<input type="text" id="rgExp" inputmode="numeric">') +
@@ -165,12 +165,7 @@
       U.$$('[data-eye]', el).forEach(function (b) { b.innerHTML = eye(showPw); });
     });
     on(el, 'click', '#rgGps', function () { U.detectLocation().then(function (l) { if (l && live()) { lat = l.lat; lng = l.lng; drawGps(); U.toast('تم حفظ موقعك الدقيق'); } }); });
-    on(el, 'click', '[data-sv]', function (e, b) {
-      var id = b.getAttribute('data-sv'), k = services.indexOf(id);
-      if (k >= 0) { services.splice(k, 1); b.classList.remove('on'); return; }
-      if (services.length >= 3) return U.toast('يمكنك اختيار 3 خدمات كحد أقصى');
-      services.push(id); b.classList.add('on');
-    });
+    U.svcPickerBind(el, services, M);
     on(el, 'click', '[data-rd]', function (e, b) { radius = b.getAttribute('data-rd'); U.$$('[data-rd]', el).forEach(function (x) { x.classList.toggle('on', x === b); }); });
     on(el, 'click', '#rgCu', customDlg);
     on(el, 'click', '#rgCx', function () { customName = ''; customNote = ''; drawCustom(); });

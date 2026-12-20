@@ -39,6 +39,8 @@ class _ProfileFormState extends State<ProfileForm> {
   StateG? _st;
   City? _city;
   final Set<String> _services = {};
+  String _svQ = '';
+  final Set<String> _openCats = {};
   String _radius = '10';
   String _from = '08:00', _to = '20:00';
   String _photo = '';
@@ -194,6 +196,76 @@ class _ProfileFormState extends State<ProfileForm> {
       if (mounted) toast(context, errMsg(e));
     }
   }
+
+  void _toggleSvc(String id, bool v) {
+    if (v && !_services.contains(id) && _services.length >= 3) return toast(context, 'يمكنك اختيار 3 خدمات كحد أقصى');
+    setState(() => v ? _services.add(id) : _services.remove(id));
+  }
+
+  Widget _svcChip(Service s) => FilterChip(
+        label: Text('${s.icon} ${s.name}'),
+        selected: _services.contains(s.id),
+        onSelected: (v) => _toggleSvc(s.id, v),
+      );
+
+  /// اختيار الخدمات: شريط المختار أعلى، بحث، وتصنيفات مطوية
+  Widget _servicePicker() {
+    final q = _svQ.trim();
+    final chosen = Meta.services.where((s) => _services.contains(s.id)).toList();
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(color: const Color(0xFFF3F8FF), borderRadius: BorderRadius.circular(12), border: Border.all(color: C.hair)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('اخترت ${_services.length} من 3', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
+          if (chosen.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Wrap(spacing: 6, runSpacing: 4, children: [
+              for (final s in chosen) InputChip(label: Text('${s.icon} ${s.name}'), onDeleted: () => _toggleSvc(s.id, false)),
+            ]),
+          ] else
+            const Padding(padding: EdgeInsets.only(top: 4), child: Text('ابحث أو افتح تصنيفًا واختر خدماتك', style: TextStyle(color: C.mute, fontSize: 12.5))),
+        ]),
+      ),
+      const SizedBox(height: 10),
+      TextField(
+        onChanged: (v) => setState(() => _svQ = v),
+        decoration: InputDecoration(labelText: 'ابحث عن خدمة', prefixIcon: const Icon(Icons.search_rounded), suffixIcon: q.isEmpty ? null : IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => setState(() => _svQ = ''))),
+      ),
+      if (q.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        Builder(builder: (_) {
+          final hit = Meta.services.where((s) => s.name.contains(q)).toList();
+          if (hit.isEmpty) return const Padding(padding: EdgeInsets.all(8), child: Text('لا توجد خدمة بهذا الاسم. يمكنك اقتراح خدمة خاصة بالأسفل.', style: TextStyle(color: C.mute, fontSize: 12.5)));
+          return Wrap(spacing: 6, runSpacing: 4, children: [for (final s in hit) _svcChip(s)]);
+        }),
+      ] else
+        for (final c in Meta.cats)
+          if (Meta.services.any((s) => s.cat == c.id)) Builder(builder: (_) {
+            final list = Meta.services.where((s) => s.cat == c.id).toList();
+            final n = list.where((s) => _services.contains(s.id)).length;
+            final open = _openCats.contains(c.id);
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () => setState(() => open ? _openCats.remove(c.id) : _openCats.add(c.id)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+                  child: Row(children: [
+                    Expanded(child: Text('${c.icon} ${c.name}', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: Color(c.color)))),
+                    if (n > 0) Container(margin: const EdgeInsetsDirectional.only(end: 8), padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: C.blue, borderRadius: BorderRadius.circular(10)), child: Text('$n', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12))),
+                    Text('${list.length}', style: const TextStyle(color: C.mute, fontSize: 12)),
+                    Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: C.mute),
+                  ]),
+                ),
+              ),
+              if (open) Padding(padding: const EdgeInsets.only(bottom: 6), child: Wrap(spacing: 6, runSpacing: 4, children: [for (final s in list) _svcChip(s)])),
+              const Divider(height: 1),
+            ]);
+          }),
+    ]);
+  }
+
 
   Widget _customSection() {
     final st = const {'pending': ['بانتظار موافقة الإدارة', Color(0xFFB45309)], 'approved': ['تمت الموافقة', C.green], 'rejected': ['لم تُقبل', C.red]};
@@ -710,22 +782,7 @@ class _ProfileFormState extends State<ProfileForm> {
       ], warn: _city == null),
       _grp('الخدمات والتغطية', Icons.handyman_rounded, [
         if (reg) const SizedBox(height: 0),
-        for (final c in Meta.cats)
-          if (Meta.services.any((s) => s.cat == c.id)) ...[
-            Padding(padding: const EdgeInsets.only(top: 10, bottom: 4), child: Text('${c.icon} ${c.name}', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Color(c.color)))),
-            Wrap(spacing: 6, runSpacing: 4, children: [
-              for (final s in Meta.services.where((s) => s.cat == c.id))
-                FilterChip(
-                  label: Text('${s.icon} ${s.name}'),
-                  selected: _services.contains(s.id),
-                  onSelected: (v) {
-                    if (v && !_services.contains(s.id) && _services.length >= 3) return toast(context, 'يمكنك اختيار 3 خدمات كحد أقصى');
-                    setState(() => v ? _services.add(s.id) : _services.remove(s.id));
-                  },
-                ),
-            ]),
-          ],
-        const Padding(padding: EdgeInsets.only(top: 6), child: Text('حتى 3 خدمات', style: TextStyle(color: C.mute, fontSize: 12))),
+        _servicePicker(),
         _customSection(),
         const Padding(padding: EdgeInsets.only(top: 14, bottom: 8), child: Text('نطاق التغطية', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: C.navy))),
         Wrap(spacing: 6, children: [
