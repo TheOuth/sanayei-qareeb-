@@ -201,9 +201,10 @@
       });
     });
   };
-  U.tierBadge = function (p, size, tip) {
+  U.tierBadge = function (p, size, tip, outl) {
     var t = SQ.meta.tierOfProvider(p); if (!t) return '';
     U.reg(p); var s = size || 17;
+    if (outl) { s = Math.round(s * 1.156); return '<img class="tier" src="img/badge-' + t + '-w.png" width="' + s + '" height="' + s + '" alt="شارة ' + SQ.meta.tierName(t) + '">'; }
     return '<img class="tier"' + (tip ? ' data-btip="' + esc(p.id) + '" style="cursor:pointer"' : '') + ' src="img/badge-' + t + '.png" width="' + s + '" height="' + s + '" alt="شارة ' + SQ.meta.tierName(t) + '">';
   };
   U.stars = function (p) {

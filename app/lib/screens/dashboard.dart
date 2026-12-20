@@ -283,7 +283,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     TextSpan(text: 'أهلًا ${shortName((me['name'] ?? '').toString())}'),
                     if (Meta.tierOfProvider(me).isNotEmpty) ...[
                       const TextSpan(text: ' '),
-                      WidgetSpan(alignment: PlaceholderAlignment.middle, child: Container(padding: const EdgeInsets.all(1.5), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white.withOpacity(.6), width: 1)), child: TierBadge(p: me, size: 21))),
+                      WidgetSpan(alignment: PlaceholderAlignment.middle, child: TierBadge(p: me, size: 21, outlined: true)),
                     ] else
                       const TextSpan(text: ' 👋'),
                   ]),
