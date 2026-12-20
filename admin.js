@@ -10,10 +10,10 @@
   try { code = sessionStorage.getItem('sq_admin') || ''; } catch (e) {}
   document.body.classList.add('admin');
 
-  var TABS = [['overview', 'نظرة عامة'], ['providers', 'مقدمو الخدمة'], ['badges', 'الشارات'], ['reviews', 'التقييمات'], ['names', 'الأسماء المحجوزة'], ['namechg', 'طلبات التغيير'], ['requests', 'الطلبات'], ['stalled', 'معلّقة'], ['confirmed', 'المؤكدة'], ['disputes', 'الاعتراضات'], ['inactive', 'غير النشطة'], ['counter', 'عداد الخدمات'], ['payments', 'الدفعيات'], ['receipts', 'الإيصالات'], ['services', 'الخدمات'], ['custom', 'خدمات مقترحة'], ['promo', 'إشعار مسابقة'], ['bans', 'الحظر'], ['reports', 'البلاغات'], ['issues', 'مشاكل التطبيق'], ['settings', 'الإعدادات']];
+  var TABS = [['overview', 'نظرة عامة'], ['providers', 'مقدمو الخدمة'], ['activity', 'النشاط والإحصاءات'], ['badges', 'الشارات'], ['reviews', 'التقييمات'], ['names', 'الأسماء المحجوزة'], ['namechg', 'طلبات التغيير'], ['requests', 'الطلبات'], ['stalled', 'معلّقة'], ['confirmed', 'المؤكدة'], ['disputes', 'الاعتراضات'], ['inactive', 'غير النشطة'], ['counter', 'عداد الخدمات'], ['payments', 'الدفعيات'], ['receipts', 'الإيصالات'], ['services', 'الخدمات'], ['custom', 'خدمات مقترحة'], ['promo', 'إشعار مسابقة'], ['bans', 'الحظر'], ['reports', 'البلاغات'], ['issues', 'مشاكل التطبيق'], ['settings', 'الإعدادات']];
   /* عناوين المجموعات في القائمة (تظهر قبل أول تبويب من كل مجموعة) */
   /* المجموعات الرئيسية للجوال: شريط مجموعات ثم شريط فرعي لتبويبات المجموعة المختارة */
-  var GDEF = [['الرئيسية', ['overview']], ['الناس', ['providers', 'badges', 'reviews', 'names', 'namechg', 'inactive']], ['الطلبات', ['requests', 'stalled', 'confirmed', 'disputes', 'counter']], ['المال', ['payments', 'receipts']], ['المحتوى', ['services', 'custom', 'promo']], ['الدعم', ['bans', 'reports', 'issues']], ['النظام', ['settings']]];
+  var GDEF = [['الرئيسية', ['overview']], ['الناس', ['providers', 'activity', 'badges', 'reviews', 'names', 'namechg', 'inactive']], ['الطلبات', ['requests', 'stalled', 'confirmed', 'disputes', 'counter']], ['المال', ['payments', 'receipts']], ['المحتوى', ['services', 'custom', 'promo']], ['الدعم', ['bans', 'reports', 'issues']], ['النظام', ['settings']]];
   function groupOf(t) { for (var i = 0; i < GDEF.length; i++) if (GDEF[i][1].indexOf(t) >= 0) return i; return 0; }
   var GROUPS = { overview: 'الرئيسية', providers: 'الناس', requests: 'الطلبات', payments: 'المال', services: 'الخدمات والمحتوى', bans: 'الرقابة والدعم', settings: 'النظام' };
   /* الخدمات: كل خدمة جديدة تُضاف هنا بقسمها وتبويباتها المستقلة (ثم دوال العرض في render) */
@@ -192,7 +192,7 @@
     try { if (ov) ov.totals = await db.adminTotals(code); } catch (e) {}
     try { cn = await db.adminCounts(code); } catch (e) { cn = { badges: 0, custom: 0 }; }
     if (my !== rtok) return; /* ضغطة أحدث بدأت: تجاهل هذا العرض القديم */
-    ({ overview: viewOverview, custom: viewCustom, badges: viewBadges, providers: viewProviders, requests: viewRequests, confirmed: viewConfirmed, payments: viewPayments, services: viewServices, reports: viewReports, namechg: viewNameChg, promo: viewPromo, issues: viewIssues, settings: viewSettings, bans: viewBans, reviews: viewReviews, names: viewNames, stalled: viewStalled, counter: viewCounter, inactive: viewInactive, disputes: viewDisputes, receipts: viewReceipts })[tab]();
+    ({ overview: viewOverview, custom: viewCustom, badges: viewBadges, providers: viewProviders, requests: viewRequests, confirmed: viewConfirmed, payments: viewPayments, services: viewServices, reports: viewReports, activity: viewActivity, namechg: viewNameChg, promo: viewPromo, issues: viewIssues, settings: viewSettings, bans: viewBans, reviews: viewReviews, names: viewNames, stalled: viewStalled, counter: viewCounter, inactive: viewInactive, disputes: viewDisputes, receipts: viewReceipts })[tab]();
   }
 
 
@@ -1025,20 +1025,60 @@
       });
     }
     var el = document.getElementById('rplist'); if (!el) return;
-    el.innerHTML = reps.length ? reps.map(function (r) {
-      return '<div class="card"><div class="pname">' + esc(r.provider_name) + ' ' + pill((STATUS[r.provider_status] || ['—'])[0], r.provider_status === 'approved' ? '' : 'bad') + '</div><div class="psvc">السبب: ' + esc(r.reason) + (r.reporter ? ' · المبلّغ: ' + esc(r.reporter) : ' · المبلّغ: زائر بلا حساب') + ' · ' + U.timeAgo(r.ts) + '</div><div class="btnrow">' +
-        (r.provider_status === 'approved' ? '<button class="btn danger" data-act="suspend" data-id="' + r.provider_id + '">⛔ إيقاف مقدم الخدمة</button>' : '') + '<button class="btn ghost" data-act="resolve" data-id="' + r.id + '">✔ تم الحل</button></div></div>';
+    var grp = {}, order = [];
+    reps.forEach(function (r) { var k = r.provider_id + '|' + r.rk; if (!grp[k]) { grp[k] = []; order.push(k); } grp[k].push(r); });
+    el.innerHTML = order.length ? order.map(function (k) {
+      var g = grp[k], r = g[0], n = g.length, ids = g.map(function (x) { return x.id; }).join(',');
+      return '<div class="card"><div class="pname">' + esc(r.provider_name) + ' ' + pill((STATUS[r.provider_status] || ['—'])[0], r.provider_status === 'approved' ? '' : 'bad') + (n > 1 ? ' ' + pill(n + ' بلاغات من نفس الجهاز', 'warn') : '') + '</div>' +
+        '<div class="psvc">المبلّغ: ' + (r.reporter ? esc(r.reporter) : 'زائر بلا حساب') + ' · آخر بلاغ ' + U.timeAgo(r.ts) + '</div>' +
+        (n > 1 ? '<details style="margin:6px 0"><summary class="note" style="cursor:pointer">عرض الأسباب (' + n + ')</summary>' + g.map(function (x) { return '<div class="psvc">• ' + esc(x.reason) + ' · ' + U.timeAgo(x.ts) + '</div>'; }).join('') + '</details>' : '<div class="psvc">السبب: ' + esc(r.reason) + '</div>') +
+        '<div class="btnrow">' + (r.provider_status === 'approved' ? '<button class="btn danger" data-act="suspend" data-id="' + r.provider_id + '">⛔ إيقاف مقدم الخدمة</button>' : '') + '<button class="btn ghost" data-act="resolve" data-ids="' + ids + '">✔ تم الحل' + (n > 1 ? ' للكل (' + n + ')' : '') + '</button></div></div>';
     }).join('') : '<div class="empty"><div class="big">✔</div>لا توجد بلاغات</div>';
     el.onclick = async function (e) {
       var b = e.target.closest('[data-act]'); if (!b) return; b.disabled = true;
       try {
-        if (b.getAttribute('data-act') === 'resolve') await db.adminResolveReport(code, b.getAttribute('data-id'));
+        if (b.getAttribute('data-act') === 'resolve') await db.adminResolveReports(code, b.getAttribute('data-ids').split(','));
         else await db.adminSetStatus(code, b.getAttribute('data-id'), 'suspended');
         toast('تم'); render();
       } catch (x) { b.disabled = false; fail(x); }
     };
   }
 
+
+  /* ---------- النشاط والإحصاءات (أرقام فقط، بلا أسماء) ---------- */
+  var actSort = { k: 'c7', dir: -1 };
+  async function viewActivity() {
+    shell('<div id="acbox"><div class="spin">جاري التحميل...</div></div>');
+    var d;
+    try { d = await db.adminActivity(code); } catch (e) { return fail(e); }
+    var box = document.getElementById('acbox'); if (!box) return; if (!d) { box.innerHTML = '<div class="empty">لا توجد بيانات</div>'; return; }
+    var nf = function (v) { return Number(v || 0).toLocaleString('en'); };
+    function tile(t, a, b, c) { return '<div class="card" style="flex:1;min-width:150px"><b>' + t + '</b><div style="display:flex;gap:14px;margin-top:6px;text-align:center"><div><div style="font-size:22px;font-weight:800">' + nf(a) + '</div><small class="muted">اليوم</small></div><div><div style="font-size:22px;font-weight:800">' + nf(b) + '</div><small class="muted">7 أيام</small></div><div><div style="font-size:22px;font-weight:800">' + nf(c) + '</div><small class="muted">30 يومًا</small></div></div></div>'; }
+    var mx = Math.max.apply(null, d.series.map(function (x) { return Math.max(x.clients, x.providers); }).concat([1]));
+    var bars = d.series.map(function (x) {
+      return '<div style="flex:1;text-align:center;min-width:0"><div style="height:90px;display:flex;align-items:flex-end;justify-content:center;gap:2px"><div title="زبائن ' + x.clients + '" style="width:42%;background:#2B8CF0;border-radius:3px 3px 0 0;height:' + Math.round(x.clients / mx * 90) + 'px"></div><div title="مقدمو خدمة ' + x.providers + '" style="width:42%;background:#FF8A00;border-radius:3px 3px 0 0;height:' + Math.round(x.providers / mx * 90) + 'px"></div></div><small class="muted" style="font-size:10px">' + esc(x.day.slice(8)) + '</small></div>';
+    }).join('');
+    var COLS = [['city', 'المدينة'], ['c1', 'زبائن اليوم'], ['c7', 'زبائن 7 أيام'], ['c30', 'زبائن 30 يومًا'], ['p1', 'مقدمو خدمة اليوم'], ['p7', 'مقدمو خدمة 7 أيام'], ['p30', 'مقدمو خدمة 30 يومًا'], ['pt', 'مقدمو الخدمة المسجّلون']];
+    function cityLabel(c) { return c ? (SQ.cityName(c) || c) : 'غير محدد'; }
+    function table() {
+      var rows = d.cities.slice().sort(function (a, b) {
+        if (actSort.k === 'city') return actSort.dir * cityLabel(a.city).localeCompare(cityLabel(b.city), 'ar');
+        return actSort.dir * ((a[actSort.k] || 0) - (b[actSort.k] || 0)) || cityLabel(a.city).localeCompare(cityLabel(b.city), 'ar');
+      });
+      return '<div class="tbl-wrap"><table class="tbl"><thead><tr>' + COLS.map(function (c) { return '<th data-sk="' + c[0] + '" style="cursor:pointer;white-space:nowrap">' + c[1] + (actSort.k === c[0] ? (actSort.dir < 0 ? ' ▼' : ' ▲') : '') + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        rows.map(function (r) { return '<tr><td><b>' + esc(cityLabel(r.city)) + '</b></td>' + COLS.slice(1).map(function (c) { return '<td>' + nf(r[c[0]]) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+    }
+    box.innerHTML = '<div class="card"><b>النشاط والإحصاءات</b><p class="note">أرقام مجمّعة فقط بلا أسماء ولا بيانات شخصية، لمعرفة أداء الخدمة. «النشط» هو من فتح التطبيق أو الموقع في ذلك اليوم (يُحسب مرة واحدة لكل جهاز). إحصاء الزبائن يبدأ من تاريخ نشر هذا التحديث، ويكتمل مع تحديث التطبيق عند المستخدمين. مدينة الزبون هي المدينة التي اختارها أو حدّدها GPS في التطبيق (وإن لم يحدّد فتظهر «غير محدد»).</p></div>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap">' + tile('زبائن نشطون', d.clients.d1, d.clients.d7, d.clients.d30) + tile('مقدمو خدمة نشطون (من ' + nf(d.providers.total) + ' مسجّل)', d.providers.d1, d.providers.d7, d.providers.d30) + '</div>' +
+      '<div class="card"><b>الزبائن النشطون خلال 7 أيام حسب المنصة</b><div style="margin-top:6px">📱 التطبيق: <b>' + nf(d.src.app) + '</b> · 🌐 الموقع: <b>' + nf(d.src.web) + '</b></div></div>' +
+      '<div class="card"><b>آخر 14 يومًا</b> <small class="muted">(<span style="color:#2B8CF0">■</span> زبائن · <span style="color:#FF8A00">■</span> مقدمو خدمة)</small><div style="display:flex;gap:3px;margin-top:8px;direction:ltr">' + bars + '</div></div>' +
+      '<div class="card"><b>حسب المدينة</b> <small class="muted">(اضغط على عنوان العمود للفرز)</small><div id="actbl" style="margin-top:6px">' + table() + '</div></div>';
+    document.getElementById('actbl').onclick = function (e) {
+      var th = e.target.closest('[data-sk]'); if (!th) return; var k = th.getAttribute('data-sk');
+      actSort = { k: k, dir: actSort.k === k ? -actSort.dir : (k === 'city' ? 1 : -1) };
+      document.getElementById('actbl').innerHTML = table();
+    };
+  }
 
   /* ---------- طلبات تغيير الاسم ---------- */
   async function viewNameChg() {

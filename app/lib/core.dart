@@ -334,6 +334,23 @@ class Store {
     return s == null ? null : (jsonDecode(s) as Map<String, dynamic>);
   }
 
+  /// إحصاءات نشاط مجهولة للإدارة: ضغطة واحدة يوميًا (جهاز + مدينة تقريبية) بلا أسماء ولا بيانات شخصية.
+  static Future<void> pingActive() async {
+    try {
+      final d = DateTime.now().toUtc().add(const Duration(hours: 2)).toIso8601String().substring(0, 10);
+      if (p.getString('pingday') == d) return;
+      final l = loc;
+      await Api.rpc('ping_active', {
+        'p_anon': anon,
+        'p_city': (l?['city_id'] ?? '').toString(),
+        'p_src': 'app',
+        'p_pid': loggedIn ? pid : null,
+        'p_ptoken': loggedIn ? token : null,
+      });
+      await p.setString('pingday', d);
+    } catch (_) {}
+  }
+
   static String get hood => p.getString('hood') ?? '';
   static String get landmark => p.getString('landmark') ?? '';
   static Future<void> setPlaceNote(String hood, String landmark) async {

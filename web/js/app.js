@@ -290,6 +290,13 @@
       renderFoot(); route(); U.takeFx();
       SQ.meta.refresh().then(function () { renderFoot(); if (cur.path === '/') route(); });
       SQ.presence(); S.refreshUnread(); S.refreshReqBadge();
+      setTimeout(function () { // إحصاء نشاط مجهول للإدارة: مرة في اليوم
+        try {
+          var dd = new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10), l = S.loc;
+          if (S.get('pingday') === dd) return;
+          SQ.rpc('ping_active', { p_anon: S.anon, p_city: (l && l.city_id) || '', p_src: 'web', p_pid: S.pid || null, p_ptoken: S.pid ? S.token : null }).then(function () { S.set('pingday', dd); }).catch(function () { });
+        } catch (e) { }
+      }, 3000);
       setTimeout(function () { loadScript('misc').then(function () { if (SQ.hooks.start) SQ.hooks.start(); }).catch(function () { }); }, 1600);
     });
   }
