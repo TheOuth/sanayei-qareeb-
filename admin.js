@@ -3,7 +3,7 @@
   'use strict';
   var SQ = window.SQ, C = SQ.CONFIG, db = SQ.db, U = SQ.ui, esc = U.esc, toast = U.toast, on = U.on, modal = U.modal, closeModal = U.closeModal;
   var $app = document.getElementById('app');
-  var code = '', tab = 'overview', ov = null, cn = { badges: 0, custom: 0 }, bf = { filter: 'pending', q: '' };
+  var code = '', tab = 'overview', ov = null, cn = { badges: 0, custom: 0 }, bf = { filter: 'docs', q: '' };
   var pf = { q: '', status: '', service: '', city: '', limit: 30, offset: 0 }, rf = { status: '' };
   var rows = {}; // نسخة مقدمي الخدمة المعروضين حسب المعرّف
   var mp = null, rng = '7d'; // مقدم الخدمة المفتوح في صفحة الإدارة، وفترة الطلبات في النظرة العامة
@@ -1172,12 +1172,12 @@
 
   /* ---------- الشارات ---------- */
   var TIER_NAMES = { '': 'بدون', gray: 'رمادية', green: 'خضراء', blue: 'زرقاء', gold: 'ذهبية' };
-  var GRAY = { none: 'لم يكتمل الملف', pending: 'بانتظار الموافقة', doc_requested: 'طُلبت الوثيقة', doc_sent: 'وثيقة للمراجعة', approved: 'معتمدة (موثّق)', rejected: 'مرفوضة' };
+  var GRAY = { none: 'لم يكتمل الملف', pending: 'بانتظار الموافقة', doc_requested: 'بانتظار رفع الوثيقة', doc_sent: 'وثيقة للمراجعة', approved: 'معتمدة (موثّق)', rejected: 'مرفوضة' };
   var DOCT = { passport: 'جواز سفر', national_id: 'رقم وطني', license: 'رخصة قيادة', birth_cert: 'شهادة ميلاد' };
   async function viewBadges() {
-    shell('<div class="card"><b>الشارات</b><p class="note">الرمادية: ملف مكتمل 100% وتحتاج موافقتك. الخضراء 5 معاملات ناجحة، الزرقاء 25، الذهبية 100 (تلقائية). ويمكنك منح أي شارة يدويًا، مثلًا مكافأة لمن أبلغ عن خطأ أو اقترح ميزة.</p>' +
-      '<div class="btnrow"><button class="btn ' + (bf.filter === 'pending' ? 'primary' : 'ghost') + '" data-f="pending">بانتظار الموافقة' + (cn.badges ? ' (' + cn.badges + ')' : '') + '</button><button class="btn ' + (bf.filter === 'docs' ? 'primary' : 'ghost') + '" data-f="docs">وثائق للمراجعة</button><button class="btn ' + (bf.filter === 'requested' ? 'primary' : 'ghost') + '" data-f="requested">طُلبت الوثيقة</button><button class="btn ' + (bf.filter === 'manual' ? 'primary' : 'ghost') + '" data-f="manual">الممنوحة يدويًا</button><button class="btn ' + (bf.filter === 'blocked' ? 'primary' : 'ghost') + '" data-f="blocked">الشارات المسحوبة</button></div>' +
-      '<div class="row2" style="margin-top:8px"><label class="field"><span>بحث بالاسم أو الهاتف</span><input id="bq" value="' + esc(bf.q) + '"></label><button class="btn ghost" id="bqgo" style="align-self:end">بحث</button></div></div>' +
+    shell('<div class="card"><b>الشارات</b><p class="note">الرمادية: تُطلب الوثيقة من مقدم الخدمة تلقائيًا عند اكتمال ملفه 100%، وعليك مراجعة وثيقته هنا (قبول أو رفض). الخضراء 5 معاملات ناجحة، الزرقاء 25، الذهبية 100 (تلقائية). ويمكنك منح أي شارة يدويًا، مثلًا مكافأة لمن أبلغ عن خطأ أو اقترح ميزة.</p>' +
+      '<div class="btnrow"><button class="btn ' + (bf.filter === 'docs' ? 'primary' : 'ghost') + '" data-f="docs">وثائق للمراجعة' + (cn.badges ? ' (' + cn.badges + ')' : '') + '</button><button class="btn ' + (bf.filter === 'requested' ? 'primary' : 'ghost') + '" data-f="requested">بانتظار رفع الوثيقة</button><button class="btn ' + (bf.filter === 'manual' ? 'primary' : 'ghost') + '" data-f="manual">الممنوحة يدويًا</button><button class="btn ' + (bf.filter === 'blocked' ? 'primary' : 'ghost') + '" data-f="blocked">الشارات المسحوبة</button></div>' +
+      '<div style="display:flex;gap:8px;align-items:flex-end;margin-top:8px"><label class="field" style="flex:1;min-width:0;margin:0"><span style="white-space:nowrap">بحث بالاسم أو الهاتف</span><input id="bq" value="' + esc(bf.q) + '" style="width:100%"></label><button class="btn ghost" id="bqgo" style="flex:none;width:auto;padding:10px 18px">بحث</button></div></div>' +
       '<div id="bl" class="agrid"><div class="spin">جاري التحميل...</div></div>');
     U.each('[data-f]', function (b) { b.addEventListener('click', function () { bf.filter = b.getAttribute('data-f'); bf.q = ''; viewBadges(); }); });
     on('bqgo', 'click', function () { bf.q = document.getElementById('bq').value.trim(); bf.filter = bf.q ? 'all' : bf.filter; viewBadges(); });
@@ -1189,11 +1189,13 @@
         '<div class="psvc">' + esc(r.phone) + ' · ' + esc(SQ.cityName(r.city_id) || r.city_id || '') + ' · أعمال مؤكدة: ' + r.jobs + ' · اكتمال الملف ' + r.pct + '% · الرمادية: ' + GRAY[r.gray_status] + (r.manual ? ' · منح يدوي: ' + TIER_NAMES[r.manual] + (r.reason ? ' (' + esc(r.reason) + ')' : '') : '') + '</div>' +
         (r.gray_status === 'pending' ? '<div class="btnrow"><button class="btn primary" data-act="req" data-id="' + r.id + '">📄 طلب وثيقة التوثيق</button><button class="btn ghost" data-act="ok" data-id="' + r.id + '">اعتماد مباشر بدون وثيقة</button><button class="btn danger" data-act="no" data-id="' + r.id + '">✖ رفض</button></div>' : '') +
         (r.gray_status === 'doc_requested' ? '<div class="btnrow"><button class="btn ghost" data-act="req" data-id="' + r.id + '">إعادة إرسال الطلب</button></div>' : '') +
-        (r.gray_status === 'doc_sent' ? '<div class="btnrow"><button class="btn primary" data-act="view" data-id="' + r.id + '">👁 عرض الوثيقة</button></div><div id="dv_' + r.id + '"></div>' : '') +
+        (r.gray_status === 'doc_sent' ? '<div class="btnrow"><button class="btn primary" data-act="view" data-id="' + r.id + '">👁 فتح الوثيقة للمراجعة</button></div><div id="dv_' + r.id + '"></div>' : '') +
         '<div class="row2" style="margin-top:8px"><label class="field"><span>منح يدوي</span><select data-t="' + r.id + '">' + ['gray', 'green', 'blue', 'gold'].map(function (k) { return '<option value="' + k + '">' + TIER_NAMES[k] + '</option>'; }).join('') + '</select></label><label class="field"><span>السبب (يصل لمقدم الخدمة)</span><input data-r="' + r.id + '" maxlength="200" placeholder="مثال: أبلغ عن خطأ في التطبيق"></label></div>' +
         '<div class="btnrow"><button class="btn primary" data-act="grant" data-id="' + r.id + '">🏅 منح</button>' + (r.manual ? '<button class="btn ghost" data-act="revoke" data-id="' + r.id + '">إزالة المنح اليدوي</button>' : '') + (r.blocked ? '<button class="btn primary" data-act="unblock" data-id="' + r.id + '">↩ إعادة الشارات</button>' : '<button class="btn danger" data-act="block" data-id="' + r.id + '">⛔ سحب كل الشارات (عقوبة)</button>') + '</div></div>';
     }).join('') : '<div class="empty"><div class="big">🏅</div>لا توجد نتائج</div>';
     el.onclick = async function (e) {
+      var zi = e.target.closest('[data-zoom]');
+      if (zi) { var zo = zi.getAttribute('data-zoom') === '2'; zi.setAttribute('data-zoom', zo ? '1' : '2'); zi.style.maxHeight = zo ? '340px' : 'none'; zi.style.cursor = zo ? 'zoom-in' : 'zoom-out'; return; }
       var b = e.target.closest('[data-act]'); if (!b) return; var act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
       try {
         if (act === 'ok') { b.disabled = true; await db.adminBadgeDecide(code, id, true, ''); toast('تم الاعتماد وأُرسل إشعار تهنئة'); }
@@ -1202,11 +1204,20 @@
         else if (act === 'view') {
           var d = await db.adminVerifyDocImg(code, id), box = document.getElementById('dv_' + id);
           if (!d || !d.img) { toast('لا توجد صورة'); return; }
-          box.innerHTML = '<p class="note">نوع الوثيقة: ' + esc(DOCT[d.doc_type] || d.doc_type) + '</p><img src="' + esc(d.img) + '" style="max-width:100%;border-radius:8px"><div class="btnrow"><button class="btn primary" data-act="vok" data-id="' + id + '">✔ قبول وتوثيق (وتُحذف الصورة)</button><button class="btn danger" data-act="vno" data-id="' + id + '">✖ رفض (وتُحذف الصورة)</button></div>';
+          var age = ''; if (d.birth_date) { var bd = new Date(d.birth_date), nw = new Date(); var ag = nw.getFullYear() - bd.getFullYear(); if (nw < new Date(nw.getFullYear(), bd.getMonth(), bd.getDate())) ag--; age = ' (العمر ' + ag + ' سنة)'; }
+          var up = d.uploaded ? new Date(d.uploaded).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+          var REASONS = ['الصورة غير واضحة', 'البيانات في الوثيقة لا تطابق الحساب', 'الوثيقة منتهية أو غير مقبولة', 'الصورة مقصوصة أو ناقصة'];
+          box.innerHTML = '<div style="border:1px solid #cfe0f5;background:#f4f9ff;border-radius:12px;padding:10px;margin-top:8px"><div style="display:flex;gap:12px;align-items:center">' +
+            (d.photo ? '<img src="' + esc(d.photo) + '" alt="" style="width:84px;height:84px;border-radius:12px;object-fit:cover;flex:none">' : '<div style="width:84px;height:84px;border-radius:12px;background:#dfe9f6;flex:none"></div>') +
+            '<div style="min-width:0;line-height:1.9"><b style="font-size:17px">' + esc(d.name || '') + '</b><br>🎂 ' + (d.birth_date ? esc(d.birth_date) + age : '<span style="color:#c0392b">لم يُسجّل تاريخ الميلاد</span>') + '<br>📞 <span dir="ltr">' + esc(d.phone || '') + '</span> · 📍 ' + esc(SQ.cityName(d.city_id) || '') + '<br>🪪 ' + esc(DOCT[d.doc_type] || d.doc_type) + (up ? ' · رُفعت ' + esc(up) : '') + '</div></div>' +
+            '<p class="note" style="margin:8px 0 4px">قارن الاسم وتاريخ الميلاد مع ما في الوثيقة. اضغط الصورة لتكبيرها.</p>' +
+            '<img data-zoom="1" src="' + esc(d.img) + '" style="width:100%;max-height:340px;object-fit:contain;background:#000;border-radius:8px;cursor:zoom-in"></div>' +
+            '<div class="btnrow"><button class="btn primary" data-act="vok" data-id="' + id + '" style="flex:1">✔ قبول وتوثيق (وتُحذف الصورة)</button></div>' +
+            '<p class="note" style="margin:8px 0 4px">رفض بضغطة واحدة (يصل السبب لمقدم الخدمة وتُحذف الصورة):</p><div class="btnrow">' + REASONS.map(function (t) { return '<button class="btn danger" data-act="vno" data-id="' + id + '" data-why="' + esc(t) + '">✖ ' + esc(t) + '</button>'; }).join('') + '<button class="btn ghost" data-act="vno" data-id="' + id + '" data-why="">✖ سبب آخر…</button></div>';
           return;
         }
         else if (act === 'vok') { b.disabled = true; await db.adminVerifyDecide(code, id, true, ''); toast('تم التوثيق وحُذفت الصورة'); }
-        else if (act === 'vno') { var n2 = prompt('سبب الرفض (يصل لمقدم الخدمة):', 'الصورة غير واضحة.'); if (n2 === null) return; b.disabled = true; await db.adminVerifyDecide(code, id, false, n2); toast('تم الرفض وحُذفت الصورة'); }
+        else if (act === 'vno') { var n2 = b.getAttribute('data-why'); if (!n2) { n2 = prompt('سبب الرفض (يصل لمقدم الخدمة):', ''); if (n2 === null || !n2.trim()) return; } b.disabled = true; await db.adminVerifyDecide(code, id, false, n2); toast('تم الرفض وحُذفت الصورة'); }
         else if (act === 'grant') {
           var t = document.querySelector('[data-t="' + id + '"]').value, why = document.querySelector('[data-r="' + id + '"]').value.trim();
           if (!confirm('منح الشارة ' + TIER_NAMES[t] + ' لهذا مقدم الخدمة؟')) return; b.disabled = true; await db.adminSetBadge(code, id, t, why); toast('تم المنح وأُرسل إشعار');
