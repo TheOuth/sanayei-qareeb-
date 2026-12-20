@@ -10,10 +10,10 @@
   try { code = sessionStorage.getItem('sq_admin') || ''; } catch (e) {}
   document.body.classList.add('admin');
 
-  var TABS = [['overview', 'نظرة عامة'], ['providers', 'مقدمو الخدمة'], ['badges', 'الشارات'], ['reviews', 'التقييمات'], ['names', 'الأسماء المحجوزة'], ['namechg', 'طلبات التغيير'], ['requests', 'الطلبات'], ['stalled', 'معلّقة'], ['confirmed', 'المؤكدة'], ['disputes', 'الاعتراضات'], ['inactive', 'غير النشطة'], ['counter', 'عداد الخدمات'], ['payments', 'الدفعيات'], ['services', 'الخدمات'], ['custom', 'خدمات مقترحة'], ['promo', 'إشعار مسابقة'], ['bans', 'الحظر'], ['reports', 'البلاغات'], ['issues', 'مشاكل التطبيق'], ['settings', 'الإعدادات']];
+  var TABS = [['overview', 'نظرة عامة'], ['providers', 'مقدمو الخدمة'], ['badges', 'الشارات'], ['reviews', 'التقييمات'], ['names', 'الأسماء المحجوزة'], ['namechg', 'طلبات التغيير'], ['requests', 'الطلبات'], ['stalled', 'معلّقة'], ['confirmed', 'المؤكدة'], ['disputes', 'الاعتراضات'], ['inactive', 'غير النشطة'], ['counter', 'عداد الخدمات'], ['payments', 'الدفعيات'], ['receipts', 'الإيصالات'], ['services', 'الخدمات'], ['custom', 'خدمات مقترحة'], ['promo', 'إشعار مسابقة'], ['bans', 'الحظر'], ['reports', 'البلاغات'], ['issues', 'مشاكل التطبيق'], ['settings', 'الإعدادات']];
   /* عناوين المجموعات في القائمة (تظهر قبل أول تبويب من كل مجموعة) */
   /* المجموعات الرئيسية للجوال: شريط مجموعات ثم شريط فرعي لتبويبات المجموعة المختارة */
-  var GDEF = [['الرئيسية', ['overview']], ['الناس', ['providers', 'badges', 'reviews', 'names', 'namechg', 'inactive']], ['الطلبات', ['requests', 'stalled', 'confirmed', 'disputes', 'counter']], ['المال', ['payments']], ['المحتوى', ['services', 'custom', 'promo']], ['الدعم', ['bans', 'reports', 'issues']], ['النظام', ['settings']]];
+  var GDEF = [['الرئيسية', ['overview']], ['الناس', ['providers', 'badges', 'reviews', 'names', 'namechg', 'inactive']], ['الطلبات', ['requests', 'stalled', 'confirmed', 'disputes', 'counter']], ['المال', ['payments', 'receipts']], ['المحتوى', ['services', 'custom', 'promo']], ['الدعم', ['bans', 'reports', 'issues']], ['النظام', ['settings']]];
   function groupOf(t) { for (var i = 0; i < GDEF.length; i++) if (GDEF[i][1].indexOf(t) >= 0) return i; return 0; }
   var GROUPS = { overview: 'الرئيسية', providers: 'الناس', requests: 'الطلبات', payments: 'المال', services: 'الخدمات والمحتوى', bans: 'الرقابة والدعم', settings: 'النظام' };
   /* الخدمات: كل خدمة جديدة تُضاف هنا بقسمها وتبويباتها المستقلة (ثم دوال العرض في render) */
@@ -102,7 +102,36 @@
 
   /* ---------- الهيكل ---------- */
   function tabCount(k) {
-    return k === 'providers' && ov && ov.pending ? ov.pending : k === 'reports' && ov && ov.reports_open ? ov.reports_open : k === 'issues' && ov && ov.issues_open ? ov.issues_open : k === 'badges' ? (cn.badges || 0) : k === 'custom' ? (cn.custom || 0) : k === 'disputes' ? (cn.disputes || 0) : k === 'payments' ? (cn.unpaid != null ? cn.unpaid : (cn.commissions || 0)) : 0;
+    var c = cn || {}, o = ov || {};
+    switch (k) {
+      case 'providers': return c.join != null ? c.join : (o.pending || 0);
+      case 'reports': return c.reports != null ? c.reports : (o.reports_open || 0);
+      case 'issues': return c.issues != null ? c.issues : (o.issues_open || 0);
+      case 'badges': return c.badges || 0;
+      case 'custom': return c.custom || 0;
+      case 'disputes': return c.disputes || 0;
+      case 'namechg': return c.namechg || 0;
+      case 'bans': return c.appeals || 0;
+      case 'receipts': return c.receipts || 0;
+      case 'payments': return c.unpaid != null ? c.unpaid : (c.commissions || 0);
+      default: return 0;
+    }
+  }
+  function setBadge(b, n) {
+    var sp = b.querySelector('.cnt');
+    if (n) { if (!sp) { sp = document.createElement('span'); sp.className = 'cnt'; b.appendChild(sp); } sp.textContent = n; } else if (sp) sp.remove();
+  }
+  /* تحديث أرقام التنبيه في القوائم فقط (بدون إعادة رسم المحتوى فيبقى موضع التمرير) */
+  async function refreshNav() {
+    if (!code || svc !== 'sanayei') return;
+    try { ov = await db.adminOverview(code); cn = await db.adminCounts(code); } catch (e) { return; }
+    U.each('.anav button[data-tab]', function (b) { setBadge(b, tabCount(b.getAttribute('data-tab'))); });
+    U.each('.gnav button[data-grp]', function (b) {
+      var g = GDEF[+b.getAttribute('data-grp')]; if (!g) return;
+      setBadge(b, g[1].reduce(function (a, k) { return a + (+tabCount(k) || 0); }, 0));
+    });
+    var tot = GDEF.reduce(function (a, g) { return a + g[1].reduce(function (x, k) { return x + (+tabCount(k) || 0); }, 0); }, 0);
+    document.title = (tot ? '(' + tot + ') ' : '') + 'إدارة ساهلة';
   }
   function shell(inner) {
     /* حفظ مواضع تمرير الأشرطة حتى لا ترجع للبداية عند تبديل القسم */
@@ -150,16 +179,8 @@
   }, true);
 
   /* تحديث تلقائي لعدّادات التبويبات كل دقيقة دون إزعاج ما تعمل عليه */
-  setInterval(async function () {
-    if (!code || svc !== 'garib') return;
-    try {
-      var o = await db.adminOverview(code), c = await db.adminCounts(code); ov = o; cn = c;
-      U.each('.anav button[data-tab]', function (b) {
-        var t = b.getAttribute('data-tab'), n = t === 'providers' ? o.pending : t === 'reports' ? o.reports_open : t === 'issues' ? o.issues_open : t === 'disputes' ? c.disputes : t === 'badges' ? c.badges : t === 'custom' ? c.custom : t === 'payments' ? (c.unpaid != null ? c.unpaid : c.commissions) : 0;
-        var sp = b.querySelector('.cnt'); if (n) { if (!sp) { sp = document.createElement('span'); sp.className = 'cnt'; b.appendChild(sp); } sp.textContent = n; } else if (sp) sp.remove();
-      });
-    } catch (e) { /* تجاهل */ }
-  }, 60000);
+  setInterval(refreshNav, 45000);
+  setTimeout(refreshNav, 2500);
 
   var rtok = 0;
   async function render() {
@@ -171,7 +192,7 @@
     try { if (ov) ov.totals = await db.adminTotals(code); } catch (e) {}
     try { cn = await db.adminCounts(code); } catch (e) { cn = { badges: 0, custom: 0 }; }
     if (my !== rtok) return; /* ضغطة أحدث بدأت: تجاهل هذا العرض القديم */
-    ({ overview: viewOverview, custom: viewCustom, badges: viewBadges, providers: viewProviders, requests: viewRequests, confirmed: viewConfirmed, payments: viewPayments, services: viewServices, reports: viewReports, namechg: viewNameChg, promo: viewPromo, issues: viewIssues, settings: viewSettings, bans: viewBans, reviews: viewReviews, names: viewNames, stalled: viewStalled, counter: viewCounter, inactive: viewInactive, disputes: viewDisputes })[tab]();
+    ({ overview: viewOverview, custom: viewCustom, badges: viewBadges, providers: viewProviders, requests: viewRequests, confirmed: viewConfirmed, payments: viewPayments, services: viewServices, reports: viewReports, namechg: viewNameChg, promo: viewPromo, issues: viewIssues, settings: viewSettings, bans: viewBans, reviews: viewReviews, names: viewNames, stalled: viewStalled, counter: viewCounter, inactive: viewInactive, disputes: viewDisputes, receipts: viewReceipts })[tab]();
   }
 
 
@@ -904,6 +925,45 @@
   }
 
   var DSP = { pending: ['بانتظار القرار', 'warn'], accepted: ['مقبول', ''], rejected: ['مرفوض', 'bad'] };
+  async function viewReceipts() {
+    var st = window.__rcSt || 'pending';
+    shell('<div style="margin-bottom:10px"><button class="btn ' + (st === 'pending' ? 'primary' : 'ghost') + '" id="rc_p">بانتظار المراجعة</button> <button class="btn ' + (st === 'all' ? 'primary' : 'ghost') + '" id="rc_a">السجل</button></div><div id="rclist" class="agrid"><div class="spin">جاري التحميل…</div></div>');
+    on('rc_p', 'click', function () { window.__rcSt = 'pending'; viewReceipts(); });
+    on('rc_a', 'click', function () { window.__rcSt = 'all'; viewReceipts(); });
+    var rows;
+    try { rows = await db.adminReceipts(code, st); } catch (e) { return fail(e); }
+    var el = document.getElementById('rclist'); if (!el) return;
+    var RS = { pending: ['بانتظار المراجعة', 'warn'], accepted: ['مقبول', 'ok'], rejected: ['مرفوض', 'bad'] };
+    el.innerHTML = rows.length ? rows.map(function (r) {
+      var d = RS[r.status] || [r.status, ''];
+      return '<div class="card"><div class="pname">' + esc(r.name || '—') + ' ' + pill(d[0], d[1]) + '</div>' +
+        '<div class="psvc">المبلغ: <b>' + esc(SQ.nf(Math.round(+r.amount || 0))) + '</b> جنيه · المستحق الآن: <b>' + esc(SQ.nf(Math.round(+r.due || 0))) + '</b></div>' +
+        '<div class="psvc">رقم العملية: <b dir="ltr">' + esc(r.ref_no) + '</b> · ' + U.timeAgo(+r.ts) + ' · ' + esc(r.phone || '') + '</div>' +
+        (r.status === 'pending' ? '<div id="ri_' + r.id + '"><button class="btn ghost" data-img="' + r.id + '">عرض الإيصال</button></div>' +
+          '<input data-am="' + r.id + '" value="' + esc(Math.round(+r.amount || 0)) + '" inputmode="numeric" style="width:100%;margin:6px 0;padding:10px;border:1px solid #cfdcec;border-radius:10px" placeholder="المبلغ المعتمد">' +
+          '<textarea data-nt="' + r.id + '" rows="2" maxlength="200" placeholder="ملاحظة للمزوّد (تظهر عند الرفض)" style="width:100%;margin:6px 0;padding:10px;border:1px solid #cfdcec;border-radius:10px"></textarea>' +
+          '<div class="btnrow"><button class="btn primary" data-ok="' + r.id + '">قبول وتسوية العمولة</button><button class="btn ghost" data-no="' + r.id + '">رفض</button></div>' +
+          '<div class="psvc" style="font-size:12px">تُحذف صورة الإيصال فور القرار.</div>'
+          : (r.note ? '<div class="psvc">ملاحظة: ' + esc(r.note) + '</div>' : '')) + '</div>';
+    }).join('') : '<div class="empty"><div class="big">✔</div>لا توجد إيصالات</div>';
+    el.onclick = async function (e) {
+      var im = e.target.closest('[data-img]');
+      if (im) {
+        var id0 = im.getAttribute('data-img'); im.disabled = true;
+        try { var x = await db.adminReceiptImg(code, id0); document.getElementById('ri_' + id0).innerHTML = x ? '<img src="' + esc(x) + '" style="max-width:100%;border-radius:10px" alt="">' : '<div class="psvc">لا توجد صورة</div>'; }
+        catch (z) { im.disabled = false; fail(z); }
+        return;
+      }
+      var b = e.target.closest('[data-ok],[data-no]'); if (!b) return;
+      var acc = b.hasAttribute('data-ok'), id = b.getAttribute(acc ? 'data-ok' : 'data-no'); b.disabled = true;
+      var am = +((el.querySelector('[data-am="' + id + '"]') || {}).value || 0), nt = (el.querySelector('[data-nt="' + id + '"]') || {}).value || '';
+      try {
+        var n = await db.adminReceiptDecide(code, id, acc, am || null, nt);
+        toast(acc ? 'سُوّيت ' + n + ' عمولة وحُذف الإيصال' : 'رُفض الإيصال وحُذف');
+        try { cn = await db.adminCounts(code); } catch (_) {} viewReceipts();
+      } catch (x) { b.disabled = false; fail(x); }
+    };
+  }
   async function viewDisputes() {
     var st = window.__dspSt || 'pending';
     shell('<div style="margin-bottom:10px"><button class="btn ' + (st === 'pending' ? 'primary' : 'ghost') + '" id="dp_p">بانتظار القرار</button> <button class="btn ' + (st === 'all' ? 'primary' : 'ghost') + '" id="dp_a">الكل</button></div><div id="dplist" class="agrid"><div class="spin">جاري التحميل...</div></div>');

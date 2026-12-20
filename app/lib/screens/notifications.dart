@@ -174,7 +174,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final body = (n['body'] ?? '').toString();
     const direct = {'commission', 'request', 'confirm', 'review', 'badge', 'badge_down', 'account', 'service', 'verify', 'verify_doc', 'name_ok', 'name_no'};
     if (t != null && direct.contains(base) && body.length <= 110 && !NotificationDetailScreen.urlRe.hasMatch(body)) return t();
-    Navigator.push(context, MaterialPageRoute(builder: (_) => NotificationDetailScreen(n: n, target: t)));
+    Navigator.push(context, MaterialPageRoute(builder: (_) => NotificationDetailScreen(n: n, target: t, targetLabel: base == 'verify_doc' ? 'الحصول على شارة التوثيق' : 'فتح القسم')));
   }
 
   IconData _icon(String k) => switch (k) {

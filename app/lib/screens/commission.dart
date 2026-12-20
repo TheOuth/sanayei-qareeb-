@@ -1,4 +1,7 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:image/image.dart' as img;
+import 'package:image_picker/image_picker.dart';
 import '../prefs.dart';
 import '../guide.dart';
 import 'package:flutter/services.dart';
@@ -18,6 +21,10 @@ class _CommissionScreenState extends State<CommissionScreen> {
   Map? _d;
   Object? _err;
   String? _pick;
+  String? _rcpt;
+  bool _sending = false;
+  final _ref = TextEditingController();
+  final _amt = TextEditingController();
 
   @override
   void initState() {
@@ -36,14 +43,6 @@ class _CommissionScreenState extends State<CommissionScreen> {
   }
 
   String _n(num v) => v.round().toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => ',');
-
-  String _waNumber(String raw) {
-    var d = raw.replaceAll(RegExp(r'\D'), '');
-    if (d.startsWith('00')) d = d.substring(2);
-    if (d.startsWith('0')) d = '249${d.substring(1)}';
-    if (RegExp(r'^[19]\d{8}$').hasMatch(d)) d = '249$d';
-    return d;
-  }
 
   void _copy(String v, String what) {
     Clipboard.setData(ClipboardData(text: v));
@@ -132,6 +131,78 @@ class _CommissionScreenState extends State<CommissionScreen> {
     ]);
   }
 
+
+  Future<void> _pickReceipt() async {
+    try {
+      final x = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1600, imageQuality: 90);
+      if (x == null) return;
+      final dec = img.decodeImage(await x.readAsBytes());
+      if (dec == null) return;
+      final small = dec.width > 1280 ? img.copyResize(dec, width: 1280) : dec;
+      var q = 80;
+      var s = 'data:image/jpeg;base64,${base64Encode(img.encodeJpg(small, quality: q))}';
+      while (s.length > 850000 && q > 30) {
+        q -= 10;
+        s = 'data:image/jpeg;base64,${base64Encode(img.encodeJpg(small, quality: q))}';
+      }
+      if (s.length > 850000) return toast(context, 'الصورة كبيرة جدًا، اختر صورة أخرى');
+      if (mounted) setState(() => _rcpt = s);
+    } catch (_) {
+      if (mounted) toast(context, 'تعذّر اختيار الصورة');
+    }
+  }
+
+  Future<void> _sendReceipt(num total) async {
+    final ref = _ref.text.trim();
+    final amt = num.tryParse(_amt.text.trim().replaceAll(',', '')) ?? total;
+    if (_rcpt == null) return toast(context, 'أرفق صورة إيصال التحويل');
+    if (ref.length < 4) return toast(context, 'اكتب رقم العملية كما في كشف الحساب');
+    setState(() => _sending = true);
+    try {
+      await Api.rpc('provider_submit_receipt', {'p_id': Store.pid, 'p_token': Store.token, 'p_amount': amt, 'p_ref': ref, 'p_img': _rcpt});
+      _rcpt = null;
+      _ref.clear();
+      if (mounted) toast(context, 'وصل الإيصال وسنراجعه قريبًا');
+      await _load();
+    } catch (e) {
+      final m = e.toString();
+      if (mounted) toast(context, m.contains('dup_ref') ? 'رقم العملية هذا مستخدم من قبل' : m.contains('already_pending') ? 'لديك إيصال قيد المراجعة بالفعل' : m.contains('bad_ref') ? 'رقم العملية غير صحيح' : errMsg(e));
+    }
+    if (mounted) setState(() => _sending = false);
+  }
+
+  Widget _receiptBox(Map d, num total) {
+    final r = d['receipt'] is Map ? d['receipt'] as Map : null;
+    final st = (r?['status'] ?? '').toString();
+    if (st == 'pending') {
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: C.blue.withOpacity(.08), borderRadius: BorderRadius.circular(14), border: Border.all(color: C.blue.withOpacity(.4))),
+        child: Text('إيصالك بمبلغ ${_n(r!['amount'] as num)} جنيه قيد المراجعة. تصلك النتيجة في صندوق الرسائل، وتُحذف صورة الإيصال فور القرار.', style: const TextStyle(color: C.blue, fontWeight: FontWeight.w700, height: 1.6)),
+      );
+    }
+    if (_amt.text.isEmpty) _amt.text = total.round().toString();
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.hair)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const Text('أرسل إيصال التحويل', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+        const SizedBox(height: 4),
+        const Text('بعد التحويل ارفع صورة الإيصال هنا. تُحذف الصورة بشكل فوري بعد المراجعة، والهدف منها حماية مستخدمي التطبيق من المحتالين.', style: TextStyle(color: C.mute, fontSize: 12.5, height: 1.6)),
+        if (st == 'rejected') Padding(padding: const EdgeInsets.only(top: 8), child: Text('لم يُقبل إيصالك السابق${(r?['note'] ?? '').toString().isEmpty ? '' : ': ${r!['note']}'}. أعد الإرسال.', style: const TextStyle(color: C.red, fontWeight: FontWeight.w700, fontSize: 13))),
+        const SizedBox(height: 10),
+        TextField(controller: _amt, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'المبلغ المحوَّل (جنيه)')),
+        const SizedBox(height: 10),
+        TextField(controller: _ref, textDirection: TextDirection.ltr, decoration: const InputDecoration(labelText: 'رقم العملية (من كشف الحساب)')),
+        const SizedBox(height: 10),
+        if (_rcpt != null) ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.memory(base64Decode(_rcpt!.split(',').last), height: 180, fit: BoxFit.cover)),
+        OutlinedButton.icon(onPressed: _sending ? null : _pickReceipt, icon: const Icon(Icons.image_rounded), label: Text(_rcpt == null ? 'اختيار صورة الإيصال' : 'تغيير الصورة')),
+        const SizedBox(height: 8),
+        FilledButton(style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)), onPressed: _sending ? null : () => _sendReceipt(total), child: Text(_sending ? 'جارٍ الإرسال…' : 'إرسال الإيصال')),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final d = _d;
@@ -151,7 +222,7 @@ class _CommissionScreenState extends State<CommissionScreen> {
     final methods = (d['methods'] as List?) ?? [];
     final total = (d['total'] ?? 0) as num;
     final amt = (d['amount'] ?? 0) as num;
-    final acct = (d['account_no'] ?? '').toString(), name = (d['account_name'] ?? '').toString(), wa = _waNumber((d['whatsapp'] ?? '').toString());
+    final acct = (d['account_no'] ?? '').toString(), name = (d['account_name'] ?? '').toString();
     final text = (d['text'] ?? '').toString().replaceAll('{amount}', _n(due.length > 1 ? total : due.length == 1 ? ((due[0] as Map)['amount'] as num) : amt));
     if (due.isEmpty) {
       return ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(24), children: const [
@@ -184,18 +255,7 @@ class _CommissionScreenState extends State<CommissionScreen> {
         _field('اسم الحساب', name),
       ],
       const SizedBox(height: 14),
-      FilledButton.icon(
-        style: FilledButton.styleFrom(backgroundColor: const Color(0xFF1FA463), minimumSize: const Size.fromHeight(52)),
-        onPressed: wa.isEmpty
-            ? null
-            : () {
-                final msg = 'السلام عليكم، أنا ${Store.meName.isEmpty ? 'مقدم خدمة' : Store.meName}. أرسلت عمولة ${_n(total)} جنيه عن ${due.length} ${due.length == 1 ? 'خدمة مكتملة' : 'خدمات مكتملة'} في تطبيق ساهلة، وهذا إشعار التحويل.';
-                openUrl('https://wa.me/$wa?text=${Uri.encodeComponent(msg)}');
-              },
-        icon: const Icon(Icons.chat_rounded),
-        label: const Text('إرسال الإشعار عبر واتساب'),
-      ),
-      if (wa.isEmpty) const Padding(padding: EdgeInsets.only(top: 6), child: Text('رقم واتساب الإدارة لم يُضف بعد.', textAlign: TextAlign.center, style: TextStyle(color: C.mute, fontSize: 12))),
+      _receiptBox(d, total),
       const SizedBox(height: 16),
       const Text('الخدمات المستحقة', style: TextStyle(fontWeight: FontWeight.w800)),
       const SizedBox(height: 6),
