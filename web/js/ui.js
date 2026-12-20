@@ -140,6 +140,47 @@
   U._p = {};
   U.reg = function (p) { if (p && p.id != null) U._p[p.id] = p; return p; };
   /* ---------- مساحات الإعلانات (الموقع فقط، مقفلة افتراضيًا، لا تظهر في الطلب/الدفع/المحادثة) ---------- */
+  /* اختيار الخدمات: شريط المختار + بحث + تصنيفات مطوية (مشترك بين التسجيل وتعديل الملف) */
+  U.svcPicker = function (M, sel) {
+    function chip(s) { return '<button type="button" class="chip' + (sel.indexOf(s.id) >= 0 ? ' on' : '') + '" data-sv="' + esc(s.id) + '" data-n="' + esc(s.name) + '">' + esc(s.icon + ' ' + s.name) + '</button>'; }
+    var cats = M.cats.map(function (c) {
+      var l = M.services.filter(function (s) { return s.cat === c.id; }); if (!l.length) return '';
+      var n = l.filter(function (s) { return sel.indexOf(s.id) >= 0; }).length;
+      return '<details class="svc"' + (n ? ' open' : '') + '><summary><span style="color:' + esc(c.color) + '">' + esc(c.icon + ' ' + c.name) + '</span><span class="svc-r"><b class="svc-n"' + (n ? '' : ' hidden') + '>' + n + '</b><small>' + l.length + '</small></span></summary><div class="sv-g">' + l.map(chip).join('') + '</div></details>';
+    }).join('');
+    return '<div class="svp"><div class="svp-sel" id="svSel"></div><label class="fld"><span class="fld-l">ابحث عن خدمة</span><input type="search" id="svQ" autocomplete="off"></label><div id="svNo" class="mute" style="font-size:12.5px;margin:6px 2px" hidden>لا توجد خدمة بهذا الاسم. يمكنك اقتراح خدمة خاصة.</div>' + cats + '</div>';
+  };
+  U.svcPickerBind = function (el, sel, M) {
+    function names() { var o = {}; M.services.forEach(function (s) { o[s.id] = s.icon + ' ' + s.name; }); return o; }
+    var NM = names();
+    function strip() {
+      var b = el.querySelector('#svSel'); if (!b) return;
+      b.innerHTML = '<b style="font-size:13.5px">اخترت ' + sel.length + ' من 3</b>' + (sel.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + sel.map(function (id) { return '<button type="button" class="chip on" data-sx="' + esc(id) + '">' + esc(NM[id] || id) + ' ✕</button>'; }).join('') + '</div>' : '<div class="mute" style="font-size:12.5px;margin-top:4px">ابحث أو افتح تصنيفًا واختر خدماتك</div>');
+      el.querySelectorAll('details.svc').forEach(function (d) { var n = d.querySelectorAll('[data-sv].on').length, nb = d.querySelector('.svc-n'); nb.textContent = n; nb.hidden = !n; });
+    }
+    function toggle(id) {
+      var k = sel.indexOf(id);
+      if (k >= 0) sel.splice(k, 1); else { if (sel.length >= 3) return U.toast('يمكنك اختيار 3 خدمات كحد أقصى'); sel.push(id); }
+      el.querySelectorAll('[data-sv="' + id + '"]').forEach(function (x) { x.classList.toggle('on', sel.indexOf(id) >= 0); });
+      strip();
+    }
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-sv],[data-sx]') : null; if (!b || !el.contains(b)) return;
+      toggle(b.getAttribute('data-sv') || b.getAttribute('data-sx'));
+    });
+    el.addEventListener('input', function (e) {
+      if (e.target.id !== 'svQ') return;
+      var q = e.target.value.trim(), any = false;
+      el.querySelectorAll('details.svc').forEach(function (d) {
+        var hit = 0;
+        d.querySelectorAll('[data-sv]').forEach(function (c) { var m = !q || c.getAttribute('data-n').indexOf(q) >= 0; c.hidden = !m; if (m) hit++; });
+        d.hidden = !!q && !hit; if (q) d.open = hit > 0; if (hit) any = true;
+      });
+      var no = el.querySelector('#svNo'); if (no) no.hidden = !q || any;
+    });
+    strip();
+  };
+
   U.adSlot = function (name) { return '<div class="adslot" hidden data-ad="' + name + '"><span class="adl">إعلان</span><div class="adbox"></div></div>'; };
   var adCfg = null;
   U.adInit = function (root) {

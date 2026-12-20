@@ -89,7 +89,7 @@
       var states = M.states.map(function (s) { return [s.id, s.name]; });
       function cities() { return st ? st.cities.map(function (c) { return [c.id, c.name]; }) : []; }
 
-      var chips = M.cats.map(function (c) { var l = M.services.filter(function (s) { return s.cat === c.id; }); if (!l.length) return ''; return '<div class="sv-h" style="color:' + esc(c.color) + '">' + esc(c.icon + ' ' + c.name) + '</div><div class="sv-g">' + l.map(function (s) { return '<button type="button" class="chip' + (services.indexOf(s.id) >= 0 ? ' on' : '') + '" data-sv="' + esc(s.id) + '">' + esc(s.icon + ' ' + s.name) + '</button>'; }).join('') + '</div>'; }).join('');
+      var chips = U.svcPicker(M, services);
       var rads = [['5', '5 كم'], ['10', '10 كم'], ['20', '20 كم'], ['all', 'كل المدينة']].map(function (r) { return '<button type="button" class="chip' + (radius === r[0] ? ' on' : '') + '" data-rd="' + r[0] + '">' + esc(r[1]) + '</button>'; }).join('');
 
       var gOpen = false;
@@ -118,7 +118,7 @@
         '<div style="height:10px"></div>' +
         '<button type="button" class="btn btn-o" id="pfGps"></button>' +
         grp('الخدمات والتغطية') +
-        '<div class="pf-sv" id="pfSv">' + chips + '</div>' +
+        chips +
         '<div style="margin-top:8px"><button type="button" class="btn btn-o" id="pfCu" style="min-height:40px">' + icon('addCircle', 18) + 'خدمتي غير موجودة؟ اقترح خدمة خاصة</button><div id="pfCl"></div></div>' +
         '<div class="pf-s">نطاق التغطية</div><div class="pf-rd" id="pfRd">' + rads + '</div>' +
         grp('العمل والأسعار') +
@@ -411,12 +411,7 @@
       on(el, 'click', '#pfGps', function () {
         U.detectLocation().then(function (l) { if (l && live()) { lat = l.lat; lng = l.lng; drawGps(); U.toast('تم حفظ موقعك الدقيق'); } });
       });
-      on(el, 'click', '[data-sv]', function (e, b) {
-        var id = b.getAttribute('data-sv'), k = services.indexOf(id);
-        if (k >= 0) { services.splice(k, 1); b.classList.remove('on'); return; }
-        if (services.length >= 3) return U.toast('يمكنك اختيار 3 خدمات كحد أقصى');
-        services.push(id); b.classList.add('on');
-      });
+      U.svcPickerBind(el, services, M);
       on(el, 'click', '[data-rd]', function (e, b) { radius = b.getAttribute('data-rd'); U.$$('[data-rd]', el).forEach(function (x) { x.classList.toggle('on', x === b); }); });
       on(el, 'click', '#pfCu', customDlg);
       on(el, 'click', '#pfPw', pwDlg);
