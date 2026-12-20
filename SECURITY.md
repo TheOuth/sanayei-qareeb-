@@ -13,7 +13,6 @@ add_header X-Content-Type-Options "nosniff" always;
 add_header X-Frame-Options "SAMEORIGIN" always;
 add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 add_header Permissions-Policy "geolocation=(self), camera=(), microphone=(), payment=()" always;
-add_header Strict-Transport-Security "max-age=31536000" always;
 location ~ /\.(?!well-known) { deny all; }
 location ~* \.(sql|bak|old|orig|log)$ { deny all; }
 autoindex off;
@@ -42,3 +41,10 @@ autoindex off;
 - اختبار بصلاحية anon: رموز مزيفة ترفض (forbidden)، مدخلات HTML خبيثة ترفض أو تُنظَّف، القراءة/الكتابة المباشرة على الجداول مرفوضة.
 - المستودع عام وفيه secret scanning وpush protection مفعّلان. لا مفاتيح خدمة ولا كود إدارة في الكود. مفتاح Firebase في google-services.json مفتاح عميل علني بطبيعته ويُقيَّد من Google Cloud بحزمة التطبيق وSHA-1.
 - Cloudflare: DNS فقط (رمادي). التفعيل البرتقالي قطع الاتصال (ERR_CONNECTION_RESET) على زين وسوداني، فأُلغي. لا تفعّل HSTS.
+
+## مراجعة 2026-12-20 (قبل الإطلاق)
+- أُزيل سطر HSTS من توصيات nginx أعلاه (ممنوع تفعيله).
+- فاحص Supabase: لا ثغرات حرجة. كل الجداول RLS بلا سياسات، ودوال إصدار الرموز (issue_*) غير قابلة للاستدعاء من anon، ودوال الإدارة كلها تتحقق من الكود، والحقول المسموح تعديلها في الملف محصورة بقائمة بيضاء.
+- أُضيف حذف تلقائي مجدول: وثائق التوثيق المنتهية (كل ساعة) والإيصالات المعلّقة أكثر من 14 يومًا (يوميًا) مع حذف صورها.
+- رسائل البريد (أكواد التأكيد/الاستعادة/البلاغات/التذكير) صارت باسم «ساهلة»، وأُزيل من send-email-code إظهار أسماء متغيرات البيئة عند الخطأ.
+- متبقٍ: حد لطلبات الخدمة على مستوى مقدم الخدمة/العنوان (المعرّف المجهول يمكن تدويره)، وكشف الطلبات الذاتية لرفع الشارات، وحد عام عبر Cloudflare.
