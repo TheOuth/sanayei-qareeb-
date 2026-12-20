@@ -30,7 +30,6 @@ class _ProfileFormState extends State<ProfileForm> {
   final _wa = TextEditingController();
   final _email = TextEditingController();
   final _pw = TextEditingController();
-  final _hood = TextEditingController();
   final _exp = TextEditingController();
   final _price = TextEditingController();
   final _pmax = TextEditingController();
@@ -59,7 +58,6 @@ class _ProfileFormState extends State<ProfileForm> {
     if (i != null) {
       _name.text = (i['name'] ?? '').toString();
       _wa.text = phoneBody((i['whatsapp'] ?? '').toString());
-      _hood.text = (i['hood'] ?? '').toString();
       _email.text = (i['email'] ?? '').toString();
       _exp.text = (i['experience'] ?? '').toString();
       _price.text = (i['price'] ?? '').toString();
@@ -460,7 +458,6 @@ class _ProfileFormState extends State<ProfileForm> {
       'whatsapp': wa,
       'state_id': _st!.id,
       'city_id': _city!.id,
-      'hood': _hood.text.trim(),
       'lat': _lat ?? _city!.lat,
       'lng': _lng ?? _city!.lng,
       'radius': _radius,
@@ -709,11 +706,8 @@ class _ProfileFormState extends State<ProfileForm> {
           ]),
         ),
         const SizedBox(height: 10),
-        TextField(controller: _hood, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'الحي')),
-        _need(_hood.text.trim().isEmpty, 'ناقص: اكتب اسم حيّك (15% من اكتمال الملف)'),
-        const SizedBox(height: 8),
         OutlinedButton.icon(onPressed: _gpsPoint, icon: Icon(_lat == null ? Icons.my_location_rounded : Icons.check_circle_rounded), label: Text(_lat == null ? 'حدّد موقعي الدقيق بالـ GPS (موصى به)' : 'تم حفظ موقعك الدقيق')),
-      ], warn: _city == null || _hood.text.trim().isEmpty),
+      ], warn: _city == null),
       _grp('الخدمات والتغطية', Icons.handyman_rounded, [
         if (reg) const SizedBox(height: 0),
         for (final c in Meta.cats)

@@ -404,7 +404,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
     final ratePct = rating == null ? null : (rating / 5 * 100).round();
     final replyPct = p['reply_pct'] == null ? null : (p['reply_pct'] as num).toInt().clamp(0, 100);
     final avail = p['available'] == true;
-    final place = '${Meta.cityName((p['city_id'] ?? '').toString())}${(p['hood'] ?? '').toString().isEmpty ? '' : ' - ${p['hood']}'}';
+    final place = '${Meta.cityName((p['city_id'] ?? '').toString())}';
     Color rc(int? v) => v == null ? C.mute : (v >= 80 ? const Color(0xFF1A7F4B) : (v >= 50 ? const Color(0xFFB45309) : const Color(0xFFB42318)));
     return RefreshIndicator(
       onRefresh: _load,
@@ -552,7 +552,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
           child: Column(children: [
             Padding(padding: const EdgeInsets.fromLTRB(8, 4, 8, 6), child: Align(alignment: Alignment.centerRight, child: Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [SeenLabel(p: p, size: 12), JoinedChip(p: p)]))),
             _kv('الحالة', p['available'] == true ? 'متاح الآن' : (p['off'] == 'hours' ? 'خارج وقت العمل' : 'غير متاح الآن')),
-            _kv('المنطقة', '${Meta.cityName((p['city_id'] ?? '').toString())}${(p['hood'] ?? '').toString().isEmpty ? '' : ' - ${p['hood']}'}'),
+            _kv('المنطقة', '${Meta.cityName((p['city_id'] ?? '').toString())}'),
             if (distOf(p) != null) _kv('المسافة', '${distOf(p)} كم'),
             _kv('ساعات العمل', 'من ${t12(p['from'])} إلى ${t12(p['to'])}'),
             _kv('الخبرة', '${p['experience']} سنة'),
