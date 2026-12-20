@@ -108,7 +108,7 @@
 
   /* ---------- بطاقة مقدم الخدمة (قائمة) ---------- */
   U.providerCard = function (p, svc) {
-    U.reg(p); var d = p.distance_km, av = p.available === true;
+    U.reg(p); var d = U.distOf(p), av = p.available === true;
     return '<div class="pc" role="link" data-go="' + esc(goUrl(p.id, svc, p.username)) + '"><div class="pc-a">' + U.avatar(p.photo, p.name || '', 60) + U.seenLabel(p) + '</div>' +
       '<div class="pc-m grow"><div class="row" style="gap:6px"><b class="pc-n">' + esc(SQ.shortName(p.name)) + '</b>' + U.tierBadge(p) + '</div><div class="pc-s">' + esc(svcNames(p, 3)) + '</div>' +
       '<div class="pc-w">' + U.stars(p) + (d != null ? '<span class="pc-x">يبعد عنك ' + esc(d) + ' كم</span>' : '') + (p.age != null ? '<span class="pc-x">' + esc(p.age) + ' سنة</span>' : '') + U.reply(p, 30) + U.views(p) + '</div></div>' +
@@ -116,7 +116,7 @@
   };
   /* ---------- بطاقة مقدم الخدمة (شبكة) ---------- */
   U.providerGridCard = function (p) {
-    U.reg(p); var d = p.distance_km, av = p.available === true, sv = p.services || [], first = sv.length ? M.serviceName(String(sv[0])) : '', more = sv.length > 1 ? ' +' + (sv.length - 1) : '', n = +p.rating_n || 0;
+    U.reg(p); var d = U.distOf(p), av = p.available === true, sv = p.services || [], first = sv.length ? M.serviceName(String(sv[0])) : '', more = sv.length > 1 ? ' +' + (sv.length - 1) : '', n = +p.rating_n || 0;
     return '<div class="gc" role="link" data-go="' + esc(goUrl(p.id, null, p.username)) + '"><div class="gc-av">' + U.avatar(p.photo, p.name || '', 62) + '<i class="gc-d' + (av ? ' on' : '') + '"></i></div>' +
       '<div class="gc-n"><b>' + esc(SQ.shortName(p.name)) + '</b>' + U.tierBadge(p, 14) + '</div><div class="gc-s">' + esc(first + more) + '</div>' +
       '<div class="gc-r">' + (p.rating != null && n > 0 ? '<span class="gc-star"><i style="color:#F5A623;font-style:normal">★</i>' + (+p.rating).toFixed(1) + '</span>' : '') + '</div>' +
@@ -450,7 +450,7 @@
     function infoTab() {
       function kv(k, v) { return '<div class="kvp"><span>' + k + '</span><b>' + esc(v) + '</b></div>'; }
       var pt = SQ.priceText(p);
-      return '<div class="card" style="padding:8px">' + kv('الحالة', availText()) + kv('المنطقة', place()) + (p.distance_km != null ? kv('المسافة', p.distance_km + ' كم') : '') + kv('ساعات العمل', 'من ' + SQ.t12(p.from) + ' إلى ' + SQ.t12(p.to)) + kv('الخبرة', p.experience + ' سنة') +
+      return '<div class="card" style="padding:8px">' + kv('الحالة', availText()) + kv('المنطقة', place()) + (U.distOf(p) != null ? kv('المسافة', p.distance_km + ' كم') : '') + kv('ساعات العمل', 'من ' + SQ.t12(p.from) + ' إلى ' + SQ.t12(p.to)) + kv('الخبرة', p.experience + ' سنة') +
         (pt ? kv('السعر', pt) + '<div class="mute" style="padding:2px 8px 4px;font-size:12px;line-height:1.5">السعر النهائي يُتفق عليه مع مقدم الخدمة بعد معرفة حجم الخدمة، ويكون ضمن هذا النطاق.</div>' : '') + (p.age != null ? kv('العمر', p.age + ' سنة') : '') + '</div>';
     }
     function renderTab() {
@@ -472,7 +472,7 @@
       function kpi(v, label, k, hint) { return '<' + (k ? 'a data-go="' + esc(sub(k)) + '" class="kp kl"' : 'div class="kp"') + '><b>' + esc(v) + '</b><span>' + label + '</span><small>' + (hint || '') + '</small></' + (k ? 'a' : 'div') + '>'; }
       var h = '<div class="pv"><div class="phero"><div class="row" style="align-items:flex-start;gap:14px">' + U.avatar(p.photo, p.name || '', 78) + '<div class="grow"><b class="phn">' + (function () { var n = String(p.name || ''), k = n.lastIndexOf(' '); return esc(k > 0 ? n.slice(0, k + 1) : '') + '<span style="white-space:nowrap">' + esc(k > 0 ? n.slice(k + 1) : n) + (tier ? '<span class="phb" data-btip="' + esc(p.id) + '">' + U.tierBadge(p, 20) + '</span>' : '') + '</span>'; })() + '</b>' +
         '<div class="phs">' + esc(svcNames(p, 4)) + '</div>' +
-        '<div class="phm"><span class="phd' + (av ? ' on' : '') + '"></span>' + esc(availText()) + '<span>' + icon('pin', 14, '#fff') + esc(place() + (p.distance_km != null ? ' · ' + p.distance_km + ' كم' : '')) + '</span>' + (p.is_new === true ? '<span>مستخدم جديد</span>' : '') + '</div>' +
+        '<div class="phm"><span class="phd' + (av ? ' on' : '') + '"></span>' + esc(availText()) + '<span>' + icon('pin', 14, '#fff') + esc(place() + (U.distOf(p) != null ? ' · ' + U.distOf(p) + ' كم' : '')) + '</span>' + (p.is_new === true ? '<span>مستخدم جديد</span>' : '') + '</div>' +
         '<div class="phj">' + U.seenLabel(p) + U.joinedChip(p) + U.views(p, false, true) + '</div></div></div>' +
         '<div class="pk">' + kpi(String(jobs), 'مكتملة', 'jobs', 'اضغط للتفاصيل') + kpi(ratePct == null ? '—' : ratePct + '%', 'التقييم', 'reviews', rn > 0 ? 'من ' + rn + ' تقييم' : 'اضغط للتفاصيل') + kpi(replyPct == null ? '—' : replyPct + '%', 'سرعة الرد', 'reply', 'اضغط للشرح') + kpi(String(+p.experience || 0), 'سنة خبرة', 'portfolio', 'معرض الأعمال') + '</div></div>';
       if (String(p.bio == null ? '' : p.bio)) h += '<div class="pbio">' + esc(p.bio) + '</div>';

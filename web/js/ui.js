@@ -243,6 +243,8 @@
   U.sortSelect = function (v) {
     return '<label class="srt"><span>فرز</span><select data-sort aria-label="فرز حسب">' + U.SORTS.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
   };
+  /* المسافة لا تظهر لصاحب الملف نفسه */
+  U.distOf = function (p) { return (SQ.store && SQ.store.pid && p && String(p.id == null ? p.provider_id : p.id) === String(SQ.store.pid)) ? null : (p ? p.distance_km : null); };
   U.sortItems = function (items, k) {
     if (!k) return items;
     var key = function (p) {
