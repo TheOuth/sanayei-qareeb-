@@ -937,7 +937,7 @@
     el.innerHTML = rows.length ? rows.map(function (r) {
       var d = RS[r.status] || [r.status, ''];
       return '<div class="card"><div class="pname">' + esc(r.name || '—') + ' ' + pill(d[0], d[1]) + '</div>' +
-        '<div class="psvc">المبلغ: <b>' + esc(SQ.nf(Math.round(+r.amount || 0))) + '</b> جنيه · المستحق الآن: <b>' + esc(SQ.nf(Math.round(+r.due || 0))) + '</b></div>' +
+        '<div class="psvc">المبلغ: <b>' + esc(Math.round(+r.amount || 0).toLocaleString('en')) + '</b> جنيه · المستحق الآن: <b>' + esc(Math.round(+r.due || 0).toLocaleString('en')) + '</b></div>' +
         '<div class="psvc">رقم العملية: <b dir="ltr">' + esc(r.ref_no) + '</b> · ' + U.timeAgo(+r.ts) + ' · ' + esc(r.phone || '') + '</div>' +
         (r.status === 'pending' ? '<div id="ri_' + r.id + '"><button class="btn ghost" data-img="' + r.id + '">عرض الإيصال</button></div>' +
           '<input data-am="' + r.id + '" value="' + esc(Math.round(+r.amount || 0)) + '" inputmode="numeric" style="width:100%;margin:6px 0;padding:10px;border:1px solid #cfdcec;border-radius:10px" placeholder="المبلغ المعتمد">' +
