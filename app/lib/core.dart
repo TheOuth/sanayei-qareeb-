@@ -189,6 +189,15 @@ class Store {
   /// حالة «طلباتي» للزبون بلا حساب: [هل لديه طلبات؟ 1/0، عدد الردود الجديدة، عدد المعلّقة]
   static final ValueNotifier<List<int>> reqInfo = ValueNotifier([0, 0, 0]);
 
+  /// الطلبات الجارية: [مقبولة لم تكتمل، بانتظار الرد]، والطلب المقبول الأحدث (للتواصل السريع). يُهمل ما مضى عليه أكثر من 7 أيام.
+  static final ValueNotifier<List> reqActive = ValueNotifier([0, 0, null]);
+  static void _setActive(List r) {
+    final cutoff = DateTime.now().subtract(const Duration(days: 7)).millisecondsSinceEpoch;
+    final act = r.where((x) => x is Map && x['status'] == 'new' && (x['ts'] as num) > cutoff).toList();
+    final acc = act.where((x) => x['accept'] == 'accepted').toList();
+    reqActive.value = [acc.length, act.where((x) => x['accept'] == 'pending').length, acc.isEmpty ? null : acc.first];
+  }
+
   static Map<String, dynamic> _seenReqs() {
     try {
       final s = p.getString('req_seen');
@@ -220,6 +229,7 @@ class Store {
         await markReqsSeen(r);
         badge = 0;
       }
+      _setActive(r);
       reqInfo.value = [r.isEmpty ? 0 : 1, badge, pend];
     } catch (_) {}
   }
@@ -228,6 +238,7 @@ class Store {
   static Future<void> markReqsSeen(List r) async {
     final m = <String, String>{for (final x in r) x['id'].toString(): (x['accept'] ?? '').toString()};
     await p.setString('req_seen', jsonEncode(m));
+    _setActive(r);
     reqInfo.value = [r.isEmpty ? 0 : 1, 0, r.where((x) => x['accept'] == 'pending').length];
   }
 

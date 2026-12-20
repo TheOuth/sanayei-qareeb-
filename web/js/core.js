@@ -86,6 +86,11 @@
     return SQ.rpc('provider_notif_count', { p_id: S.pid, p_token: S.token }).then(function (c) { S.unread = typeof c === 'number' ? c : 0; S.tick(); }).catch(function () { });
   };
   S.notMine = function (r) { return Array.isArray(r) && S.loggedIn ? r.filter(function (x) { return String(x.provider_id) !== String(S.pid); }) : r; };
+  S.reqActive = [0, 0, null];
+  S.setActive = function (r) {
+    var cut = Date.now() - 7 * 86400000, act = (r || []).filter(function (x) { return x.status === 'new' && x.ts > cut; });
+    S.reqActive = [act.filter(function (x) { return x.accept === 'accepted'; }).length, act.filter(function (x) { return x.accept === 'pending'; }).length];
+  };
   S.refreshReqBadge = function () {
     return SQ.rpc('my_requests', { p_anon: S.anon }).then(function (r) {
       r = S.notMine(r);
@@ -96,13 +101,13 @@
         else if ((a === 'accepted' || a === 'declined') && x.ts > cutoff && seen[String(x.id)] !== a) badge++;
       });
       if (first) { S.markReqsSeen(r); badge = 0; }
-      S.reqInfo = [r.length ? 1 : 0, badge, pend]; S.tick();
+      S.setActive(r); S.reqInfo = [r.length ? 1 : 0, badge, pend]; S.tick();
     }).catch(function () { });
   };
   S.markReqsSeen = function (r) {
     var m = {}; r.forEach(function (x) { m[String(x.id)] = String(x.accept || ''); });
     S.setJson('req_seen', m);
-    S.reqInfo = [r.length ? 1 : 0, 0, r.filter(function (x) { return x.accept === 'pending'; }).length]; S.tick();
+    S.setActive(r); S.reqInfo = [r.length ? 1 : 0, 0, r.filter(function (x) { return x.accept === 'pending'; }).length]; S.tick();
   };
 
   /* ---------- الاتصال بالخادم ---------- */
