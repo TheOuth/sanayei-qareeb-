@@ -277,8 +277,14 @@ class _ProfileFormState extends State<ProfileForm> {
     setState(() => _savingEmail = true);
     try {
       await Api.rpc('update_profile', {'p_id': Store.pid, 'p_token': Store.token, 'p': {'email': em}});
+      final chk = await Api.rpc('provider_self', {'p_id': Store.pid, 'p_token': Store.token});
       if (!mounted) return;
-      setState(() { _savedEmail = em; _verified = false; _codeOpen = false; _savingEmail = false; });
+      if (chk is! Map || (chk['email'] ?? '').toString().toLowerCase() != em) {
+        setState(() => _savingEmail = false);
+        return toast(context, 'تعذّر حفظ البريد، حاول مرة أخرى');
+      }
+      setState(() { _savedEmail = em; _verified = chk['email_verified'] == true; _codeOpen = false; _savingEmail = false; });
+      if (_verified) return;
     } catch (e) {
       if (mounted) { setState(() => _savingEmail = false); toast(context, errMsg(e)); }
       return;
@@ -379,34 +385,27 @@ class _ProfileFormState extends State<ProfileForm> {
     );
   }
 
+  /// البريد مؤكَّد ومقفل (يُغيَّر بطلب للإدارة فقط)
+  bool get _emailVerified => _savedEmail.isNotEmpty && (_verified || widget.initial?['email_verified'] == true) && _email.text.trim().toLowerCase() == _savedEmail;
+
   Widget _emailStatus() {
-    final verified = _verified || (widget.initial?['email_verified'] == true && _emailSaved && _email.text.trim().toLowerCase() == (widget.initial?['email'] ?? '').toString());
     final typed = _email.text.trim().toLowerCase();
-    if (typed.isEmpty && _savedEmail.isEmpty) return const SizedBox.shrink();
-    if (typed != _savedEmail) {
-      return Padding(
-        padding: const EdgeInsets.only(top: 6),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 40)),
-            onPressed: (_savingEmail || _sending) ? null : (typed.isEmpty ? _saveEmail : _confirmEmail),
-            icon: Icon(typed.isEmpty ? Icons.delete_outline_rounded : Icons.mark_email_read_outlined, size: 18),
-            label: Text((_savingEmail || _sending) ? 'جارٍ الإرسال…' : (typed.isEmpty ? 'حذف البريد' : 'تأكيد البريد')),
-          ),
-        ),
-      );
-    }
-    if (verified) return const Padding(padding: EdgeInsets.only(top: 6), child: Row(children: [Text('✅', style: TextStyle(fontSize: 15)), SizedBox(width: 6), Text('تم التحقق من البريد', style: TextStyle(color: C.green, fontWeight: FontWeight.w600))]));
-    if (_codeOpen) return _codeBox();
+    final ok = RegExp(r'^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$').hasMatch(typed);
+    final busy = _savingEmail || _sending;
     return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          OutlinedButton.icon(onPressed: _sending ? null : _sendCode, icon: const Icon(Icons.mark_email_read_outlined, size: 18), label: Text(_sending ? 'جارٍ الإرسال…' : 'تأكيد البريد')),
-          TextButton(onPressed: () => setState(() => _codeOpen = true), child: const Text('لدي رمز')),
-        ]),
-        const SpamTip(),
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (!_codeOpen || typed != _savedEmail)
+          Row(children: [
+            FilledButton.icon(
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+              onPressed: (busy || !ok) ? null : _confirmEmail,
+              icon: const Icon(Icons.check_rounded, size: 18),
+              label: Text(busy ? 'جارٍ الإرسال…' : 'موافق'),
+            ),
+            if (_savedEmail.isNotEmpty && typed == _savedEmail && !_codeOpen) TextButton(onPressed: () => setState(() => _codeOpen = true), child: const Text('لدي رمز')),
+          ]),
+        if (_codeOpen && typed == _savedEmail) _codeBox(),
       ]),
     );
   }
@@ -649,18 +648,18 @@ class _ProfileFormState extends State<ProfileForm> {
           _lockedField('رقم الواتساب', _wa.text.isEmpty ? '' : '0${_wa.text}', () => Navigator.push(context, MaterialPageRoute(builder: (_) => ContactChangeScreen(kind: 'whatsapp', current: _wa.text.isEmpty ? '' : '0${_wa.text}'))), sub: 'يتغير بطلب وموافقة الإدارة'),
         if (!reg) ...[
           const SizedBox(height: 6),
-          if (_savedEmail.isEmpty) ...[
+          if (_emailVerified) ...[
+            _lockedField('البريد الإلكتروني', _savedEmail, () => Navigator.push(context, MaterialPageRoute(builder: (_) => ContactChangeScreen(kind: 'email', current: _savedEmail))), sub: 'يتغير بطلب وموافقة الإدارة'),
+            const Padding(padding: EdgeInsets.only(top: 6), child: Row(children: [Text('✅', style: TextStyle(fontSize: 15)), SizedBox(width: 6), Text('تم التحقق من البريد', style: TextStyle(color: C.green, fontWeight: FontWeight.w600))])),
+          ] else ...[
             TextField(
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               textDirection: TextDirection.ltr,
               autocorrect: false,
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(labelText: 'البريد الإلكتروني', helperText: 'أضفه الآن وأكّده برمز يصلك، وبعد حفظه يتغير بطلب وموافقة الإدارة'),
+              decoration: const InputDecoration(labelText: 'البريد الإلكتروني'),
             ),
-            _emailStatus(),
-          ] else ...[
-            _lockedField('البريد الإلكتروني', _savedEmail, () => Navigator.push(context, MaterialPageRoute(builder: (_) => ContactChangeScreen(kind: 'email', current: _savedEmail))), sub: 'يتغير بطلب وموافقة الإدارة'),
             _emailStatus(),
           ],
           const SizedBox(height: 6),
