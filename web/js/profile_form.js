@@ -103,10 +103,7 @@
         '<button type="button" class="btn-t pf-nm" data-go="/name-change">' + icon('editNote', 16) + 'طلب تغيير الاسم</button>' +
         '<div class="fld pf-lock"><span class="fld-l">رقم الواتساب</span><input type="text" id="pfWa" dir="ltr" value="' + esc(me.whatsapp ? '0' + SQ.phoneBody(val(me.whatsapp)) : '') + '" readonly>' + icon('lock', 18, '#5B6F86') + '</div>' +
         '<button type="button" class="btn-t pf-nm" data-go="/contact-change/whatsapp">' + icon('editNote', 16) + 'طلب تغيير رقم الواتساب</button>' +
-        (val(me.email) === ''
-          ? '<div class="fld"><span class="fld-l">البريد الإلكتروني</span><input type="email" id="pfEm" dir="ltr" value="" autocomplete="email" autocapitalize="off"></div><div class="fld-h" style="font-size:12px;color:#5B6F86;margin:-4px 4px 6px">أضفه الآن وأكّده برمز يصلك، وبعد حفظه يتغير بطلب وموافقة الإدارة</div>'
-          : '<div class="fld pf-lock"><span class="fld-l">البريد الإلكتروني</span><input type="text" id="pfEm" dir="ltr" value="' + esc(val(me.email)) + '" readonly>' + icon('lock', 18, '#5B6F86') + '</div>' +
-            '<button type="button" class="btn-t pf-nm" data-go="/contact-change/email">' + icon('editNote', 16) + 'طلب تغيير البريد الإلكتروني</button>') +
+        '<div class="fld' + (me.email_verified === true && val(me.email) ? ' pf-lock' : '') + '"><span class="fld-l">البريد الإلكتروني</span><input type="email" id="pfEm" dir="ltr" value="' + esc(val(me.email)) + '" autocomplete="email" autocapitalize="off"' + (me.email_verified === true && val(me.email) ? ' readonly' : '') + '></div>' +
         '<div id="pfEmSt" class="pf-em"></div>' +
         '<button type="button" class="btn btn-o" id="pfPw" style="min-height:42px;margin-top:6px">' + icon('lock', 18) + (me.has_password === true ? 'تغيير كلمة السر' : 'إنشاء كلمة سر') + '</button>' +
         (bdLocked
@@ -168,19 +165,25 @@
       /* ---- البريد ---- */
       function emailRe() { return EMAIL_RE.test(lower()); }
       function drawEmail() {
-        var box = $('#pfEmSt', el), typed = lower();
-        var verOk = verified || (me.email_verified === true && savedEmail !== '' && typed === savedEmail && typed === val(me.email));
-        if (!typed && !savedEmail) { box.innerHTML = ''; return; }
-        if (typed !== savedEmail) {
-          var bz = savingEmail || sending;
-          box.innerHTML = '<button type="button" class="btn" id="pfEmGo"' + (bz ? ' disabled' : '') + '>' + icon(typed ? 'mailCheck' : 'trash', 18, '#fff') + (bz ? 'جارٍ الإرسال…' : (typed ? 'تأكيد البريد' : 'حذف البريد')) + '</button>'; return;
+        var box = $('#pfEmSt', el), typed = lower(), inp = $('#pfEm', el);
+        var verOk = savedEmail !== '' && typed === savedEmail && (verified || me.email_verified === true);
+        if (verOk) {
+          if (inp) { inp.readOnly = true; if (inp.parentNode) inp.parentNode.classList.add('pf-lock'); }
+          box.innerHTML = '<div class="pf-ok"><span>✅</span><span>تم التحقق من البريد</span></div><div class="fld-h" style="font-size:12px;color:#5B6F86;margin:2px 4px">يتغير بطلب وموافقة الإدارة</div><button type="button" class="btn-t pf-nm" data-go="/contact-change/email">' + icon('editNote', 16) + 'طلب تغيير البريد الإلكتروني</button>';
+          return;
         }
-        if (verOk) { box.innerHTML = '<div class="pf-ok"><span>✅</span><span>تم التحقق من البريد</span></div>'; return; }
-        if (codeOpen) {
-          box.innerHTML = '<div class="pf-code"><b>اكتب الرمز الذي وصل إلى بريدك</b><input type="text" id="pfCode" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="one-time-code">' +
-            '<div class="pf-two"><button type="button" class="btn" id="pfChk"' + (checking ? ' disabled' : '') + '>' + (checking ? 'جارٍ التحقق…' : 'تأكيد الرمز') + '</button><button type="button" class="btn btn-o" id="pfRe"' + (sending || cool > 0 ? ' disabled' : '') + '>' + (cool > 0 ? 'إعادة الإرسال (' + cool + ')' : 'إرسال رمز جديد') + '</button></div>' + U.spamTip() + '</div>'; return;
+        if (!typed) { box.innerHTML = ''; return; }
+        var bz = savingEmail || sending, h = '';
+        if (typed !== savedEmail || !codeOpen) {
+          h += '<div class="row"><button type="button" class="btn" id="pfEmGo"' + (bz || !emailRe() ? ' disabled' : '') + '>' + icon('check', 18, '#fff') + (bz ? 'جارٍ الإرسال…' : 'موافق') + '</button>' +
+            (savedEmail && typed === savedEmail && !codeOpen ? '<button type="button" class="btn-t" id="pfHave">لدي رمز</button>' : '') + '</div>';
         }
-        box.innerHTML = '<div class="row"><button type="button" class="btn btn-o" id="pfSend"' + (sending ? ' disabled' : '') + '>' + icon('mailCheck', 18) + (sending ? 'جارٍ الإرسال…' : 'تأكيد البريد') + '</button><button type="button" class="btn-t" id="pfHave">لدي رمز</button></div>' + U.spamTip();
+        if (codeOpen && typed === savedEmail) {
+          h += '<div class="pf-code"><b>اكتب الرمز الذي وصل إلى بريدك</b><input type="text" id="pfCode" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="one-time-code">' +
+            '<div class="pf-two"><button type="button" class="btn" id="pfChk"' + (checking ? ' disabled' : '') + '>' + (checking ? 'جارٍ التحقق…' : 'تأكيد البريد') + '</button><button type="button" class="btn btn-o" id="pfRe"' + (sending || cool > 0 ? ' disabled' : '') + '>' + (cool > 0 ? 'إعادة الإرسال (' + cool + ')' : 'إرسال رمز جديد') + '</button></div></div>' + U.spamTip();
+        }
+        var keep = $('#pfCode', el), kv = keep ? keep.value : '';
+        box.innerHTML = h; var nc = $('#pfCode', el); if (nc && kv) nc.value = kv;
       }
       function updCool() { var b = $('#pfRe', el); if (b) { b.disabled = sending || cool > 0; b.textContent = cool > 0 ? 'إعادة الإرسال (' + cool + ')' : 'إرسال رمز جديد'; } }
       function startCool() {
@@ -201,7 +204,13 @@
         if (!EMAIL_RE.test(em)) return U.toast('البريد الإلكتروني غير صحيح');
         savingEmail = true; drawEmail();
         SQ.rpc('update_profile', { p_id: S.pid, p_token: S.token, p: { email: em } }).then(function () {
-          if (!live()) return; savedEmail = em; verified = false; codeOpen = false; savingEmail = false; sendCode();
+          return SQ.rpc('provider_self', { p_id: S.pid, p_token: S.token });
+        }).then(function (m) {
+          if (!live()) return; savingEmail = false;
+          if (!m || String(m.email || '').toLowerCase() !== em) { drawEmail(); return U.toast('تعذّر حفظ البريد، حاول مرة أخرى'); }
+          savedEmail = em; verified = m.email_verified === true; codeOpen = false;
+          if (verified) { me.email = m.email; me.email_verified = true; drawEmail(); return; }
+          sendCode();
         }).catch(function (e) { if (!live()) return; savingEmail = false; drawEmail(); U.toast(SQ.errMsg(e)); });
       }
       function sendCode() {
