@@ -135,8 +135,19 @@
 
     el.innerHTML = '<div class="hero"><div class="hero-t"><div class="hh">اطلب الخدمة من أقرب مقدم خدمة ليك</div><p class="hsub">سباكة وكهرباء وتكييف وصيانة وأكثر، في كل ولايات السودان. اختر الخدمة وسنعرض لك الأقرب.</p></div>' +
       '<div class="hs">' + icon('search', 24) + '<input type="text" id="hQ" placeholder="ابحث: سباك، كهربائي، تكييف…" autocomplete="off" enterkeyhint="search"><button type="button" class="hs-x" id="hQx" style="display:none" aria-label="مسح">' + icon('x', 22) + '</button><span class="hs-d"></span>' +
-      '<button type="button" class="hs-l" data-loc>' + icon(loc && loc.gps === true ? 'gps' : 'pin', 24, '#2B8CF0') + '<small>اختيار موقعي</small></button></div></div><div id="hBn"></div>' + U.seasonCard() + '<div class="htabs" id="hT"></div><div id="hB"></div>' +
+      '<button type="button" class="hs-l" data-loc>' + icon(loc && loc.gps === true ? 'gps' : 'pin', 24, '#2B8CF0') + '<small>اختيار موقعي</small></button></div></div><div id="hAct"></div><div id="hBn"></div>' + U.seasonCard() + '<div class="htabs" id="hT"></div><div id="hB"></div>' +
       '<a class="ppb" href="/" data-sabil><img src="img/sabil-logo.png" alt="سبيل" height="44"><b>أحد خدمات منصة سبيل</b><small>طرق أكثر لحياة أسهل</small><span>زيارة سبيل ' + icon('arrowLeft', 17, '#fff') + '</span></a><div style="height:30px"></div>';
+
+    /* شريط الخدمات الجارية: ثابت حتى تنتهي كل الطلبات */
+    function actBar() {
+      var box = $('#hAct', el); if (!box) return;
+      var a = S.reqActive || [0, 0], acc = a[0], pend = a[1], hot = acc > 0, col = hot ? '#1FA463' : '#2B8CF0';
+      if (acc + pend === 0) { box.innerHTML = ''; return; }
+      var ttl = hot ? (acc === 1 ? 'لديك خدمة قيد التنفيذ' : 'لديك ' + acc + ' خدمات قيد التنفيذ') : (pend === 1 ? 'طلب بانتظار رد مقدم الخدمة' : pend + ' طلبات بانتظار الرد'),
+        sub = hot ? (pend > 0 ? 'و' + pend + ' بانتظار الرد. اضغط للتواصل وإنهاء الطلب' : 'اضغط للتواصل مع مقدم الخدمة وإنهاء الطلب') : 'نبلغك فور قبول طلبك';
+      box.innerHTML = '<a href="/requests" data-go="/requests" style="display:flex;align-items:center;gap:12px;margin:12px 16px 0;padding:12px;border-radius:16px;background:' + col + '1A;border:1.5px solid ' + col + '8C;color:inherit;text-decoration:none"><span style="width:42px;height:42px;border-radius:50%;background:' + col + ';color:#fff;font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center">' + (hot ? acc : pend) + '</span><span class="grow" style="flex:1"><b style="display:block;font-size:15px">' + ttl + '</b><small style="color:#6B7C93">' + sub + '</small></span></a>';
+    }
+    actBar(); var actT = setInterval(function () { if (dead) return clearInterval(actT); actBar(); }, 3000);
 
     /* بنر إعلاني: صور بلا نص من لوحة المدير، تحريك تلقائي وأزرار يمين/يسار، والتحريك اليدوي يوقف التلقائي */
     (function banner() {
