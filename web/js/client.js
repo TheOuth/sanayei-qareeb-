@@ -324,7 +324,7 @@
       if (p.off === 'busy') return 'حدّد مقدم الخدمة نفسه «غير متاح» في الوقت الحالي، وقد يتأخر في الرد.\n\n' + tail;
       return 'لم يفتح مقدم الخدمة التطبيق منذ فترة، وقد يتأخر في رؤية طلبك.\n\n' + tail;
     }
-    function place() { var h = String(p.hood == null ? '' : p.hood); return M.cityName(String(p.city_id || '')) + (h ? ' - ' + h : ''); }
+    function place() { return M.cityName(String(p.city_id || '')); }
     function availText() { return p.available === true ? 'متاح الآن' : (p.off === 'hours' ? 'خارج وقت العمل' : 'غير متاح الآن'); }
 
     /* --- طلبي الحالي عند مقدم الخدمة --- */

@@ -61,7 +61,7 @@
       '<div class="rg-g3"><div class="f1">' + fld('اليوم', '<select id="rgD">' + opts(days, '', 'اليوم') + '</select>') + '</div><div class="f2">' + fld('الشهر', '<select id="rgM">' + opts(mons, '', 'الشهر') + '</select>') + '</div><div class="f2">' + fld('السنة', '<select id="rgY">' + opts(yrs, '', 'السنة') + '</select>') + '</div></div>' +
       '<div class="rg-s">موقعك</div>' +
       fld('الولاية', '<select id="rgSt">' + opts(states, '', 'الولاية') + '</select>') + fld('المدينة / المنطقة', '<select id="rgCt">' + opts([], '', 'المدينة / المنطقة') + '</select>') +
-      fld('الحي', '<input type="text" id="rgHood">') + '<button type="button" class="btn btn-o" id="rgGps"></button>' +
+      '<button type="button" class="btn btn-o" id="rgGps"></button>' +
       '<div class="rg-s">خدماتك (حتى 3 خدمات)</div><div class="rg-sv">' + chips + '</div>' +
       '<div style="margin-top:8px"><button type="button" class="btn btn-o" id="rgCu" style="min-height:40px">' + icon('addCircle', 18) + 'خدمتي غير موجودة؟ اقترح خدمة خاصة</button><div id="rgCl"></div></div>' +
       '<div class="rg-s">نطاق التغطية</div><div class="rg-rd" id="rgRd">' + rads + '</div>' +
@@ -133,7 +133,7 @@
       var waRaw = v('rgWa').trim(), wa = waRaw ? SQ.normalizePhone('0' + waRaw) : ''; if (waRaw && !wa) return fail('رقم الواتساب غير صحيح');
       var city = M.city(cityId);
       function p2(n, l) { var s = String(n); while (s.length < l) s = '0' + s; return s; }
-      var body = { name: name, whatsapp: wa, state_id: st.id, city_id: city.id, hood: v('rgHood').trim(), lat: lat != null ? lat : city.lat, lng: lng != null ? lng : city.lng, radius: radius, services: services.slice(), experience: exp, price: toInt(v('rgPr')) || 0, price_max: toInt(v('rgPx')) || 0, bio: v('rgBio').trim(), from: from, to: to, photo: photo, birth_date: p2(y, 4) + '-' + p2(m, 2) + '-' + p2(d, 2) };
+      var body = { name: name, whatsapp: wa, state_id: st.id, city_id: city.id, lat: lat != null ? lat : city.lat, lng: lng != null ? lng : city.lng, radius: radius, services: services.slice(), experience: exp, price: toInt(v('rgPr')) || 0, price_max: toInt(v('rgPx')) || 0, bio: v('rgBio').trim(), from: from, to: to, photo: photo, birth_date: p2(y, 4) + '-' + p2(m, 2) + '-' + p2(d, 2) };
       if (ph) body.phone = ph;
       if (askPw) body.password = v('rgPw');
       if (customName) { body.custom_service = customName; body.custom_note = customNote; }

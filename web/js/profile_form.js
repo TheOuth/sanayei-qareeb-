@@ -116,7 +116,6 @@
         fld('المدينة / المنطقة', '<select id="pfCt">' + opts(cities(), cityId, 'المدينة / المنطقة') + '</select>') +
         '<div class="pf-w">' + icon('info', 18, '#9A6B00') + '<span>إذا انتقلت لمدينة أخرى قم بتحديث موقعك الحالي</span></div>' +
         '<div style="height:10px"></div>' +
-        fld('الحي', '<input type="text" id="pfHood" value="' + esc(val(me.hood)) + '">') + '<div id="pfHoodN" style="margin:-8px 0 10px"></div>' +
         '<button type="button" class="btn btn-o" id="pfGps"></button>' +
         grp('الخدمات والتغطية') +
         '<div class="pf-sv" id="pfSv">' + chips + '</div>' +
@@ -143,8 +142,7 @@
       }
       function drawGps() { var b = $('#pfGps', el); b.innerHTML = icon(lat == null ? 'gpsFix' : 'checkCircle', 20) + (lat == null ? 'حدّد موقعي الدقيق بالـ GPS (موصى به)' : 'تم حفظ موقعك الدقيق'); }
       function drawNeeds() {
-        var hood = v('pfHood').trim(), exp = toInt(v('pfExp')) || 0, pmn = toInt(v('pfPr')) || 0, pmx = toInt(v('pfPx')) || 0, bio = v('pfBio').trim().length;
-        $('#pfHoodN', el).innerHTML = need(!hood, 'ناقص: اكتب اسم حيّك (15% من اكتمال الملف)');
+        var exp = toInt(v('pfExp')) || 0, pmn = toInt(v('pfPr')) || 0, pmx = toInt(v('pfPx')) || 0, bio = v('pfBio').trim().length;
         $('#pfExpN', el).innerHTML = need(exp <= 0, 'ناقص: اكتب سنوات خبرتك (سنة على الأقل) (10%)');
         $('#pfPrN', el).innerHTML = need(pmn <= 0, 'ناقص: اكتب أدنى سعر لخدمتك (10%). ' + SQ.priceRangeMsg()) + need(pmn > 0 && pmx < pmn, 'اكتب أعلى سعر (لا يقل عن الأدنى)');
         $('#pfBioN', el).innerHTML = need(bio < 20, 'ناقص: اكتب وصفًا لا يقل عن 20 حرفًا (25% من اكتمال الملف)، متبقي ' + (20 - bio) + ' حرفًا');
@@ -352,7 +350,7 @@
         var city = M.city(cityId);
         function p2(n, l) { var s = String(n); while (s.length < l) s = '0' + s; return s; }
         var body = {
-          name: v('pfName').trim(), state_id: st.id, city_id: city.id, hood: v('pfHood').trim(), lat: lat != null ? lat : city.lat, lng: lng != null ? lng : city.lng,
+          name: v('pfName').trim(), state_id: st.id, city_id: city.id, lat: lat != null ? lat : city.lat, lng: lng != null ? lng : city.lng,
           radius: radius, services: services.slice(), experience: exp, price: toInt(v('pfPr')) || 0, price_max: toInt(v('pfPx')) || 0, bio: v('pfBio').trim(), from: from, to: to, photo: photo,
           birth_date: p2(y, 4) + '-' + p2(m, 2) + '-' + p2(d, 2)
         };
