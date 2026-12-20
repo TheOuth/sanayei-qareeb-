@@ -49,6 +49,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     Store.refreshUnread();
     Store.refreshReqBadge();
+    Future.delayed(const Duration(seconds: 3), Store.pingActive);
     Future.delayed(const Duration(milliseconds: 1500), () {
       if (mounted) Promo.checkPopup();
     });
@@ -68,7 +69,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) Store.refreshUnread();
+    if (state == AppLifecycleState.resumed) {
+      Store.refreshUnread();
+      Store.pingActive();
+    }
   }
 
   void _onTick() {
