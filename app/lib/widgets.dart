@@ -244,11 +244,13 @@ class Avatar extends StatelessWidget {
 class TierBadge extends StatelessWidget {
   final Map p;
   final double size;
-  const TierBadge({super.key, required this.p, this.size = 17});
+  final bool outlined; // حدّ أبيض رفيع يلتصق بشكل الشارة (على الخلفيات الداكنة)
+  const TierBadge({super.key, required this.p, this.size = 17, this.outlined = false});
   @override
   Widget build(BuildContext context) {
     final t = Meta.tierOfProvider(p);
     if (t.isEmpty) return const SizedBox.shrink();
+    if (outlined) return Reinvert(child: Image.asset('assets/badges/badge-$t-w.png', width: size * 1.156, height: size * 1.156));
     return Reinvert(child: Image.asset('assets/badges/badge-$t.png', width: size, height: size));
   }
 }
@@ -299,7 +301,7 @@ class _NameWithBadgeState extends State<NameWithBadge> {
                 onTap: _show,
                 behavior: HitTestBehavior.opaque,
                 child: widget.onDark
-                    ? Container(padding: const EdgeInsets.all(1.5), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white.withOpacity(.6), width: 1)), child: TierBadge(p: p, size: widget.size * 1.05))
+                    ? TierBadge(p: p, size: widget.size, outlined: true)
                     : Padding(padding: const EdgeInsets.all(2), child: TierBadge(p: p, size: widget.size)),
               ),
             ),
