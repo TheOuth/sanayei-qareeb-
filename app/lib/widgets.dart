@@ -468,7 +468,7 @@ class ProviderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final services = (p['services'] as List).map((e) => Meta.serviceName(e.toString())).take(3).join('، ');
-    final d = p['distance_km'];
+    final d = distOf(p);
     final avail = p['available'] == true;
     return Card(
       child: InkWell(
@@ -521,7 +521,7 @@ class ProviderGridCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final services = (p['services'] as List).map((e) => Meta.serviceName(e.toString())).take(2).join('، ');
-    final d = p['distance_km'];
+    final d = distOf(p);
     final avail = p['available'] == true;
     return Card(
       child: InkWell(
@@ -561,6 +561,12 @@ class ProviderGridCard extends StatelessWidget {
   }
 }
 
+/// المسافة لا تظهر لصاحب الملف نفسه (تظهر للآخرين فقط)
+dynamic distOf(Map p) {
+  if (Store.loggedIn && (p['id'] ?? p['provider_id'])?.toString() == Store.pid) return null;
+  return p['distance_km'];
+}
+
 /// بطاقة مقدم الخدمة المختصرة: 4 في الصف (الصورة، نقطة التوفر، الاسم، الشارة، الخدمة، التقييم، المسافة)
 class ProviderMini extends StatelessWidget {
   final Map p;
@@ -571,7 +577,7 @@ class ProviderMini extends StatelessWidget {
     final svc = (p['services'] as List?) ?? const [];
     final first = svc.isEmpty ? '' : Meta.serviceName(svc.first.toString());
     final more = svc.length > 1 ? ' +${svc.length - 1}' : '';
-    final d = p['distance_km'];
+    final d = distOf(p);
     final avail = p['available'] == true;
     final r = p['rating'] as num?;
     final n = (p['rating_n'] ?? 0) as int;

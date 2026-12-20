@@ -370,7 +370,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
                   const SizedBox(width: 4),
                   Text(avail ? 'متاح' : (p['off'] == 'hours' ? 'خارج الدوام' : 'غير متاح'), style: const TextStyle(fontSize: 11.5, color: Colors.white, fontWeight: FontWeight.w700)),
                 ]),
-                Text(place + (p['distance_km'] != null ? ' · ${p['distance_km']} كم' : ''), style: const TextStyle(fontSize: 11.5, color: const Color(0xFFEAF2FF), fontWeight: FontWeight.w600)),
+                Text(place + (distOf(p) != null ? ' · ${distOf(p)} كم' : ''), style: const TextStyle(fontSize: 11.5, color: const Color(0xFFEAF2FF), fontWeight: FontWeight.w600)),
                 if (joinedLabel(p['joined']) != null)
                   Row(mainAxisSize: MainAxisSize.min, children: [
                     const Icon(Icons.event_available_rounded, size: 13, color: Color(0xFFEAF2FF)),
@@ -553,7 +553,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
             Padding(padding: const EdgeInsets.fromLTRB(8, 4, 8, 6), child: Align(alignment: Alignment.centerRight, child: Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [SeenLabel(p: p, size: 12), JoinedChip(p: p)]))),
             _kv('الحالة', p['available'] == true ? 'متاح الآن' : (p['off'] == 'hours' ? 'خارج وقت العمل' : 'غير متاح الآن')),
             _kv('المنطقة', '${Meta.cityName((p['city_id'] ?? '').toString())}${(p['hood'] ?? '').toString().isEmpty ? '' : ' - ${p['hood']}'}'),
-            if (p['distance_km'] != null) _kv('المسافة', '${p['distance_km']} كم'),
+            if (distOf(p) != null) _kv('المسافة', '${distOf(p)} كم'),
             _kv('ساعات العمل', 'من ${t12(p['from'])} إلى ${t12(p['to'])}'),
             _kv('الخبرة', '${p['experience']} سنة'),
             if (priceText(p).isNotEmpty) _kv('السعر', priceText(p)),
