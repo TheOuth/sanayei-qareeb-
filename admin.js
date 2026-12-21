@@ -1391,6 +1391,10 @@
       '<label class="chk"><input type="checkbox" id="ad_on"' + (ads.on ? ' checked' : '') + '> إظهار الإعلانات في الموقع</label>' +
       '<button class="btn primary mt" id="ad_save" style="width:100%">حفظ الإعلانات</button></div>' +
       '<div class="card"><b>روابط تحميل التطبيق (المتاجر)</b><p class="note">تظهر في صفحة «تحميل التطبيق» بالموقع (من القائمة وأسفل الصفحة). كل خيار غير مفعّل يظهر للزوار «غير متاح حالياً». لا يُرفع أي ملف من هنا.</p><label class="field"><span>رابط التطبيق في Google Play</span><input id="sp_url" class="ltr" maxlength="300" placeholder="https://play.google.com/store/apps/details?id=..." value="' + esc(cfg.admin_play_url || '') + '"></label><label class="chk"><input type="checkbox" id="sp_on"' + (cfg.admin_show_play ? ' checked' : '') + '> إتاحة التحميل من Google Play</label><label class="field"><span>رابط التطبيق في App Store (آيفون)</span><input id="ip_url" class="ltr" maxlength="300" placeholder="https://apps.apple.com/app/..." value="' + esc(cfg.admin_ios_url || '') + '"></label><label class="chk"><input type="checkbox" id="ip_on"' + (cfg.admin_show_ios ? ' checked' : '') + '> إتاحة التحميل من App Store</label><button class="btn primary" id="sp_save" style="width:100%">حفظ</button></div>' +
+      '<div class="card"><b>تنبيهات الإدارة على جوالك</b><p class="note">اختر حساب مقدم خدمة (حسابك التجريبي) لتصله إشعارات في الجوال عند: طلب انضمام جديد، وثيقة توثيق للمراجعة، بلاغ جديد، نزاع جديد. الحساب للتنبيه فقط ولا يملك أي صلاحية. يجب أن تدخل به في تطبيق ساهلة على جوالك. الأحداث المتقاربة (خلال 3 دقائق) تُجمع في إشعار واحد.</p>' +
+      '<div id="al_cur" class="note">جاري التحميل...</div>' +
+      '<label class="field"><span>رقم هاتف الحساب</span><input id="al_ph" class="ltr" inputmode="tel" placeholder="09xxxxxxxx"></label>' +
+      '<div class="btnrow"><button class="btn primary" id="al_save" style="flex:1">حفظ وإرسال إشعار تجريبي</button><button class="btn ghost" id="al_test">إرسال تجريبي</button><button class="btn danger" id="al_off">إيقاف</button></div></div>' +
       '<div class="card"><b>تحديث التطبيق</b><p class="note">رقم النسخة يظهر في صفحة «عن التطبيق». «الحد الأدنى» أي نسخة أقل منه تُمنع من العمل حتى تتحدث (استخدمه للتحديثات الحرجة فقط). «الأحدث» يعرض تنبيهًا يمكن تجاوزه.</p><div class="row2"><label class="field"><span>الحد الأدنى الإجباري</span><input id="u_min" class="ltr" inputmode="numeric" value="' + esc(String(cfg.min_build || 0)) + '"></label><label class="field"><span>أحدث نسخة</span><input id="u_last" class="ltr" inputmode="numeric" value="' + esc(String(cfg.latest_build || 0)) + '"></label></div><label class="field"><span>رابط التحديث (https)</span><input id="u_url" class="ltr" value="' + esc(cfg.update_url || '') + '" placeholder="https://github.com/TheOuth/sanayei-qareeb-/releases/latest/download/Sahla.apk"></label><label class="field"><span>رسالة للمستخدم (اختياري)</span><input id="u_msg" maxlength="300" value="' + esc(cfg.update_msg || '') + '"></label><button class="btn primary" id="u_save" style="width:100%">حفظ إعدادات التحديث</button></div>' +
       '<div class="card"><b>ملف التطبيق على الموقع (APK)</b><p class="note">يظهر في صفحة «تحديث التطبيق» بالموقع وفي رسالة التحديث الإجبارية. ارفع ملف التطبيق من هنا مباشرة، أو ضع رابطًا جاهزًا. إن لم يكن الخيار جاهزًا (مثل متجر Google قبل النشر) أوقفه فيظهر «غير متاح حالياً».</p>' +
       '<div class="kv"><span>الملف الحالي</span><b class="ltr" style="word-break:break-all;font-size:12px">' + esc(cfg.admin_apk_url || 'لا يوجد') + '</b></div>' +
@@ -1529,6 +1533,17 @@
       } catch (e) { toast('تعذر تحميل السجل'); }
     });
     on('au_hide', 'click', function () { document.getElementById('au_list').innerHTML = ''; document.getElementById('au_hide').style.display = 'none'; var sh = document.getElementById('au_show'); sh.style.display = ''; sh.textContent = 'عرض السجل'; });
+    (async function () {
+      var cur = document.getElementById('al_cur'); if (!cur) return;
+      function show(a) { cur.innerHTML = a ? 'الحساب الحالي: <b>' + esc(a.name) + '</b> <span dir="ltr">' + esc(a.phone) + '</span>' : 'التنبيهات متوقفة (لم يُختر حساب).'; }
+      try { show(await db.adminAlertGet(code)); } catch (e) { cur.textContent = 'تعذر التحميل'; }
+      on('al_save', 'click', async function () {
+        var ph = document.getElementById('al_ph').value.trim(); if (!ph) return toast('اكتب رقم هاتف الحساب');
+        try { var a = await db.adminAlertSet(code, ph); show(a); toast('تم الربط وأُرسل إشعار تجريبي'); document.getElementById('al_ph').value = ''; } catch (e) { toast(String(e && e.message || e).indexOf('not_found') >= 0 ? 'لا يوجد مقدم خدمة بهذا الرقم' : 'تعذر الحفظ'); }
+      });
+      on('al_test', 'click', async function () { try { toast(await db.adminAlertTest(code) ? 'أُرسل إشعار تجريبي' : 'لم يُختر حساب بعد'); } catch (e) { fail(e); } });
+      on('al_off', 'click', async function () { if (!confirm('إيقاف تنبيهات الإدارة؟')) return; try { await db.adminAlertSet(code, ''); show(null); toast('تم الإيقاف'); } catch (e) { fail(e); } });
+    })();
     lockCards([['c_save', 'c_fx'], 'm_save', 'lg_save', 'st_save', 'u_save', 'k_save', 'he_save', 'dc_save', 'so_save', 'ad_save', 'sp_save', 'apk_save']);
     accordion();
     on('bc_send', 'click', async function () {
