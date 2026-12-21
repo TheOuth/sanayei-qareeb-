@@ -4,7 +4,7 @@ import 'core.dart';
 /// تفضيلات العرض: الوضع (تلقائي/فاتح/ليلي) وتشغيل الروبوت المساعد العائم.
 class AppPrefs {
   static final ValueNotifier<String> theme = ValueNotifier<String>(Store.p.getString('sq_theme') == 'dark' ? 'dark' : 'light');
-  static final ValueNotifier<bool> guideOn = ValueNotifier<bool>(Store.p.getString('sq_guide') != 'off');
+  static final ValueNotifier<bool> guideOn = ValueNotifier<bool>(Store.p.getString('sq_guide') == 'on');
   static void setTheme(String v) { theme.value = v; Store.p.setString('sq_theme', v); }
   static void setGuide(bool on) { guideOn.value = on; Store.p.setString('sq_guide', on ? 'on' : 'off'); }
 }

@@ -169,9 +169,6 @@
 
   var NF = function (v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
   SQ.nf = NF;
-  SQ.priceFloor = function () { return Number((SQ.meta.cfg.price_floor != null ? SQ.meta.cfg.price_floor : 10000)); };
-  SQ.priceCap = function () { return Number((SQ.meta.cfg.price_cap != null ? SQ.meta.cfg.price_cap : 1000000)); };
-  SQ.priceRangeMsg = function () { return 'السعر يجب أن يكون بين ' + NF(SQ.priceFloor()) + ' و' + NF(SQ.priceCap()) + ' جنيه'; };
 
   var ERR = {
     forbidden: 'غير مسموح. سجّل الدخول من جديد', invalid_phone: 'رقم الهاتف غير صحيح', weak: 'كلمة السر قصيرة (6 أحرف على الأقل)',
@@ -185,7 +182,7 @@
     already_today: 'اعتذر هذا مقدم الخدمة عن طلبك اليوم', not_accepted: 'لم يقبل مقدم الخدمة هذا الطلب',
     banned_contact: 'لا يمكن استخدام هذه البيانات لأن حسابًا مرتبطًا بها محظور. تواصل مع الدعم', appeal_pending: 'لديك طعن قيد المراجعة',
     appeal_wait: 'يمكنك تقديم طعن جديد بعد 3 أيام من الرد على طعنك السابق', self_request: 'لا يمكنك طلب خدمتك من نفسك',
-    state_closed: 'الخدمة غير متاحة حاليًا في هذه الولاية', invalid_price: 'أعلى سعر يجب ألا يقل عن أدنى سعر', too_many_services: 'يمكنك اختيار 3 خدمات كحد أقصى',
+    state_closed: 'الخدمة غير متاحة حاليًا في هذه الولاية', too_many_services: 'يمكنك اختيار 3 خدمات كحد أقصى',
     same_name: 'الاسم الجديد مطابق لاسمك الحالي', already_pending: 'لديك طلب قيد المراجعة بالفعل', no_verified_email: 'وثّق بريدك أولًا من تعديل الملف',
     invalid_email: 'البريد الإلكتروني غير صحيح', invalid_username: 'اسم المستخدم: حروف إنجليزية وأرقام (3 إلى 20) ويبدأ بحرف',
     taken: 'اسم المستخدم مستخدم، جرّب غيره', reserved: 'هذا الاسم محجوز للإدارة، اختر اسمًا آخر', already: 'تم هذا الإجراء من قبل',
@@ -194,7 +191,6 @@
   };
   SQ.errMsg = function (e) {
     var c = e && e.code != null ? e.code : String(e && e.message || e);
-    if (c.indexOf('price_range') >= 0) return SQ.priceRangeMsg();
     if (c.indexOf('not_configured:') === 0) { var p = c.substring(15).split('|'); return 'خدمة البريد غير مفعّلة. لم يُضبط في Supabase: ' + p[0]; }
     if (c.indexOf('send_failed:') === 0) { var st = c.substring(12); return st === '401' ? 'Brevo رفض المفتاح: تأكد من المفتاح وأن تقييد عناوين IP مغلق' : st === '400' ? 'Brevo رفض الإرسال: غالبًا عنوان المرسِل غير موثّق عندهم' : 'تعذّر إرسال البريد (رمز ' + st + ')'; }
     if (ERR[c]) return ERR[c];
@@ -219,10 +215,6 @@
   SQ.t12 = function (v) {
     var m = /^(\d{1,2}):(\d{2})/.exec(String(v == null ? '' : v)); if (!m) return String(v == null ? '' : v);
     var h = +m[1], h12 = h % 12 === 0 ? 12 : h % 12; return h12 + ':' + m[2] + ' ' + (h < 12 ? 'ص' : 'م');
-  };
-  SQ.priceText = function (p) {
-    var a = +p.price || 0, b = +p.price_max || 0; if (a <= 0 && b <= 0) return '';
-    return b <= a ? a + ' جنيه' : 'من ' + a + ' إلى ' + b + ' جنيه';
   };
   var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   SQ.joinedLabel = function (j) { var m = /^(\d{4})-(\d{2})-/.exec(String(j || '')); if (!m) return null; var mo = +m[2]; return mo >= 1 && mo <= 12 ? AR_MONTHS[mo - 1] + ' ' + m[1] : null; };

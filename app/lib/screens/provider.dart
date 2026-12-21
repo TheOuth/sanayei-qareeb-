@@ -556,8 +556,6 @@ class _ProviderScreenState extends State<ProviderScreen> {
             if (distOf(p) != null) _kv('المسافة', '${distOf(p)} كم'),
             _kv('ساعات العمل', 'من ${t12(p['from'])} إلى ${t12(p['to'])}'),
             _kv('الخبرة', '${p['experience']} سنة'),
-            if (priceText(p).isNotEmpty) _kv('السعر', priceText(p)),
-            if (priceText(p).isNotEmpty) const Padding(padding: EdgeInsets.only(top: 2, bottom: 4, left: 8, right: 8), child: Text('السعر النهائي يُتفق عليه مع مقدم الخدمة بعد معرفة حجم الخدمة، ويكون ضمن هذا النطاق.', style: TextStyle(color: C.mute, fontSize: 12, height: 1.5))),
             if (p['age'] != null) _kv('العمر', '${p['age']} سنة'),
           ]),
         ),

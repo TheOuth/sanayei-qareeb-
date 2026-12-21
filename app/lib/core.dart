@@ -57,15 +57,8 @@ class ApiError implements Exception {
   String toString() => code;
 }
 
-/// حدود السعر التي تضعها الإدارة (من إعدادات التطبيق)
-int get priceFloor => ((Meta.cfg['price_floor'] ?? 10000) as num).toInt();
-int get priceCap => ((Meta.cfg['price_cap'] ?? 1000000) as num).toInt();
-String _n(int v) => v.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
-String priceRangeMsg() => 'السعر يجب أن يكون بين ${_n(priceFloor)} و${_n(priceCap)} جنيه';
-
 String errMsg(Object e) {
   final c = e is ApiError ? e.code : e.toString();
-  if (c.contains('price_range')) return priceRangeMsg();
   const m = {
     'forbidden': 'غير مسموح. سجّل الدخول من جديد',
     'invalid_phone': 'رقم الهاتف غير صحيح',
@@ -97,7 +90,6 @@ String errMsg(Object e) {
     'appeal_wait': 'يمكنك تقديم طعن جديد بعد 3 أيام من الرد على طعنك السابق',
     'self_request': 'لا يمكنك طلب خدمتك من نفسك',
     'state_closed': 'الخدمة غير متاحة حاليًا في هذه الولاية',
-    'invalid_price': 'أعلى سعر يجب ألا يقل عن أدنى سعر',
     'too_many_services': 'يمكنك اختيار 3 خدمات كحد أقصى',
     'same_name': 'الاسم الجديد مطابق لاسمك الحالي',
     'already_pending': 'لديك طلب قيد المراجعة بالفعل',
@@ -545,10 +537,3 @@ String t12(dynamic v) {
   return '$h12:${m.group(2)} ${h < 12 ? 'ص' : 'م'}';
 }
 
-/// "من X إلى Y جنيه" أو "X جنيه" عند تساوي السعرين
-String priceText(Map p) {
-  final a = (p['price'] ?? 0) as int, b = (p['price_max'] ?? 0) as int;
-  if (a <= 0 && b <= 0) return '';
-  if (b <= a) return '$a جنيه';
-  return 'من $a إلى $b جنيه';
-}

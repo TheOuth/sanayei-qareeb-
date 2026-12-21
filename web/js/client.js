@@ -460,9 +460,8 @@
     }
     function infoTab() {
       function kv(k, v) { return '<div class="kvp"><span>' + k + '</span><b>' + esc(v) + '</b></div>'; }
-      var pt = SQ.priceText(p);
       return '<div class="card" style="padding:8px">' + kv('الحالة', availText()) + kv('المنطقة', place()) + (U.distOf(p) != null ? kv('المسافة', p.distance_km + ' كم') : '') + kv('ساعات العمل', 'من ' + SQ.t12(p.from) + ' إلى ' + SQ.t12(p.to)) + kv('الخبرة', p.experience + ' سنة') +
-        (pt ? kv('السعر', pt) + '<div class="mute" style="padding:2px 8px 4px;font-size:12px;line-height:1.5">السعر النهائي يُتفق عليه مع مقدم الخدمة بعد معرفة حجم الخدمة، ويكون ضمن هذا النطاق.</div>' : '') + (p.age != null ? kv('العمر', p.age + ' سنة') : '') + '</div>';
+        (p.age != null ? kv('العمر', p.age + ' سنة') : '') + '</div>';
     }
     function renderTab() {
       var rating = p.rating, pct = rating == null ? null : Math.round(rating / 5 * 100), rn = +p.rating_n || 0;

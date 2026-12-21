@@ -73,7 +73,6 @@
     function build(me) {
       var st = null, cityId = '', services = (Array.isArray(me.services) ? me.services : []).map(String), radius = val(me.radius || '10') || '10';
       var from = hm(me.from, '08:00'), to = hm(me.to, '20:00'), photo = val(me.photo), name = val(me.name);
-      var priceV = val(me.price), pmaxV = val((+me.price_max || 0) === 0 ? me.price : me.price_max);
       var c0 = M.city(val(me.city_id)); if (c0) { cityId = c0.id; st = M.stateOf(c0.id); }
       var bd = me.birth_date, by = '', bm = '', bdd = '';
       if (typeof bd === 'string' && bd.length >= 10) { by = parseInt(bd.substring(0, 4), 10) || ''; bm = parseInt(bd.substring(5, 7), 10) || ''; bdd = parseInt(bd.substring(8, 10), 10) || ''; }
@@ -123,8 +122,6 @@
         '<div class="pf-s">نطاق التغطية</div><div class="pf-rd" id="pfRd">' + rads + '</div>' +
         grp('العمل والأسعار') +
         fld('سنوات الخبرة', '<input type="text" id="pfExp" inputmode="numeric" value="' + esc(val(me.experience)) + '">') + '<div id="pfExpN" style="margin:-8px 0 10px"></div>' +
-        '<div class="pf-two">' + fld('أدنى سعر (جنيه)', '<input type="text" id="pfPr" inputmode="numeric" value="' + esc(priceV) + '">') + fld('أعلى سعر (جنيه)', '<input type="text" id="pfPx" inputmode="numeric" value="' + esc(pmaxV) + '">') + '</div>' +
-        '<div class="pf-hint" style="margin-top:-6px">السعر النهائي يُحدَّد بالاتفاق مع الزبون بعد أن تعرف حجم الخدمة، ويقع بين الأدنى والأعلى. يظهر هذا للزبون في ملفك.</div><div id="pfPrN"></div>' +
         '<div class="pf-two" style="margin-top:10px"><label class="btn btn-o pf-tm" id="pfFrom"><span></span><input type="time" id="pfTf"></label><label class="btn btn-o pf-tm" id="pfTo"><span></span><input type="time" id="pfTt"></label></div>' +
         grp('معرض الأعمال') + '<div class="pf-hint">أضف حتى 5 صور لأعمالك السابقة مع وصف قصير لكل صورة. تظهر للزبائن عند الضغط على «سنة خبرة» في ملفك.</div><div id="pfGal"></div><input type="file" id="pfGalF" accept="image/*" hidden>' +
         grp('النبذة') +
@@ -142,10 +139,9 @@
       }
       function drawGps() { var b = $('#pfGps', el); b.innerHTML = icon(lat == null ? 'gpsFix' : 'checkCircle', 20) + (lat == null ? 'حدّد موقعي الدقيق بالـ GPS (موصى به)' : 'تم حفظ موقعك الدقيق'); }
       function drawNeeds() {
-        var exp = toInt(v('pfExp')) || 0, pmn = toInt(v('pfPr')) || 0, pmx = toInt(v('pfPx')) || 0, bio = v('pfBio').trim().length;
-        $('#pfExpN', el).innerHTML = need(exp <= 0, 'ناقص: اكتب سنوات خبرتك (سنة على الأقل) (10%)');
-        $('#pfPrN', el).innerHTML = need(pmn <= 0, 'ناقص: اكتب أدنى سعر لخدمتك (10%). ' + SQ.priceRangeMsg()) + need(pmn > 0 && pmx < pmn, 'اكتب أعلى سعر (لا يقل عن الأدنى)');
-        $('#pfBioN', el).innerHTML = need(bio < 20, 'ناقص: اكتب وصفًا لا يقل عن 20 حرفًا (25% من اكتمال الملف)، متبقي ' + (20 - bio) + ' حرفًا');
+        var exp = toInt(v('pfExp')) || 0, bio = v('pfBio').trim().length;
+        $('#pfExpN', el).innerHTML = need(exp <= 0, 'ناقص: اكتب سنوات خبرتك (سنة على الأقل) (20%)');
+        $('#pfBioN', el).innerHTML = need(bio < 20, 'ناقص: اكتب وصفًا لا يقل عن 20 حرفًا (30% من اكتمال الملف)، متبقي ' + (20 - bio) + ' حرفًا');
         $('#pfBioC', el).textContent = v('pfBio').length + '/200';
       }
       function drawTimes() { $('#pfFrom span', el).textContent = 'من ' + SQ.t12(from); $('#pfTo span', el).textContent = 'إلى ' + SQ.t12(to); $('#pfTf', el).value = from; $('#pfTt', el).value = to; }
@@ -351,15 +347,11 @@
         function p2(n, l) { var s = String(n); while (s.length < l) s = '0' + s; return s; }
         var body = {
           name: v('pfName').trim(), state_id: st.id, city_id: city.id, lat: lat != null ? lat : city.lat, lng: lng != null ? lng : city.lng,
-          radius: radius, services: services.slice(), experience: exp, price: toInt(v('pfPr')) || 0, price_max: toInt(v('pfPx')) || 0, bio: v('pfBio').trim(), from: from, to: to, photo: photo,
+          radius: radius, services: services.slice(), experience: exp, bio: v('pfBio').trim(), from: from, to: to, photo: photo,
           birth_date: p2(y, 4) + '-' + p2(m, 2) + '-' + p2(d, 2)
         };
         if (bdLocked) delete body.birth_date;
         if (lat == null) { delete body.lat; delete body.lng; }
-        var pmn = body.price, pmx = body.price_max, fl = SQ.priceFloor(), cp = SQ.priceCap();
-        if (pmn > 0 && pmx > 0 && pmx < pmn) return U.toast('أعلى سعر يجب ألا يقل عن أدنى سعر');
-        if (pmn > 0 && (pmn < fl || pmn > cp)) return U.toast(SQ.priceRangeMsg());
-        if (pmx > 0 && (pmx < fl || pmx > cp)) return U.toast(SQ.priceRangeMsg());
         busy = true; var b = $('#pfSave', el); b.disabled = true; b.textContent = 'جارٍ الحفظ…';
         SQ.rpc('update_profile', { p_id: S.pid, p_token: S.token, p: body }).then(function () {
           if (!live()) return; busy = false; SQ.back();
