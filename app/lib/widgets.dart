@@ -470,7 +470,6 @@ class ProviderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final services = (p['services'] as List).map((e) => Meta.serviceName(e.toString())).take(3).join('، ');
-    final d = distOf(p);
     final avail = p['available'] == true;
     return Card(
       child: InkWell(
@@ -497,7 +496,7 @@ class ProviderCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Wrap(spacing: 10, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   Stars(rating: p['rating'] as num?, n: (p['rating_n'] ?? 0) as int, isNew: p['is_new'] == true),
-                  if (d != null) Text('يبعد عنك $d كم', style: const TextStyle(fontSize: 12, color: C.mute)),
+                  if (cityOf(p).isNotEmpty) Text('📍 ${cityOf(p)}', style: const TextStyle(fontSize: 12, color: C.mute)),
                   if (p['age'] != null) Text('${p['age']} سنة', style: const TextStyle(fontSize: 12, color: C.mute)),
                   ReplyRing(p: p, size: 30),
                   ViewsLabel(p: p),
@@ -523,7 +522,6 @@ class ProviderGridCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final services = (p['services'] as List).map((e) => Meta.serviceName(e.toString())).take(2).join('، ');
-    final d = distOf(p);
     final avail = p['available'] == true;
     return Card(
       child: InkWell(
@@ -555,7 +553,7 @@ class ProviderGridCard extends StatelessWidget {
             if (((p['views'] ?? 0) as num) > 0) Padding(padding: const EdgeInsets.only(top: 3), child: ViewsLabel(p: p, size: 11)),
             const SizedBox(height: 2),
             Text(avail ? 'متاح الآن' : (p['off'] == 'hours' ? 'خارج وقت العمل' : 'غير متاح الآن'), style: TextStyle(fontSize: 11, color: avail ? C.green : C.mute)),
-            if (d != null) Text('يبعد عنك $d كم', style: const TextStyle(fontSize: 11, color: C.mute)),
+            if (cityOf(p).isNotEmpty) Text('📍 ${cityOf(p)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: C.mute)),
           ]),
         ),
       ),
@@ -564,6 +562,9 @@ class ProviderGridCard extends StatelessWidget {
 }
 
 /// المسافة لا تظهر لصاحب الملف نفسه (تظهر للآخرين فقط)
+/// اسم مدينة مقدم الخدمة (بدل المسافة بالكيلومتر)
+String cityOf(Map p) => Meta.cityName((p['city_id'] ?? '').toString());
+
 dynamic distOf(Map p) {
   if (Store.loggedIn && (p['id'] ?? p['provider_id'])?.toString() == Store.pid) return null;
   return p['distance_km'];
@@ -579,7 +580,6 @@ class ProviderMini extends StatelessWidget {
     final svc = (p['services'] as List?) ?? const [];
     final first = svc.isEmpty ? '' : Meta.serviceName(svc.first.toString());
     final more = svc.length > 1 ? ' +${svc.length - 1}' : '';
-    final d = distOf(p);
     final avail = p['available'] == true;
     final r = p['rating'] as num?;
     final n = (p['rating_n'] ?? 0) as int;
@@ -616,7 +616,7 @@ class ProviderMini extends StatelessWidget {
             else
               const SizedBox(height: 14),
             const SizedBox(height: 2),
-            Text(d != null ? 'يبعد عنك $d كم' : '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10.5, color: C.mute)),
+            Text(cityOf(p).isNotEmpty ? '📍 ${cityOf(p)}' : '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10.5, color: C.mute)),
             ViewsLabel(p: p, size: 10, short: true),
           ]),
         ),

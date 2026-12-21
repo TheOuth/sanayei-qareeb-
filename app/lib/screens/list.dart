@@ -114,6 +114,23 @@ class _ListScreenState extends State<ListScreen> {
     }
   }
 
+  Widget _pickBox(String title, String sub, String btn) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.place_rounded, size: 84, color: C.blue),
+            const SizedBox(height: 16),
+            Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, height: 1.4)),
+            const SizedBox(height: 8),
+            Text(sub, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, color: C.mute)),
+            const SizedBox(height: 22),
+            SizedBox(width: double.infinity, child: FilledButton.icon(
+              style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16), textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+              onPressed: _pick, icon: const Icon(Icons.my_location_rounded), label: Text(btn))),
+          ]),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final s = widget.service;
@@ -122,18 +139,7 @@ class _ListScreenState extends State<ListScreen> {
       floatingActionButton: const GuideFab('الخدمة'), floatingActionButtonLocation: GuideFab.loc, appBar: bar('${s.icon} ${s.name}'),
       body: Builder(builder: (_) {
         if (_loc == null) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.place_rounded, size: 56, color: C.blue),
-                const SizedBox(height: 10),
-                const Text('نحتاج موقعك لنعرض لك الأقرب', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 14),
-                FilledButton(onPressed: _pick, child: const Text('حدّد موقعي')),
-              ]),
-            ),
-          );
+          return _pickBox('قم باختيار موقعك ليظهر لك مقدمو الخدمات', 'نعرض لك الأقرب إليك أولًا', 'اختيار الموقع');
         }
         if (_loading) return const Center(child: CircularProgressIndicator());
         if (_err != null) return ErrorRetry(_err!, _load);
@@ -147,7 +153,7 @@ class _ListScreenState extends State<ListScreen> {
           Expanded(child: RefreshIndicator(
           onRefresh: _load,
           child: ListView(padding: const EdgeInsets.all(16), children: [
-            Row(children: [
+            if (items.isNotEmpty) Row(children: [
               Expanded(
                 child: InkWell(
                   onTap: _pick,
@@ -177,7 +183,7 @@ class _ListScreenState extends State<ListScreen> {
               ),
             if (_multi) const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('اختر حتى $_maxMulti من مقدمي الخدمة وأرسل لهم دفعة واحدة، وأول من يقبل يتواصل معك.', style: TextStyle(color: C.mute, fontSize: 12.5))),
             if (items.isEmpty)
-              SizedBox(height: 300, child: Empty(Meta.stateClosed((Meta.stateOf((_loc?['city_id'] ?? '').toString())?.id) ?? '') ? 'الخدمة غير متاحة حاليًا في ولايتك. اختر ولاية أخرى من «موقعي».' : 'لا يوجد مقدم خدمة مسجّل لهذه الخدمة في منطقتك بعد. جرّب غيّر المدينة'))
+              SizedBox(height: 460, child: Meta.stateClosed((Meta.stateOf((_loc?['city_id'] ?? '').toString())?.id) ?? '') ? _pickBox('الخدمة غير متاحة حاليًا في ولايتك', 'قم باختيار موقع آخر ليظهر لك مقدمو الخدمات', 'اختيار موقع آخر') : _pickBox('لا يوجد مقدمو خدمة في «${_loc?['label'] ?? ''}» حاليًا', 'قم باختيار موقع آخر ليظهر لك مقدمو الخدمات', 'اختيار موقع آخر'))
             else ...[
               if (note.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(note, style: const TextStyle(color: C.mute, fontSize: 13))),
               GridView.builder(

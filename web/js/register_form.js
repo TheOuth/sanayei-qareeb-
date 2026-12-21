@@ -52,7 +52,7 @@
     el.innerHTML = (o.header || '') +
       '<div id="rgPh"></div><div class="rg-c">صورة شخصية واضحة (تزيد ثقة الزبائن)</div>' +
       '<div class="rg-s">بياناتك</div>' +
-      fld('الاسم الرباعي', '<input type="text" id="rgName" autocomplete="name"' + (fromAcc ? ' readonly value="' + esc(S.aName || '') + '"' : '') + '>', fromAcc ? '' : 'اسمك الحقيقي كما في الهوية. لا يمكن تغييره بعد التسجيل') +
+      fld('الاسم الرباعي', '<input type="text" id="rgName" autocomplete="name"' + (fromAcc ? ' readonly value="' + esc(S.aName || '') + '"' : '') + '>', fromAcc ? '' : 'اكتب اسمك الرباعي كما في الهوية. لا يمكن تغييره بعد التسجيل') +
       (askPhone ? U.phoneField({ label: 'رقم الهاتف', id: 'rgPhone', autocomplete: 'username' }) : '') +
       U.phoneField({ label: 'رقم الواتساب', id: 'rgWa', autocomplete: 'off' }) + (fromAcc ? '' : '<div class="rg-hint" style="margin:-6px 0 10px">اتركه فارغًا لو هو نفس رقم الهاتف</div>') +
       (askPw ? '<label class="fld"><span class="fld-l">كلمة السر (6 أحرف على الأقل)</span><span class="pw-w"><input id="rgPw" type="password" autocomplete="new-password"><button type="button" class="pw-t" data-eye aria-label="إظهار كلمة السر">' + eye(false) + '</button></span></label>' +
@@ -65,9 +65,9 @@
       '<div class="rg-s">خدماتك (حتى 3 خدمات)</div>' + chips +
       '<div style="margin-top:8px"><button type="button" class="btn btn-o" id="rgCu" style="min-height:40px">' + icon('addCircle', 18) + 'خدمتي غير موجودة؟ اقترح خدمة خاصة</button><div id="rgCl"></div></div>' +
       '<div class="rg-s">نطاق التغطية</div><div class="rg-rd" id="rgRd">' + rads + '</div>' +
-      '<div class="rg-s">العمل</div>' + fld('سنوات الخبرة', '<input type="text" id="rgExp" inputmode="numeric">') +
+      '<div class="rg-s">العمل</div>' + fld('سنوات الخبرة', '<input type="text" id="rgExp" inputmode="numeric">', 'اكتب السنوات بالأرقام فقط') +
       '<div class="rg-two" style="margin-top:10px"><label class="btn btn-o rg-tm" id="rgFrom"><span></span><input type="time" id="rgTf"></label><label class="btn btn-o rg-tm" id="rgTo"><span></span><input type="time" id="rgTt"></label></div>' +
-      '<label class="fld" style="margin-top:10px"><span class="fld-l">نبذة عنك وعن شغلك</span><textarea id="rgBio" rows="3" maxlength="200"></textarea></label><div class="rg-cnt" id="rgBioC"></div>' +
+      '<label class="fld" style="margin-top:10px"><span class="fld-l">نبذة عنك وعن شغلك</span><textarea id="rgBio" rows="3" maxlength="200"></textarea><span class="fld-n">اكتب 20 حرفًا على الأقل عن خبرتك وخدماتك</span></label><div class="rg-cnt" id="rgBioC"></div>' +
       '<label class="chk" style="align-items:flex-start;font-size:13px;line-height:1.6"><input type="checkbox" id="rgOk"><span>أقرّ أن عمري 18 سنة فأكثر وأن بياناتي صحيحة، وأوافق على <button type="button" class="rg-lk" id="rgLg">الشروط والأحكام</button>، والتواصل معي للتحقق من هويتي.</span></label>' +
       (o.footer || '') + '<div style="height:10px"></div><button type="button" class="btn" id="rgGo">إنشاء الحساب</button><div style="height:30px"></div>';
 

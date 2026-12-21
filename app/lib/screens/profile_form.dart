@@ -684,7 +684,7 @@ class _ProfileFormState extends State<ProfileForm> {
           controller: _name,
           readOnly: !reg || widget.fromAccount,
           textInputAction: TextInputAction.next,
-          decoration: InputDecoration(labelText: 'الاسم الرباعي', helperText: reg && !widget.fromAccount ? 'اسمك الحقيقي كما في الهوية. لا يمكن تغييره بعد التسجيل' : null, suffixIcon: (!reg || widget.fromAccount) ? const Icon(Icons.lock_outline_rounded, size: 18) : null),
+          decoration: InputDecoration(labelText: 'الاسم الرباعي', helperText: reg && !widget.fromAccount ? 'اكتب اسمك الرباعي كما في الهوية. لا يمكن تغييره بعد التسجيل' : null, suffixIcon: (!reg || widget.fromAccount) ? const Icon(Icons.lock_outline_rounded, size: 18) : null),
         ),
         if (!reg || widget.fromAccount)
           Align(
@@ -726,7 +726,7 @@ class _ProfileFormState extends State<ProfileForm> {
         ],
         if (reg && !widget.fromAccount) ...[
           const SizedBox(height: 10),
-          TextField(controller: _pw, obscureText: true, autofillHints: const [AutofillHints.newPassword], decoration: const InputDecoration(labelText: 'كلمة السر (6 أحرف على الأقل)')),
+          TextField(controller: _pw, obscureText: true, autofillHints: const [AutofillHints.newPassword], decoration: const InputDecoration(labelText: 'كلمة السر (6 أحرف على الأقل)', helperText: 'استخدم حروفًا وأرقامًا ليصعب تخمينها')),
         ],
         if (reg) const SizedBox(height: 4),
         if (_bdLocked)
@@ -781,7 +781,7 @@ class _ProfileFormState extends State<ProfileForm> {
         ]),
       ], warn: _services.isEmpty),
       _grp('العمل', Icons.payments_rounded, [
-        TextField(controller: _exp, onChanged: (_) => setState(() {}), keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'سنوات الخبرة')),
+        TextField(controller: _exp, onChanged: (_) => setState(() {}), keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'سنوات الخبرة', helperText: 'اكتب السنوات بالأرقام فقط')),
         _need((int.tryParse(_exp.text.trim()) ?? 0) <= 0, 'ناقص: اكتب سنوات خبرتك (سنة على الأقل) (20%)'),
         const SizedBox(height: 10),
         Row(children: [
@@ -791,7 +791,7 @@ class _ProfileFormState extends State<ProfileForm> {
         ]),
       ], warn: (int.tryParse(_exp.text.trim()) ?? 0) <= 0),
       _grp('النبذة', Icons.notes_rounded, [
-        TextField(controller: _bio, onChanged: (_) => setState(() {}), maxLength: 200, maxLines: 3, decoration: const InputDecoration(labelText: 'نبذة عنك وعن شغلك')),
+        TextField(controller: _bio, onChanged: (_) => setState(() {}), maxLength: 200, maxLines: 3, decoration: const InputDecoration(labelText: 'نبذة عنك وعن شغلك', helperText: 'اكتب 20 حرفًا على الأقل عن خبرتك وخدماتك')),
         _need(_bio.text.trim().length < 20, 'ناقص: اكتب وصفًا لا يقل عن 20 حرفًا (30% من اكتمال الملف)، متبقي ${20 - _bio.text.trim().length} حرفًا'),
       ], warn: _bio.text.trim().length < 20),
       if (!reg) _grp('معرض الأعمال', Icons.photo_library_rounded, [_pfSection()]),

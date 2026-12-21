@@ -60,7 +60,10 @@
   /* ================= صفحة تحميل التطبيق: Google Play + App Store + ملف APK مباشر (غير المتاح يظهر «غير متاح حالياً») ================= */
   SQ.screens.updatePage = function (el, params, ctx) {
     ctx.bar({ title: 'تحميل التطبيق' });
-    var c = M.cfg, play = c.show_play === true && /^https:\/\/play\.google\.com\//.test(String(c.play_url || '')) ? String(c.play_url) : '';
+    if ('apk_on' in (M.cfg || {})) draw(M.cfg); else el.innerHTML = U.spinner();
+    SQ.rpc('app_config').then(function (c) { if (c && typeof c === 'object') { M.cfg = c; if (el.isConnected) draw(c); } }).catch(function () { if (el.isConnected && !el.querySelector('.up')) draw(M.cfg || {}); });
+    function draw(c) {
+    var play = c.show_play === true && /^https:\/\/play\.google\.com\//.test(String(c.play_url || '')) ? String(c.play_url) : '';
     var ios = c.show_ios === true && /^https:\/\/(apps|itunes)\.apple\.com\//.test(String(c.ios_url || '')) ? String(c.ios_url) : '';
     var apk = c.apk_on === true && /^https:\/\//.test(String(c.apk_url || '')) ? String(c.apk_url) : '';
     var msg = String(c.update_msg || '') || 'حمّل أحدث نسخة من ساهلة أو حدّث نسختك لتحصل على أحدث الميزات والإصلاحات، وبياناتك محفوظة.';
@@ -74,6 +77,7 @@
       '<div class="up-or"><span>أو</span></div>' +
       btn('apk', apk, U.icon('download', 26, '#fff'), 'تحميل حزمة التثبيت مباشرة من الموقع الإلكتروني', 'ملف APK · أندرويد', !!apk, true) +
       (apk ? '<p class="up-n">بعد التنزيل افتح الملف واسمح بالتثبيت من هذا المصدر إن طُلب منك، وسيتحدّث التطبيق مع بقاء بياناتك.</p>' : '') + '</div>';
+    }
   };
 
   /* ================= الخصوصية والقوانين ================= */
