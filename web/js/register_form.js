@@ -66,8 +66,6 @@
       '<div style="margin-top:8px"><button type="button" class="btn btn-o" id="rgCu" style="min-height:40px">' + icon('addCircle', 18) + 'خدمتي غير موجودة؟ اقترح خدمة خاصة</button><div id="rgCl"></div></div>' +
       '<div class="rg-s">نطاق التغطية</div><div class="rg-rd" id="rgRd">' + rads + '</div>' +
       '<div class="rg-s">العمل</div>' + fld('سنوات الخبرة', '<input type="text" id="rgExp" inputmode="numeric">') +
-      '<div class="rg-two">' + fld('أدنى سعر (جنيه)', '<input type="text" id="rgPr" inputmode="numeric">') + fld('أعلى سعر (جنيه)', '<input type="text" id="rgPx" inputmode="numeric">') + '</div>' +
-      '<div class="rg-hint" style="margin-top:-6px">السعر النهائي يُحدَّد بالاتفاق مع الزبون بعد أن تعرف حجم الخدمة، ويقع بين الأدنى والأعلى. يظهر هذا للزبون في ملفك.</div>' +
       '<div class="rg-two" style="margin-top:10px"><label class="btn btn-o rg-tm" id="rgFrom"><span></span><input type="time" id="rgTf"></label><label class="btn btn-o rg-tm" id="rgTo"><span></span><input type="time" id="rgTt"></label></div>' +
       '<label class="fld" style="margin-top:10px"><span class="fld-l">نبذة عنك وعن شغلك</span><textarea id="rgBio" rows="3" maxlength="200"></textarea></label><div class="rg-cnt" id="rgBioC"></div>' +
       '<label class="chk" style="align-items:flex-start;font-size:13px;line-height:1.6"><input type="checkbox" id="rgOk"><span>أقرّ أن عمري 18 سنة فأكثر وأن بياناتي صحيحة، وأوافق على <button type="button" class="rg-lk" id="rgLg">الشروط والأحكام</button>، والتواصل معي للتحقق من هويتي.</span></label>' +
@@ -133,13 +131,10 @@
       var waRaw = v('rgWa').trim(), wa = waRaw ? SQ.normalizePhone('0' + waRaw) : ''; if (waRaw && !wa) return fail('رقم الواتساب غير صحيح');
       var city = M.city(cityId);
       function p2(n, l) { var s = String(n); while (s.length < l) s = '0' + s; return s; }
-      var body = { name: name, whatsapp: wa, state_id: st.id, city_id: city.id, lat: lat != null ? lat : city.lat, lng: lng != null ? lng : city.lng, radius: radius, services: services.slice(), experience: exp, price: toInt(v('rgPr')) || 0, price_max: toInt(v('rgPx')) || 0, bio: v('rgBio').trim(), from: from, to: to, photo: photo, birth_date: p2(y, 4) + '-' + p2(m, 2) + '-' + p2(d, 2) };
+      var body = { name: name, whatsapp: wa, state_id: st.id, city_id: city.id, lat: lat != null ? lat : city.lat, lng: lng != null ? lng : city.lng, radius: radius, services: services.slice(), experience: exp, bio: v('rgBio').trim(), from: from, to: to, photo: photo, birth_date: p2(y, 4) + '-' + p2(m, 2) + '-' + p2(d, 2) };
       if (ph) body.phone = ph;
       if (askPw) body.password = v('rgPw');
       if (customName) { body.custom_service = customName; body.custom_note = customNote; }
-      var pmn = body.price, pmx = body.price_max, fl = SQ.priceFloor(), cp = SQ.priceCap();
-      if (pmn > 0 && pmx > 0 && pmx < pmn) return fail('أعلى سعر يجب ألا يقل عن أدنى سعر');
-      if ((pmn > 0 && (pmn < fl || pmn > cp)) || (pmx > 0 && (pmx < fl || pmx > cp))) return fail(SQ.priceRangeMsg());
       busy = true; var b = $('#rgGo', el); b.disabled = true; b.textContent = 'جارٍ الحفظ…';
       Promise.resolve(o.onSubmit(body)).then(function () { if (ph) S.setLastPhone(SQ.localPhone ? SQ.localPhone(ph) : ph); }).catch(function (e) {
         if (!live()) return; busy = false; b.disabled = false; b.textContent = 'إنشاء الحساب'; fail(SQ.errMsg(e));

@@ -12,12 +12,10 @@ class CompletionScreen extends StatelessWidget {
 
   static const _items = <List<String>>[
     ['photo', 'الصورة الشخصية', '30%'],
-    ['bio', 'الوصف (20 حرفًا على الأقل)', '25%'],
-    ['price', 'أدنى سعر', '15%'],
-    ['price_max', 'أعلى سعر', ''],
-    ['experience', 'سنوات الخبرة', '15%'],
+    ['bio', 'الوصف (20 حرفًا على الأقل)', '30%'],
+    ['experience', 'سنوات الخبرة', '20%'],
     ['email', 'تأكيد البريد الإلكتروني', ''],
-    ['password', 'كلمة السر', '15%'],
+    ['password', 'كلمة السر', '20%'],
   ];
 
   @override

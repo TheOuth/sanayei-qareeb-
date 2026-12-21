@@ -466,7 +466,7 @@
   /* صف مضغوط: الاسم والحالة وسطر صغير؛ الضغط يفتح صفحة مقدم الخدمة كاملة */
   function provCard(p) {
     var st = STATUS[p.status] || ['—', ''];
-    var sub = [SQ.cityName(p.city_id) || p.city_id, 'كشف ' + Number(p.price || 0).toLocaleString('en'), (p.jobs || 0) + ' عمل مؤكد', p.rating != null ? '★ ' + p.rating : 'بلا تقييم', U.timeAgo(p.last_seen)].join(' · ');
+    var sub = [SQ.cityName(p.city_id) || p.city_id, (p.jobs || 0) + ' عمل مؤكد', p.rating != null ? '★ ' + p.rating : 'بلا تقييم', U.timeAgo(p.last_seen)].join(' · ');
     var q = p.status === 'pending' ? '<span class="prq"><button class="btn primary" data-act="approved" data-id="' + p.id + '">موافقة</button><button class="btn danger" data-act="rejected" data-id="' + p.id + '">رفض</button></span>' : '<span class="mng">إدارة</span>';
     return '<div class="prow" data-act="manage" data-id="' + p.id + '">' + U.avatar(p) + '<div class="pr-main"><div class="pr-name">' + esc(p.name) + ' ' + pill(st[0], st[1]) + (p.verified ? ' <span class="vtag">موثّق</span>' : '') + (p.ban_match && p.status !== 'banned' ? ' ' + pill('يتطابق مع محظور', 'bad') : '') + '</div><div class="pr-sub">' + esc(sub) + '</div></div>' + q + '</div>';
   }
@@ -485,7 +485,7 @@
     var data = '<div class="card"><div class="top2">' + U.avatar(p, 'big') + '<div class="pname">' + esc(p.name) + '<div style="margin-top:4px">' + pill(st[0], st[1]) + (p.verified ? ' <span class="vtag">موثّق</span>' : ' ' + pill('غير موثّق', 'warn')) + ' ' + pill('ملف ' + p.pct + '%', p.pct >= 70 ? '' : 'warn') + (p.ban_match && p.status !== 'banned' ? ' ' + pill('يتطابق مع محظور', 'bad') : '') + (!p.has_password ? ' ' + pill('بلا كلمة سر', 'warn') : '') + '</div></div></div>' +
       '<div class="kvs">' + kvRow('الهاتف', '<span class="ltr">' + esc(p.phone) + '</span>') + kvRow('واتساب', '<span class="ltr">' + esc(p.whatsapp || p.phone) + '</span>') + (p.email ? kvRow('البريد', '<span class="ltr">' + esc(p.email) + '</span>') : '') +
       kvRow('اسم المستخدم', '<span class="ltr">@' + esc(p.username || '') + '</span>') + kvRow('الخدمات', esc(U.svcNames(p.services))) + kvRow('المنطقة', esc((p.hood ? p.hood + '، ' : '') + (SQ.cityName(p.city_id) || p.city_id))) +
-      kvRow('الخبرة', p.experience + ' سنة') + kvRow('العمر', p.age ? p.age + ' سنة' : '<span class="dangertxt">بلا تاريخ ميلاد</span>') + kvRow('سعر الكشف', Number(p.price).toLocaleString('en') + (p.price_max ? ' - ' + Number(p.price_max).toLocaleString('en') : '')) +
+      kvRow('الخبرة', p.experience + ' سنة') + kvRow('العمر', p.age ? p.age + ' سنة' : '<span class="dangertxt">بلا تاريخ ميلاد</span>') +
       kvRow('الأعمال المؤكدة', (p.jobs || 0)) + kvRow('الطلبات', p.requests_week + ' هذا الأسبوع / ' + p.requests_total + ' الكل') + kvRow('التقييم', (p.rating != null ? '★ ' + p.rating + ' (' + p.rating_n + ')' : 'بلا تقييم') + ' · ناجحة ' + p.ok + ' · فاشلة ' + p.fail) +
       kvRow('رقم الطلب', '<b class="ltr">' + refOf(p) + '</b>') + kvRow('التسجيل', fmtDate(p.created)) + kvRow('آخر ظهور', U.timeAgo(p.last_seen)) + '</div>' +
       (p.bio ? '<p class="note">' + esc(p.bio) + '</p>' : '') + (p.admin_note ? '<p class="note">ملاحظة: ' + esc(p.admin_note) + '</p>' : '') + (p.verified && p.verify_doc ? '<p class="note">التحقق: ' + esc(p.verify_doc) + '</p>' : '') + '</div>';
@@ -615,7 +615,7 @@
       '<div class="row2"><label class="field"><span>الولاية</span><select id="f_st">' + U.stateOptions(d.state_id) + '</select></label><label class="field"><span>المدينة</span><select id="f_ct">' + U.cityOptions(d.state_id, d.city_id) + '</select></label></div>' +
       '<label class="field"><span>الحي</span><input id="f_hd" value="' + esc(d.hood || '') + '"></label>' +
       '<div class="row2"><label class="field"><span>النطاق</span><select id="f_rd">' + [['5', '5 كم'], ['10', '10 كم'], ['20', '20 كم'], ['all', 'كل المدينة']].map(function (r) { return '<option value="' + r[0] + '"' + (String(d.radius) === r[0] ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('') + '</select></label>' +
-      '<label class="field"><span>الخبرة (سنة)</span><input id="f_ex" type="number" min="0" value="' + esc(d.experience == null ? '' : d.experience) + '"></label><label class="field"><span>سعر الكشف</span><input id="f_pr" type="number" min="0" value="' + esc(d.price == null ? '' : d.price) + '"></label></div>' +
+      '<label class="field"><span>الخبرة (سنة)</span><input id="f_ex" type="number" min="0" value="' + esc(d.experience == null ? '' : d.experience) + '"></label></div>' +
       '<label class="field"><span>وصف المهارة</span><textarea id="f_bio" maxlength="200">' + esc(d.bio || '') + '</textarea></label>' +
       '<div class="row2"><label class="field"><span>من الساعة</span><input id="f_fr" type="time" class="ltr" value="' + esc(d.from) + '"></label><label class="field"><span>إلى الساعة</span><input id="f_to" type="time" class="ltr" value="' + esc(d.to) + '"></label></div>' +
       '<label class="field"><span>ملاحظة خاصة بك (لا يراها مقدم الخدمة)</span><textarea id="f_nt" maxlength="500">' + esc(d.admin_note || '') + '</textarea></label>' +
@@ -635,8 +635,8 @@
       if (!wa) return toast('رقم الواتساب غير صحيح');
       if (!services.length) return toast('اختر خدمة واحدة على الأقل');
       if (!st || !ct) return toast('اختر الولاية والمدينة');
-      if (g('f_ex') === '' || g('f_pr') === '') return toast('اكتب الخبرة وسعر الكشف');
-      var o = { email: g('f_em').trim(), name: nm, birth_date: U.birthVal('f_bd'), phone: ph, whatsapp: wa, services: services, state_id: st, city_id: ct, hood: g('f_hd').trim(), radius: g('f_rd'), experience: +g('f_ex'), price: +g('f_pr'),
+      if (g('f_ex') === '') return toast('اكتب الخبرة');
+      var o = { email: g('f_em').trim(), name: nm, birth_date: U.birthVal('f_bd'), phone: ph, whatsapp: wa, services: services, state_id: st, city_id: ct, hood: g('f_hd').trim(), radius: g('f_rd'), experience: +g('f_ex'), price: 0, price_max: 0,
         bio: g('f_bio').trim(), photo: photoSt.photo, from: g('f_fr') || '08:00', to: g('f_to') || '20:00', admin_note: g('f_nt').trim() };
       var cc = SQ.findCity(ct).city;
       if (isNew || ct !== d.city_id) { o.lat = cc.lat; o.lng = cc.lng; }
@@ -707,10 +707,10 @@
   async function exportCsv(f) {
     var res;
     try { res = await db.adminProviders(code, { q: f.q || '', status: f.status || '', service: f.service || '', city: f.city || '', limit: 1000, offset: 0 }); } catch (e) { return fail(e); }
-    var head = ['الاسم', 'الهاتف', 'الواتساب', 'الخدمات', 'الولاية', 'المدينة', 'الحي', 'الحالة', 'الخبرة', 'سعر الكشف', 'التقييم', 'عدد التقييمات', 'ناجحة', 'فاشلة', 'طلبات الأسبوع', 'إجمالي الطلبات', 'تاريخ التسجيل', 'ملاحظة'];
+    var head = ['الاسم', 'الهاتف', 'الواتساب', 'الخدمات', 'الولاية', 'المدينة', 'الحي', 'الحالة', 'الخبرة', 'التقييم', 'عدد التقييمات', 'ناجحة', 'فاشلة', 'طلبات الأسبوع', 'إجمالي الطلبات', 'تاريخ التسجيل', 'ملاحظة'];
     var q = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
     var lines = [head.map(q).join(',')].concat(res.items.map(function (p) {
-      return [p.name, p.phone, p.whatsapp, U.svcNames(p.services), SQ.stateName(p.state_id), SQ.cityName(p.city_id), p.hood, (STATUS[p.status] || [p.status])[0], p.experience, p.price, p.rating == null ? '' : p.rating, p.rating_n, p.ok, p.fail, p.requests_week, p.requests_total, fmtDate(p.created), p.admin_note].map(q).join(',');
+      return [p.name, p.phone, p.whatsapp, U.svcNames(p.services), SQ.stateName(p.state_id), SQ.cityName(p.city_id), p.hood, (STATUS[p.status] || [p.status])[0], p.experience, p.rating == null ? '' : p.rating, p.rating_n, p.ok, p.fail, p.requests_week, p.requests_total, fmtDate(p.created), p.admin_note].map(q).join(',');
     }));
     var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'sanayei-providers-' + fmtDate(Date.now()) + '.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
@@ -1375,9 +1375,6 @@
       '<label class="field"><span>سياسة الخصوصية</span><textarea id="lg_p" rows="8" maxlength="30000" placeholder="## من نحن&#10;نص الفقرة...">' + esc(cfg.legal_privacy || '') + '</textarea></label>' +
       '<label class="field"><span>قوانين الاستخدام والشروط</span><textarea id="lg_t" rows="8" maxlength="30000" placeholder="## الاستخدام العام&#10;- نقطة...">' + esc(cfg.legal_terms || '') + '</textarea></label>' +
       '<button class="btn primary" id="lg_save" style="width:100%">حفظ النصوص</button></div>' +
-      '<div class="card"><b>حدود أسعار الخدمات</b><p class="note">أقل وأعلى سعر يستطيع مقدم الخدمة كتابته في ملفه. أي رقم خارج الحدين (مثل 10 جنيه أو مليار) يُرفض عند التسجيل والتعديل. غيّرها متى تغيّر السوق؛ لا تتأثر الأسعار المحفوظة حاليًا حتى يعدّلها صاحبها.</p>' +
-      '<div class="row2"><label class="field"><span>أقل سعر (جنيه)</span><input id="p_floor" class="ltr" inputmode="numeric" value="' + esc(String(cfg.price_floor == null ? 10000 : cfg.price_floor)) + '"></label><label class="field"><span>أعلى سعر (جنيه)</span><input id="p_cap" class="ltr" inputmode="numeric" value="' + esc(String(cfg.price_cap == null ? 1000000 : cfg.price_cap)) + '"></label></div>' +
-      '<button class="btn primary" id="p_save" style="width:100%">حفظ حدود الأسعار</button></div>' +
       '<div class="card"><b>البنر الإعلاني في الرئيسية</b><p class="note">صور بلا نص تظهر تحت الشريط الأزرق في الصفحة الرئيسية (التطبيق والموقع) وتتحرك تلقائيًا، وللمستخدم أزرار يمين ويسار. المقاس المطلوب <b>1200×400</b> (نسبة 3:1) وتُقصّ تلقائيًا. حتى 8 صور.</p>' +
       '<label class="chk"><input type="checkbox" id="bn_on"' + (bn.on ? ' checked' : '') + '> إظهار البنر للمستخدمين</label>' +
       '<div id="bn_list">' + (bn.items || []).map(function (b) { return '<div class="kv" style="gap:10px;flex-wrap:wrap"><img src="' + esc(b.img) + '" alt="" style="width:150px;height:50px;object-fit:cover;border-radius:8px;flex:none"><input type="url" dir="ltr" placeholder="https://… رابط البنر (اختياري)" value="' + esc(b.url || '') + '" data-bu="' + esc(b.id) + '" style="flex:1;min-width:0"><button class="btn" data-bs="' + esc(b.id) + '" style="width:auto;padding:0 12px">حفظ الرابط</button><button class="btn danger" data-bd="' + esc(b.id) + '" style="width:auto;padding:0 14px">حذف</button><span style="flex-basis:100%;display:flex;gap:16px;align-items:center;font-size:13px">يظهر في:<label class="chk" style="margin:0"><input type="checkbox" data-bta="' + esc(b.id) + '"' + (b.target !== 'web' ? ' checked' : '') + '> التطبيق</label><label class="chk" style="margin:0"><input type="checkbox" data-btw="' + esc(b.id) + '"' + (b.target !== 'app' ? ' checked' : '') + '> الموقع</label></span></div>'; }).join('') + ((bn.items || []).length ? '' : '<p class="note">لا توجد صور بعد.</p>') + '</div>' +
@@ -1532,7 +1529,7 @@
       } catch (e) { toast('تعذر تحميل السجل'); }
     });
     on('au_hide', 'click', function () { document.getElementById('au_list').innerHTML = ''; document.getElementById('au_hide').style.display = 'none'; var sh = document.getElementById('au_show'); sh.style.display = ''; sh.textContent = 'عرض السجل'; });
-    lockCards([['c_save', 'c_fx'], 'p_save', 'm_save', 'lg_save', 'st_save', 'u_save', 'k_save', 'he_save', 'dc_save', 'so_save', 'ad_save', 'sp_save', 'apk_save']);
+    lockCards([['c_save', 'c_fx'], 'm_save', 'lg_save', 'st_save', 'u_save', 'k_save', 'he_save', 'dc_save', 'so_save', 'ad_save', 'sp_save', 'apk_save']);
     accordion();
     on('bc_send', 'click', async function () {
       var t = document.getElementById('bc_t').value.trim(), b = document.getElementById('bc_b').value.trim(), links = [];
@@ -1565,12 +1562,7 @@
     on('c_save', 'click', async function () {
       try { await db.adminSaveSettings(code, { support_whatsapp: document.getElementById('c_wa').value.replace(/\D/g, ''), support_email: document.getElementById('c_em').value.trim(), commission_pct: document.getElementById('c_pc').value, commission_fixed: document.getElementById('c_fx').value }); toast('تم الحفظ'); viewSettings(); } catch (e) { fail(e); }
     });
-    on('p_save', 'click', async function () {
-      var fl = Math.round(+String(document.getElementById('p_floor').value).replace(/[^\d.]/g, '')), cp = Math.round(+String(document.getElementById('p_cap').value).replace(/[^\d.]/g, ''));
-      if (!(fl > 0) || !(cp > 0)) return toast('اكتب رقمين صحيحين');
-      if (cp < fl) return toast('الحد الأعلى يجب ألا يقل عن الحد الأدنى');
-      try { await db.adminSaveSettings(code, { support_whatsapp: cfg.support_whatsapp || '', support_email: cfg.support_email || '', commission_pct: cfg.commission_pct || 0, commission_fixed: cfg.commission_fixed || 0, price_floor: fl, price_cap: cp }); toast('تم حفظ حدود الأسعار'); viewSettings(); } catch (e) { fail(e); }
-    });
+
     on('dc_save', 'click', async function () {
       try { await db.adminSaveStoreSettings(code, { show_done_count: document.getElementById('dc_on').checked }); toast(document.getElementById('dc_on').checked ? 'العدد ظاهر الآن للمستخدمين' : 'تم إخفاء العدد'); viewSettings(); } catch (e) { fail(e); }
     });

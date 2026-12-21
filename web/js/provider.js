@@ -246,7 +246,7 @@
         err = e; draw();
       });
     }
-    var MISS = { photo: 'الصورة', bio: 'الوصف (20 حرفًا)', price: 'أدنى سعر', price_max: 'أعلى سعر', experience: 'سنوات الخبرة', password: 'كلمة السر', email: 'تأكيد البريد (من تعديل الملف)' };
+    var MISS = { photo: 'الصورة', bio: 'الوصف (20 حرفًا)', experience: 'سنوات الخبرة', password: 'كلمة السر', email: 'تأكيد البريد (من تعديل الملف)' };
     function link() { return SQ.profileLink(String(me.username == null ? '' : me.username)); }
     function draw() {
       if (err) { el.innerHTML = U.errorRetry(err); return; }
@@ -297,7 +297,7 @@
     on(el, 'click', '#pvComp', function () {
       if (!me) return;
       var ms = {}; (Array.isArray(me.missing) ? me.missing : []).forEach(function (k) { ms[k] = 1; });
-      var ord = [['photo', 'الصورة الشخصية (30%)'], ['bio', 'الوصف، 20 حرفًا على الأقل (25%)'], ['price', 'أدنى سعر (15%)'], ['price_max', 'أعلى سعر'], ['experience', 'سنوات الخبرة (15%)'], ['email', 'تأكيد البريد الإلكتروني'], ['password', 'كلمة السر (15%)']];
+      var ord = [['photo', 'الصورة الشخصية (30%)'], ['bio', 'الوصف، 20 حرفًا على الأقل (30%)'], ['experience', 'سنوات الخبرة (20%)'], ['email', 'تأكيد البريد الإلكتروني'], ['password', 'كلمة السر (20%)']];
       var known = {}; ord.forEach(function (o) { known[o[0]] = 1; });
       Object.keys(ms).forEach(function (k) { if (!known[k]) ord.push([k, MISS[k] || k]); });
       var rows = ord.filter(function (o) { return o[0] !== 'email' && o[0] !== 'password' || ms[o[0]]; }).map(function (o) {

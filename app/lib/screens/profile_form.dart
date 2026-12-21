@@ -31,8 +31,6 @@ class _ProfileFormState extends State<ProfileForm> {
   final _email = TextEditingController();
   final _pw = TextEditingController();
   final _exp = TextEditingController();
-  final _price = TextEditingController();
-  final _pmax = TextEditingController();
   final _bio = TextEditingController();
   int? _d, _m, _y;
   bool get _bdLocked => !widget.isRegister && widget.initial?['birth_date'] != null && widget.initial!['birth_date'].toString().length >= 10;
@@ -62,8 +60,6 @@ class _ProfileFormState extends State<ProfileForm> {
       _wa.text = phoneBody((i['whatsapp'] ?? '').toString());
       _email.text = (i['email'] ?? '').toString();
       _exp.text = (i['experience'] ?? '').toString();
-      _price.text = (i['price'] ?? '').toString();
-      _pmax.text = ((i['price_max'] ?? 0) == 0 ? (i['price'] ?? '') : i['price_max']).toString();
       _bio.text = (i['bio'] ?? '').toString();
       _services.addAll((i['services'] as List).map((e) => e.toString()));
       _radius = (i['radius'] ?? '10').toString();
@@ -535,8 +531,6 @@ class _ProfileFormState extends State<ProfileForm> {
       'radius': _radius,
       'services': _services.toList(),
       'experience': exp,
-      'price': int.tryParse(_price.text.trim()) ?? 0,
-      'price_max': int.tryParse(_pmax.text.trim()) ?? 0,
       'bio': _bio.text.trim(),
       'from': _from,
       'to': _to,
@@ -551,10 +545,6 @@ class _ProfileFormState extends State<ProfileForm> {
       body.remove('whatsapp');
       if (_lat == null) { body.remove('lat'); body.remove('lng'); }
     }
-    final pmn = int.tryParse(_price.text.trim()) ?? 0, pmx = int.tryParse(_pmax.text.trim()) ?? 0;
-    if (pmn > 0 && pmx > 0 && pmx < pmn) return toast(context, 'أعلى سعر يجب ألا يقل عن أدنى سعر');
-    if (pmn > 0 && (pmn < priceFloor || pmn > priceCap)) return toast(context, priceRangeMsg());
-    if (pmx > 0 && (pmx < priceFloor || pmx > priceCap)) return toast(context, priceRangeMsg());
     setState(() => _busy = true);
     try {
       await widget.onSubmit(body);
@@ -790,28 +780,19 @@ class _ProfileFormState extends State<ProfileForm> {
             ChoiceChip(label: Text(r[1]), selected: _radius == r[0], onSelected: (_) => setState(() => _radius = r[0])),
         ]),
       ], warn: _services.isEmpty),
-      _grp('العمل والأسعار', Icons.payments_rounded, [
+      _grp('العمل', Icons.payments_rounded, [
         TextField(controller: _exp, onChanged: (_) => setState(() {}), keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'سنوات الخبرة')),
-        _need((int.tryParse(_exp.text.trim()) ?? 0) <= 0, 'ناقص: اكتب سنوات خبرتك (سنة على الأقل) (10%)'),
-        const SizedBox(height: 10),
-        Row(children: [
-          Expanded(child: TextField(controller: _price, onChanged: (_) => setState(() {}), keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'أدنى سعر (جنيه)'))),
-          const SizedBox(width: 8),
-          Expanded(child: TextField(controller: _pmax, onChanged: (_) => setState(() {}), keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'أعلى سعر (جنيه)'))),
-        ]),
-        const Padding(padding: EdgeInsets.only(top: 6), child: Text('السعر النهائي يُحدَّد بالاتفاق مع الزبون بعد أن تعرف حجم الخدمة، ويقع بين الأدنى والأعلى. يظهر هذا للزبون في ملفك.', style: TextStyle(color: C.mute, fontSize: 12, height: 1.5))),
-        _need((int.tryParse(_price.text.trim()) ?? 0) <= 0, 'ناقص: اكتب أدنى سعر لخدمتك (10%). ${priceRangeMsg()}'),
-        _need((int.tryParse(_price.text.trim()) ?? 0) > 0 && (int.tryParse(_pmax.text.trim()) ?? 0) < (int.tryParse(_price.text.trim()) ?? 0), 'اكتب أعلى سعر (لا يقل عن الأدنى)'),
+        _need((int.tryParse(_exp.text.trim()) ?? 0) <= 0, 'ناقص: اكتب سنوات خبرتك (سنة على الأقل) (20%)'),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(child: OutlinedButton(onPressed: () => _time(true), child: Text('من ${t12(_from)}'))),
           const SizedBox(width: 8),
           Expanded(child: OutlinedButton(onPressed: () => _time(false), child: Text('إلى ${t12(_to)}'))),
         ]),
-      ], warn: (int.tryParse(_exp.text.trim()) ?? 0) <= 0 || (int.tryParse(_price.text.trim()) ?? 0) <= 0),
+      ], warn: (int.tryParse(_exp.text.trim()) ?? 0) <= 0),
       _grp('النبذة', Icons.notes_rounded, [
         TextField(controller: _bio, onChanged: (_) => setState(() {}), maxLength: 200, maxLines: 3, decoration: const InputDecoration(labelText: 'نبذة عنك وعن شغلك')),
-        _need(_bio.text.trim().length < 20, 'ناقص: اكتب وصفًا لا يقل عن 20 حرفًا (25% من اكتمال الملف)، متبقي ${20 - _bio.text.trim().length} حرفًا'),
+        _need(_bio.text.trim().length < 20, 'ناقص: اكتب وصفًا لا يقل عن 20 حرفًا (30% من اكتمال الملف)، متبقي ${20 - _bio.text.trim().length} حرفًا'),
       ], warn: _bio.text.trim().length < 20),
       if (!reg) _grp('معرض الأعمال', Icons.photo_library_rounded, [_pfSection()]),
       if (reg) ...[
