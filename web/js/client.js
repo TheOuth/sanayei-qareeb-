@@ -57,7 +57,7 @@
     '.gc-s{margin-top:2px;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.gc-r{margin-top:6px}.gc-q{margin-top:4px}.gc-t{margin-top:2px;font-size:11px;color:var(--mute)}.gc-t.on{color:var(--green)}' +
     /* القائمة وطلباتي */
     '.lloc{display:flex;align-items:center;gap:4px;width:100%;border:0;background:none;padding:0;cursor:pointer;color:var(--blue);font-weight:600;margin-bottom:10px}.lloc small{margin-inline-start:auto;color:var(--mute);font-size:12px;font-weight:400}' +
-    '.lnoloc{text-align:center;padding:60px 24px}.lnoloc p{font-size:16px;font-weight:600;margin:10px 0 14px}.lnoloc .btn{width:auto;padding:0 24px}' +
+    '.lnoloc{text-align:center;padding:48px 20px;max-width:460px;margin:0 auto}.lnoloc p{font-size:22px;font-weight:800;line-height:1.45;margin:14px 0 6px}.lnoloc small{display:block;font-size:15px;color:var(--mute);margin-bottom:20px}.lnoloc .btn{width:100%;height:52px;font-size:17px;font-weight:800}' +
     '.rq{display:block;padding:14px;background:#fff;border:1.4px solid #F59E0B;border-radius:16px;cursor:pointer;margin-bottom:8px}.rq.rc{border-color:var(--green)}' +
     '.rq-h{display:flex;align-items:center;gap:8px}.rq-h b{flex:1;min-width:0;font-weight:700;font-size:16px}.rq-s{margin-top:4px;color:var(--mute);font-size:13px}.rq-a{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:10px}' +
     '.tg{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:10px;font-size:12px;font-weight:700;flex:none}' +
@@ -111,7 +111,7 @@
     U.reg(p); var d = U.distOf(p), av = p.available === true;
     return '<div class="pc" role="link" data-go="' + esc(goUrl(p.id, svc, p.username)) + '"><div class="pc-a">' + U.avatar(p.photo, p.name || '', 60) + U.seenLabel(p) + '</div>' +
       '<div class="pc-m grow"><div class="row" style="gap:6px"><b class="pc-n">' + esc(SQ.shortName(p.name)) + '</b>' + U.tierBadge(p) + '</div><div class="pc-s">' + esc(svcNames(p, 3)) + '</div>' +
-      '<div class="pc-w">' + U.stars(p) + (d != null ? '<span class="pc-x">يبعد عنك ' + esc(d) + ' كم</span>' : '') + (p.age != null ? '<span class="pc-x">' + esc(p.age) + ' سنة</span>' : '') + U.reply(p, 30) + U.views(p) + '</div></div>' +
+      '<div class="pc-w">' + U.stars(p) + (p.city_id && M.cityName(p.city_id) ? '<span class="pc-x">📍 ' + esc(M.cityName(p.city_id)) + '</span>' : '') + (p.age != null ? '<span class="pc-x">' + esc(p.age) + ' سنة</span>' : '') + U.reply(p, 30) + U.views(p) + '</div></div>' +
       '<div class="pc-st' + (av ? ' on' : '') + '"><i class="pc-d' + (av ? ' on' : '') + '"></i><span>' + statusText(p) + '</span></div></div>';
   };
   /* ---------- بطاقة مقدم الخدمة (شبكة) ---------- */
@@ -120,7 +120,7 @@
     return '<div class="gc" role="link" data-go="' + esc(goUrl(p.id, null, p.username)) + '"><div class="gc-av">' + U.avatar(p.photo, p.name || '', 62) + '<i class="gc-d' + (av ? ' on' : '') + '"></i></div>' +
       '<div class="gc-n"><b>' + esc(SQ.shortName(p.name)) + '</b>' + U.tierBadge(p, 14) + '</div><div class="gc-s">' + esc(first + more) + '</div>' +
       '<div class="gc-r">' + (p.rating != null && n > 0 ? '<span class="gc-star"><i style="color:#F5A623;font-style:normal">★</i>' + (+p.rating).toFixed(1) + '</span>' : '') + '</div>' +
-      (d != null ? '<div class="gc-km">يبعد عنك ' + esc(d) + ' كم</div>' : '') + (+p.views > 0 ? '<div class="gc-v">' + U.views(p) + '</div>' : '') + '</div>';
+      (p.city_id && M.cityName(p.city_id) ? '<div class="gc-km">📍 ' + esc(M.cityName(p.city_id)) + '</div>' : '') + (+p.views > 0 ? '<div class="gc-v">' + U.views(p) + '</div>' : '') + '</div>';
   };
 
   /* =====================================================================
@@ -254,7 +254,10 @@
       if (tier === 'nearest_city') note = 'لا يوجد مقدم خدمة ضمن نطاقك الآن، هذه أقرب النتائج في مدينتك.';
       if (tier === 'other_city') note = 'لا يوجد في مدينتك الآن، هؤلاء أقرب مقدمي الخدمة في مدن أخرى.';
       var st = M.stateOf(String(loc.city_id || '')), h = '<div class="lrow"><button type="button" class="lloc" data-loc>' + icon('pin', 18, '#2B8CF0') + esc(loc.label || '') + '<small>تغيير</small></button>' + (items.length > 1 ? U.sortSelect(sortK) : '') + '</div>' + (items.length > 1 ? '<div class="mrow"><button type="button" class="btn btn-o" data-multi>' + (multi ? 'إلغاء الاختيار' : 'أرسل الطلب لأكثر من مقدم خدمة') + '</button>' + (multi ? '<small>اختر حتى ' + MAXM + ' من مقدمي الخدمة وأرسل لهم دفعة واحدة، وأول من يقبل يتواصل معك.</small>' : '') + '</div>' : '');
-      if (!items.length) h += '<div style="min-height:300px;display:grid;place-items:center">' + U.empty(M.stateClosed(st ? st.id : '') ? 'الخدمة غير متاحة حاليًا في ولايتك. اختر ولاية أخرى من «موقعي».' : 'لا يوجد مقدم خدمة مسجّل لهذه الخدمة في منطقتك بعد. جرّب غيّر المدينة') + '</div>';
+      if (!items.length) {
+        var closed = M.stateClosed(st ? st.id : '');
+        h = '<div class="lnoloc">' + icon('pin', 84, '#2B8CF0') + '<p>' + (closed ? 'الخدمة غير متاحة حاليًا في ولايتك' : 'لا يوجد مقدمو خدمة في «' + esc(loc.label || '') + '» حاليًا') + '</p><small>قم باختيار موقع آخر ليظهر لك مقدمو الخدمات</small><button type="button" class="btn" data-loc>اختيار موقع آخر</button></div>';
+      }
       else {
         if (note) h += '<div style="margin-bottom:10px;color:var(--mute);font-size:13px">' + esc(note) + '</div>';
         h += '<div class="pcs">' + U.sortItems(items, sortK).map(function (p) {
@@ -267,7 +270,7 @@
     }
     function load() {
       if (!loc) {
-        el.innerHTML = '<div class="lnoloc">' + icon('pin', 56, '#2B8CF0') + '<p>نحتاج موقعك لنعرض لك الأقرب</p><button type="button" class="btn" data-loc>حدّد موقعي</button></div>'; return;
+        el.innerHTML = '<div class="lnoloc">' + icon('pin', 84, '#2B8CF0') + '<p>قم باختيار موقعك ليظهر لك مقدمو الخدمات</p><small>نعرض لك الأقرب إليك أولًا</small><button type="button" class="btn" data-loc>اختيار الموقع</button></div>'; return;
       }
       el.innerHTML = U.spinner();
       SQ.rpc('nearby_providers', { p_lat: loc.lat, p_lng: loc.lng, p_service: s.id, p_city: loc.city_id }).then(function (r) {
@@ -460,7 +463,7 @@
     }
     function infoTab() {
       function kv(k, v) { return '<div class="kvp"><span>' + k + '</span><b>' + esc(v) + '</b></div>'; }
-      return '<div class="card" style="padding:8px">' + kv('الحالة', availText()) + kv('المنطقة', place()) + (U.distOf(p) != null ? kv('المسافة', p.distance_km + ' كم') : '') + kv('ساعات العمل', 'من ' + SQ.t12(p.from) + ' إلى ' + SQ.t12(p.to)) + kv('الخبرة', p.experience + ' سنة') +
+      return '<div class="card" style="padding:8px">' + kv('الحالة', availText()) + kv('المنطقة', place())  + kv('ساعات العمل', 'من ' + SQ.t12(p.from) + ' إلى ' + SQ.t12(p.to)) + kv('الخبرة', p.experience + ' سنة') +
         (p.age != null ? kv('العمر', p.age + ' سنة') : '') + '</div>';
     }
     function renderTab() {
@@ -482,7 +485,7 @@
       function kpi(v, label, k, hint) { return '<' + (k ? 'a data-go="' + esc(sub(k)) + '" class="kp kl"' : 'div class="kp"') + '><b>' + esc(v) + '</b><span>' + label + '</span><small>' + (hint || '') + '</small></' + (k ? 'a' : 'div') + '>'; }
       var h = '<div class="pv"><div class="phero"><div class="row" style="align-items:flex-start;gap:14px">' + U.avatar(p.photo, p.name || '', 78) + '<div class="grow"><b class="phn">' + (function () { var n = String(p.name || ''), k = n.lastIndexOf(' '); return esc(k > 0 ? n.slice(0, k + 1) : '') + '<span style="white-space:nowrap">' + esc(k > 0 ? n.slice(k + 1) : n) + (tier ? '<span class="phb" data-btip="' + esc(p.id) + '">' + U.tierBadge(p, 20, false, true) + '</span>' : '') + '</span>'; })() + '</b>' +
         '<div class="phs">' + esc(svcNames(p, 4)) + '</div>' +
-        '<div class="phm"><span class="phd' + (av ? ' on' : '') + '"></span>' + esc(availText()) + '<span>' + icon('pin', 14, '#fff') + esc(place() + (U.distOf(p) != null ? ' · ' + U.distOf(p) + ' كم' : '')) + '</span>' + (p.is_new === true ? '<span>مستخدم جديد</span>' : '') + '</div>' +
+        '<div class="phm"><span class="phd' + (av ? ' on' : '') + '"></span>' + esc(availText()) + '<span>' + icon('pin', 14, '#fff') + esc(place()) + '</span>' + (p.is_new === true ? '<span>مستخدم جديد</span>' : '') + '</div>' +
         '<div class="phj">' + U.seenLabel(p) + U.joinedChip(p) + U.views(p, false, true) + '</div></div></div>' +
         '<div class="pk">' + kpi(String(jobs), 'مكتملة', 'jobs', 'اضغط للتفاصيل') + kpi(ratePct == null ? '—' : ratePct + '%', 'التقييم', 'reviews', rn > 0 ? 'من ' + rn + ' تقييم' : 'اضغط للتفاصيل') + kpi(replyPct == null ? '—' : replyPct + '%', 'سرعة الرد', 'reply', 'اضغط للشرح') + kpi(String(+p.experience || 0), 'سنة خبرة', 'portfolio', 'معرض الأعمال') + '</div></div>';
       if (String(p.bio == null ? '' : p.bio)) h += '<div class="pbio">' + esc(p.bio) + '</div>';
