@@ -40,8 +40,11 @@
     return Promise.all(ps);
   }
   var drawQ = 0;
-  function draw() { if (drawQ) return; drawQ = requestAnimationFrame(function () { drawQ = 0; S.renderDoc(cv, D); frame(); }); }
-  function redrawNow() { cancelAnimationFrame(drawQ); drawQ = 0; S.renderDoc(cv, D); frame(); }
+  var fast = null; // أثناء السحب: {ids, cache}
+  function fastK() { return Math.max(.4, Math.min(1, (cv.clientWidth || 360) * 1.3 / D.w)); }
+  function paint() { if (fast && fast.ids) S.renderFast(cv, D, { scale: fastK(), ids: fast.ids, cache: fast.cache }); else if (fast) S.renderDoc(cv, D, { scale: fastK() }); else S.renderDoc(cv, D); }
+  function draw() { if (drawQ) return; drawQ = requestAnimationFrame(function () { drawQ = 0; paint(); frame(); }); }
+  function redrawNow() { cancelAnimationFrame(drawQ); drawQ = 0; paint(); frame(); }
 
   /* سجل التراجع */
   var hist = [], hi = -1, htm = 0, ptm = 0;
@@ -143,10 +146,13 @@
         g.moved = true; clearTimeout(g.lp); var bt = bgTarget(); if (!bt) { mode = null; return; }
         mode = 'bgpan'; g.t = bt; g.o0 = { ox: bt.ox || 0, oy: bt.oy || 0 };
       }
+      if (!fast) fast = { cache: {}, ids: null };
       g.t.ox = Math.max(-1.5, Math.min(1.5, g.o0.ox + (pp.x - g.p0.x) / (D.w * .5))); g.t.oy = Math.max(-1.5, Math.min(1.5, g.o0.oy + (pp.y - g.p0.y) / (D.h * .5)));
       change({ keepStrip: true }); return;
     }
     var L = cur(); if (!mode || !L) return; var p = dpt(e);
+    if (mode === 'move' && L.ph) return; /* مكان الصورة الفارغ: اضغط للاختيار فقط بلا سحب */
+    if (!fast) { fast = { cache: {}, ids: {} }; (mode === 'move' ? members(L) : [L]).forEach(function (m) { fast.ids[m.id] = 1; }); }
     if (mode === 'pinch') {
       var ks = Object.keys(ptrs); if (ks.length < 2) return; var a = ptrs[ks[0]], b = ptrs[ks[1]], d = Math.hypot(a.x - b.x, a.y - b.y), an = Math.atan2(b.y - a.y, b.x - a.x), r = d / g.d;
       scaleLayer(L, g.s, r); L.r = Math.round((g.s.r || 0) + (an - g.a) * 180 / Math.PI); change({ keepStrip: true }); return;
@@ -175,7 +181,7 @@
   ['pointerup', 'pointercancel'].forEach(function (n) {
     stage.addEventListener(n, function (e) {
       delete ptrs[e.pointerId]; if (g && g.lp) clearTimeout(g.lp); if (Object.keys(ptrs).length < 2 && mode === 'pinch') mode = null;
-      if (!Object.keys(ptrs).length) { mode = null; guides({}); clearTimeout(htm); htm = setTimeout(hpush, 200); }
+      if (!Object.keys(ptrs).length) { mode = null; guides({}); clearTimeout(htm); htm = setTimeout(hpush, 200); if (fast) { fast = null; redrawNow(); } }
     });
   });
 
