@@ -194,6 +194,23 @@
       c.save(); c.setLineDash([12, 10]); c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.9)'; c.strokeRect(D.w * .04, D.h * .08, D.w * .92, D.h * .84); c.restore();
     }
   };
+  /* رسم سريع أثناء السحب: الطبقات الثابتة تُخزَّن صورة واحدة (تحت/فوق) وتُرسم الطبقات المتحركة فقط */
+  function mkCv(w, h) { var x = document.createElement('canvas'); x.width = w; x.height = h; return x; }
+  S.renderFast = function (cv, D, o) {
+    var k = o.scale, cw = Math.round(D.w * k), chh = Math.round(D.h * k), ch = o.cache, lo = 1e9, hi = -1;
+    D.layers.forEach(function (L, i) { if (o.ids[L.id]) { if (i < lo) lo = i; if (i > hi) hi = i; } });
+    if (hi < 0) return S.renderDoc(cv, D, { scale: k });
+    if (cv.width !== cw || cv.height !== chh) { cv.width = cw; cv.height = chh; }
+    if (!ch.below || ch.k !== k || ch.lo !== lo || ch.hi !== hi) {
+      ch.k = k; ch.lo = lo; ch.hi = hi; ch.below = mkCv(cw, chh); ch.above = mkCv(cw, chh);
+      var cb = ch.below.getContext('2d'); cb.scale(k, k); drawBg(cb, D);
+      var ca = ch.above.getContext('2d'); ca.scale(k, k);
+      D.layers.forEach(function (L, i) { if (i < lo) { if (L.t === 'text') layoutText(L); drawLayer(cb, L); } else if (i > hi) { if (L.t === 'text') layoutText(L); drawLayer(ca, L); } });
+    }
+    var c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cw, chh); c.drawImage(ch.below, 0, 0);
+    c.save(); c.scale(k, k); for (var i = lo; i <= hi; i++) { var L = D.layers[i]; if (L.t === 'text') layoutText(L); drawLayer(c, L); } c.restore();
+    c.drawImage(ch.above, 0, 0);
+  };
   /* صندوق الطبقة بعد التدوير: مركزه ونصف أبعاده */
   S.hitLayer = function (L, px, py) {
     var a = -(L.r || 0) * Math.PI / 180, dx = px - L.x, dy = py - L.y, lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a), m = 6;

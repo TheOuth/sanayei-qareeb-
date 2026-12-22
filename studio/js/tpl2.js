@@ -81,11 +81,13 @@
     c.text({ txt: 'ساهلة', font: 'baloo', wt: 800, fs: Math.round(s * .56), col: tx, w: 300, al: 'r', cx: R.brand.x - s - 14 - 150, top: R.brand.y + s * .12, nm: 'اسم الخدمة' });
   }
   function footer(c, R, dark) {
-    if (!R.foot) return; var P = c.P, W = c.W, y = R.foot.y + R.foot.h / 2, col = dark ? P.ink : P.pale;
+    if (!R.foot) return; var P = c.P, W = c.W, y = R.foot.y + R.foot.h / 2, col = P.ink, pd = Math.round(c.m * .4), by0 = R.foot.y - pd, by1 = (c.sz === 'st') ? R.foot.y + R.foot.h + pd : c.H;
+    c.shape({ k: 'rect', w: W, h: by1 - by0, x: W / 2, y: (by0 + by1) / 2, fill: '#FFFFFF', nm: 'زخرفة' }).lock = true; /* الشريط الأبيض السفلي */
     c.text({ txt: 'saqapp.net/sahla', font: 'tajawal', wt: 700, fs: Math.round(R.foot.h * .36), col: col, o: .92, w: 460, al: 'l', cx: c.m + 230, top: y - R.foot.h * .22, nm: 'رابط الموقع' });
     var pw = Math.round(W * .27), ph = Math.round(R.foot.h * .72);
-    c.shape({ k: 'pill', w: pw, h: ph, x: W - c.m - pw / 2, y: y, fill: dark ? P.ink : 'rgba(255,255,255,.16)', stroke: dark ? null : { c: 'rgba(255,255,255,.55)', w: 2 }, nm: 'خلفية جوجل بلاي' });
-    c.text({ txt: 'متوفر على Google Play', font: 'tajawal', wt: 700, fs: Math.round(ph * .36), col: P.pale, w: pw * 2, al: 'c', cx: W - c.m - pw / 2, top: y - ph * .21, nm: 'جوجل بلاي' });
+    c.shape({ k: 'pill', w: pw, h: ph, x: W - c.m - pw / 2, y: y, fill: P.ink, nm: 'خلفية جوجل بلاي' });
+    c.text({ txt: 'متوفر على', font: 'tajawal', wt: 600, fs: Math.round(ph * .22), col: '#FFFFFF', o: .8, w: pw, al: 'c', cx: W - c.m - pw / 2, cy: y - ph * .24, nm: 'جوجل بلاي' });
+    c.text({ txt: 'Google Play', font: 'tajawal', wt: 800, fs: Math.round(ph * .34), col: '#FFFFFF', w: pw, al: 'c', cx: W - c.m - pw / 2, cy: y + ph * .17, nm: 'جوجل بلاي' });
   }
   function cta(c, R, label, o) {
     o = o || {}; if (o.skipWide && (c.k === 'wide' || c.k === 'ban')) return; var P = c.P, b = R.cta, w = o.w || Math.min(b.w, c.k === 'ban' ? 300 : c.W * .62), h = b.h, x = o.x != null ? o.x : (c.k === 'wide' || c.k === 'ban' ? b.x + w / 2 : c.W / 2);
@@ -548,13 +550,13 @@
   }
   function shade(c, g, o) {
     o = o || {}; var d = o.col || dk(c), a = o.a == null ? .88 : o.a, hh = g.ph * (o.k || .55), W = c.W;
-    if (c.k === 'wide' || c.k === 'ban') { c.shape({ k: 'rect', w: W, h: c.H, x: W / 2, y: c.H / 2, fill: { c1: S.hexA(d, .92), c2: S.hexA(d, .12), ang: 270 }, nm: 'زخرفة' }); return; }
-    if (o.side !== 'bottom') c.shape({ k: 'rect', w: W, h: hh, x: W / 2, y: hh / 2, fill: { c1: S.hexA(d, a), c2: S.hexA(d, 0), ang: 180 }, nm: 'زخرفة' });
-    if (o.side === 'bottom' || o.side === 'both') c.shape({ k: 'rect', w: W, h: hh, x: W / 2, y: g.ph - hh / 2, fill: { c1: S.hexA(d, a), c2: S.hexA(d, 0), ang: 0 }, nm: 'زخرفة' });
+    if (c.k === 'wide' || c.k === 'ban') { c.shape({ k: 'rect', w: W, h: c.H, x: W / 2, y: c.H / 2, fill: { c1: S.hexA(d, .92), c2: S.hexA(d, .12), ang: 270 }, nm: 'زخرفة' }).lock = true; return; }
+    if (o.side !== 'bottom') c.shape({ k: 'rect', w: W, h: hh, x: W / 2, y: hh / 2, fill: { c1: S.hexA(d, a), c2: S.hexA(d, 0), ang: 180 }, nm: 'زخرفة' }).lock = true;
+    if (o.side === 'bottom' || o.side === 'both') c.shape({ k: 'rect', w: W, h: hh, x: W / 2, y: g.ph - hh / 2, fill: { c1: S.hexA(d, a), c2: S.hexA(d, 0), ang: 0 }, nm: 'زخرفة' }).lock = true;
   }
   function stripes(c) {
     if (c.k === 'ban') return; var s = c.W * .2;
-    for (var i = 0; i < 4; i++) c.shape({ k: 'rect', w: s * .06, h: s * 1.5, x: s * .12 + i * s * .15, y: 0, r: 38, fill: 'rgba(255,255,255,.92)', nm: 'زخرفة' });
+    for (var i = 0; i < 4; i++) c.shape({ k: 'rect', w: s * .06, h: s * 1.5, x: s * .12 + i * s * .15, y: 0, r: 38, fill: 'rgba(255,255,255,.92)', nm: 'زخرفة' }).lock = true;
   }
   function bar(c, g) {
     var P = c.P, W = c.W, m = c.m;
@@ -770,6 +772,7 @@
     var tp = S.tplById(tplId) || T[0], c = Ctx(sz, pal || tp.pal, trade, opt);
     tp.mk(c, trade);
     groupLayers(c.layers, c.W, c.H);
+    var tl = []; c.layers = c.layers.filter(function (l) { if (l.nm === 'الشعار' || l.nm === 'اسم الخدمة') { tl.push(l); return false; } return true; }).concat(tl); /* الشعار دائمًا فوق كل العناصر */
     return { v: 2, tpl: tplId, sz: sz, pal: pal || tp.pal, tr: trade.n, w: c.W, h: c.H, bg: c.bgd, pat: c.pat, layers: c.layers };
   };
 })();
