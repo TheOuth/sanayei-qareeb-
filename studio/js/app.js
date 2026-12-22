@@ -60,7 +60,7 @@
     });
   }
   function newFromTpl(id) {
-    var tp = S.tplById(id || (D && D.tpl)) || S.TEMPLATES2[0], pal = st.pal || tp.pal;
+    var tp = S.tplById(id || (D && D.tpl)) || S.tplById("hero"), pal = st.pal || tp.pal;
     st.dirty = false; return setDoc(S.buildDoc(tp.id, st.sz, pal, trade()));
   }
 
