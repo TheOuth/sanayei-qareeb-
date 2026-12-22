@@ -134,6 +134,9 @@
       c.filter = filterStr(L.f);
       c.drawImage(im, r.x, r.y, r.w, r.h); c.filter = 'none';
       if (L.f && L.f.tint) { c.globalCompositeOperation = 'soft-light'; c.fillStyle = L.f.tint; c.fillRect(-w / 2, -h / 2, w, h); c.globalCompositeOperation = 'source-over'; }
+    } else if (L.ph) {
+      var gp = c.createLinearGradient(0, -h / 2, 0, h / 2); gp.addColorStop(0, (L.phc && L.phc[0]) || '#35A0FF'); gp.addColorStop(1, (L.phc && L.phc[1]) || '#0B3FA0'); c.fillStyle = gp; c.fillRect(-w / 2, -h / 2, w, h);
+      S.drawIcon(c, 'account', -Math.min(w, h) * .3, -Math.min(w, h) * .12, Math.min(w, h) * .6, 'rgba(255,255,255,.2)', '#fff', 'solid'); c.fillStyle = 'rgba(255,255,255,.55)'; c.font = '700 ' + Math.max(16, Math.round(Math.min(w, h) * .05)) + 'px Tajawal, sans-serif'; c.textAlign = 'center'; c.fillText('＋ اضغط لإضافة صورتك', 0, h * .3);
     } else { c.fillStyle = '#dbe5f3'; c.fillRect(-w / 2, -h / 2, w, h); c.fillStyle = '#8aa0c0'; c.font = '700 ' + Math.round(h * .12) + 'px sans-serif'; c.textAlign = 'center'; c.fillText('＋ صورة', 0, 0); }
     c.restore();
     if (L.stroke && L.stroke.w) { shapePath(c, { k: L.mask === 'circle' ? 'circle' : 'rect', w: w, h: h, rad: L.mask === 'round' ? (L.rad == null ? Math.min(w, h) * .1 : L.rad) : 0 }); c.lineWidth = L.stroke.w; c.strokeStyle = L.stroke.c; c.stroke(); }
