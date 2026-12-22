@@ -100,7 +100,7 @@
   function hitTop(p, big) {
     for (var i = D.layers.length - 1; i >= 0; i--) {
       var L = D.layers[i]; if (L.hide || L.lock) continue;
-      if (!big && L.t !== 'text' && L.w * L.h > D.w * D.h * .7 && L.id !== st.sel) continue;
+      if (!big && L.t !== 'text' && L.w * L.h > D.w * D.h * .7 && L.id !== st.sel && !L.ph) continue;
       if (S.hitLayer(L, p.x, p.y)) return L;
     } return null;
   }
@@ -211,7 +211,7 @@
     if (k === 'dup') return dup(); if (k === 'del') return del(); if (k === 'up') return mv(1); if (k === 'down') return mv(-1);
     if (k === 'lock') { var lk = !L.lock; members(L).forEach(function (m) { m.lock = lk; }); change(); updateStrip(); frame(); return; }
     if (k === 'center') { L.x = D.w / 2; change(); return; }
-    if (k === 'imgswap') { pickImage(function (src, data) { L.src = src; L.data = data; L.z = 1; L.ox = 0; L.oy = 0; change(); }); return; }
+    if (k === 'imgswap') { pickImage(function (src, data) { L.src = src; L.data = data; L.ph = 0; L.z = 1; L.ox = 0; L.oy = 0; change(); }); return; }
     st.tool = st.tool === k ? null : k; st.open = true; sheetUI(); updateStrip();
   });
   function fullUI() { updateStrip(); sheetUI(); navUI(); frame(); }

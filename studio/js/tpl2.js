@@ -548,13 +548,13 @@
   }
   function shade(c, g, o) {
     o = o || {}; var d = o.col || dk(c), a = o.a == null ? .88 : o.a, hh = g.ph * (o.k || .55), W = c.W;
-    if (c.k === 'wide' || c.k === 'ban') { c.shape({ k: 'rect', w: W, h: c.H, x: W / 2, y: c.H / 2, fill: { c1: S.hexA(d, .92), c2: S.hexA(d, .12), ang: 270 }, nm: 'زخرفة' }); return; }
-    if (o.side !== 'bottom') c.shape({ k: 'rect', w: W, h: hh, x: W / 2, y: hh / 2, fill: { c1: S.hexA(d, a), c2: S.hexA(d, 0), ang: 180 }, nm: 'زخرفة' });
-    if (o.side === 'bottom' || o.side === 'both') c.shape({ k: 'rect', w: W, h: hh, x: W / 2, y: g.ph - hh / 2, fill: { c1: S.hexA(d, a), c2: S.hexA(d, 0), ang: 0 }, nm: 'زخرفة' });
+    if (c.k === 'wide' || c.k === 'ban') { c.shape({ k: 'rect', w: W, h: c.H, x: W / 2, y: c.H / 2, fill: { c1: S.hexA(d, .92), c2: S.hexA(d, .12), ang: 270 }, nm: 'زخرفة' }).lock = true; return; }
+    if (o.side !== 'bottom') c.shape({ k: 'rect', w: W, h: hh, x: W / 2, y: hh / 2, fill: { c1: S.hexA(d, a), c2: S.hexA(d, 0), ang: 180 }, nm: 'زخرفة' }).lock = true;
+    if (o.side === 'bottom' || o.side === 'both') c.shape({ k: 'rect', w: W, h: hh, x: W / 2, y: g.ph - hh / 2, fill: { c1: S.hexA(d, a), c2: S.hexA(d, 0), ang: 0 }, nm: 'زخرفة' }).lock = true;
   }
   function stripes(c) {
     if (c.k === 'ban') return; var s = c.W * .2;
-    for (var i = 0; i < 4; i++) c.shape({ k: 'rect', w: s * .06, h: s * 1.5, x: s * .12 + i * s * .15, y: 0, r: 38, fill: 'rgba(255,255,255,.92)', nm: 'زخرفة' });
+    for (var i = 0; i < 4; i++) c.shape({ k: 'rect', w: s * .06, h: s * 1.5, x: s * .12 + i * s * .15, y: 0, r: 38, fill: 'rgba(255,255,255,.92)', nm: 'زخرفة' }).lock = true;
   }
   function bar(c, g) {
     var P = c.P, W = c.W, m = c.m;
