@@ -349,8 +349,17 @@
       var b = $('#pBan', el), m = myReq;
       if (!m || id === S.pid || !p || !Object.keys(p).length) { b.innerHTML = ''; return; }
       var pend = m.accept === 'pending', col = pend ? '#2B8CF0' : '#1FA463';
-      b.innerHTML = '<button type="button" class="pban" data-go="/requests" style="background:' + tint(col, .10) + ';color:' + col + '">' + icon(pend ? 'hourglass' : 'checkCircle', 20, col) + '<span class="grow">' + (pend ? 'تم طلب الخدمة، يرجى انتظار الرد' : 'قبل مقدم الخدمة طلبك. تجد رقمه في «طلباتي»') + '</span>' + icon('chevL', 24, col) + '</button>';
+      b.innerHTML = '<button type="button" class="pban" data-go="/requests" style="background:' + tint(col, .10) + ';color:' + col + '">' + icon(pend ? 'hourglass' : 'checkCircle', 20, col) + '<span class="grow">' + (pend ? 'تم طلب الخدمة، يرجى انتظار الرد' : 'قبل مقدم الخدمة طلبك. تجد رقمه في «طلباتي»') + '</span>' + icon('chevL', 24, col) + '</button>' +
+        (pend ? '<button type="button" class="pban" data-cancelreq="1" style="background:' + tint('#E5484D', .10) + ';color:#E5484D">' + icon('xCircle', 20, '#E5484D') + '<span class="grow">إلغاء الطلب</span>' + icon('chevL', 24, '#E5484D') + '</button>' : '');
     }
+    function cancelMyReq() {
+      if (!myReq) return;
+      U.confirm('هل تريد إلغاء طلبك لهذه الخدمة؟', { title: 'إلغاء الطلب', cancel: 'رجوع', ok: 'نعم، ألغِ', danger: true }).then(function (ok) {
+        if (!ok) return;
+        SQ.rpc('cancel_request', { p_request: myReq.id, p_anon: S.anon }).then(function () { myReq = null; renderBan(); renderBot(); loadMyReq(); }, function (e) { U.toast(SQ.errMsg(e)); });
+      });
+    }
+    el.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-cancelreq]')) { e.stopPropagation(); cancelMyReq(); } });
     function renderBot() {
       var b = $('#pBot', el);
       if (!p || !Object.keys(p).length || id === S.pid) { b.innerHTML = ''; return; }
