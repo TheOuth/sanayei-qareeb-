@@ -62,7 +62,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
     if (m == null || widget.id == Store.pid) return const SizedBox.shrink();
     final pend = m['accept'] == 'pending';
     final col = pend ? C.blue : C.green;
-    return Material(
+    final bar = Material(
       color: col.withOpacity(.10),
       child: InkWell(
         onTap: () => openPage('RequestsScreen', () => const RequestsScreen()).then((_) => _loadMyReq()),
@@ -77,6 +77,49 @@ class _ProviderScreenState extends State<ProviderScreen> {
         ),
       ),
     );
+    if (!pend) return bar;
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      bar,
+      Material(
+        color: C.red.withOpacity(.10),
+        child: InkWell(
+          onTap: _cancelReq,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Row(children: [
+              Icon(Icons.cancel_rounded, color: C.red, size: 20),
+              const SizedBox(width: 8),
+              Expanded(child: Text('إلغاء الطلب', style: TextStyle(color: C.red, fontWeight: FontWeight.w700))),
+              Icon(Icons.chevron_left_rounded, color: C.red),
+            ]),
+          ),
+        ),
+      ),
+    ]);
+  }
+
+  Future<void> _cancelReq() async {
+    final m = _myReq;
+    if (m == null) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dctx) => AlertDialog(
+        title: const Text('إلغاء الطلب'),
+        content: const Text('هل تريد إلغاء طلبك لهذه الخدمة؟'),
+        actions: [
+          FilledButton(onPressed: () => Navigator.pop(dctx, false), child: const Text('رجوع')),
+          TextButton(style: TextButton.styleFrom(foregroundColor: C.red), onPressed: () => Navigator.pop(dctx, true), child: const Text('نعم، ألغِ')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await Api.rpc('cancel_request', {'p_request': m['id'], 'p_anon': Store.anon});
+      if (mounted) setState(() => _myReq = null);
+      _loadMyReq();
+    } catch (e) {
+      if (mounted) toast(context, errMsg(e));
+    }
   }
 
   bool _viewed = false;
