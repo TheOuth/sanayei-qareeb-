@@ -80,7 +80,33 @@ class SanayeiApp extends StatelessWidget {
             child: GestureDetector(
               behavior: HitTestBehavior.translucent,
               onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-              child: DarkMode(child: UpdateGate(child: child ?? const SizedBox.shrink())),
+              child: Stack(children: [
+                DarkMode(child: UpdateGate(child: child ?? const SizedBox.shrink())),
+                // شريط الاتصال: أعلى الصفحة تحت شريط «ساهلة»
+                Positioned(
+                  top: mq.padding.top + kToolbarHeight,
+                  left: 0,
+                  right: 0,
+                  child: IgnorePointer(
+                    child: ValueListenableBuilder<bool?>(
+                      valueListenable: Net.off,
+                      builder: (_, v, __) => AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 200),
+                        child: v == null
+                            ? const SizedBox.shrink(key: ValueKey('n'))
+                            : Container(
+                                key: ValueKey(v),
+                                alignment: Alignment.center,
+                                padding: const EdgeInsets.symmetric(vertical: 4),
+                                color: v ? const Color(0xFF4A5560) : const Color(0xFF1E9E5A),
+                                child: Text(v ? 'لا يوجد اتصال بالإنترنت' : 'عاد الاتصال',
+                                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700, decoration: TextDecoration.none)),
+                              ),
+                      ),
+                    ),
+                  ),
+                ),
+              ]),
             ),
           ),
         );

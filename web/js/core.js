@@ -116,12 +116,36 @@
   ApiError.prototype.toString = function () { return this.code; };
   SQ.ApiError = ApiError;
 
+  /* شريط حالة الاتصال تحت رأس الصفحة: لا يستهلك بيانات (يعتمد على إشارة المتصفح ونجاح/فشل الطلبات) */
+  var netOff = false, netT = 0, netProbe = 0;
+  function netBar() {
+    var b = document.getElementById('netbar'), h = document.getElementById('site');
+    if (!b && h) { b = document.createElement('div'); b.id = 'netbar'; b.setAttribute('role', 'status'); b.setAttribute('aria-live', 'polite'); h.appendChild(b); }
+    return b;
+  }
+  function netSet(off) {
+    if (off === netOff) return;
+    var b = netBar(); netOff = off; clearTimeout(netT);
+    if (!b) return;
+    if (off) { b.className = 'nb off on'; b.textContent = 'لا يوجد اتصال بالإنترنت'; if (!netProbe) netProbe = setInterval(probe, 6000); }
+    else { clearInterval(netProbe); netProbe = 0; b.className = 'nb ok on'; b.textContent = 'عاد الاتصال'; netT = setTimeout(function () { b.className = 'nb'; }, 2200); }
+  }
+  function probe() {
+    if (!netOff) return;
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, 5000);
+    fetch(SQ.cfg.apiUrl + '/rest/v1/', { headers: { apikey: SQ.cfg.apiKey }, signal: ctl ? ctl.signal : undefined })
+      .then(function () { clearTimeout(t); netSet(false); }).catch(function () { clearTimeout(t); });
+  }
+  window.addEventListener('offline', function () { netSet(true); });
+  window.addEventListener('online', function () { if (netOff) probe(); });
+  document.addEventListener('DOMContentLoaded', function () { if (navigator.onLine === false) netSet(true); });
   function post(path, body, ms) {
     var ctl = ('AbortController' in window) ? new AbortController() : null;
     var t = setTimeout(function () { if (ctl) ctl.abort(); }, ms);
     return fetch(SQ.cfg.apiUrl + path, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SQ.cfg.apiKey }, body: JSON.stringify(body || {}), signal: ctl ? ctl.signal : undefined })
-      .then(function (r) { clearTimeout(t); return r.text().then(function (txt) { var d = null; try { d = txt ? JSON.parse(txt) : null; } catch (e) { /* ignore */ } return { r: r, d: d }; }); })
-      .catch(function (e) { clearTimeout(t); throw new ApiError(e && e.name === 'AbortError' ? 'TimeoutException' : 'Failed host'); });
+      .then(function (r) { clearTimeout(t); netSet(false); return r.text().then(function (txt) { var d = null; try { d = txt ? JSON.parse(txt) : null; } catch (e) { /* ignore */ } return { r: r, d: d }; }); })
+      .catch(function (e) { clearTimeout(t); if (!(e && e.name === 'AbortError') || navigator.onLine === false) netSet(true); throw new ApiError(e && e.name === 'AbortError' ? 'TimeoutException' : 'Failed host'); });
   }
   /* كاش خفيف لقراءات عامة: يجعل الرجوع والتنقل بين الصفحات فوريًا.
      أحدث من دقيقتين: يُعاد كما هو. حتى 10 دقائق: يُعرض فورًا ويُحدَّث في الخلفية. أي عملية تعديل تمسح الكاش. */
