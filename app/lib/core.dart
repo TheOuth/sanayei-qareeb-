@@ -124,13 +124,50 @@ String errMsg(Object e) {
   return 'حدث خطأ، حاول مرة أخرى';
 }
 
+/// حالة الاتصال: بدون أي تكلفة بيانات؛ تُحدَّث من نجاح/فشل الطلبات، وأثناء الانقطاع نفحص كل 6 ثوانٍ بطلب خفيف
+class Net {
+  /// null = متصل، true = منقطع، false = عاد الاتصال (يظهر ثانيتين)
+  static final ValueNotifier<bool?> off = ValueNotifier(null);
+  static Timer? _probe, _hide;
+
+  static void ok() {
+    if (off.value != true) return;
+    _probe?.cancel();
+    _probe = null;
+    off.value = false;
+    _hide?.cancel();
+    _hide = Timer(const Duration(milliseconds: 2200), () => off.value = null);
+  }
+
+  static void fail(Object e) {
+    final s = e.toString();
+    if (!(s.contains('SocketException') || s.contains('ClientException') || s.contains('Failed host') || s.contains('TimeoutException'))) return;
+    if (off.value == true) return;
+    _hide?.cancel();
+    off.value = true;
+    _probe ??= Timer.periodic(const Duration(seconds: 6), (_) async {
+      try {
+        await http.get(Uri.parse('${Config.apiUrl}/rest/v1/'), headers: {'apikey': Config.apiKey}).timeout(const Duration(seconds: 5));
+        ok();
+      } catch (_) {}
+    });
+  }
+}
+
 class Api {
   static Future<dynamic> rpc(String fn, [Map<String, dynamic>? args]) async {
-    final r = await http
-        .post(Uri.parse('${Config.apiUrl}/rest/v1/rpc/$fn'),
-            headers: {'Content-Type': 'application/json', 'apikey': Config.apiKey},
-            body: jsonEncode(args ?? {}))
-        .timeout(const Duration(seconds: 25));
+    final http.Response r;
+    try {
+      r = await http
+          .post(Uri.parse('${Config.apiUrl}/rest/v1/rpc/$fn'),
+              headers: {'Content-Type': 'application/json', 'apikey': Config.apiKey},
+              body: jsonEncode(args ?? {}))
+          .timeout(const Duration(seconds: 25));
+    } catch (e) {
+      Net.fail(e);
+      rethrow;
+    }
+    Net.ok();
     dynamic data;
     try {
       data = r.body.isEmpty ? null : jsonDecode(utf8.decode(r.bodyBytes));
@@ -146,10 +183,17 @@ class Api {
 
 
 Future<dynamic> callFunction(String name, Map<String, dynamic> body) async {
-  final r = await http
-      .post(Uri.parse('${Config.apiUrl}/functions/v1/$name'),
-          headers: {'Content-Type': 'application/json', 'apikey': Config.apiKey}, body: jsonEncode(body))
-      .timeout(const Duration(seconds: 30));
+  final http.Response r;
+  try {
+    r = await http
+        .post(Uri.parse('${Config.apiUrl}/functions/v1/$name'),
+            headers: {'Content-Type': 'application/json', 'apikey': Config.apiKey}, body: jsonEncode(body))
+        .timeout(const Duration(seconds: 30));
+  } catch (e) {
+    Net.fail(e);
+    rethrow;
+  }
+  Net.ok();
   dynamic data;
   try {
     data = jsonDecode(utf8.decode(r.bodyBytes));
