@@ -1363,6 +1363,9 @@
     shell('<div class="agrid"><div class="card"><b>بيانات الدعم</b><p class="note">تظهر لمقدم الخدمةة والزبائن في زر "تواصل مع الدعم".</p>' +
       '<label class="field"><span>واتساب الدعم (بصيغة دولية بدون +)</span><input id="c_wa" class="ltr" inputmode="tel" placeholder="249912345678" value="' + esc(cfg.support_whatsapp || '') + '"></label>' +
       '<label class="field"><span>بريد الدعم</span><input id="c_em" class="ltr" type="email" value="' + esc(cfg.support_email || '') + '"></label><button class="btn primary" id="c_save" style="width:100%">حفظ</button></div>' +
+      '<div class="card"><b>الفترة المجانية للعمولة</b>' + (function () { var fu = +cfg.commission_free_until || 0; return fu > Date.now() ? '<p class="note" style="color:#1E9E5A;font-weight:700">العمولة متوقفة الآن. تعود تلقائيًا بتاريخ ' + new Date(fu).toLocaleDateString('en-GB') + '.</p>' : '<p class="note">العمولة مفعّلة حاليًا. ابدأ فترة مجانية لتشجيع الناس: لا تُحتسب عمولة على أي خدمة في هذه الفترة، وتعود تلقائيًا عند انتهائها أو بزر التفعيل. العمولات المستحقة قبلها تبقى كما هي، ولا تُحتسب بأثر رجعي على الفترة المجانية.</p>'; })() +
+      '<label class="field"><span>مدة الفترة المجانية</span><select id="fp_m"><option value="3">3 أشهر</option><option value="6" selected>6 أشهر</option><option value="12">سنة</option></select></label>' +
+      '<div class="btnrow"><button class="btn primary" id="fp_start">بدء الفترة المجانية</button><button class="btn ghost" id="fp_end">إنهاء وتفعيل العمولة الآن</button></div></div>' +
       '<div class="card"><b>عمولة الخدمة</b><p class="note">على مقدم الخدمة فقط؛ الزبون مجانًا. تُستحق عند اكتمال الخدمة بتأكيد الطرفين. عدّلها بما يناسب السوق (الافتراضي 5000 جنيه)، وتسري على الخدمات الجديدة فقط. اترك النسبة 0.</p>' +
       '<div class="row2"><label class="field"><span>مبلغ ثابت لكل خدمة (جنيه)</span><input id="c_fx" class="ltr" inputmode="numeric" value="' + esc(String(cfg.commission_fixed || 0)) + '"></label><label class="field"><span>نسبة من المبلغ (%)</span><input id="c_pc" class="ltr" inputmode="decimal" value="' + esc(String(cfg.commission_pct || 0)) + '"></label></div></div>' +
       '<div class="card"><b>رسالة العمولة وطرق الدفع</b><p class="note">تصل مقدم الخدمة بعد اكتمال الخدمة كرسالة منك، وتبقى حتى تؤكد استلام المبلغ. اكتب {amount} مكان المبلغ (يُحسب حسب الخدمة). فعّل طرق الدفع التي تستقبل عليها فقط؛ ويمكنك إخفاء أي طريقة مؤقتًا بإزالة العلامة عنها (مثلًا لاختيار بنك معين لفترة).</p>' +
@@ -1574,6 +1577,8 @@
       if (on_ && !u) return toast('ارفع الملف أو ضع الرابط أولًا');
       try { await db.adminSaveUpdateSettings(code, { apk_url: u, apk_on: on_ }); toast('تم الحفظ'); viewSettings(); } catch (e) { fail(e); }
     });
+    on('fp_start', 'click', async function () { var m = +document.getElementById('fp_m').value; if (!confirm('بدء فترة مجانية ' + m + ' أشهر؟ لن تُحتسب عمولة على أي خدمة خلالها.')) return; try { await db.adminSetFreePeriod(code, m); toast('بدأت الفترة المجانية'); viewSettings(); } catch (e) { fail(e); } });
+    on('fp_end', 'click', async function () { if (!confirm('إنهاء الفترة المجانية وتفعيل العمولة الآن؟')) return; try { await db.adminSetFreePeriod(code, 0); toast('تم تفعيل العمولة'); viewSettings(); } catch (e) { fail(e); } });
     on('c_save', 'click', async function () {
       try { await db.adminSaveSettings(code, { support_whatsapp: document.getElementById('c_wa').value.replace(/\D/g, ''), support_email: document.getElementById('c_em').value.trim(), commission_pct: document.getElementById('c_pc').value, commission_fixed: document.getElementById('c_fx').value }); toast('تم الحفظ'); viewSettings(); } catch (e) { fail(e); }
     });
